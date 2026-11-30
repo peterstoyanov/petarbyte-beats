@@ -103,6 +103,7 @@ export const SongPanel: FC<SongPanelProps> = memo(({ song, pattern, ...actions }
       {renaming !== undefined && (
         <RenameDialog
           current={renaming}
+          fieldLabel="Pattern name"
           onRename={(text) => actions.onRename(renaming, text)}
           onClose={() => setRenaming(undefined)}
         />
