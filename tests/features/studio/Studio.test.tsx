@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Dimensions } from 'react-native';
+import { Alert, Dimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { createGestureController } from 'react-native-gesture-handler/jest-utils';
 
@@ -101,5 +101,29 @@ describe('Studio', () => {
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Channel rack' }));
     expect(screen.getByLabelText('lead, 2 notes in this pattern')).toBeOnTheScreen();
+  });
+
+  it('transposes the roll until a note would leave the instrument, and says so', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Piano roll' }));
+    // C4 up three octaves is C7, the pluck's top note; a fourth would be past it.
+    for (let octave = 0; octave < 4; octave++) {
+      await fireEvent.press(screen.getByLabelText('An octave up'));
+    }
+    expect(screen.getByText('That goes past the range of Pluck.')).toBeOnTheScreen();
+    expect(screen.getByLabelText('C7, step 1, 2 steps long')).toBeOnTheScreen();
+  });
+
+  it('clears the roll once asked to', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Piano roll' }));
+    await fireEvent.press(screen.getByLabelText('Clear'));
+
+    const buttons = alert.mock.calls[0]?.[2] ?? [];
+    const clear = buttons.find((button) => button.text === 'Clear');
+    await act(() => clear?.onPress?.());
+    expect(screen.queryByLabelText(/^C4, /)).not.toBeOnTheScreen();
+    expect(screen.getByLabelText('Clear')).toBeDisabled();
   });
 });

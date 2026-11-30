@@ -1,10 +1,14 @@
-import { useCallback, type FC } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo, useState, type FC } from 'react';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
+import type { NoteReplacement, NoteTrack, Transposition } from '@/domain/editing/noteEdits';
+import type { ChordShape } from '@/domain/music/chords';
 import type { MidiNote } from '@/domain/music/notes';
-import type { NoteReplacement } from '@/domain/editing/noteEdits';
 import type { ChannelId } from '@/domain/song/ids';
+import type { Steps } from '@/domain/song/limits';
+import { soundLabel } from '@/domain/sounds/catalog';
 import type { InstrumentChannel, Pattern, Song } from '@/domain/song/types';
+import { useNotice } from '@/features/notice/useNotice';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
@@ -13,6 +17,7 @@ import type { PlayingStep } from '../useStudioPlayback';
 import { PianoRoll } from './PianoRoll';
 import { RollChannelPicker } from './RollChannelPicker';
 import type { RollEdit } from './rollDrag';
+import { RollToolbar } from './RollToolbar';
 
 type StudioRollProps = {
   readonly song: Song;
@@ -22,10 +27,12 @@ type StudioRollProps = {
   readonly playhead: PlayingStep | undefined;
   readonly onPickChannel: (channelId: ChannelId) => void;
   readonly onReplaceNotes: (replacement: NoteReplacement) => void;
+  readonly onTranspose: (transposition: Transposition) => boolean;
+  readonly onClear: (track: NoteTrack) => void;
   readonly onHearNote: (channel: InstrumentChannel, midi: MidiNote, velocity: number) => void;
 };
 
-/** The studio's piano roll view: the instrument to edit, and its roll. */
+/** The studio's piano roll view: the instrument to edit, the roll's tools, and the roll. */
 export const StudioRoll: FC<StudioRollProps> = ({
   song,
   pattern,
@@ -34,10 +41,18 @@ export const StudioRoll: FC<StudioRollProps> = ({
   playhead,
   onPickChannel,
   onReplaceNotes,
+  onTranspose,
+  onClear,
   onHearNote,
 }) => {
+  const [shape, setShape] = useState<ChordShape>('note');
+  const [snapsToKey, setSnapsToKey] = useState(false);
+  const [fixedLength, setFixedLength] = useState<Steps | undefined>(undefined);
+  const { notice, tell, clear: clearNotice } = useNotice();
+  const draw = useMemo(() => ({ shape, snapsToKey }), [shape, snapsToKey]);
   const patternName = pattern.name;
   const channelId = channel?.id;
+  const hasNotes = channelId !== undefined && (pattern.notes[channelId]?.length ?? 0) > 0;
 
   const onEdit = useCallback(
     (edit: RollEdit) => {
@@ -52,6 +67,30 @@ export const StudioRoll: FC<StudioRollProps> = ({
     [onHearNote, channel],
   );
 
+  const transpose = useCallback(
+    (semitones: number) => {
+      if (channel === undefined) return;
+      clearNotice();
+      if (!onTranspose({ pattern: patternName, channelId: channel.id, semitones })) {
+        tell(`That goes past the range of ${soundLabel(channel.sound)}.`);
+      }
+    },
+    [channel, patternName, onTranspose, tell, clearNotice],
+  );
+
+  // There is no undo yet, so clearing asks first, unlike the web studio.
+  const confirmClear = useCallback(() => {
+    if (channelId === undefined) return;
+    Alert.alert(`Clear ${channelId}?`, `Every note of ${channelId} in ${patternName} goes.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Clear',
+        style: 'destructive',
+        onPress: () => onClear({ pattern: patternName, channelId }),
+      },
+    ]);
+  }, [channelId, patternName, onClear]);
+
   if (channel === undefined) {
     return (
       <View style={styles.empty}>
@@ -62,11 +101,34 @@ export const StudioRoll: FC<StudioRollProps> = ({
   return (
     <View style={styles.roll}>
       <RollChannelPicker channels={instruments} selectedId={channel.id} onSelect={onPickChannel} />
+      <RollToolbar
+        shape={shape}
+        onShape={setShape}
+        length={fixedLength}
+        onLength={setFixedLength}
+        snapsToKey={snapsToKey}
+        onSnap={setSnapsToKey}
+        onTranspose={transpose}
+        onClear={confirmClear}
+        hasNotes={hasNotes}
+      />
+      {notice !== undefined && (
+        <Text
+          selectable
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          style={styles.notice}
+        >
+          {notice}
+        </Text>
+      )}
       <PianoRoll
         song={song}
         channel={channel}
         pattern={pattern}
         playhead={playhead}
+        draw={draw}
+        fixedLength={fixedLength}
         onEdit={onEdit}
         onHear={onHear}
       />
@@ -85,5 +147,11 @@ const styles = StyleSheet.create({
   message: {
     ...typography.body,
     color: colors.secondaryLabel,
+  },
+  notice: {
+    ...typography.subhead,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
+    color: colors.label,
   },
 });

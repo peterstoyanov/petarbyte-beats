@@ -38,8 +38,6 @@ const KEY_VELOCITY = 0.75;
 const ADDED_NOTE_PITCH = 60;
 /** A button screen readers find and sighted users never see: one point square, in a corner. */
 const SCREEN_READER_ONLY_SIZE = 1;
-/** What one tap draws until the roll's Draw menu says otherwise. */
-const SINGLE_NOTES: Omit<DrawSettings, 'key'> = { shape: 'note', snapsToKey: false };
 const EMPTY_NOTES: readonly Note[] = [];
 
 type PianoRollProps = {
@@ -47,6 +45,10 @@ type PianoRollProps = {
   readonly channel: InstrumentChannel;
   readonly pattern: Pattern;
   readonly playhead: PlayingStep | undefined;
+  /** What a tap draws, and whether notes snap to the song's key: the toolbar's Draw and Snap. */
+  readonly draw: Omit<DrawSettings, 'key'>;
+  /** How long drawn notes are, or undefined for as long as the last drag left one. */
+  readonly fixedLength: Steps | undefined;
   readonly onEdit: (edit: RollEdit) => void;
   readonly onHear: (midi: MidiNote, velocity: number) => void;
 };
@@ -57,9 +59,10 @@ type PianoRollProps = {
  * Screen readers add notes with a button of their own and change each note with its actions.
  */
 export const PianoRoll: FC<PianoRollProps> = memo(
-  ({ song, channel, pattern, playhead, onEdit, onHear }) => {
+  ({ song, channel, pattern, playhead, draw, fixedLength, onEdit, onHear }) => {
     const { width: windowWidth } = useWindowDimensions();
-    const [drawLength, setDrawLength] = useState<Steps>(FIRST_DRAW_LENGTH);
+    const [lastLength, setLastLength] = useState<Steps>(FIRST_DRAW_LENGTH);
+    const drawLength = fixedLength ?? lastLength;
     const { lowest, highest } = INSTRUMENTS[channel.sound];
     const range = useMemo(() => ({ lowest, highest }), [lowest, highest]);
     const songKey = useMemo(() => parseKey(song.key), [song.key]);
@@ -72,19 +75,19 @@ export const PianoRoll: FC<PianoRollProps> = memo(
     const context = useMemo<RollContext>(
       () => ({
         notes,
-        draw: { ...SINGLE_NOTES, key: songKey },
+        draw: { ...draw, key: songKey },
         drawLength,
         steps,
         stepWidth,
         range,
       }),
-      [notes, songKey, drawLength, steps, stepWidth, range],
+      [notes, draw, songKey, drawLength, steps, stepWidth, range],
     );
     const { gesture, shownNotes } = useRollGestures({
       context,
       onEdit,
       onHear,
-      onLengthUsed: setDrawLength,
+      onLengthUsed: setLastLength,
     });
     const { scrollerRef, onLayout } = useCenterRoll({
       channelId: channel.id,

@@ -20,6 +20,7 @@ const SONG = songFrom(
   'lead.Play(4, 2, "C4");',
   'pad.Play(0, 16, "E4");',
 );
+const SINGLE_NOTES = { shape: 'note', snapsToKey: false } as const;
 const STEP = stepWidth(Dimensions.get('window').width, 16);
 const TOP = 96;
 
@@ -44,6 +45,8 @@ const rollOf = (song: Song, onEdit: () => void, onHear: () => void) => {
         channel={lead(song)}
         pattern={song.patterns[0]}
         playhead={undefined}
+        draw={SINGLE_NOTES}
+        fixedLength={undefined}
         onEdit={onEdit}
         onHear={onHear}
       />

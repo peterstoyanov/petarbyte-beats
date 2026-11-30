@@ -95,6 +95,8 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           playhead={playback.playhead}
           onPickChannel={studioView.pickRollChannel}
           onReplaceNotes={editor.replaceNotes}
+          onTranspose={editor.transposeNotes}
+          onClear={editor.clearNotes}
           onHearNote={playback.auditionNote}
         />
       )}
