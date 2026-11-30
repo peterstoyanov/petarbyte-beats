@@ -60,6 +60,44 @@ export const setMasterValue = (song: Song, setting: MasterSetting, value: number
   return { ...song, master: { ...song.master, [setting]: next } };
 };
 
+/** One of a channel's numbers, as the channel panel's controls set it. */
+export type ChannelSetting =
+  | { readonly kind: 'mixer'; readonly setting: MixerSetting }
+  | { readonly kind: 'drum'; readonly setting: DrumSetting }
+  | { readonly kind: 'release' };
+
+/** Sets one of a channel's numbers, kept within its range. */
+export const setChannelSetting = (
+  song: Song,
+  channelId: ChannelId,
+  setting: ChannelSetting,
+  value: number,
+): Song => {
+  switch (setting.kind) {
+    case 'mixer':
+      return setMixerValue(song, channelId, setting.setting, value);
+    case 'drum':
+      return setDrumValue(song, channelId, setting.setting, value);
+    case 'release':
+      return setRelease(song, channelId, value);
+  }
+};
+
+/** A channel's value for one of its settings; undefined for a setting its kind does not have. */
+export const channelSettingValue = (
+  channel: Channel,
+  setting: ChannelSetting,
+): number | undefined => {
+  switch (setting.kind) {
+    case 'mixer':
+      return channel.mixer[setting.setting];
+    case 'drum':
+      return channel.kind === 'drum' ? channel[setting.setting] : undefined;
+    case 'release':
+      return channel.kind === 'instrument' ? channel.releaseSeconds : undefined;
+  }
+};
+
 export type ChannelRenamed =
   | { readonly status: 'renamed'; readonly song: Song }
   | { readonly status: 'invalid' }
