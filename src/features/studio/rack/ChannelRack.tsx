@@ -45,12 +45,18 @@ export const ChannelRack: FC<ChannelRackProps> = ({
   const steps = stepCount(pattern.bars);
   const stepWidth = stepWidthFor(windowWidth, steps);
   const playingStep = playhead?.patternName === pattern.name ? playhead.step : undefined;
-  const { scrollerRef, onScroll, onLayout, onScrollBeginDrag, onScrollEndDrag } = useFollowPlayhead(
-    {
-      step: playingStep,
-      stepWidth,
-    },
-  );
+  const {
+    scrollerRef,
+    onScroll,
+    onLayout,
+    onScrollBeginDrag,
+    onScrollEndDrag,
+    onMomentumScrollBegin,
+    onMomentumScrollEnd,
+  } = useFollowPlayhead({
+    step: playingStep,
+    stepWidth,
+  });
 
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
@@ -73,6 +79,9 @@ export const ChannelRack: FC<ChannelRackProps> = ({
           onLayout={onLayout}
           onScrollBeginDrag={onScrollBeginDrag}
           onScrollEndDrag={onScrollEndDrag}
+          onMomentumScrollBegin={onMomentumScrollBegin}
+          onMomentumScrollEnd={onMomentumScrollEnd}
+          testID="steps"
           scrollEventThrottle={16}
           showsHorizontalScrollIndicator={false}
         >
