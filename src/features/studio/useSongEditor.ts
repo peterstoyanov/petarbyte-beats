@@ -37,6 +37,8 @@ import type { ScaleName } from '@/domain/music/scales';
 import { editedPattern } from '@/domain/song/timing';
 import type { DrumStep, Pattern, Song } from '@/domain/song/types';
 
+import { useChannelEdits, type ChannelEditor } from './useChannelEdits';
+
 export type StepTap = {
   readonly channelId: ChannelId;
   readonly step: Steps;
@@ -44,7 +46,7 @@ export type StepTap = {
   readonly isLoud: boolean;
 };
 
-export type SongEditor = {
+export type SongEditor = ChannelEditor & {
   readonly song: Song;
   /** The pattern on screen, which the channel rack shows and edits. */
   readonly pattern: Pattern;
@@ -79,7 +81,6 @@ export type SongEditor = {
   readonly addPattern: () => boolean;
   /** Adds a copy of the pattern on screen and shows it; false when full. */
   readonly duplicatePattern: () => boolean;
-  /** Deletes the pattern on screen, unless it is the last, and shows the one before it. */
   /** Deletes a pattern by name, so a pattern the song moved on to is not the one deleted. */
   readonly deletePattern: (patternName: PatternName) => void;
   /** Renames a pattern by its name, which the screen had when the rename began. */
@@ -231,6 +232,8 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
     };
   }, [setSong]);
 
+  const channelEdits = useChannelEdits(setSong, shownSong);
+
   return {
     song,
     pattern: editedPattern(song, shownIndex),
@@ -242,6 +245,7 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
     canRedo: history.future.length > 0,
     ...edits,
     ...patternEdits,
+    ...channelEdits,
   };
 };
 
