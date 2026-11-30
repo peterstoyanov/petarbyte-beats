@@ -80,6 +80,28 @@ describe('useSongEditor', () => {
     });
   });
 
+  it("replaces an instrument's notes", async () => {
+    const withLead = songFrom(
+      'var song = new Song();',
+      'var lead = song.Instrument(Instruments.Pluck);',
+      'lead.Play(0, 2, "C4");',
+    );
+    const { result } = await renderHook(() => useSongEditor(withLead));
+    const lead = requireChannelId('lead');
+    const [first] = withLead.patterns[0].notes[lead] ?? [];
+    const moved = first === undefined ? [] : [{ ...first, step: 4 }];
+
+    await act(() =>
+      result.current.replaceNotes({
+        pattern: result.current.pattern.name,
+        channelId: lead,
+        remove: first === undefined ? [] : [first],
+        add: moved,
+      }),
+    );
+    expect(result.current.pattern.notes[lead]).toEqual(moved);
+  });
+
   it('keeps the same edit functions from render to render', async () => {
     const { result } = await renderEditor();
     const before = result.current;
@@ -87,5 +109,6 @@ describe('useSongEditor', () => {
     expect(result.current.setTempo).toBe(before.setTempo);
     expect(result.current.tapStep).toBe(before.tapStep);
     expect(result.current.toggleMute).toBe(before.toggleMute);
+    expect(result.current.replaceNotes).toBe(before.replaceNotes);
   });
 });

@@ -40,6 +40,7 @@ const renderPlayback = async (song: Song, outcome: PlayOutcome = 'playing') => {
     update: jest.spyOn(SongPlayer.prototype, 'update').mockImplementation(() => {}),
     stop: jest.spyOn(SongPlayer.prototype, 'stop'),
     audition: jest.spyOn(SongPlayer.prototype, 'audition').mockResolvedValue(),
+    auditionNote: jest.spyOn(SongPlayer.prototype, 'auditionNote').mockResolvedValue(),
     currentStep: jest
       .spyOn(SongPlayer.prototype, 'currentStep')
       .mockReturnValue(undefined as ScheduledStep | undefined),
@@ -156,6 +157,26 @@ describe('useStudioPlayback', () => {
       [{ song: LOOP, channel: kick, velocity: 1 }],
       [{ song: LOOP, channel: kick, velocity: 0.75 }],
     ]);
+  });
+
+  it('plays a tapped note through its channel', async () => {
+    const withLead = songFrom(
+      'var song = new Song();',
+      'var lead = song.Instrument(Instruments.Pluck);',
+    );
+    const [lead] = withLead.channels;
+    if (lead?.kind !== 'instrument') throw new Error('The song has an instrument first.');
+    const { result, player } = await renderPlayback(withLead);
+
+    await act(() => result.current.auditionNote(lead, 64, 0.6));
+    await settle();
+
+    expect(player.auditionNote).toHaveBeenCalledWith({
+      song: withLead,
+      channel: lead,
+      midi: 64,
+      velocity: 0.6,
+    });
   });
 
   it('warns a developer when a tapped drum cannot be played, and goes on', async () => {

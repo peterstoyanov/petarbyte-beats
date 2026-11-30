@@ -5,7 +5,8 @@ import type { PlaybackSettings } from '@/audio/player/songPlayer';
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
 import type { PatternName } from '@/domain/song/ids';
 import type { Steps } from '@/domain/song/limits';
-import type { DrumChannel, DrumStep, Song } from '@/domain/song/types';
+import type { MidiNote } from '@/domain/music/notes';
+import type { DrumChannel, DrumStep, InstrumentChannel, Song } from '@/domain/song/types';
 import { useNotice } from '@/features/notice/useNotice';
 
 const PIANO_MISSING = 'The piano recordings did not load, so the piano is silent.';
@@ -35,6 +36,8 @@ export type StudioPlayback = {
   readonly togglePlay: () => void;
   /** Plays a drum once, as a tapped step does; a rest makes no sound. */
   readonly audition: (channel: DrumChannel, value: DrumStep) => void;
+  /** Plays a note once, as a tapped key or note of the piano roll does. */
+  readonly auditionNote: (channel: InstrumentChannel, midi: MidiNote, velocity: number) => void;
 };
 
 /**
@@ -133,7 +136,19 @@ export const useStudioPlayback = ({
     [getPlayer],
   );
 
-  return { mode, isPlaying, playhead, notice, togglePlay, audition };
+  const auditionNote = useCallback(
+    (channel: InstrumentChannel, midi: MidiNote, velocity: number) => {
+      const song = latestSettings.current.song;
+      Promise.resolve()
+        .then(() => getPlayer().auditionNote({ song, channel, midi, velocity }))
+        .catch((error: unknown) => {
+          if (__DEV__) console.warn('A tapped note could not be played.', error);
+        });
+    },
+    [getPlayer],
+  );
+
+  return { mode, isPlaying, playhead, notice, togglePlay, audition, auditionNote };
 };
 
 type PlayheadSpec = {

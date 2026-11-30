@@ -7,15 +7,21 @@ import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
 import { ChannelRack } from './rack/ChannelRack';
+import { StudioRoll } from './roll/StudioRoll';
+import { StudioTabs } from './StudioTabs';
 import { TransportBar } from './transport/TransportBar';
 import { useSongEditor, type StepTap } from './useSongEditor';
 import { useStudioPlayback } from './useStudioPlayback';
+import { useStudioView } from './useStudioView';
 
 type StudioProps = {
   readonly initialSong: Song;
 };
 
-/** The studio: the transport on top and the channel rack of the pattern on screen below it. */
+/**
+ * The studio: the transport on top, and below it the pattern on screen in the channel rack or, for
+ * one instrument, in the piano roll.
+ */
 export const Studio: FC<StudioProps> = ({ initialSong }) => {
   const editor = useSongEditor(initialSong);
   const playback = useStudioPlayback({
@@ -25,6 +31,8 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
   });
   const { tapStep } = editor;
   const { audition } = playback;
+  const studioView = useStudioView(editor.song.channels);
+  const { openInRoll } = studioView;
 
   // The rack says which channel was tapped, so this keeps its identity when channels change, and a
   // mute does not redraw every step.
@@ -36,11 +44,13 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
     [tapStep, audition],
   );
 
+  // A drum's name plays it; an instrument's name opens its notes, as in the web studio.
   const onTapName = useCallback(
     (channel: Channel) => {
       if (channel.kind === 'drum') audition(channel, 1);
+      else openInRoll(channel);
     },
-    [audition],
+    [audition, openInRoll],
   );
 
   return (
@@ -65,15 +75,29 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           {playback.notice}
         </Text>
       )}
-      <ChannelRack
-        channels={editor.song.channels}
-        pattern={editor.pattern}
-        playhead={playback.playhead}
-        onTapStep={onTapStep}
-        onToggleMute={editor.toggleMute}
-        onToggleSolo={editor.toggleSolo}
-        onTapName={onTapName}
-      />
+      <StudioTabs view={studioView.view} onChange={studioView.showView} />
+      {studioView.view === 'rack' ? (
+        <ChannelRack
+          channels={editor.song.channels}
+          pattern={editor.pattern}
+          playhead={playback.playhead}
+          onTapStep={onTapStep}
+          onToggleMute={editor.toggleMute}
+          onToggleSolo={editor.toggleSolo}
+          onTapName={onTapName}
+        />
+      ) : (
+        <StudioRoll
+          song={editor.song}
+          pattern={editor.pattern}
+          instruments={studioView.instruments}
+          channel={studioView.rollChannel}
+          playhead={playback.playhead}
+          onPickChannel={studioView.pickRollChannel}
+          onReplaceNotes={editor.replaceNotes}
+          onHearNote={playback.auditionNote}
+        />
+      )}
     </View>
   );
 };
