@@ -1,4 +1,4 @@
-import { type FC } from 'react';
+import { memo, type FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
@@ -31,40 +31,37 @@ type TransportBarProps = {
   readonly onSwingChange: (swing: number) => void;
 };
 
-/** Play and Stop, what plays, and the tempo and the swing. */
-export const TransportBar: FC<TransportBarProps> = ({
-  isPlaying,
-  mode,
-  pattern,
-  bpm,
-  swing,
-  onTogglePlay,
-  onTempoChange,
-  onSwingChange,
-}) => {
-  return (
-    <View style={styles.bar}>
-      <View style={styles.top}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={isPlaying ? 'Stop' : 'Play'}
-          android_ripple={RIPPLE}
-          onPress={onTogglePlay}
-          style={({ pressed }) => [styles.play, IS_IOS && pressed && styles.pressed]}
-        >
-          <Text style={styles.playLabel}>{isPlaying ? 'Stop' : 'Play'}</Text>
-        </Pressable>
-        <Text numberOfLines={1} style={styles.playing}>
-          {MODE_LABELS[mode]} · <Text style={styles.pattern}>{pattern.name}</Text>
-        </Text>
+/**
+ * Play and Stop, what plays, and the tempo and the swing. Memoized: the studio redraws on every
+ * step that plays, and none of this changes with it.
+ */
+export const TransportBar: FC<TransportBarProps> = memo(
+  ({ isPlaying, mode, pattern, bpm, swing, onTogglePlay, onTempoChange, onSwingChange }) => {
+    return (
+      <View style={styles.bar}>
+        <View style={styles.top}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={isPlaying ? 'Stop' : 'Play'}
+            android_ripple={RIPPLE}
+            onPress={onTogglePlay}
+            style={({ pressed }) => [styles.play, IS_IOS && pressed && styles.pressed]}
+          >
+            <Text style={styles.playLabel}>{isPlaying ? 'Stop' : 'Play'}</Text>
+          </Pressable>
+          <Text numberOfLines={1} style={styles.playing}>
+            {MODE_LABELS[mode]} · <Text style={styles.pattern}>{pattern.name}</Text>
+          </Text>
+        </View>
+        <View style={styles.settings}>
+          <TempoControl bpm={bpm} onChange={onTempoChange} />
+          <SwingControl swing={swing} onChange={onSwingChange} />
+        </View>
       </View>
-      <View style={styles.settings}>
-        <TempoControl bpm={bpm} onChange={onTempoChange} />
-        <SwingControl swing={swing} onChange={onSwingChange} />
-      </View>
-    </View>
-  );
-};
+    );
+  },
+);
+TransportBar.displayName = 'TransportBar';
 
 const styles = StyleSheet.create({
   bar: {
