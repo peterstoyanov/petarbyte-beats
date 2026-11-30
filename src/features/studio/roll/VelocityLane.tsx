@@ -46,8 +46,11 @@ type VelocityLaneProps = {
   readonly scrollRef: Ref<ScrollViewInstance>;
   readonly onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   readonly onScrollBeginDrag: () => void;
-  /** Sets the velocity of the notes starting on a step, as a stalk is dragged or tapped. */
-  readonly onVelocity: (step: Steps, velocity: number) => void;
+  /**
+   * Sets the velocity of the notes starting on a step, as a stalk is dragged or tapped. Edits with
+   * the same gesture number come from one tap or one drag, and undo as one.
+   */
+  readonly onVelocity: (step: Steps, velocity: number, gesture: number) => void;
 };
 
 /**
@@ -62,6 +65,12 @@ export const VelocityLane: FC<VelocityLaneProps> = memo(
     }, [steps, stepWidth, onVelocity]);
     /** The last step and velocity set, so a finger held still does not set them again. */
     const lastSet = useRef('');
+    /** Counts taps and drags, so each undoes on its own. */
+    const gestureCount = useRef(0);
+    const begin = () => {
+      gestureCount.current++;
+      lastSet.current = '';
+    };
 
     const set = (x: number, y: number) => {
       const now = latest.current;
@@ -69,23 +78,26 @@ export const VelocityLane: FC<VelocityLaneProps> = memo(
       const key = `${step}:${velocity}`;
       if (key === lastSet.current) return;
       lastSet.current = key;
-      now.onVelocity(step, velocity);
+      now.onVelocity(step, velocity, gestureCount.current);
     };
 
     const tap = useTapGesture({
       runOnJS: true,
       testID: 'velocity-tap',
-      onActivate: ({ x, y }) => set(x, y),
+      onActivate: ({ x, y }) => {
+        begin();
+        set(x, y);
+      },
     });
     const drag = usePanGesture({
       runOnJS: true,
       testID: 'velocity-drag',
       activeOffsetY: [-VERTICAL_START, VERTICAL_START],
-      onActivate: ({ x, y }) => set(x, y),
-      onUpdate: ({ x, y }) => set(x, y),
-      onFinalize: () => {
-        lastSet.current = '';
+      onActivate: ({ x, y }) => {
+        begin();
+        set(x, y);
       },
+      onUpdate: ({ x, y }) => set(x, y),
     });
     const gesture = useExclusiveGestures(drag, tap);
 

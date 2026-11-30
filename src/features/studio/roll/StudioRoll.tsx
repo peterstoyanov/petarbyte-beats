@@ -34,7 +34,8 @@ type StudioRollProps = {
   readonly onReplaceNotes: (replacement: NoteReplacement) => void;
   readonly onTranspose: (transposition: Transposition) => boolean;
   readonly onClear: (track: NoteTrack) => void;
-  readonly onSetVelocity: (edit: VelocityEdit) => void;
+  /** Edits with the same gesture number undo as one. */
+  readonly onSetVelocity: (edit: VelocityEdit, gesture: number) => void;
   readonly onHearNote: (channel: InstrumentChannel, midi: MidiNote, velocity: number) => void;
 };
 
@@ -75,9 +76,10 @@ export const StudioRoll: FC<StudioRollProps> = ({
   );
 
   const onVelocity = useCallback(
-    (step: Steps, velocity: number) => {
-      if (channelId !== undefined)
-        onSetVelocity({ pattern: patternName, channelId, step, velocity });
+    (step: Steps, velocity: number, gesture: number) => {
+      if (channelId !== undefined) {
+        onSetVelocity({ pattern: patternName, channelId, step, velocity }, gesture);
+      }
     },
     [onSetVelocity, patternName, channelId],
   );

@@ -66,6 +66,10 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
         onTogglePlay={playback.togglePlay}
         onTempoChange={editor.setTempo}
         onSwingChange={editor.setSwing}
+        canUndo={editor.canUndo}
+        canRedo={editor.canRedo}
+        onUndo={editor.undo}
+        onRedo={editor.redo}
       />
       {playback.notice !== undefined && (
         <Text

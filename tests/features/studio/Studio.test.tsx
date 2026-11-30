@@ -131,4 +131,14 @@ describe('Studio', () => {
     expect(screen.queryByLabelText(/^C4, /)).not.toBeOnTheScreen();
     expect(screen.getByLabelText('Clear')).toBeDisabled();
   });
+
+  it('undoes a tapped step', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByLabelText('kick, step 5'));
+    await settle();
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByLabelText('kick, step 5')).toHaveAccessibilityValue({ text: 'rest' });
+    await fireEvent.press(screen.getByRole('button', { name: 'Redo' }));
+    expect(screen.getByLabelText('kick, step 5')).toHaveAccessibilityValue({ text: 'hit' });
+  });
 });

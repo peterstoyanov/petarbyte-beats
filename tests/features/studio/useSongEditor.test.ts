@@ -129,6 +129,44 @@ describe('useSongEditor', () => {
     expect(notes()).toEqual([]);
   });
 
+  it('undoes and redoes edits', async () => {
+    const { result } = await renderEditor();
+    expect(result.current.canUndo).toBe(false);
+    await act(() => result.current.setTempo(90));
+    await act(() => result.current.setSwing(40));
+
+    await act(() => result.current.undo());
+    expect(result.current.song.swing).toBe(SONG.swing);
+    expect(result.current.song.bpm).toBe(90);
+    expect(result.current.canRedo).toBe(true);
+
+    await act(() => result.current.redo());
+    expect(result.current.song.swing).toBe(40);
+    await act(() => result.current.undo());
+    await act(() => result.current.undo());
+    expect(result.current.song).toBe(SONG);
+  });
+
+  it('undoes the velocity edits of one gesture as one, and each gesture on its own', async () => {
+    const withLead = songFrom(
+      'var song = new Song();',
+      'var lead = song.Instrument(Instruments.Pluck);',
+      'lead.Play(0, 2, "C4");',
+    );
+    const { result } = await renderHook(() => useSongEditor(withLead));
+    const track = { pattern: result.current.pattern.name, channelId: requireChannelId('lead') };
+    for (const velocity of [0.5, 0.6, 0.7]) {
+      await act(() => result.current.setVelocityAt({ ...track, step: 0, velocity }, 1));
+    }
+    const afterFirstDrag = result.current.song;
+    await act(() => result.current.setVelocityAt({ ...track, step: 0, velocity: 0.3 }, 2));
+
+    await act(() => result.current.undo());
+    expect(result.current.song).toBe(afterFirstDrag);
+    await act(() => result.current.undo());
+    expect(result.current.song).toBe(withLead);
+  });
+
   it('keeps the same edit functions from render to render', async () => {
     const { result } = await renderEditor();
     const before = result.current;
@@ -137,5 +175,6 @@ describe('useSongEditor', () => {
     expect(result.current.tapStep).toBe(before.tapStep);
     expect(result.current.toggleMute).toBe(before.toggleMute);
     expect(result.current.replaceNotes).toBe(before.replaceNotes);
+    expect(result.current.undo).toBe(before.undo);
   });
 });

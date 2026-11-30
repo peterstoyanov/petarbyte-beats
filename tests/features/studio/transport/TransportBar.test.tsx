@@ -13,8 +13,21 @@ const renderBar = async ({
   mode = 'pattern',
   bpm = 120,
   swing = 20,
-}: { isPlaying?: boolean; mode?: PlayMode; bpm?: number; swing?: number } = {}) => {
-  const handlers = { onTogglePlay: jest.fn(), onTempoChange: jest.fn(), onSwingChange: jest.fn() };
+  canUndo = true,
+}: {
+  isPlaying?: boolean;
+  mode?: PlayMode;
+  bpm?: number;
+  swing?: number;
+  canUndo?: boolean;
+} = {}) => {
+  const handlers = {
+    onTogglePlay: jest.fn(),
+    onTempoChange: jest.fn(),
+    onSwingChange: jest.fn(),
+    onUndo: jest.fn(),
+    onRedo: jest.fn(),
+  };
   await render(
     <TransportBar
       isPlaying={isPlaying}
@@ -22,6 +35,8 @@ const renderBar = async ({
       pattern={SONG.patterns[0]}
       bpm={bpm}
       swing={swing}
+      canUndo={canUndo}
+      canRedo={false}
       {...handlers}
     />,
   );
@@ -78,5 +93,13 @@ describe('TransportBar', () => {
     });
     expect(onSwingChange.mock.calls).toEqual([[25], [15]]);
     expect(screen.getByLabelText('Swing')).toHaveAccessibilityValue({ text: '20%' });
+  });
+
+  it('undoes, and offers redo only when there is something to redo', async () => {
+    const { onUndo, onRedo } = await renderBar();
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(onUndo).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Redo' })).toBeDisabled();
+    expect(onRedo).not.toHaveBeenCalled();
   });
 });

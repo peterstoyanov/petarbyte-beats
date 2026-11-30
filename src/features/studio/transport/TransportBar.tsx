@@ -29,14 +29,31 @@ type TransportBarProps = {
   readonly onTogglePlay: () => void;
   readonly onTempoChange: (bpm: number) => void;
   readonly onSwingChange: (swing: number) => void;
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
+  readonly onUndo: () => void;
+  readonly onRedo: () => void;
 };
 
 /**
- * Play and Stop, what plays, and the tempo and the swing. Memoized: the studio redraws on every
- * step that plays, and none of this changes with it.
+ * Play and Stop, what plays, undo and redo, and the tempo and the swing. Memoized: the studio
+ * redraws on every step that plays, and none of this changes with it.
  */
 export const TransportBar: FC<TransportBarProps> = memo(
-  ({ isPlaying, mode, pattern, bpm, swing, onTogglePlay, onTempoChange, onSwingChange }) => {
+  ({
+    isPlaying,
+    mode,
+    pattern,
+    bpm,
+    swing,
+    onTogglePlay,
+    onTempoChange,
+    onSwingChange,
+    canUndo,
+    canRedo,
+    onUndo,
+    onRedo,
+  }) => {
     return (
       <View style={styles.bar}>
         <View style={styles.top}>
@@ -52,6 +69,8 @@ export const TransportBar: FC<TransportBarProps> = memo(
           <Text numberOfLines={1} style={styles.playing}>
             {MODE_LABELS[mode]} · <Text style={styles.pattern}>{pattern.name}</Text>
           </Text>
+          <HistoryButton label="Undo" isDisabled={!canUndo} onPress={onUndo} />
+          <HistoryButton label="Redo" isDisabled={!canRedo} onPress={onRedo} />
         </View>
         <View style={styles.settings}>
           <TempoControl bpm={bpm} onChange={onTempoChange} />
@@ -62,6 +81,26 @@ export const TransportBar: FC<TransportBarProps> = memo(
   },
 );
 TransportBar.displayName = 'TransportBar';
+
+type HistoryButtonProps = {
+  readonly label: 'Undo' | 'Redo';
+  readonly isDisabled: boolean;
+  readonly onPress: () => void;
+};
+
+const HistoryButton: FC<HistoryButtonProps> = ({ label, isDisabled, onPress }) => {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isDisabled }}
+      disabled={isDisabled}
+      onPress={onPress}
+      style={({ pressed }) => [styles.history, IS_IOS && pressed && styles.pressed]}
+    >
+      <Text style={[styles.historyLabel, isDisabled && styles.disabled]}>{label}</Text>
+    </Pressable>
+  );
+};
 
 const styles = StyleSheet.create({
   bar: {
@@ -104,6 +143,20 @@ const styles = StyleSheet.create({
   pattern: {
     fontWeight: fontWeight.semibold,
     color: colors.label,
+  },
+  history: {
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  historyLabel: {
+    ...typography.subhead,
+    fontWeight: fontWeight.semibold,
+    color: colors.accent,
+  },
+  disabled: {
+    color: colors.secondaryLabel,
   },
   settings: {
     flexDirection: 'row',
