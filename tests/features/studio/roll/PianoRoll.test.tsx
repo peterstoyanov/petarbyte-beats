@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Dimensions } from 'react-native';
+import { Dimensions, ScrollView } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { createGestureController } from 'react-native-gesture-handler/jest-utils';
 
@@ -9,6 +9,10 @@ import type { InstrumentChannel, Song } from '@/domain/song/types';
 import { stepWidth } from '@/features/studio/rack/rackLayout';
 import { PianoRoll } from '@/features/studio/roll/PianoRoll';
 import { ROLL_ROW_HEIGHT } from '@/features/studio/roll/rollLayout';
+import {
+  VELOCITY_LANE_TOP,
+  VELOCITY_STALK_HEIGHT,
+} from '@/features/studio/roll/velocityLaneLayout';
 
 import { songFrom } from '../../../domain/editing/songFrom';
 
@@ -20,6 +24,7 @@ const SONG = songFrom(
   'lead.Play(4, 2, "C4");',
   'pad.Play(0, 16, "E4");',
 );
+const SINGLE_NOTES = { shape: 'note', snapsToKey: false } as const;
 const STEP = stepWidth(Dimensions.get('window').width, 16);
 const TOP = 96;
 
@@ -36,7 +41,12 @@ const at = (step: number, midi: number) => ({
   y: (TOP - midi) * ROLL_ROW_HEIGHT + ROLL_ROW_HEIGHT / 2,
 });
 
-const rollOf = (song: Song, onEdit: () => void, onHear: () => void) => {
+const rollOf = (
+  song: Song,
+  onEdit: () => void,
+  onHear: () => void,
+  onVelocity: () => void = () => {},
+) => {
   return (
     <GestureHandlerRootView>
       <PianoRoll
@@ -44,8 +54,11 @@ const rollOf = (song: Song, onEdit: () => void, onHear: () => void) => {
         channel={lead(song)}
         pattern={song.patterns[0]}
         playhead={undefined}
+        draw={SINGLE_NOTES}
+        fixedLength={undefined}
         onEdit={onEdit}
         onHear={onHear}
+        onVelocity={onVelocity}
       />
     </GestureHandlerRootView>
   );
@@ -221,5 +234,66 @@ describe('PianoRoll', () => {
 
     await fireEvent(note, 'accessibilityAction', { nativeEvent: { actionName: 'delete' } });
     expect(onEdit).toHaveBeenLastCalledWith({ remove: [C4], add: [] });
+  });
+
+  it('sets velocity in the lane by tapping or dragging a stalk, once per change', async () => {
+    const onVelocity = jest.fn();
+    await render(rollOf(SONG, jest.fn(), jest.fn(), onVelocity));
+    expect(screen.getAllByTestId('velocity-stalk', { includeHiddenElements: true })).toHaveLength(
+      1,
+    );
+
+    const height = (velocity: number) => VELOCITY_LANE_TOP + (1 - velocity) * VELOCITY_STALK_HEIGHT;
+    const tap = createGestureController('velocity-tap');
+    await act(() => {
+      const point = { x: 4 * STEP + 2, y: height(0.5) };
+      tap.begin(point);
+      tap.activate(point);
+      tap.end(point);
+    });
+    expect(onVelocity).toHaveBeenLastCalledWith(4, 0.5);
+
+    const drag = createGestureController('velocity-drag');
+    await act(() => {
+      drag.begin({ x: 4 * STEP + 2, y: height(0.6) });
+      drag.activate({ x: 4 * STEP + 2, y: height(0.6) });
+      drag.update({ x: 4 * STEP + 3, y: height(0.6) });
+      drag.update({ x: 4 * STEP + 3, y: height(0.9) });
+      drag.end({ x: 4 * STEP + 3, y: height(0.9) });
+    });
+    expect(onVelocity.mock.calls.slice(1)).toEqual([
+      [4, 0.6],
+      [4, 0.9],
+    ]);
+  });
+
+  it('lets screen readers make a note louder or softer', async () => {
+    const { onEdit } = await renderRoll();
+    const note = screen.getByLabelText('C4, step 5, 2 steps long');
+    expect(note).toHaveAccessibilityValue({ text: 'velocity 80%' });
+    await fireEvent(note, 'accessibilityAction', { nativeEvent: { actionName: 'louder' } });
+    expect(onEdit).toHaveBeenLastCalledWith({ remove: [C4], add: [{ ...C4, velocity: 0.9 }] });
+  });
+
+  it('scrolls the velocity lane with the roll, and the roll with the lane', async () => {
+    const method: unknown = Reflect.get(Reflect.get(ScrollView, 'prototype'), 'scrollTo');
+    if (!jest.isMockFunction(method)) throw new Error('ScrollView.scrollTo is not mocked.');
+    method.mockClear();
+    await renderRoll();
+
+    const scrollTo = (testID: string, x: number) =>
+      fireEvent.scroll(screen.getByTestId(testID), { nativeEvent: { contentOffset: { x, y: 0 } } });
+    await fireEvent(screen.getByTestId('roll-steps'), 'scrollBeginDrag');
+    await scrollTo('roll-steps', 100);
+    await scrollTo('roll-steps', 120);
+    expect(method).toHaveBeenLastCalledWith({ x: 120, animated: false });
+
+    // The lane's late echo of an earlier place is not passed back to the roll mid-fling.
+    await scrollTo('velocity-steps', 100);
+    expect(method).toHaveBeenCalledTimes(2);
+
+    await fireEvent(screen.getByTestId('velocity-steps'), 'scrollBeginDrag');
+    await scrollTo('velocity-steps', 40);
+    expect(method).toHaveBeenLastCalledWith({ x: 40, animated: false });
   });
 });

@@ -9,7 +9,7 @@ import {
 } from '@/domain/editing/noteDrag';
 import { noteAt } from '@/domain/editing/noteEdits';
 import { snapToKey } from '@/domain/music/chords';
-import type { Steps } from '@/domain/song/limits';
+import { VELOCITY_RANGE, type Steps } from '@/domain/song/limits';
 import type { Note } from '@/domain/song/types';
 
 import type { RollTouch } from './rollLayout';
@@ -36,7 +36,15 @@ export type RollDrag = {
 };
 
 /** The changes a screen reader offers on a note, in place of dragging it. */
-export const NOTE_ACTIONS = ['delete', 'higher', 'lower', 'longer', 'shorter'] as const;
+export const NOTE_ACTIONS = [
+  'delete',
+  'higher',
+  'lower',
+  'longer',
+  'shorter',
+  'louder',
+  'softer',
+] as const;
 export type NoteAction = (typeof NOTE_ACTIONS)[number];
 
 /** An edit for replaceNotes: the notes taken out and the notes put in. */
@@ -113,9 +121,10 @@ const drawnFor = (touch: RollTouch, context: RollContext): Note[] =>
   });
 
 /**
- * The edit a screen reader's action on a note makes: remove it, move it a semitone up or down, or
- * make it a step longer or shorter. Undefined when the note cannot change that way, as at the top
- * of the instrument's range or at a single step long.
+ * The edit a screen reader's action on a note makes: remove it, move it a semitone up or down,
+ * make it a step longer or shorter, or play it 10% louder or softer, in place of the velocity lane.
+ * Undefined when the note cannot change that way, as at the top of the instrument's range, at a
+ * single step long, or already at the loudest.
  */
 export const noteActionEdit = (
   note: Note,
@@ -142,7 +151,20 @@ export const noteActionEdit = (
         return end >= steps ? undefined : stretchNotes({ group: [note], step: end, steps });
       case 'shorter':
         return note.length <= 1 ? undefined : stretchNotes({ group: [note], step: end - 2, steps });
+      case 'louder':
+      case 'softer':
+        return withVelocity(note, action === 'louder' ? VELOCITY_NUDGE : -VELOCITY_NUDGE);
     }
   })();
   return changed === undefined ? undefined : { remove: [note], add: changed };
+};
+
+/** How much a screen reader's louder or softer changes a note: two steps of the velocity lane. */
+const VELOCITY_NUDGE = 0.1;
+const VELOCITY_STEPS = 20;
+
+const withVelocity = (note: Note, change: number): Note[] | undefined => {
+  const nudged = Math.round((note.velocity + change) * VELOCITY_STEPS) / VELOCITY_STEPS;
+  const velocity = Math.min(VELOCITY_RANGE.max, Math.max(VELOCITY_RANGE.min, nudged));
+  return velocity === note.velocity ? undefined : [{ ...note, velocity }];
 };

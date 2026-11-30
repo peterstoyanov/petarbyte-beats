@@ -1,0 +1,165 @@
+import { memo, type FC } from 'react';
+import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+
+import type { ChordShape } from '@/domain/music/chords';
+import type { Steps } from '@/domain/song/limits';
+import { colors } from '@/theme/colors';
+import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
+import { fontWeight, typography } from '@/theme/typography';
+
+import { ChoiceChips, type Choice } from './ChoiceChips';
+
+/** The web studio's Draw menu, in its order and words. */
+const SHAPE_CHOICES: readonly Choice<ChordShape>[] = [
+  { value: 'note', label: 'Single note' },
+  { value: 'scale', label: 'Chord in key' },
+  { value: 'scale7', label: '7th chord in key' },
+  { value: 'major', label: 'Major' },
+  { value: 'minor', label: 'Minor' },
+  { value: 'maj7', label: 'Maj7' },
+  { value: 'min7', label: 'Min7' },
+  { value: 'dom7', label: 'Dom7' },
+  { value: 'sus4', label: 'Sus4' },
+  { value: 'power', label: 'Power' },
+  { value: 'octave', label: 'Octave' },
+];
+
+/** The web studio's Length menu: the last length used, or a fixed one, in steps. */
+const LENGTH_CHOICES: readonly Choice<Steps | undefined>[] = [
+  { value: undefined, label: 'Last used' },
+  { value: 1, label: '1/16' },
+  { value: 2, label: '1/8' },
+  { value: 4, label: '1/4' },
+  { value: 8, label: '1/2' },
+  { value: 16, label: '1 bar' },
+];
+
+/** The web studio's transpose buttons: an octave or a semitone, down or up. */
+const TRANSPOSITIONS = [
+  { semitones: -12, label: '−12', spoken: 'An octave down' },
+  { semitones: -1, label: '−1', spoken: 'A semitone down' },
+  { semitones: 1, label: '+1', spoken: 'A semitone up' },
+  { semitones: 12, label: '+12', spoken: 'An octave up' },
+] as const;
+
+const PRESSED_SCALE = 0.96;
+const IS_IOS = Platform.OS === 'ios';
+
+type RollToolbarProps = {
+  readonly shape: ChordShape;
+  readonly onShape: (shape: ChordShape) => void;
+  /** A fixed length for drawn notes, or undefined for the last one used. */
+  readonly length: Steps | undefined;
+  readonly onLength: (length: Steps | undefined) => void;
+  readonly snapsToKey: boolean;
+  readonly onSnap: (snapsToKey: boolean) => void;
+  readonly onTranspose: (semitones: number) => void;
+  readonly onClear: () => void;
+  readonly hasNotes: boolean;
+};
+
+/**
+ * The piano roll's tools, as the web studio's bar above its roll: what a tap draws, how long,
+ * whether notes snap to the key, transposing, and clearing the channel.
+ */
+export const RollToolbar: FC<RollToolbarProps> = memo(
+  ({ shape, onShape, length, onLength, snapsToKey, onSnap, onTranspose, onClear, hasNotes }) => {
+    return (
+      <View style={styles.toolbar}>
+        <ChoiceChips name="Draw" choices={SHAPE_CHOICES} selected={shape} onSelect={onShape} />
+        <ChoiceChips name="Length" choices={LENGTH_CHOICES} selected={length} onSelect={onLength} />
+        <View style={styles.row}>
+          <View style={styles.snap}>
+            <Text style={styles.snapLabel}>Snap to scale</Text>
+            <Switch accessibilityLabel="Snap to scale" value={snapsToKey} onValueChange={onSnap} />
+          </View>
+          <View accessibilityRole="toolbar" accessibilityLabel="Transpose" style={styles.buttons}>
+            {TRANSPOSITIONS.map(({ semitones, label, spoken }) => (
+              <ToolButton
+                key={semitones}
+                label={label}
+                spoken={spoken}
+                isDisabled={!hasNotes}
+                onPress={() => onTranspose(semitones)}
+              />
+            ))}
+            <ToolButton label="Clear" spoken="Clear" isDisabled={!hasNotes} onPress={onClear} />
+          </View>
+        </View>
+      </View>
+    );
+  },
+);
+RollToolbar.displayName = 'RollToolbar';
+
+type ToolButtonProps = {
+  readonly label: string;
+  readonly spoken: string;
+  readonly isDisabled: boolean;
+  readonly onPress: () => void;
+};
+
+const ToolButton: FC<ToolButtonProps> = ({ label, spoken, isDisabled, onPress }) => {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={spoken}
+      accessibilityState={{ disabled: isDisabled }}
+      disabled={isDisabled}
+      onPress={onPress}
+      style={({ pressed }) => [styles.button, IS_IOS && pressed && styles.pressed]}
+    >
+      <Text style={[styles.buttonLabel, isDisabled && styles.disabled]}>{label}</Text>
+    </Pressable>
+  );
+};
+
+const styles = StyleSheet.create({
+  toolbar: {
+    gap: spacing.sm,
+    paddingBottom: spacing.sm,
+  },
+  row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+  },
+  snap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  snapLabel: {
+    ...typography.subhead,
+    color: colors.label,
+  },
+  buttons: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  button: {
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.tab,
+    borderCurve: 'continuous',
+    backgroundColor: colors.cell,
+  },
+  pressed: {
+    transform: [{ scale: PRESSED_SCALE }],
+  },
+  buttonLabel: {
+    ...typography.subhead,
+    fontWeight: fontWeight.semibold,
+    fontVariant: ['tabular-nums'],
+    color: colors.accent,
+  },
+  disabled: {
+    color: colors.secondaryLabel,
+  },
+});
