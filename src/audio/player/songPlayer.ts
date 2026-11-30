@@ -7,7 +7,9 @@ import {
   type ScheduledStep,
   type ScheduleSpec,
 } from '@/domain/playback/scheduleSteps';
-import type { DrumChannel, Song } from '@/domain/song/types';
+import type { MidiNote } from '@/domain/music/notes';
+import { soundGroup } from '@/domain/sounds/catalog';
+import type { DrumChannel, InstrumentChannel, Song } from '@/domain/song/types';
 
 import { MixingDesk } from '../mixingDesk';
 import { PianoSampler } from '../piano/pianoSampler';
@@ -20,8 +22,10 @@ const LOOKAHEAD_SECONDS = 0.12;
 const TICK_MS = 25;
 /** The first step plays a moment after Play, so it is never already late. */
 const START_DELAY_SECONDS = 0.06;
-/** A drum tried out by tapping it sounds this soon, as in the web studio. */
+/** A drum or note tried out by tapping it sounds this soon, as in the web studio. */
 const AUDITION_DELAY_SECONDS = 0.01;
+/** How long a tried-out note lasts: a bass a little shorter, as in the web studio. */
+const NOTE_AUDITION_SECONDS = { bass: 0.3, other: 0.45 } as const;
 
 /** What to play and how; it can change while the song plays. */
 export type PlaybackSettings = Pick<
@@ -36,6 +40,14 @@ export type PlayOutcome = 'playing' | 'playing-without-piano' | 'stopped';
 export type Audition = {
   readonly song: Song;
   readonly channel: DrumChannel;
+  readonly velocity: number;
+};
+
+/** A note to hear once, as when the piano roll's keys or notes are tapped. */
+export type NoteAudition = {
+  readonly song: Song;
+  readonly channel: InstrumentChannel;
+  readonly midi: MidiNote;
   readonly velocity: number;
 };
 
@@ -121,6 +133,30 @@ export class SongPlayer {
     playEvent({
       instruments: this.instruments,
       event: { kind: 'hit', channel, velocity },
+      time: this.context.currentTime + AUDITION_DELAY_SECONDS,
+      bpm: song.bpm,
+    });
+  }
+
+  /**
+   * Plays one note at once through its channel. The piano starts loading its recordings if it has
+   * not yet, and stays silent until they are in, as in the web studio.
+   */
+  async auditionNote({ song, channel, midi, velocity }: NoteAudition): Promise<void> {
+    if (this.isDisposed) throw new Error('This player has been disposed of.');
+    if (this.context.state === 'suspended') await this.context.resume();
+    if (channel.sound === 'piano' && !this.instruments.piano.isReady) {
+      // A failed load is tried again next time; this note is silent either way.
+      this.instruments.piano.load().catch(() => {});
+    }
+    if (!this.isPlaying) this.applyMix(song);
+    const seconds =
+      soundGroup(channel.sound) === 'Bass'
+        ? NOTE_AUDITION_SECONDS.bass
+        : NOTE_AUDITION_SECONDS.other;
+    playEvent({
+      instruments: this.instruments,
+      event: { kind: 'note', channel, midi, velocity, seconds },
       time: this.context.currentTime + AUDITION_DELAY_SECONDS,
       bpm: song.bpm,
     });
