@@ -7,7 +7,7 @@ import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
 import { fontWeight, typography } from '@/theme/typography';
 
-import { ChoiceChips, type Choice } from './ChoiceChips';
+import { ChoiceChips, type Choice } from '../ChoiceChips';
 
 /** The web studio's Draw menu, in its order and words. */
 const SHAPE_CHOICES: readonly Choice<ChordShape>[] = [

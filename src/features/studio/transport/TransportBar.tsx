@@ -2,7 +2,6 @@ import { memo, type FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
-import type { Pattern } from '@/domain/song/types';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
 import { fontWeight, typography } from '@/theme/typography';
@@ -19,11 +18,12 @@ const MODE_LABELS = {
   pattern: 'Pattern',
   song: 'Song',
 } as const satisfies Record<PlayMode, string>;
+const MODES = ['pattern', 'song'] as const satisfies readonly PlayMode[];
 
 type TransportBarProps = {
   readonly isPlaying: boolean;
   readonly mode: PlayMode;
-  readonly pattern: Pattern;
+  readonly onModeChange: (mode: PlayMode) => void;
   readonly bpm: number;
   readonly swing: number;
   readonly onTogglePlay: () => void;
@@ -36,14 +36,15 @@ type TransportBarProps = {
 };
 
 /**
- * Play and Stop, what plays, undo and redo, and the tempo and the swing. Memoized: the studio
+ * Play and Stop, whether the pattern on screen loops or the song plays, undo and redo, and the
+ * tempo and the swing. Memoized: the studio
  * redraws on every step that plays, and none of this changes with it.
  */
 export const TransportBar: FC<TransportBarProps> = memo(
   ({
     isPlaying,
     mode,
-    pattern,
+    onModeChange,
     bpm,
     swing,
     onTogglePlay,
@@ -66,9 +67,25 @@ export const TransportBar: FC<TransportBarProps> = memo(
           >
             <Text style={styles.playLabel}>{isPlaying ? 'Stop' : 'Play'}</Text>
           </Pressable>
-          <Text numberOfLines={1} style={styles.playing}>
-            {MODE_LABELS[mode]} · <Text style={styles.pattern}>{pattern.name}</Text>
-          </Text>
+          <View accessibilityRole="radiogroup" accessibilityLabel="Play mode" style={styles.modes}>
+            {MODES.map((option) => (
+              <Pressable
+                key={option}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: option === mode }}
+                onPress={() => onModeChange(option)}
+                style={({ pressed }) => [
+                  styles.mode,
+                  option === mode && styles.modeSelected,
+                  IS_IOS && pressed && styles.pressed,
+                ]}
+              >
+                <Text style={[styles.modeLabel, option === mode && styles.modeLabelSelected]}>
+                  {MODE_LABELS[option]}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
           <HistoryButton label="Undo" isDisabled={!canUndo} onPress={onUndo} />
           <HistoryButton label="Redo" isDisabled={!canRedo} onPress={onRedo} />
         </View>
@@ -135,12 +152,30 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.semibold,
     color: colors.onAccent,
   },
-  playing: {
-    ...typography.subhead,
+  modes: {
     flex: 1,
+    flexDirection: 'row',
+    padding: spacing.xs / 2,
+    borderRadius: radius.card,
+    borderCurve: 'continuous',
+    backgroundColor: colors.cell,
+  },
+  mode: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET - spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.tab,
+    borderCurve: 'continuous',
+  },
+  modeSelected: {
+    backgroundColor: colors.row,
+  },
+  modeLabel: {
+    ...typography.subhead,
     color: colors.secondaryLabel,
   },
-  pattern: {
+  modeLabelSelected: {
     fontWeight: fontWeight.semibold,
     color: colors.label,
   },

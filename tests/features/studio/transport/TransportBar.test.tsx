@@ -4,10 +4,6 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
 import { TransportBar } from '@/features/studio/transport/TransportBar';
 
-import { songFrom } from '../../../domain/editing/songFrom';
-
-const SONG = songFrom('var song = new Song(bpm: 120, swing: 20);');
-
 const renderBar = async ({
   isPlaying = false,
   mode = 'pattern',
@@ -27,12 +23,12 @@ const renderBar = async ({
     onSwingChange: jest.fn(),
     onUndo: jest.fn(),
     onRedo: jest.fn(),
+    onModeChange: jest.fn(),
   };
   await render(
     <TransportBar
       isPlaying={isPlaying}
       mode={mode}
-      pattern={SONG.patterns[0]}
       bpm={bpm}
       swing={swing}
       canUndo={canUndo}
@@ -53,9 +49,11 @@ describe('TransportBar', () => {
     expect(screen.getByLabelText('Stop')).toBeOnTheScreen();
   });
 
-  it('says whether it loops the pattern or plays the song', async () => {
-    await renderBar({ mode: 'song' });
-    expect(screen.getByText(/^Song · /)).toBeOnTheScreen();
+  it('switches between looping the pattern and playing the song', async () => {
+    const { onModeChange } = await renderBar({ mode: 'song' });
+    expect(screen.getByRole('radio', { name: 'Song' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Pattern' }));
+    expect(onModeChange).toHaveBeenCalledWith('pattern');
   });
 
   it('nudges the tempo a beat per minute at a time', async () => {

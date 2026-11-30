@@ -26,6 +26,8 @@ type StudioPlaybackSpec = {
   readonly editedPatternIndex: number;
   /** Told when the song moves on to another pattern, so the screen can follow it. */
   readonly onPatternPlaying: (name: PatternName) => void;
+  /** Loop the pattern on screen, or play the arrangement. */
+  readonly mode: PlayMode;
 };
 
 export type StudioPlayback = {
@@ -41,20 +43,20 @@ export type StudioPlayback = {
 };
 
 /**
- * Plays the song in the studio. A song with an arrangement plays it and the screen follows the
- * pattern playing; otherwise the pattern on screen loops, as the web studio does when it opens a
- * song. Edits made while it plays are heard from the next step.
+ * Plays the song in the studio: in song mode the arrangement, the screen following the pattern
+ * playing; in pattern mode the pattern on screen, over and over. Edits made while it plays are
+ * heard from the next step; a change of mode while it plays starts it again, as in the web studio.
  */
 export const useStudioPlayback = ({
   song,
   editedPatternIndex,
   onPatternPlaying,
+  mode,
 }: StudioPlaybackSpec): StudioPlayback => {
   const { getPlayer, listenForErrors } = usePlayer();
   const { notice, tell, clear } = useNotice();
   const [isPlaying, setIsPlaying] = useState(false);
   const playhead = usePlayhead({ isPlaying, onPatternPlaying });
-  const mode: PlayMode = song.arrangement.length > 0 ? 'song' : 'pattern';
   const settings = useMemo<PlaybackSettings>(
     () => ({ song, mode, editedPatternIndex, isMetronomeOn: false }),
     [song, mode, editedPatternIndex],
@@ -67,11 +69,6 @@ export const useStudioPlayback = ({
   const hasPlayed = useRef(false);
   /** Whether the song playing, or about to, is this studio's, so errors in it are its to report. */
   const isOwnSongPlaying = useRef(false);
-
-  useEffect(() => {
-    latestSettings.current = settings;
-    if (isPlaying) getPlayer().update(settings);
-  }, [settings, isPlaying, getPlayer]);
 
   const fail = useCallback(() => {
     requestCount.current++;
@@ -99,26 +96,48 @@ export const useStudioPlayback = ({
   // Leaving the studio stops its song.
   useEffect(() => stop, [stop]);
 
-  const play = useCallback(() => {
-    const thisRequest = ++requestCount.current;
-    hasPlayed.current = true;
-    isOwnSongPlaying.current = true;
-    setIsPlaying(true);
-    clear();
-    const isLatest = () => requestCount.current === thisRequest;
+  /** The mode playing, so a change of mode can start the song again. */
+  const playingMode = useRef(mode);
 
-    // Starting inside a promise turns an error in making the player into a failed play.
-    Promise.resolve()
-      .then(() => getPlayer().play(latestSettings.current))
-      .then(
-        (outcome) => {
-          if (isLatest() && outcome === 'playing-without-piano') tell(PIANO_MISSING);
-        },
-        () => {
-          if (isLatest()) fail();
-        },
-      );
-  }, [getPlayer, clear, tell, fail]);
+  /**
+   * Starts the song from the top with these settings. Only the answer to the latest start or stop
+   * counts, so a play that fails after a stop says nothing.
+   */
+  const start = useCallback(
+    (startSettings: PlaybackSettings) => {
+      const thisRequest = ++requestCount.current;
+      hasPlayed.current = true;
+      isOwnSongPlaying.current = true;
+      playingMode.current = startSettings.mode;
+      clear();
+      const isLatest = () => requestCount.current === thisRequest;
+
+      // Starting inside a promise turns an error in making the player into a failed play.
+      Promise.resolve()
+        .then(() => getPlayer().play(startSettings))
+        .then(
+          (outcome) => {
+            if (isLatest() && outcome === 'playing-without-piano') tell(PIANO_MISSING);
+          },
+          () => {
+            if (isLatest()) fail();
+          },
+        );
+    },
+    [getPlayer, clear, tell, fail],
+  );
+
+  useEffect(() => {
+    latestSettings.current = settings;
+    if (!isPlaying) return;
+    if (settings.mode === playingMode.current) getPlayer().update(settings);
+    else start(settings);
+  }, [settings, isPlaying, getPlayer, start]);
+
+  const play = useCallback(() => {
+    setIsPlaying(true);
+    start(latestSettings.current);
+  }, [start]);
 
   const togglePlay = useCallback(() => (isPlaying ? stop() : play()), [isPlaying, play, stop]);
 

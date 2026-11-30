@@ -104,7 +104,7 @@ describe('Studio', () => {
     await settle();
     expect(player.auditionNote).toHaveBeenCalledWith(expect.objectContaining({ midi: 64 }));
 
-    await fireEvent.press(screen.getByRole('tab', { name: 'Channel rack' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Rack' }));
     expect(screen.getByLabelText('lead, 2 notes in this pattern')).toBeOnTheScreen();
   });
 
@@ -140,5 +140,61 @@ describe('Studio', () => {
     expect(screen.getByLabelText('kick, step 5')).toHaveAccessibilityValue({ text: 'rest' });
     await fireEvent.press(screen.getByRole('button', { name: 'Redo' }));
     expect(screen.getByLabelText('kick, step 5')).toHaveAccessibilityValue({ text: 'hit' });
+  });
+
+  it('adds a pattern and shows it, and plays every pattern once in song mode', async () => {
+    const player = await renderStudio();
+    await fireEvent.press(screen.getByLabelText('Add a pattern'));
+    expect(screen.getByRole('tab', { name: 'part, 1 bar' })).toBeSelected();
+    expect(screen.getByLabelText('kick, step 1')).toHaveAccessibilityValue({ text: 'rest' });
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Song' }));
+    await fireEvent.press(screen.getByLabelText('Play'));
+    await settle();
+    expect(player.play).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        mode: 'song',
+        song: expect.objectContaining({ arrangement: ['main', 'part'] }),
+      }),
+    );
+  });
+
+  it("sets the pattern's length and builds the arrangement in the Song tab", async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Song' }));
+    await fireEvent.press(screen.getByRole('radio', { name: '2 bars' }));
+    expect(screen.getByRole('tab', { name: 'main, 2 bars' })).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Add main' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add main' }));
+    expect(screen.getByText('4 bars, 0:08')).toBeOnTheScreen();
+    await fireEvent.press(
+      screen.getAllByRole('button', { name: 'Take main out of the arrangement' })[0]!,
+    );
+    expect(screen.getByText('2 bars, 0:04')).toBeOnTheScreen();
+  });
+
+  it('renames a pattern, refusing a name already taken', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Song' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Rename' }));
+    const field = screen.getByLabelText('Pattern name');
+
+    await fireEvent.changeText(field, 'kick');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('A pattern or a channel already has that name.')).toBeOnTheScreen();
+
+    await fireEvent.changeText(field, 'verse');
+    await fireEvent(field, 'submitEditing');
+    expect(screen.getByRole('tab', { name: 'verse, 1 bar' })).toBeOnTheScreen();
+  });
+
+  it('deletes the pattern on screen, but never the last one', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByLabelText('Add a pattern'));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Song' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
+    expect(screen.queryByRole('tab', { name: 'part, 1 bar' })).not.toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled();
   });
 });

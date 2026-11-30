@@ -1,0 +1,129 @@
+import { useState, type FC } from 'react';
+import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { colors } from '@/theme/colors';
+import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
+import { fontWeight, typography } from '@/theme/typography';
+
+/** Why a name was refused, said as the web studio says it. */
+const REFUSALS = {
+  invalid: 'A name is one word, of letters, digits and _, not starting with a digit.',
+  taken: 'A pattern or a channel already has that name.',
+} as const;
+
+export type RenameRefusal = keyof typeof REFUSALS;
+
+type RenameDialogProps = {
+  readonly current: string;
+  /** Tries a name: undefined when it was taken up, or why it was refused. */
+  readonly onRename: (name: string) => RenameRefusal | undefined;
+  readonly onClose: () => void;
+};
+
+/** Asks for a pattern's new name, its name in the code. */
+export const RenameDialog: FC<RenameDialogProps> = ({ current, onRename, onClose }) => {
+  const [name, setName] = useState(current);
+  const [refusal, setRefusal] = useState<RenameRefusal | undefined>(undefined);
+
+  const submit = () => {
+    const refused = onRename(name);
+    if (refused === undefined) onClose();
+    else setRefusal(refused);
+  };
+
+  return (
+    <Modal transparent animationType="fade" onRequestClose={onClose}>
+      <View style={styles.backdrop}>
+        <View style={styles.dialog}>
+          <Text accessibilityRole="header" style={styles.title}>
+            Rename {current}
+          </Text>
+          <TextInput
+            accessibilityLabel="Pattern name"
+            value={name}
+            onChangeText={(text) => {
+              setName(text);
+              setRefusal(undefined);
+            }}
+            onSubmitEditing={submit}
+            autoFocus
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="done"
+            style={styles.field}
+          />
+          {refusal !== undefined && (
+            <Text accessibilityRole="alert" style={styles.refusal}>
+              {REFUSALS[refusal]}
+            </Text>
+          )}
+          <View style={styles.buttons}>
+            <Pressable accessibilityRole="button" onPress={onClose} style={styles.button}>
+              <Text style={styles.cancel}>Cancel</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={submit} style={styles.button}>
+              <Text style={styles.confirm}>Save</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+const BACKDROP = 'rgba(0, 0, 0, 0.4)';
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: spacing.xl,
+    backgroundColor: BACKDROP,
+  },
+  dialog: {
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radius.card,
+    borderCurve: 'continuous',
+    backgroundColor: colors.row,
+  },
+  title: {
+    ...typography.body,
+    fontWeight: fontWeight.semibold,
+    color: colors.label,
+  },
+  field: {
+    ...typography.body,
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.tab,
+    borderCurve: 'continuous',
+    color: colors.label,
+    backgroundColor: colors.cell,
+  },
+  refusal: {
+    ...typography.subhead,
+    color: colors.label,
+  },
+  buttons: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: spacing.sm,
+  },
+  button: {
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+  },
+  cancel: {
+    ...typography.body,
+    color: colors.accent,
+  },
+  confirm: {
+    ...typography.body,
+    fontWeight: fontWeight.semibold,
+    color: colors.accent,
+  },
+});

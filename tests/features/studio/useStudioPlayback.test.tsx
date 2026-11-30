@@ -4,7 +4,7 @@ import type { PropsWithChildren } from 'react';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { SongPlayer, type PlayOutcome } from '@/audio/player/songPlayer';
-import type { ScheduledStep } from '@/domain/playback/scheduleSteps';
+import type { PlayMode, ScheduledStep } from '@/domain/playback/scheduleSteps';
 import { requirePatternName } from '@/domain/song/ids';
 import type { DrumChannel, Song } from '@/domain/song/types';
 import { useStudioPlayback } from '@/features/studio/useStudioPlayback';
@@ -47,9 +47,15 @@ const renderPlayback = async (song: Song, outcome: PlayOutcome = 'playing') => {
   };
   const onPatternPlaying = jest.fn();
   const view = await renderHook(
-    ({ current }: { current: Song }) =>
-      useStudioPlayback({ song: current, editedPatternIndex: 0, onPatternPlaying }),
-    { wrapper, initialProps: { current: song } },
+    ({ current, mode }: { current: Song; mode: PlayMode }) =>
+      useStudioPlayback({ song: current, editedPatternIndex: 0, onPatternPlaying, mode }),
+    {
+      wrapper,
+      initialProps: {
+        current: song,
+        mode: song.arrangement.length > 0 ? ('song' as const) : ('pattern' as const),
+      },
+    },
   );
   return { ...view, player, onPatternPlaying };
 };
@@ -75,9 +81,22 @@ afterEach(() => {
 });
 
 describe('useStudioPlayback', () => {
-  it('loops the pattern on screen, or plays the arrangement when the song has one', async () => {
-    expect((await renderPlayback(LOOP)).result.current.mode).toBe('pattern');
-    expect((await renderPlayback(ARRANGED)).result.current.mode).toBe('song');
+  it('plays in the mode it is given, and starts again when the mode changes', async () => {
+    const { result, rerender, player } = await renderPlayback(ARRANGED);
+    expect(result.current.mode).toBe('song');
+    await act(() => result.current.togglePlay());
+    await settle();
+    expect(player.play).toHaveBeenCalledTimes(1);
+
+    await rerender({ current: ARRANGED, mode: 'pattern' });
+    await settle();
+    expect(player.play).toHaveBeenCalledTimes(2);
+    expect(player.play).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'pattern' }));
+
+    // A change that is not of mode reaches the player as an update, without starting again.
+    await rerender({ current: { ...ARRANGED, bpm: 90 }, mode: 'pattern' });
+    expect(player.play).toHaveBeenCalledTimes(2);
+    expect(player.update).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'pattern' }));
   });
 
   it('plays and stops', async () => {
@@ -104,7 +123,7 @@ describe('useStudioPlayback', () => {
     await settle();
 
     const faster = { ...LOOP, bpm: 140 };
-    await rerender({ current: faster });
+    await rerender({ current: faster, mode: 'pattern' });
     expect(player.update).toHaveBeenLastCalledWith(expect.objectContaining({ song: faster }));
   });
 
@@ -124,6 +143,38 @@ describe('useStudioPlayback', () => {
 
     await act(() => result.current.togglePlay());
     expect(result.current.playhead).toBeUndefined();
+  });
+
+  it('says when the piano is silent after a change of mode starts the song again', async () => {
+    const { result, rerender, player } = await renderPlayback(ARRANGED);
+    await act(() => result.current.togglePlay());
+    await settle();
+    player.play.mockResolvedValue('playing-without-piano');
+
+    await rerender({ current: ARRANGED, mode: 'pattern' });
+    await settle();
+    expect(result.current.notice).toBe(
+      'The piano recordings did not load, so the piano is silent.',
+    );
+  });
+
+  it('says nothing when a start the user has since stopped fails', async () => {
+    const { result, rerender, player } = await renderPlayback(ARRANGED);
+    await act(() => result.current.togglePlay());
+    await settle();
+    let rejectStart: (error: Error) => void = () => {};
+    player.play.mockReturnValue(
+      new Promise<PlayOutcome>((_resolve, reject) => {
+        rejectStart = reject;
+      }),
+    );
+
+    await rerender({ current: ARRANGED, mode: 'pattern' });
+    await act(() => result.current.togglePlay());
+    await act(async () => rejectStart(new Error('No audio')));
+    await settle();
+    expect(result.current.isPlaying).toBe(false);
+    expect(result.current.notice).toBeUndefined();
   });
 
   it('says when the piano is silent', async () => {
