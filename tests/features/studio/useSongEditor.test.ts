@@ -177,4 +177,23 @@ describe('useSongEditor', () => {
     expect(result.current.replaceNotes).toBe(before.replaceNotes);
     expect(result.current.undo).toBe(before.undo);
   });
+
+  it('renames and deletes a pattern by its name, whichever pattern is on screen by then', async () => {
+    const { result } = await renderEditor();
+    const intro = requirePatternName('intro');
+    // The song playing on moves the screen to the verse while the intro is being renamed.
+    await act(() => result.current.showPattern(requirePatternName('verse')));
+
+    await act(() => {
+      expect(result.current.renamePattern(intro, 'opening')).toBe('renamed');
+    });
+    expect(result.current.song.patterns.map((pattern) => pattern.name)).toEqual([
+      'opening',
+      'verse',
+    ]);
+
+    await act(() => result.current.deletePattern(requirePatternName('opening')));
+    expect(result.current.song.patterns.map((pattern) => pattern.name)).toEqual(['verse']);
+    expect(result.current.renamePattern(intro, 'again')).toBe('invalid');
+  });
 });
