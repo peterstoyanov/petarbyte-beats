@@ -1,0 +1,102 @@
+import { Stack, useRouter } from 'expo-router';
+import { useCallback, useMemo, useState, type FC, type ReactNode } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { parseSongCode } from '@/domain/csharp/parseSongCode';
+import { useDraftActions, useDraftState } from '@/features/draft/DraftProvider';
+import { Studio } from '@/features/studio/Studio';
+import { colors } from '@/theme/colors';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { fontWeight, typography } from '@/theme/typography';
+
+const TITLE = 'Your song';
+
+/** The song being worked on, opened where it was left. */
+const DraftScreen: FC = () => {
+  const draft = useDraftState();
+  const { discardDraft } = useDraftActions();
+  const router = useRouter();
+  /** The code as it was when the studio opened; the studio keeps its own edits from there. */
+  const [opened, setOpened] = useState<string | undefined>(undefined);
+  if (opened === undefined && draft.status === 'ready' && draft.code !== undefined) {
+    setOpened(draft.code);
+  }
+  const result = useMemo(
+    () => (opened === undefined ? undefined : parseSongCode(opened)),
+    [opened],
+  );
+
+  const discard = useCallback(() => {
+    discardDraft();
+    router.back();
+  }, [discardDraft, router]);
+
+  if (draft.status === 'loading') {
+    return (
+      <View style={styles.message}>
+        <Stack.Screen options={{ title: TITLE }} />
+        <ActivityIndicator accessibilityLabel="Opening your song" />
+      </View>
+    );
+  }
+  if (result === undefined) {
+    return <Message text="There is no song in progress. Open one to start." />;
+  }
+  if (result.status !== 'parsed') {
+    return (
+      <Message text={`Your song could not be opened: ${result.problem.message}`}>
+        <Pressable accessibilityRole="button" onPress={discard} style={styles.discard}>
+          <Text style={styles.discardLabel}>Discard it</Text>
+        </Pressable>
+      </Message>
+    );
+  }
+  return (
+    <>
+      <Stack.Screen options={{ title: TITLE }} />
+      <Studio initialSong={result.song} />
+    </>
+  );
+};
+
+type MessageProps = {
+  readonly text: string;
+  readonly children?: ReactNode;
+};
+
+const Message: FC<MessageProps> = ({ text, children }) => {
+  return (
+    <View style={styles.message}>
+      <Stack.Screen options={{ title: TITLE }} />
+      <Text selectable accessibilityRole="alert" style={styles.text}>
+        {text}
+      </Text>
+      {children}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  message: {
+    flex: 1,
+    gap: spacing.lg,
+    padding: spacing.lg,
+    backgroundColor: colors.background,
+  },
+  text: {
+    ...typography.body,
+    color: colors.label,
+  },
+  discard: {
+    minHeight: MIN_TOUCH_TARGET,
+    justifyContent: 'center',
+  },
+  discardLabel: {
+    ...typography.body,
+    fontWeight: fontWeight.semibold,
+    color: colors.accent,
+  },
+});
+
+// Expo Router finds each route by its file's default export.
+export default DraftScreen;

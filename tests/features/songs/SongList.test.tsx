@@ -3,6 +3,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { AudioContext } from 'react-native-audio-api';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
+import { DraftProvider } from '@/features/draft/DraftProvider';
+
+import { memoryDraftStore } from '../../support/memoryDraftStore';
 import { SongPlayer, type PlayOutcome } from '@/audio/player/songPlayer';
 import * as scheduler from '@/domain/playback/scheduleSteps';
 import { SongList } from '@/features/songs/SongList';
@@ -14,7 +17,9 @@ const renderSongList = async (outcome: PlayOutcome = 'playing') => {
   const onOpen = jest.fn();
   const view = await render(
     <PlayerProvider>
-      <SongList onOpen={onOpen} />
+      <DraftProvider store={memoryDraftStore().store}>
+        <SongList onOpen={onOpen} onOpenDraft={() => {}} />
+      </DraftProvider>
     </PlayerProvider>,
   );
   return { play, stop, onOpen, view };
@@ -136,7 +141,9 @@ describe('SongList with the real player', () => {
     });
     await render(
       <PlayerProvider>
-        <SongList onOpen={() => {}} />
+        <DraftProvider store={memoryDraftStore().store}>
+          <SongList onOpen={() => {}} onOpenDraft={() => {}} />
+        </DraftProvider>
       </PlayerProvider>,
     );
     await tap('Play Neon Rooftop');
@@ -151,7 +158,9 @@ describe('SongList with the real player', () => {
     jest.spyOn(SongPlayer.prototype, 'play').mockResolvedValue('playing');
     const view = await render(
       <PlayerProvider>
-        <SongList onOpen={() => {}} />
+        <DraftProvider store={memoryDraftStore().store}>
+          <SongList onOpen={() => {}} onOpenDraft={() => {}} />
+        </DraftProvider>
       </PlayerProvider>,
     );
     await tap('Play Neon Rooftop');
@@ -160,5 +169,25 @@ describe('SongList with the real player', () => {
 
     expect(dispose).toHaveBeenCalled();
     expect(close).toHaveBeenCalled();
+  });
+});
+
+describe('SongList and the song being worked on', () => {
+  it('offers to carry on with it first, and opens it', async () => {
+    const onOpenDraft = jest.fn();
+    await render(
+      <PlayerProvider>
+        <DraftProvider store={memoryDraftStore('var song = new Song();').store}>
+          <SongList onOpen={() => {}} onOpenDraft={onOpenDraft} />
+        </DraftProvider>
+      </PlayerProvider>,
+    );
+    await fireEvent.press(await screen.findByLabelText('Open your song'));
+    expect(onOpenDraft).toHaveBeenCalled();
+  });
+
+  it('offers nothing when no song is in progress', async () => {
+    await renderSongList();
+    await waitFor(() => expect(screen.queryByLabelText('Open your song')).not.toBeOnTheScreen());
   });
 });

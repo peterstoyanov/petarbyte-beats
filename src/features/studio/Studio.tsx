@@ -1,4 +1,8 @@
-import { useCallback, type FC } from 'react';
+import { useCallback, useState, type FC } from 'react';
+
+import type { PlayMode } from '@/domain/playback/scheduleSteps';
+import type { PatternName } from '@/domain/song/ids';
+import { SONG_LIMITS } from '@/domain/song/limits';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Channel, Song } from '@/domain/song/types';
@@ -8,11 +12,19 @@ import { typography } from '@/theme/typography';
 
 import { ChannelRack } from './rack/ChannelRack';
 import { StudioRoll } from './roll/StudioRoll';
+import { PatternStrip } from './patterns/PatternStrip';
+import { SongPanel } from './patterns/SongPanel';
 import { StudioTabs } from './StudioTabs';
 import { TransportBar } from './transport/TransportBar';
 import { useSongEditor, type StepTap } from './useSongEditor';
 import { useStudioPlayback } from './useStudioPlayback';
+import { useNotice } from '@/features/notice/useNotice';
+
+import { useAutosave } from './useAutosave';
 import { useStudioView } from './useStudioView';
+
+/** What the studio says when a song has as many patterns as it can, as the web studio does. */
+const PATTERNS_FULL = `${SONG_LIMITS.maxPatterns} patterns at most.`;
 
 type StudioProps = {
   readonly initialSong: Song;
@@ -24,11 +36,47 @@ type StudioProps = {
  */
 export const Studio: FC<StudioProps> = ({ initialSong }) => {
   const editor = useSongEditor(initialSong);
+  // A song opens in song mode when it has an arrangement, as in the web studio.
+  const [chosenMode, setChosenMode] = useState<PlayMode>(
+    initialSong.arrangement.length > 0 ? 'song' : 'pattern',
+  );
+  // Song mode with an emptied arrangement plays the pattern on screen, so the mode stays as chosen.
+  const mode = chosenMode;
   const playback = useStudioPlayback({
     song: editor.song,
     editedPatternIndex: editor.editedPatternIndex,
     onPatternPlaying: editor.showPattern,
+    mode,
   });
+  const { fillArrangement, addPattern, duplicatePattern, renamePattern } = editor;
+  const editNotice = useNotice();
+  const { tell, clear: clearEditNotice } = editNotice;
+  const notice = playback.notice ?? editNotice.notice;
+
+  const add = useCallback(() => {
+    if (addPattern()) clearEditNotice();
+    else tell(PATTERNS_FULL);
+  }, [addPattern, tell, clearEditNotice]);
+  const duplicate = useCallback(() => {
+    if (duplicatePattern()) clearEditNotice();
+    else tell(PATTERNS_FULL);
+  }, [duplicatePattern, tell, clearEditNotice]);
+  const rename = useCallback(
+    (patternName: PatternName, text: string) => {
+      const status = renamePattern(patternName, text);
+      return status === 'renamed' ? undefined : status;
+    },
+    [renamePattern],
+  );
+  // Song mode with no arrangement plays every pattern once, as the web studio fills it.
+  const chooseMode = useCallback(
+    (next: PlayMode) => {
+      if (next === 'song') fillArrangement();
+      setChosenMode(next);
+    },
+    [fillArrangement],
+  );
+  useAutosave(editor.song);
   const { tapStep } = editor;
   const { audition } = playback;
   const studioView = useStudioView(editor.song.channels);
@@ -57,26 +105,37 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
     <View style={styles.studio}>
       <TransportBar
         isPlaying={playback.isPlaying}
-        mode={playback.mode}
-        pattern={editor.pattern}
+        mode={mode}
+        onModeChange={chooseMode}
         bpm={editor.song.bpm}
         swing={editor.song.swing}
         onTogglePlay={playback.togglePlay}
         onTempoChange={editor.setTempo}
         onSwingChange={editor.setSwing}
+        canUndo={editor.canUndo}
+        canRedo={editor.canRedo}
+        onUndo={editor.undo}
+        onRedo={editor.redo}
       />
-      {playback.notice !== undefined && (
+      {notice !== undefined && (
         <Text
           selectable
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
           style={styles.notice}
         >
-          {playback.notice}
+          {notice}
         </Text>
       )}
       <StudioTabs view={studioView.view} onChange={studioView.showView} />
-      {studioView.view === 'rack' ? (
+      <PatternStrip
+        patterns={editor.song.patterns}
+        shownIndex={editor.editedPatternIndex}
+        playingName={playback.playhead?.patternName}
+        onShow={editor.showPattern}
+        onAdd={add}
+      />
+      {studioView.view === 'rack' && (
         <ChannelRack
           channels={editor.song.channels}
           pattern={editor.pattern}
@@ -86,7 +145,8 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onToggleSolo={editor.toggleSolo}
           onTapName={onTapName}
         />
-      ) : (
+      )}
+      {studioView.view === 'roll' && (
         <StudioRoll
           song={editor.song}
           pattern={editor.pattern}
@@ -99,6 +159,20 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onClear={editor.clearNotes}
           onSetVelocity={editor.setVelocityAt}
           onHearNote={playback.auditionNote}
+        />
+      )}
+      {studioView.view === 'song' && (
+        <SongPanel
+          song={editor.song}
+          pattern={editor.pattern}
+          onBars={editor.setPatternBars}
+          onRename={rename}
+          onDuplicate={duplicate}
+          onDelete={editor.deletePattern}
+          onKey={editor.setKey}
+          onAppend={editor.appendToArrangement}
+          onRemove={editor.removeFromArrangement}
+          onMove={editor.moveInArrangement}
         />
       )}
     </View>

@@ -6,6 +6,9 @@ import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { fontWeight, typography } from '@/theme/typography';
 
+import { useDraftState } from '@/features/draft/DraftProvider';
+
+import { DraftRow } from './DraftRow';
 import { SongRow } from './SongRow';
 import { useSongPlayback } from './useSongPlayback';
 
@@ -23,14 +26,18 @@ const SECTIONS: readonly SongSection[] = PRESET_GROUPS.map((group) => ({
 type SongListProps = {
   /** Opens a song in the studio. */
   readonly onOpen: (preset: Preset) => void;
+  /** Opens the song being worked on, shown first when there is one. */
+  readonly onOpenDraft: () => void;
 };
 
 /**
  * The built-in songs in the sections of the web studio's menu: open one in the studio, or play it
  * here first. Opening a song stops the one playing here.
  */
-export const SongList: FC<SongListProps> = ({ onOpen }) => {
+export const SongList: FC<SongListProps> = ({ onOpen, onOpenDraft }) => {
   const { playingId, notice, play, stop } = useSongPlayback();
+  const draft = useDraftState();
+  const hasDraft = draft.status === 'ready' && draft.code !== undefined;
 
   const open = useCallback(
     (preset: Preset) => {
@@ -40,6 +47,11 @@ export const SongList: FC<SongListProps> = ({ onOpen }) => {
     },
     [playingId, stop, onOpen],
   );
+
+  const openDraft = useCallback(() => {
+    if (playingId !== undefined) stop();
+    onOpenDraft();
+  }, [playingId, stop, onOpenDraft]);
 
   const renderSong: SectionListRenderItem<Preset, SongSection> = useCallback(
     ({ item }) => {
@@ -62,7 +74,12 @@ export const SongList: FC<SongListProps> = ({ onOpen }) => {
       keyExtractor={presetKey}
       renderItem={renderSong}
       renderSectionHeader={renderSectionTitle}
-      ListHeaderComponent={notice === undefined ? undefined : <Notice text={notice} />}
+      ListHeaderComponent={
+        <>
+          {notice !== undefined && <Notice text={notice} />}
+          {hasDraft && <DraftRow onOpen={openDraft} />}
+        </>
+      }
       stickySectionHeadersEnabled={false}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.content}

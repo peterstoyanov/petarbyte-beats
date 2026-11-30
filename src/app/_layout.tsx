@@ -4,13 +4,16 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
+import { DraftProvider } from '@/features/draft/DraftProvider';
 
 const RootLayout: FC = () => {
   return (
     // The piano roll's drags are gestures, which need a root view to be recognized.
     <GestureHandlerRootView style={styles.root}>
       <PlayerProvider>
-        <Stack />
+        <DraftProvider>
+          <Stack />
+        </DraftProvider>
       </PlayerProvider>
     </GestureHandlerRootView>
   );

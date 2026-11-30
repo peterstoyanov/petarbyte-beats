@@ -3,6 +3,9 @@ import { act, render } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
+import { DraftProvider } from '@/features/draft/DraftProvider';
+
+import { memoryDraftStore } from '../../support/memoryDraftStore';
 import { requireChannelId } from '@/domain/song/ids';
 import { ChannelRack } from '@/features/studio/rack/ChannelRack';
 import { Studio } from '@/features/studio/Studio';
@@ -34,7 +37,9 @@ describe("Studio's callbacks to the rack", () => {
   it('keep their identity when a channel is muted, so the steps are not all redrawn', async () => {
     await render(
       <PlayerProvider>
-        <Studio initialSong={SONG} />
+        <DraftProvider store={memoryDraftStore().store}>
+          <Studio initialSong={SONG} />
+        </DraftProvider>
       </PlayerProvider>,
     );
     const before = rackRenders.at(-1);

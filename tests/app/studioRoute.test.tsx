@@ -3,6 +3,9 @@ import { render, screen } from '@testing-library/react-native';
 import { useLocalSearchParams } from 'expo-router';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
+import { DraftProvider } from '@/features/draft/DraftProvider';
+
+import { memoryDraftStore } from '../support/memoryDraftStore';
 import StudioScreen from '@/app/studio/[id]';
 
 // The screen is rendered on its own: the test gives the id the URL would, and drops the header.
@@ -16,7 +19,9 @@ const openStudio = async (id: string) => {
   jest.mocked(useLocalSearchParams).mockReturnValue({ id });
   await render(
     <PlayerProvider>
-      <StudioScreen />
+      <DraftProvider store={memoryDraftStore().store}>
+        <StudioScreen />
+      </DraftProvider>
     </PlayerProvider>,
   );
 };

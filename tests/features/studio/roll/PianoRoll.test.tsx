@@ -251,7 +251,7 @@ describe('PianoRoll', () => {
       tap.activate(point);
       tap.end(point);
     });
-    expect(onVelocity).toHaveBeenLastCalledWith(4, 0.5);
+    expect(onVelocity).toHaveBeenLastCalledWith(4, 0.5, 1);
 
     const drag = createGestureController('velocity-drag');
     await act(() => {
@@ -261,9 +261,10 @@ describe('PianoRoll', () => {
       drag.update({ x: 4 * STEP + 3, y: height(0.9) });
       drag.end({ x: 4 * STEP + 3, y: height(0.9) });
     });
+    // The drag is a second gesture, so it undoes apart from the tap.
     expect(onVelocity.mock.calls.slice(1)).toEqual([
-      [4, 0.6],
-      [4, 0.9],
+      [4, 0.6, 2],
+      [4, 0.9, 2],
     ]);
   });
 

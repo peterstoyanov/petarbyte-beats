@@ -54,7 +54,7 @@ type PianoRollProps = {
   readonly onEdit: (edit: RollEdit) => void;
   readonly onHear: (midi: MidiNote, velocity: number) => void;
   /** Sets the velocity of the notes starting on a step, from the velocity lane. */
-  readonly onVelocity: (step: Steps, velocity: number) => void;
+  readonly onVelocity: (step: Steps, velocity: number, gesture: number) => void;
 };
 
 /**

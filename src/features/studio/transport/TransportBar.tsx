@@ -2,7 +2,6 @@ import { memo, type FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
-import type { Pattern } from '@/domain/song/types';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
 import { fontWeight, typography } from '@/theme/typography';
@@ -19,24 +18,43 @@ const MODE_LABELS = {
   pattern: 'Pattern',
   song: 'Song',
 } as const satisfies Record<PlayMode, string>;
+const MODES = ['pattern', 'song'] as const satisfies readonly PlayMode[];
 
 type TransportBarProps = {
   readonly isPlaying: boolean;
   readonly mode: PlayMode;
-  readonly pattern: Pattern;
+  readonly onModeChange: (mode: PlayMode) => void;
   readonly bpm: number;
   readonly swing: number;
   readonly onTogglePlay: () => void;
   readonly onTempoChange: (bpm: number) => void;
   readonly onSwingChange: (swing: number) => void;
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
+  readonly onUndo: () => void;
+  readonly onRedo: () => void;
 };
 
 /**
- * Play and Stop, what plays, and the tempo and the swing. Memoized: the studio redraws on every
- * step that plays, and none of this changes with it.
+ * Play and Stop, whether the pattern on screen loops or the song plays, undo and redo, and the
+ * tempo and the swing. Memoized: the studio
+ * redraws on every step that plays, and none of this changes with it.
  */
 export const TransportBar: FC<TransportBarProps> = memo(
-  ({ isPlaying, mode, pattern, bpm, swing, onTogglePlay, onTempoChange, onSwingChange }) => {
+  ({
+    isPlaying,
+    mode,
+    onModeChange,
+    bpm,
+    swing,
+    onTogglePlay,
+    onTempoChange,
+    onSwingChange,
+    canUndo,
+    canRedo,
+    onUndo,
+    onRedo,
+  }) => {
     return (
       <View style={styles.bar}>
         <View style={styles.top}>
@@ -49,9 +67,27 @@ export const TransportBar: FC<TransportBarProps> = memo(
           >
             <Text style={styles.playLabel}>{isPlaying ? 'Stop' : 'Play'}</Text>
           </Pressable>
-          <Text numberOfLines={1} style={styles.playing}>
-            {MODE_LABELS[mode]} · <Text style={styles.pattern}>{pattern.name}</Text>
-          </Text>
+          <View accessibilityRole="radiogroup" accessibilityLabel="Play mode" style={styles.modes}>
+            {MODES.map((option) => (
+              <Pressable
+                key={option}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: option === mode }}
+                onPress={() => onModeChange(option)}
+                style={({ pressed }) => [
+                  styles.mode,
+                  option === mode && styles.modeSelected,
+                  IS_IOS && pressed && styles.pressed,
+                ]}
+              >
+                <Text style={[styles.modeLabel, option === mode && styles.modeLabelSelected]}>
+                  {MODE_LABELS[option]}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          <HistoryButton label="Undo" isDisabled={!canUndo} onPress={onUndo} />
+          <HistoryButton label="Redo" isDisabled={!canRedo} onPress={onRedo} />
         </View>
         <View style={styles.settings}>
           <TempoControl bpm={bpm} onChange={onTempoChange} />
@@ -62,6 +98,26 @@ export const TransportBar: FC<TransportBarProps> = memo(
   },
 );
 TransportBar.displayName = 'TransportBar';
+
+type HistoryButtonProps = {
+  readonly label: 'Undo' | 'Redo';
+  readonly isDisabled: boolean;
+  readonly onPress: () => void;
+};
+
+const HistoryButton: FC<HistoryButtonProps> = ({ label, isDisabled, onPress }) => {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isDisabled }}
+      disabled={isDisabled}
+      onPress={onPress}
+      style={({ pressed }) => [styles.history, IS_IOS && pressed && styles.pressed]}
+    >
+      <Text style={[styles.historyLabel, isDisabled && styles.disabled]}>{label}</Text>
+    </Pressable>
+  );
+};
 
 const styles = StyleSheet.create({
   bar: {
@@ -96,14 +152,46 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.semibold,
     color: colors.onAccent,
   },
-  playing: {
-    ...typography.subhead,
+  modes: {
     flex: 1,
+    flexDirection: 'row',
+    padding: spacing.xs / 2,
+    borderRadius: radius.card,
+    borderCurve: 'continuous',
+    backgroundColor: colors.cell,
+  },
+  mode: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET - spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.tab,
+    borderCurve: 'continuous',
+  },
+  modeSelected: {
+    backgroundColor: colors.row,
+  },
+  modeLabel: {
+    ...typography.subhead,
     color: colors.secondaryLabel,
   },
-  pattern: {
+  modeLabelSelected: {
     fontWeight: fontWeight.semibold,
     color: colors.label,
+  },
+  history: {
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  historyLabel: {
+    ...typography.subhead,
+    fontWeight: fontWeight.semibold,
+    color: colors.accent,
+  },
+  disabled: {
+    color: colors.secondaryLabel,
   },
   settings: {
     flexDirection: 'row',
