@@ -3,6 +3,7 @@ import { AudioContext } from 'react-native-audio-api';
 
 import { MixingDesk } from '@/audio/mixingDesk';
 import { PianoSampler } from '@/audio/piano/pianoSampler';
+import * as drumKit from '@/audio/sounds/drums/drumKit';
 import * as instrumentRack from '@/audio/sounds/instruments/instrumentRack';
 import { SongPlayer, type PlaybackSettings } from '@/audio/player/songPlayer';
 import { parseSongCode } from '@/domain/csharp/parseSongCode';
@@ -208,6 +209,10 @@ describe('SongPlayer auditions', () => {
 /** A song with nothing in it, so a play of it sounds nothing. */
 const SILENCE = songFrom('var song = new Song(bpm: 120);');
 
+const neverDrum = (): never => {
+  throw new Error('The song has no drum channel first.');
+};
+
 describe('SongPlayer auditions notes', () => {
   const INSTRUMENTS_SONG = songFrom(
     'var song = new Song(bpm: 120);',
@@ -260,6 +265,32 @@ describe('SongPlayer auditions notes', () => {
     const { player } = playerOnClock();
     player.dispose();
     await expect(hear(player, 'lead')).rejects.toThrow('disposed');
+  });
+
+  it('plays nothing when the player closes while the context wakes', async () => {
+    const { context, player } = playerOnClock();
+    jest.spyOn(context, 'state', 'get').mockReturnValue('suspended');
+    let wake: () => void = () => {};
+    jest.spyOn(context, 'resume').mockReturnValue(
+      new Promise<undefined>((resolve) => {
+        wake = () => resolve(undefined);
+      }),
+    );
+    const playNoteStart = jest.spyOn(instrumentRack, 'playNoteStart');
+    const playDrumHit = jest.spyOn(drumKit, 'playDrumHit');
+
+    const note = hear(player, 'lead');
+    const drum = player.audition({
+      song: KICKS,
+      channel: KICKS.channels[0]?.kind === 'drum' ? KICKS.channels[0] : neverDrum(),
+      velocity: 1,
+    });
+    player.dispose();
+    wake();
+
+    await expect(Promise.all([note, drum])).resolves.toEqual([undefined, undefined]);
+    expect(playNoteStart).not.toHaveBeenCalled();
+    expect(playDrumHit).not.toHaveBeenCalled();
   });
 });
 

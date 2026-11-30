@@ -127,8 +127,7 @@ export class SongPlayer {
    * While the song plays, the desk already follows its edits; otherwise it is set from this song.
    */
   async audition({ song, channel, velocity }: Audition): Promise<void> {
-    if (this.isDisposed) throw new Error('This player has been disposed of.');
-    if (this.context.state === 'suspended') await this.context.resume();
+    if (!(await this.wakeForAudition())) return;
     if (!this.isPlaying) this.applyMix(song);
     playEvent({
       instruments: this.instruments,
@@ -143,8 +142,7 @@ export class SongPlayer {
    * not yet, and stays silent until they are in, as in the web studio.
    */
   async auditionNote({ song, channel, midi, velocity }: NoteAudition): Promise<void> {
-    if (this.isDisposed) throw new Error('This player has been disposed of.');
-    if (this.context.state === 'suspended') await this.context.resume();
+    if (!(await this.wakeForAudition())) return;
     if (channel.sound === 'piano' && !this.instruments.piano.isReady) {
       // A failed load is tried again next time; this note is silent either way.
       this.instruments.piano.load().catch(() => {});
@@ -182,6 +180,17 @@ export class SongPlayer {
     this.stop();
     this.isDisposed = true;
     this.instruments.desk.dispose();
+  }
+
+  /**
+   * Wakes a suspended context for a sound tried out by a tap. Says whether the player is still open
+   * afterwards: one closed while the context woke plays nothing, rather than sound through a desk
+   * already taken off the speakers.
+   */
+  private async wakeForAudition(): Promise<boolean> {
+    if (this.isDisposed) throw new Error('This player has been disposed of.');
+    if (this.context.state === 'suspended') await this.context.resume();
+    return !this.isDisposed;
   }
 
   private async loadPianoFor(song: Song): Promise<boolean> {
