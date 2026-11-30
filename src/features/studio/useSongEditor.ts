@@ -2,7 +2,16 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { nextDrumStep, setDrumStep } from '@/domain/editing/drumStepEdits';
 import { toggleMute, toggleSolo } from '@/domain/editing/muteEdits';
-import { replaceNotes, type NoteReplacement } from '@/domain/editing/noteEdits';
+import {
+  clearNotes,
+  replaceNotes,
+  setVelocityAt,
+  transposeNotes,
+  type NoteReplacement,
+  type NoteTrack,
+  type Transposition,
+  type VelocityEdit,
+} from '@/domain/editing/noteEdits';
 import { setSwing, setTempo } from '@/domain/editing/tempoEdits';
 import type { ChannelId, PatternName } from '@/domain/song/ids';
 import type { Steps } from '@/domain/song/limits';
@@ -31,6 +40,14 @@ export type SongEditor = {
   readonly setSwing: (swing: number) => void;
   /** Takes notes out of an instrument's track and puts notes in, as the piano roll does. */
   readonly replaceNotes: (replacement: NoteReplacement) => void;
+  /** Sets how hard the notes starting on a step play, as the velocity lane does. */
+  readonly setVelocityAt: (edit: VelocityEdit) => void;
+  /**
+   * Moves a track's notes up or down; says false, and moves nothing, when a note would leave the
+   * instrument's range.
+   */
+  readonly transposeNotes: (transposition: Transposition) => boolean;
+  readonly clearNotes: (track: NoteTrack) => void;
 };
 
 /** The song being edited in the studio, and the edits the studio can make to it. */
@@ -60,6 +77,16 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
     return value;
   }, []);
 
+  const transpose = useCallback((transposition: Transposition): boolean => {
+    const result = transposeNotes(shownSong.current, transposition);
+    if (result.status === 'out-of-range') return false;
+    setSong((latest) => {
+      const again = transposeNotes(latest, transposition);
+      return again.status === 'moved' ? again.song : latest;
+    });
+    return true;
+  }, []);
+
   // setSong never changes, so these keep their identity and memoized rows do not redraw.
   const edits = useMemo(() => {
     const edit =
@@ -72,6 +99,8 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
       setTempo: edit(setTempo),
       setSwing: edit(setSwing),
       replaceNotes: edit(replaceNotes),
+      setVelocityAt: edit(setVelocityAt),
+      clearNotes: edit(clearNotes),
     };
   }, []);
 
@@ -81,6 +110,7 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
     editedPatternIndex,
     showPattern,
     tapStep,
+    transposeNotes: transpose,
     ...edits,
   };
 };

@@ -49,7 +49,7 @@ export const replaceNotes = (
     return [...kept, ...put];
   });
 
-type VelocityEdit = NoteTrack & {
+export type VelocityEdit = NoteTrack & {
   readonly step: Steps;
   readonly velocity: number;
 };
@@ -76,7 +76,7 @@ export type TransposeResult =
   /** Some note would leave the instrument's range, so nothing moved, as in the web studio. */
   | { readonly status: 'out-of-range' };
 
-type Transposition = NoteTrack & {
+export type Transposition = NoteTrack & {
   readonly semitones: number;
 };
 

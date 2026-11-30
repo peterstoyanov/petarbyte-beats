@@ -102,6 +102,33 @@ describe('useSongEditor', () => {
     expect(result.current.pattern.notes[lead]).toEqual(moved);
   });
 
+  it("transposes, clears and sets the velocity of an instrument's notes", async () => {
+    const withLead = songFrom(
+      'var song = new Song();',
+      'var lead = song.Instrument(Instruments.Pluck);',
+      'lead.Play(0, 2, "C4");',
+    );
+    const { result } = await renderHook(() => useSongEditor(withLead));
+    const track = { pattern: result.current.pattern.name, channelId: requireChannelId('lead') };
+    const notes = () => result.current.pattern.notes[track.channelId] ?? [];
+
+    await act(() => {
+      expect(result.current.transposeNotes({ ...track, semitones: 12 })).toBe(true);
+    });
+    expect(notes()[0]?.midi).toBe(72);
+    // The pluck reaches C7 (96) at most.
+    await act(() => {
+      expect(result.current.transposeNotes({ ...track, semitones: 25 })).toBe(false);
+    });
+    expect(notes()[0]?.midi).toBe(72);
+
+    await act(() => result.current.setVelocityAt({ ...track, step: 0, velocity: 0.3 }));
+    expect(notes()[0]?.velocity).toBe(0.3);
+
+    await act(() => result.current.clearNotes(track));
+    expect(notes()).toEqual([]);
+  });
+
   it('keeps the same edit functions from render to render', async () => {
     const { result } = await renderEditor();
     const before = result.current;
