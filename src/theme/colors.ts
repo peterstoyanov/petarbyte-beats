@@ -54,6 +54,12 @@ export const colors = {
     android: Color.android.dynamic.outlineVariant,
     default: '#c6c6c8',
   }),
+  /** A button that deletes something. */
+  destructive: Platform.select<ColorValue>({
+    ios: Color.ios.systemRed,
+    android: Color.android.dynamic.error,
+    default: '#ff3b30',
+  }),
   ripple: Platform.select<ColorValue>({
     android: Color.android.dynamic.onSurfaceVariant,
     default: 'transparent',

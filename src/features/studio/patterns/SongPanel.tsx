@@ -1,5 +1,5 @@
-import { memo, useState, type FC, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { memo, useState, type FC } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { NOTE_NAMES, type PitchClass } from '@/domain/music/notes';
 import { isScaleName, parseKey, SCALES, type ScaleName } from '@/domain/music/scales';
@@ -8,10 +8,12 @@ import { BAR_COUNTS, type BarCount } from '@/domain/song/limits';
 import { formatDuration, songSeconds } from '@/domain/song/timing';
 import type { Pattern, Song } from '@/domain/song/types';
 import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 
 import { ChoiceChips, type Choice } from '../ChoiceChips';
+import { PanelButton } from '../PanelButton';
+import { PanelSection as Section } from '../PanelSection';
 import { RenameDialog, type RenameRefusal } from './RenameDialog';
 
 const BAR_CHOICES: readonly Choice<BarCount>[] = BAR_COUNTS.map((bars) => ({
@@ -25,8 +27,6 @@ const ROOT_CHOICES: readonly Choice<PitchClass>[] = NOTE_NAMES.map((name, root) 
 const SCALE_CHOICES: readonly Choice<ScaleName>[] = Object.keys(SCALES)
   .filter(isScaleName)
   .map((scale) => ({ value: scale, label: scale }));
-const PRESSED_SCALE = 0.96;
-const IS_IOS = Platform.OS === 'ios';
 
 export type SongPanelActions = {
   readonly onBars: (bars: BarCount) => void;
@@ -68,6 +68,7 @@ export const SongPanel: FC<SongPanelProps> = memo(({ song, pattern, ...actions }
           <PanelButton label="Duplicate" onPress={actions.onDuplicate} />
           <PanelButton
             label="Delete"
+            isDestructive
             isDisabled={song.patterns.length < 2}
             onPress={() => actions.onDelete(pattern.name)}
           />
@@ -162,86 +163,16 @@ const Arrangement: FC<ArrangementProps> = ({ song, onRemove, onMove }) => {
   );
 };
 
-type SectionProps = {
-  readonly title: string;
-  readonly children: ReactNode;
-};
-
-const Section: FC<SectionProps> = ({ title, children }) => {
-  return (
-    <View style={styles.section}>
-      <Text accessibilityRole="header" style={styles.title}>
-        {title}
-      </Text>
-      {children}
-    </View>
-  );
-};
-
-type PanelButtonProps = {
-  readonly label: string;
-  /** What screen readers say, when the label is a symbol. */
-  readonly spoken?: string;
-  readonly isDisabled?: boolean;
-  readonly onPress: () => void;
-};
-
-const PanelButton: FC<PanelButtonProps> = ({ label, spoken, isDisabled = false, onPress }) => {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={spoken ?? label}
-      accessibilityState={{ disabled: isDisabled }}
-      disabled={isDisabled}
-      onPress={onPress}
-      style={({ pressed }) => [styles.button, IS_IOS && pressed && styles.pressed]}
-    >
-      <Text style={[styles.buttonLabel, isDisabled && styles.disabled]}>{label}</Text>
-    </Pressable>
-  );
-};
-
 const styles = StyleSheet.create({
   panel: {
     gap: spacing.xl,
     paddingVertical: spacing.lg,
-  },
-  section: {
-    gap: spacing.sm,
-  },
-  title: {
-    ...typography.footnote,
-    paddingHorizontal: spacing.lg,
-    fontWeight: fontWeight.semibold,
-    textTransform: 'uppercase',
-    color: colors.secondaryLabel,
   },
   buttons: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
-  },
-  button: {
-    minWidth: MIN_TOUCH_TARGET,
-    minHeight: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.tab,
-    borderCurve: 'continuous',
-    backgroundColor: colors.cell,
-  },
-  pressed: {
-    transform: [{ scale: PRESSED_SCALE }],
-  },
-  buttonLabel: {
-    ...typography.subhead,
-    fontWeight: fontWeight.semibold,
-    color: colors.accent,
-  },
-  disabled: {
-    color: colors.secondaryLabel,
   },
   arrangement: {
     gap: spacing.xs,
