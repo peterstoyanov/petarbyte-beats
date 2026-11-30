@@ -118,6 +118,7 @@ export class SongPlayer {
   update(settings: PlaybackSettings): void {
     if (this.settings !== undefined && settings.song !== this.settings.song) {
       this.applyMix(settings.song);
+      this.loadPianoIfNeeded(settings.song);
     }
     this.settings = settings;
   }
@@ -191,6 +192,16 @@ export class SongPlayer {
     if (this.isDisposed) throw new Error('This player has been disposed of.');
     if (this.context.state === 'suspended') await this.context.resume();
     return !this.isDisposed;
+  }
+
+  /**
+   * Starts loading the piano's recordings for a song that has gained a piano while it plays; it is
+   * silent until they are in, as in the web studio. A failed load is tried again on the next play.
+   */
+  private loadPianoIfNeeded(song: Song): void {
+    const { piano } = this.instruments;
+    if (piano.isReady || !song.channels.some((channel) => channel.sound === 'piano')) return;
+    piano.load().catch(() => {});
   }
 
   private async loadPianoFor(song: Song): Promise<boolean> {

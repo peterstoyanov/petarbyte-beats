@@ -315,6 +315,16 @@ describe('SongPlayer and the piano', () => {
     expect(player.isPlaying).toBe(true);
   });
 
+  it('starts loading the piano when a piano comes into the song while it plays', async () => {
+    const { player } = playerOnClock();
+    const load = jest.spyOn(PianoSampler.prototype, 'load').mockResolvedValue();
+    await player.play(settingsFor(KICKS));
+    expect(load).not.toHaveBeenCalled();
+
+    player.update(settingsFor({ ...KICKS, channels: [...KICKS.channels, ...PIANO.channels] }));
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
   it('does not load the piano for a song without one', async () => {
     const { context, player } = playerOnClock();
     const decode = jest.spyOn(context, 'decodeAudioData');
