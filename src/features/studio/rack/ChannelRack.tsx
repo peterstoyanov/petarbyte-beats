@@ -22,7 +22,7 @@ type ChannelRackProps = {
   readonly channels: readonly Channel[];
   readonly pattern: Pattern;
   readonly playhead: Playhead | undefined;
-  readonly onTapStep: (tap: StepTap) => void;
+  readonly onTapStep: (tap: StepTap, channel: Channel) => void;
   readonly onToggleMute: (channelId: ChannelId) => void;
   readonly onToggleSolo: (channelId: ChannelId) => void;
   readonly onTapName: (channel: Channel) => void;

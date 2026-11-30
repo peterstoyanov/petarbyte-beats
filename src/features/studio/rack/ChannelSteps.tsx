@@ -15,7 +15,8 @@ type ChannelStepsProps = {
   readonly channel: Channel;
   readonly pattern: Pattern;
   readonly stepWidth: number;
-  readonly onTapStep: (tap: StepTap) => void;
+  /** Told which step was tapped, and on which channel, so the drum can be heard. */
+  readonly onTapStep: (tap: StepTap, channel: Channel) => void;
 };
 
 /** A channel's steps in the pattern on screen: drum hits to tap, or where instrument notes lie. */
@@ -31,8 +32,8 @@ export const ChannelSteps: FC<ChannelStepsProps> = memo(
     const color = soundColor(channel.sound);
     const { id } = channel;
     const onTap = useCallback(
-      (step: Steps, isLoud: boolean) => onTapStep({ channelId: id, step, isLoud }),
-      [id, onTapStep],
+      (step: Steps, isLoud: boolean) => onTapStep({ channelId: channel.id, step, isLoud }, channel),
+      [channel, onTapStep],
     );
 
     return (

@@ -55,9 +55,10 @@ describe('ChannelRack', () => {
     await fireEvent(screen.getByLabelText('kick, step 4'), 'longPress');
 
     const kick = requireChannelId('kick');
+    const [kickChannel] = SONG.channels;
     expect(onTapStep.mock.calls).toEqual([
-      [{ channelId: kick, step: 2, isLoud: false }],
-      [{ channelId: kick, step: 3, isLoud: true }],
+      [{ channelId: kick, step: 2, isLoud: false }, kickChannel],
+      [{ channelId: kick, step: 3, isLoud: true }, kickChannel],
     ]);
   });
 
@@ -66,7 +67,10 @@ describe('ChannelRack', () => {
     await fireEvent(screen.getByLabelText('kick, step 5'), 'accessibilityAction', {
       nativeEvent: { actionName: 'longpress' },
     });
-    expect(onTapStep).toHaveBeenCalledWith(expect.objectContaining({ step: 4, isLoud: true }));
+    expect(onTapStep).toHaveBeenCalledWith(
+      expect.objectContaining({ step: 4, isLoud: true }),
+      SONG.channels[0],
+    );
   });
 
   it('mutes on a tap of the light and solos on a long press', async () => {
