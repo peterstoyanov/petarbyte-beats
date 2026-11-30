@@ -62,6 +62,8 @@ export const useStudioPlayback = ({
   const requestCount = useRef(0);
   /** Whether this studio has played, so leaving it does not start an audio context to stop. */
   const hasPlayed = useRef(false);
+  /** Whether the song playing, or about to, is this studio's, so errors in it are its to report. */
+  const isOwnSongPlaying = useRef(false);
 
   useEffect(() => {
     latestSettings.current = settings;
@@ -70,14 +72,23 @@ export const useStudioPlayback = ({
 
   const fail = useCallback(() => {
     requestCount.current++;
+    isOwnSongPlaying.current = false;
     setIsPlaying(false);
     tell(PLAYBACK_FAILED);
   }, [tell]);
 
-  useEffect(() => listenForErrors(fail), [listenForErrors, fail]);
+  // The player is shared, so an error in a song another screen plays is not the studio's to report.
+  useEffect(
+    () =>
+      listenForErrors(() => {
+        if (isOwnSongPlaying.current) fail();
+      }),
+    [listenForErrors, fail],
+  );
 
   const stop = useCallback(() => {
     requestCount.current++;
+    isOwnSongPlaying.current = false;
     if (hasPlayed.current) getPlayer().stop();
     setIsPlaying(false);
   }, [getPlayer]);
@@ -88,6 +99,7 @@ export const useStudioPlayback = ({
   const play = useCallback(() => {
     const thisRequest = ++requestCount.current;
     hasPlayed.current = true;
+    isOwnSongPlaying.current = true;
     setIsPlaying(true);
     clear();
     const isLatest = () => requestCount.current === thisRequest;
