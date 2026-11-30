@@ -6,8 +6,10 @@ import {
   isDrumId,
   isInstrumentId,
   SOUND_GROUPS,
+  SOUND_IDS,
   soundGroup,
   soundLabel,
+  soundsIn,
 } from '@/domain/sounds/catalog';
 
 const drumIds = Object.keys(DRUMS);
@@ -64,5 +66,14 @@ describe('soundLabel and soundGroup', () => {
   it('describe an instrument', () => {
     expect(soundLabel('piano')).toBe('Grand Piano');
     expect(soundGroup('piano')).toBe('Keys');
+  });
+});
+
+describe('SOUND_IDS and soundsIn', () => {
+  it('list every sound once, drums first, and each group in the catalog order', () => {
+    expect(SOUND_IDS).toEqual([...drumIds, ...Object.keys(INSTRUMENTS)]);
+    expect(SOUND_GROUPS.flatMap(soundsIn)).toHaveLength(SOUND_IDS.length);
+    expect(soundsIn('Drums')).toEqual(drumIds);
+    expect(soundsIn('Bass')).toContain('sub');
   });
 });
