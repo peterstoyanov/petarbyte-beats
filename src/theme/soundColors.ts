@@ -17,3 +17,16 @@ export const SOUND_GROUP_COLORS = {
 export const SOLO_COLOR = '#fbbf24';
 
 export const soundColor = (sound: SoundId): string => SOUND_GROUP_COLORS[soundGroup(sound)];
+
+/** Text on a note in the piano roll: the group colors are light, so it is dark in either theme. */
+export const ON_SOUND_COLOR = '#111827';
+
+/**
+ * The piano roll's keys look like a piano's in either theme, as the web studio's do: light white
+ * keys, dark black keys, and dark names on the white keys.
+ */
+export const PIANO_KEY_COLORS = {
+  white: '#d9dee8',
+  black: '#141822',
+  name: '#374151',
+} as const;

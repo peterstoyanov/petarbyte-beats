@@ -16,4 +16,8 @@ export const radius = {
   card: 12,
   /** A step of the channel rack. */
   step: 6,
+  /** A tab of a segmented switch. */
+  tab: 8,
+  /** A note of the piano roll. */
+  note: 4,
 } as const;
