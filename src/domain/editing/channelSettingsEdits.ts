@@ -1,0 +1,169 @@
+import { takenNames } from '../csharp/names';
+import { INSTRUMENTS, isDrumId, type SoundId } from '../sounds/catalog';
+import { isCodeName, requireChannelId, type ChannelId } from '../song/ids';
+import type { Range } from '../song/limits';
+import { SETTING_RANGES } from '../song/settingRanges';
+import type { Channel, Master, Mixer, Note, Pattern, Song } from '../song/types';
+import { mapPatterns } from './patternEdits';
+
+/** The mixer settings that are numbers, each with its range. */
+export type MixerSetting = Exclude<keyof Mixer, 'isMuted' | 'isSoloed'>;
+export type DrumSetting = 'pitch' | 'decay';
+export type MasterSetting = keyof Master;
+
+const MASTER_RANGE = { min: 0, max: 1 } as const satisfies Range;
+const SEMITONES_PER_OCTAVE = 12;
+
+/** Sets one of a channel's mixer settings, kept within its range. */
+export const setMixerValue = (
+  song: Song,
+  channelId: ChannelId,
+  setting: MixerSetting,
+  value: number,
+): Song =>
+  withChannel(song, channelId, (channel) => {
+    const next = clamp(value, SETTING_RANGES[setting]);
+    if (next === undefined || next === channel.mixer[setting]) return channel;
+    return { ...channel, mixer: { ...channel.mixer, [setting]: next } };
+  });
+
+/** Sets a drum's pitch, in whole semitones, or how long it rings. */
+export const setDrumValue = (
+  song: Song,
+  channelId: ChannelId,
+  setting: DrumSetting,
+  value: number,
+): Song =>
+  withChannel(song, channelId, (channel) => {
+    if (channel.kind !== 'drum') return channel;
+    const rounded = setting === 'pitch' ? Math.round(value) : value;
+    const next = clamp(rounded, SETTING_RANGES[setting]);
+    return next === undefined || next === channel[setting]
+      ? channel
+      : { ...channel, [setting]: next };
+  });
+
+/** Sets how long an instrument's notes ring on after they end, in seconds. */
+export const setRelease = (song: Song, channelId: ChannelId, seconds: number): Song =>
+  withChannel(song, channelId, (channel) => {
+    if (channel.kind !== 'instrument') return channel;
+    const next = clamp(seconds, SETTING_RANGES.releaseSeconds);
+    return next === undefined || next === channel.releaseSeconds
+      ? channel
+      : { ...channel, releaseSeconds: next };
+  });
+
+/** Sets the master volume, or how much of the shared reverb or delay comes back. */
+export const setMasterValue = (song: Song, setting: MasterSetting, value: number): Song => {
+  const next = clamp(value, MASTER_RANGE);
+  if (next === undefined || next === song.master[setting]) return song;
+  return { ...song, master: { ...song.master, [setting]: next } };
+};
+
+export type ChannelRenamed =
+  | { readonly status: 'renamed'; readonly song: Song }
+  | { readonly status: 'invalid' }
+  | { readonly status: 'taken' };
+
+/** Renames a channel, and its tracks in every pattern, as the web studio's channel panel does. */
+export const renameChannel = (song: Song, channelId: ChannelId, text: string): ChannelRenamed => {
+  const name = text.trim();
+  const target = song.channels.find((channel) => channel.id === channelId);
+  if (target === undefined || !isCodeName(name)) return { status: 'invalid' };
+  if (name === channelId) return { status: 'renamed', song };
+  const taken = takenNames({
+    channelIds: song.channels.map((channel) => channel.id),
+    patternNames: song.patterns.map((pattern) => pattern.name),
+  });
+  if (taken.has(name)) return { status: 'taken' };
+  const renamed = requireChannelId(name);
+  return {
+    status: 'renamed',
+    song: {
+      ...song,
+      channels: song.channels.map((channel) =>
+        channel === target ? { ...channel, id: renamed } : channel,
+      ),
+      patterns: mapPatterns(song, (pattern) => rekeyed(pattern, channelId, renamed)),
+    },
+  };
+};
+
+/**
+ * Gives a channel another sound of its kind: a drum another drum, an instrument another
+ * instrument. An instrument's notes move by octaves into the new sound's range and its release
+ * becomes the new sound's own, as in the web studio. The same song for a sound of the other kind.
+ */
+export const changeSound = (song: Song, channelId: ChannelId, sound: SoundId): Song => {
+  const target = song.channels.find((channel) => channel.id === channelId);
+  if (target === undefined || target.sound === sound) return song;
+  if (target.kind === 'drum') {
+    if (!isDrumId(sound)) return song;
+    return replaceChannel(song, target, { ...target, sound });
+  }
+  if (isDrumId(sound)) return song;
+  const { lowest, highest, releaseSeconds } = INSTRUMENTS[sound];
+  const changed: Channel = { ...target, sound, releaseSeconds };
+  return {
+    ...replaceChannel(song, target, changed),
+    patterns: mapPatterns(song, (pattern) => {
+      const notes = pattern.notes[channelId];
+      if (notes === undefined) return pattern;
+      const folded = notes.map((note) => foldInto(note, lowest, highest));
+      return { ...pattern, notes: { ...pattern.notes, [channelId]: folded } };
+    }),
+  };
+};
+
+/** Deletes a channel, and its tracks in every pattern. */
+export const deleteChannel = (song: Song, channelId: ChannelId): Song => {
+  if (!song.channels.some((channel) => channel.id === channelId)) return song;
+  return {
+    ...song,
+    channels: song.channels.filter((channel) => channel.id !== channelId),
+    patterns: mapPatterns(song, (pattern) => withoutTrack(pattern, channelId)),
+  };
+};
+
+const withChannel = (
+  song: Song,
+  channelId: ChannelId,
+  change: (channel: Channel) => Channel,
+): Song => {
+  const target = song.channels.find((channel) => channel.id === channelId);
+  if (target === undefined) return song;
+  const changed = change(target);
+  return changed === target ? song : replaceChannel(song, target, changed);
+};
+
+const replaceChannel = (song: Song, target: Channel, changed: Channel): Song => ({
+  ...song,
+  channels: song.channels.map((channel) => (channel === target ? changed : channel)),
+});
+
+const rekeyed = (pattern: Pattern, from: ChannelId, to: ChannelId): Pattern => {
+  const { [from]: hits, ...otherHits } = pattern.hits;
+  const { [from]: notes, ...otherNotes } = pattern.notes;
+  return {
+    ...pattern,
+    hits: hits === undefined ? pattern.hits : { ...otherHits, [to]: hits },
+    notes: notes === undefined ? pattern.notes : { ...otherNotes, [to]: notes },
+  };
+};
+
+const withoutTrack = (pattern: Pattern, channelId: ChannelId): Pattern => {
+  const { [channelId]: _hits, ...hits } = pattern.hits;
+  const { [channelId]: _notes, ...notes } = pattern.notes;
+  return { ...pattern, hits, notes };
+};
+
+const foldInto = (note: Note, lowest: number, highest: number): Note => {
+  let midi = note.midi;
+  while (midi < lowest) midi += SEMITONES_PER_OCTAVE;
+  while (midi > highest) midi -= SEMITONES_PER_OCTAVE;
+  return midi === note.midi ? note : { ...note, midi };
+};
+
+/** A value within a range; undefined for one that is not a number. */
+const clamp = (value: number, { min, max }: Range): number | undefined =>
+  Number.isNaN(value) ? undefined : Math.min(max, Math.max(min, value));
