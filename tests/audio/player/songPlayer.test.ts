@@ -2,9 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { AudioContext } from 'react-native-audio-api';
 
 import { MixingDesk } from '@/audio/mixingDesk';
+import { PianoSampler } from '@/audio/piano/pianoSampler';
+import * as drumKit from '@/audio/sounds/drums/drumKit';
+import * as instrumentRack from '@/audio/sounds/instruments/instrumentRack';
 import { SongPlayer, type PlaybackSettings } from '@/audio/player/songPlayer';
 import { parseSongCode } from '@/domain/csharp/parseSongCode';
-import type { DrumChannel, Song } from '@/domain/song/types';
+import type { DrumChannel, InstrumentChannel, Song } from '@/domain/song/types';
 
 const songFrom = (...lines: string[]): Song => {
   const result = parseSongCode(lines.join('\n'));
@@ -205,6 +208,91 @@ describe('SongPlayer auditions', () => {
 
 /** A song with nothing in it, so a play of it sounds nothing. */
 const SILENCE = songFrom('var song = new Song(bpm: 120);');
+
+const neverDrum = (): never => {
+  throw new Error('The song has no drum channel first.');
+};
+
+describe('SongPlayer auditions notes', () => {
+  const INSTRUMENTS_SONG = songFrom(
+    'var song = new Song(bpm: 120);',
+    'var lead = song.Instrument(Instruments.Pluck);',
+    'var bass = song.Instrument(Instruments.SubBass);',
+    'var keys = song.Instrument(Instruments.GrandPiano);',
+  );
+  const channel = (id: string): InstrumentChannel => {
+    const found = INSTRUMENTS_SONG.channels.find((candidate) => candidate.id === id);
+    if (found?.kind !== 'instrument') throw new Error(`The song has no instrument ${id}.`);
+    return found;
+  };
+  const hear = (player: SongPlayer, id: string) =>
+    player.auditionNote({ song: INSTRUMENTS_SONG, channel: channel(id), midi: 60, velocity: 0.75 });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('plays the note once, a moment from now, a bass a little shorter', async () => {
+    const { player, advanceTo } = playerOnClock();
+    const playNoteStart = jest.spyOn(instrumentRack, 'playNoteStart');
+    advanceTo(2);
+    await hear(player, 'lead');
+    await hear(player, 'bass');
+
+    expect(playNoteStart.mock.calls.map(([spec]) => [spec.time, spec.note.seconds])).toEqual([
+      [2.01, 0.45],
+      [2.01, 0.3],
+    ]);
+    expect(playNoteStart.mock.calls[0]?.[0].note).toMatchObject({ midi: 60, velocity: 0.75 });
+  });
+
+  it('starts loading the piano for a piano note, and only then', async () => {
+    const { player } = playerOnClock();
+    const load = jest.spyOn(PianoSampler.prototype, 'load').mockResolvedValue();
+    await hear(player, 'lead');
+    expect(load).not.toHaveBeenCalled();
+    await hear(player, 'keys');
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('is not stopped by a piano that fails to load', async () => {
+    const { player } = playerOnClock();
+    jest.spyOn(PianoSampler.prototype, 'load').mockRejectedValue(new Error('No file'));
+    await expect(hear(player, 'keys')).resolves.toBeUndefined();
+  });
+
+  it('refuses once disposed of', async () => {
+    const { player } = playerOnClock();
+    player.dispose();
+    await expect(hear(player, 'lead')).rejects.toThrow('disposed');
+  });
+
+  it('plays nothing when the player closes while the context wakes', async () => {
+    const { context, player } = playerOnClock();
+    jest.spyOn(context, 'state', 'get').mockReturnValue('suspended');
+    let wake: () => void = () => {};
+    jest.spyOn(context, 'resume').mockReturnValue(
+      new Promise<undefined>((resolve) => {
+        wake = () => resolve(undefined);
+      }),
+    );
+    const playNoteStart = jest.spyOn(instrumentRack, 'playNoteStart');
+    const playDrumHit = jest.spyOn(drumKit, 'playDrumHit');
+
+    const note = hear(player, 'lead');
+    const drum = player.audition({
+      song: KICKS,
+      channel: KICKS.channels[0]?.kind === 'drum' ? KICKS.channels[0] : neverDrum(),
+      velocity: 1,
+    });
+    player.dispose();
+    wake();
+
+    await expect(Promise.all([note, drum])).resolves.toEqual([undefined, undefined]);
+    expect(playNoteStart).not.toHaveBeenCalled();
+    expect(playDrumHit).not.toHaveBeenCalled();
+  });
+});
 
 describe('SongPlayer and the piano', () => {
   const PIANO = songFrom(
