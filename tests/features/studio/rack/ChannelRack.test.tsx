@@ -6,7 +6,7 @@ import { requireChannelId, requirePatternName } from '@/domain/song/ids';
 import type { Song } from '@/domain/song/types';
 import { ChannelRack } from '@/features/studio/rack/ChannelRack';
 import { stepWidth } from '@/features/studio/rack/rackLayout';
-import type { Playhead } from '@/features/studio/useStudioPlayback';
+import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 
 import { songFrom } from '../../../domain/editing/songFrom';
 
@@ -18,7 +18,10 @@ const SONG = songFrom(
   'lead.Play(4, 1, "E4");',
 );
 
-const renderRack = async ({ song = SONG, playhead }: { song?: Song; playhead?: Playhead } = {}) => {
+const renderRack = async ({
+  song = SONG,
+  playhead,
+}: { song?: Song; playhead?: PlayingStep } = {}) => {
   const handlers = {
     onTapStep: jest.fn(),
     onToggleMute: jest.fn(),
@@ -55,9 +58,10 @@ describe('ChannelRack', () => {
     await fireEvent(screen.getByLabelText('kick, step 4'), 'longPress');
 
     const kick = requireChannelId('kick');
+    const [kickChannel] = SONG.channels;
     expect(onTapStep.mock.calls).toEqual([
-      [{ channelId: kick, step: 2, isLoud: false }],
-      [{ channelId: kick, step: 3, isLoud: true }],
+      [{ channelId: kick, step: 2, isLoud: false }, kickChannel],
+      [{ channelId: kick, step: 3, isLoud: true }, kickChannel],
     ]);
   });
 
@@ -66,7 +70,10 @@ describe('ChannelRack', () => {
     await fireEvent(screen.getByLabelText('kick, step 5'), 'accessibilityAction', {
       nativeEvent: { actionName: 'longpress' },
     });
-    expect(onTapStep).toHaveBeenCalledWith(expect.objectContaining({ step: 4, isLoud: true }));
+    expect(onTapStep).toHaveBeenCalledWith(
+      expect.objectContaining({ step: 4, isLoud: true }),
+      SONG.channels[0],
+    );
   });
 
   it('mutes on a tap of the light and solos on a long press', async () => {

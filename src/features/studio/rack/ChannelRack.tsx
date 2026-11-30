@@ -5,7 +5,7 @@ import type { ChannelId } from '@/domain/song/ids';
 import { stepCount } from '@/domain/song/limits';
 import type { Channel, Pattern } from '@/domain/song/types';
 import type { StepTap } from '@/features/studio/useSongEditor';
-import type { Playhead } from '@/features/studio/useStudioPlayback';
+import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { colors } from '@/theme/colors';
 import { radius, spacing } from '@/theme/spacing';
 
@@ -21,8 +21,8 @@ const PLAYHEAD_OPACITY = 0.2;
 type ChannelRackProps = {
   readonly channels: readonly Channel[];
   readonly pattern: Pattern;
-  readonly playhead: Playhead | undefined;
-  readonly onTapStep: (tap: StepTap) => void;
+  readonly playhead: PlayingStep | undefined;
+  readonly onTapStep: (tap: StepTap, channel: Channel) => void;
   readonly onToggleMute: (channelId: ChannelId) => void;
   readonly onToggleSolo: (channelId: ChannelId) => void;
   readonly onTapName: (channel: Channel) => void;
@@ -45,12 +45,18 @@ export const ChannelRack: FC<ChannelRackProps> = ({
   const steps = stepCount(pattern.bars);
   const stepWidth = stepWidthFor(windowWidth, steps);
   const playingStep = playhead?.patternName === pattern.name ? playhead.step : undefined;
-  const { scrollerRef, onScroll, onLayout, onScrollBeginDrag, onScrollEndDrag } = useFollowPlayhead(
-    {
-      step: playingStep,
-      stepWidth,
-    },
-  );
+  const {
+    scrollerRef,
+    onScroll,
+    onLayout,
+    onScrollBeginDrag,
+    onScrollEndDrag,
+    onMomentumScrollBegin,
+    onMomentumScrollEnd,
+  } = useFollowPlayhead({
+    step: playingStep,
+    stepWidth,
+  });
 
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
@@ -73,6 +79,9 @@ export const ChannelRack: FC<ChannelRackProps> = ({
           onLayout={onLayout}
           onScrollBeginDrag={onScrollBeginDrag}
           onScrollEndDrag={onScrollEndDrag}
+          onMomentumScrollBegin={onMomentumScrollBegin}
+          onMomentumScrollEnd={onMomentumScrollEnd}
+          testID="steps"
           scrollEventThrottle={16}
           showsHorizontalScrollIndicator={false}
         >

@@ -18,16 +18,19 @@ type FollowPlayheadSpec = {
 
 /**
  * Scrolls the steps sideways to keep the playing step on screen, as the web studio does, unless
- * the user is dragging them.
+ * the user is dragging them or they still glide after a fling.
  */
 export const useFollowPlayhead = ({ step, stepWidth }: FollowPlayheadSpec) => {
   const scrollerRef = useRef<ScrollViewInstance>(null);
   const view = useRef({ left: 0, width: 0 });
   const isDragging = useRef(false);
+  const isGliding = useRef(false);
 
   useEffect(() => {
-    if (step === undefined || isDragging.current) return;
+    if (step === undefined || isDragging.current || isGliding.current) return;
     const { left, width } = view.current;
+    // Before the first layout every step would look off screen.
+    if (width === 0) return;
     const x = step * stepWidth;
     if (x < left || x > left + width - stepWidth) {
       scrollerRef.current?.scrollTo({
@@ -49,6 +52,20 @@ export const useFollowPlayhead = ({ step, stepWidth }: FollowPlayheadSpec) => {
   const onScrollEndDrag = useCallback(() => {
     isDragging.current = false;
   }, []);
+  const onMomentumScrollBegin = useCallback(() => {
+    isGliding.current = true;
+  }, []);
+  const onMomentumScrollEnd = useCallback(() => {
+    isGliding.current = false;
+  }, []);
 
-  return { scrollerRef, onScroll, onLayout, onScrollBeginDrag, onScrollEndDrag };
+  return {
+    scrollerRef,
+    onScroll,
+    onLayout,
+    onScrollBeginDrag,
+    onScrollEndDrag,
+    onMomentumScrollBegin,
+    onMomentumScrollEnd,
+  };
 };

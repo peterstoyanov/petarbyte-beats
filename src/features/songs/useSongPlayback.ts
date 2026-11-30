@@ -34,7 +34,14 @@ export const useSongPlayback = (): SongPlayback => {
     tell(PLAYBACK_FAILED);
   }, [tell]);
 
-  useEffect(() => listenForErrors(fail), [listenForErrors, fail]);
+  // The player is shared, so an error in a song another screen plays is not this list's to report.
+  useEffect(
+    () =>
+      listenForErrors(() => {
+        if (latestRequest.current !== undefined) fail();
+      }),
+    [listenForErrors, fail],
+  );
 
   const play = useCallback(
     (preset: Preset) => {

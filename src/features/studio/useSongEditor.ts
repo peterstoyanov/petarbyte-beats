@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { nextDrumStep, setDrumStep } from '@/domain/editing/drumStepEdits';
 import { toggleMute, toggleSolo } from '@/domain/editing/muteEdits';
@@ -38,7 +38,8 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
   const shownSong = useRef(song);
   const shownPatternIndex = useRef(editedPatternIndex);
 
-  useEffect(() => {
+  // Before the next event can arrive, so two quick taps on one step do not both read the old one.
+  useLayoutEffect(() => {
     shownSong.current = song;
     shownPatternIndex.current = editedPatternIndex;
   }, [song, editedPatternIndex]);

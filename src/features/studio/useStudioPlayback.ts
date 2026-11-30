@@ -15,7 +15,7 @@ const PLAYBACK_FAILED = 'Playback stopped because of an error. Try again.';
 const AUDITION_VELOCITY = { 1: 0.75, 2: 1 } as const satisfies Record<Exclude<DrumStep, 0>, number>;
 
 /** The step sounding now, for the rack to light up. */
-export type Playhead = {
+export type PlayingStep = {
   readonly patternName: PatternName;
   readonly step: Steps;
 };
@@ -30,7 +30,7 @@ type StudioPlaybackSpec = {
 export type StudioPlayback = {
   readonly mode: PlayMode;
   readonly isPlaying: boolean;
-  readonly playhead: Playhead | undefined;
+  readonly playhead: PlayingStep | undefined;
   readonly notice: string | undefined;
   readonly togglePlay: () => void;
   /** Plays a drum once, as a tapped step does; a rest makes no sound. */
@@ -62,6 +62,8 @@ export const useStudioPlayback = ({
   const requestCount = useRef(0);
   /** Whether this studio has played, so leaving it does not start an audio context to stop. */
   const hasPlayed = useRef(false);
+  /** Whether the song playing, or about to, is this studio's, so errors in it are its to report. */
+  const isOwnSongPlaying = useRef(false);
 
   useEffect(() => {
     latestSettings.current = settings;
@@ -70,14 +72,23 @@ export const useStudioPlayback = ({
 
   const fail = useCallback(() => {
     requestCount.current++;
+    isOwnSongPlaying.current = false;
     setIsPlaying(false);
     tell(PLAYBACK_FAILED);
   }, [tell]);
 
-  useEffect(() => listenForErrors(fail), [listenForErrors, fail]);
+  // The player is shared, so an error in a song another screen plays is not the studio's to report.
+  useEffect(
+    () =>
+      listenForErrors(() => {
+        if (isOwnSongPlaying.current) fail();
+      }),
+    [listenForErrors, fail],
+  );
 
   const stop = useCallback(() => {
     requestCount.current++;
+    isOwnSongPlaying.current = false;
     if (hasPlayed.current) getPlayer().stop();
     setIsPlaying(false);
   }, [getPlayer]);
@@ -88,6 +99,7 @@ export const useStudioPlayback = ({
   const play = useCallback(() => {
     const thisRequest = ++requestCount.current;
     hasPlayed.current = true;
+    isOwnSongPlaying.current = true;
     setIsPlaying(true);
     clear();
     const isLatest = () => requestCount.current === thisRequest;
@@ -111,10 +123,12 @@ export const useStudioPlayback = ({
     (channel: DrumChannel, value: DrumStep) => {
       if (value === 0) return;
       const velocity = AUDITION_VELOCITY[value];
-      // A drum that cannot sound is not worth stopping the studio over.
+      // A drum that cannot sound is not worth stopping the studio over, but a developer should know.
       Promise.resolve()
         .then(() => getPlayer().audition({ song: latestSettings.current.song, channel, velocity }))
-        .catch(() => {});
+        .catch((error: unknown) => {
+          if (__DEV__) console.warn('A tapped drum could not be played.', error);
+        });
     },
     [getPlayer],
   );
@@ -128,10 +142,10 @@ type PlayheadSpec = {
 };
 
 /** Follows the step sounding now, once a frame while the song plays. */
-const usePlayhead = ({ isPlaying, onPatternPlaying }: PlayheadSpec): Playhead | undefined => {
+const usePlayhead = ({ isPlaying, onPatternPlaying }: PlayheadSpec): PlayingStep | undefined => {
   const { getPlayer } = usePlayer();
-  const [playhead, setPlayhead] = useState<Playhead | undefined>(undefined);
-  const shown = useRef<Playhead | undefined>(undefined);
+  const [playhead, setPlayhead] = useState<PlayingStep | undefined>(undefined);
+  const shown = useRef<PlayingStep | undefined>(undefined);
 
   useEffect(() => {
     if (!isPlaying) return;

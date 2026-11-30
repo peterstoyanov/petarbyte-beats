@@ -25,15 +25,15 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
   });
   const { tapStep } = editor;
   const { audition } = playback;
-  const channels = editor.song.channels;
 
+  // The rack says which channel was tapped, so this keeps its identity when channels change, and a
+  // mute does not redraw every step.
   const onTapStep = useCallback(
-    (tap: StepTap) => {
+    (tap: StepTap, channel: Channel) => {
       const value = tapStep(tap);
-      const channel = channels.find((candidate) => candidate.id === tap.channelId);
-      if (channel?.kind === 'drum') audition(channel, value);
+      if (channel.kind === 'drum') audition(channel, value);
     },
-    [tapStep, audition, channels],
+    [tapStep, audition],
   );
 
   const onTapName = useCallback(
@@ -66,7 +66,7 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
         </Text>
       )}
       <ChannelRack
-        channels={channels}
+        channels={editor.song.channels}
         pattern={editor.pattern}
         playhead={playback.playhead}
         onTapStep={onTapStep}
