@@ -197,4 +197,59 @@ describe('Studio', () => {
     expect(screen.queryByRole('tab', { name: 'part, 1 bar' })).not.toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled();
   });
+
+  it('adds a channel from the sound browser, plays it and says what it is called', async () => {
+    const player = await renderStudio();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add channel' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Clap' }));
+    await settle();
+
+    expect(screen.getByText('Added Clap as "clap".')).toBeOnTheScreen();
+    expect(screen.getByLabelText('clap, step 1')).toBeOnTheScreen();
+    expect(player.audition).toHaveBeenCalledWith(
+      expect.objectContaining({ channel: expect.objectContaining({ id: 'clap' }), velocity: 0.8 }),
+    );
+  });
+
+  it("opens an instrument's notes once it is added", async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add channel' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Sub Bass' }));
+    expect(screen.getByRole('tab', { name: 'Piano roll' })).toBeSelected();
+  });
+
+  it('renames, resounds, mixes and deletes a channel from its settings', async () => {
+    const player = await renderStudio();
+    await fireEvent(screen.getByRole('button', { name: 'kick, 808 Kick' }), 'longPress');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Rename' }));
+    await fireEvent.changeText(screen.getByLabelText('Channel name'), 'boom');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByRole('header', { name: 'boom' })).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Change the sound of boom' }));
+    // A drum changes only to another drum.
+    expect(screen.queryByRole('button', { name: 'Grand Piano' })).not.toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: '909 Kick' }));
+    expect(screen.getByRole('button', { name: 'boom, 909 Kick' })).toBeOnTheScreen();
+
+    const volume = screen.getByRole('adjustable', { name: 'Volume' });
+    await fireEvent(volume, 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
+    expect(volume).toHaveAccessibilityValue({ text: '75%' });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Hear boom' }));
+    await settle();
+    expect(player.audition).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        channel: expect.objectContaining({ id: 'boom', sound: 'kick909' }),
+        velocity: 0.8,
+      }),
+    );
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
+    expect(screen.getByText('Deleted boom. Undo brings it back.')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('boom, step 1')).not.toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByLabelText('boom, step 1')).toBeOnTheScreen();
+  });
 });
