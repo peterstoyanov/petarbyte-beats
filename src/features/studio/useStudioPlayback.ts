@@ -123,10 +123,12 @@ export const useStudioPlayback = ({
     (channel: DrumChannel, value: DrumStep) => {
       if (value === 0) return;
       const velocity = AUDITION_VELOCITY[value];
-      // A drum that cannot sound is not worth stopping the studio over.
+      // A drum that cannot sound is not worth stopping the studio over, but a developer should know.
       Promise.resolve()
         .then(() => getPlayer().audition({ song: latestSettings.current.song, channel, velocity }))
-        .catch(() => {});
+        .catch((error: unknown) => {
+          if (__DEV__) console.warn('A tapped drum could not be played.', error);
+        });
     },
     [getPlayer],
   );

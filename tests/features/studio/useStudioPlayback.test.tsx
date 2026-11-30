@@ -158,6 +158,18 @@ describe('useStudioPlayback', () => {
     ]);
   });
 
+  it('warns a developer when a tapped drum cannot be played, and goes on', async () => {
+    const { result, player } = await renderPlayback(LOOP);
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    player.audition.mockRejectedValue(new Error('Disposed'));
+
+    await act(() => result.current.audition(kickOf(LOOP), 1));
+    await settle();
+
+    expect(warn).toHaveBeenCalledWith('A tapped drum could not be played.', expect.any(Error));
+    expect(result.current.notice).toBeUndefined();
+  });
+
   it('stops the song when the studio closes, and touches no player if it never played', async () => {
     const quiet = await renderPlayback(LOOP);
     await quiet.unmount();
