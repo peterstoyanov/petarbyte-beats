@@ -12,6 +12,7 @@ import { StudioTabs } from './StudioTabs';
 import { TransportBar } from './transport/TransportBar';
 import { useSongEditor, type StepTap } from './useSongEditor';
 import { useStudioPlayback } from './useStudioPlayback';
+import { useAutosave } from './useAutosave';
 import { useStudioView } from './useStudioView';
 
 type StudioProps = {
@@ -29,6 +30,7 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
     editedPatternIndex: editor.editedPatternIndex,
     onPatternPlaying: editor.showPattern,
   });
+  useAutosave(editor.song);
   const { tapStep } = editor;
   const { audition } = playback;
   const studioView = useStudioView(editor.song.channels);

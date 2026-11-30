@@ -5,6 +5,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { createGestureController } from 'react-native-gesture-handler/jest-utils';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
+import { DraftProvider } from '@/features/draft/DraftProvider';
+
+import { memoryDraftStore } from '../../support/memoryDraftStore';
 import { SongPlayer } from '@/audio/player/songPlayer';
 import { stepWidth } from '@/features/studio/rack/rackLayout';
 import { ROLL_ROW_HEIGHT } from '@/features/studio/roll/rollLayout';
@@ -29,7 +32,9 @@ const renderStudio = async () => {
   await render(
     <GestureHandlerRootView>
       <PlayerProvider>
-        <Studio initialSong={SONG} />
+        <DraftProvider store={memoryDraftStore().store}>
+          <Studio initialSong={SONG} />
+        </DraftProvider>
       </PlayerProvider>
     </GestureHandlerRootView>,
   );
