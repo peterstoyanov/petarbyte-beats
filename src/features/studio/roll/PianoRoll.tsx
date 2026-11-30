@@ -27,6 +27,8 @@ import { RollKeys } from './RollKeys';
 import { ROLL_ROW_HEIGHT } from './rollLayout';
 import { RollGhosts, RollNotes } from './RollNotes';
 import { useCenterRoll } from './useCenterRoll';
+import { useSyncedScroll } from './useSyncedScroll';
+import { VelocityLane } from './VelocityLane';
 import { useRollGestures } from './useRollGestures';
 
 /** A drawn note lasts two steps until a drag leaves another length, as in the web studio. */
@@ -51,15 +53,18 @@ type PianoRollProps = {
   readonly fixedLength: Steps | undefined;
   readonly onEdit: (edit: RollEdit) => void;
   readonly onHear: (midi: MidiNote, velocity: number) => void;
+  /** Sets the velocity of the notes starting on a step, from the velocity lane. */
+  readonly onVelocity: (step: Steps, velocity: number) => void;
 };
 
 /**
  * The piano roll of one instrument channel in the pattern on screen: keys to tap and hear, and a
  * grid to draw, remove, move and stretch notes on. Notes of the other instruments show faintly.
  * Screen readers add notes with a button of their own and change each note with its actions.
+ * Under the roll, its velocity lane scrolls sideways with it.
  */
 export const PianoRoll: FC<PianoRollProps> = memo(
-  ({ song, channel, pattern, playhead, draw, fixedLength, onEdit, onHear }) => {
+  ({ song, channel, pattern, playhead, draw, fixedLength, onEdit, onHear, onVelocity }) => {
     const { width: windowWidth } = useWindowDimensions();
     const [lastLength, setLastLength] = useState<Steps>(FIRST_DRAW_LENGTH);
     const drawLength = fixedLength ?? lastLength;
@@ -96,6 +101,7 @@ export const PianoRoll: FC<PianoRollProps> = memo(
       isBass: soundGroup(channel.sound) === 'Bass',
     });
 
+    const synced = useSyncedScroll();
     const hearKey = useCallback((midi: MidiNote) => onHear(midi, KEY_VELOCITY), [onHear]);
 
     const onNoteAction = useCallback(
@@ -119,49 +125,69 @@ export const PianoRoll: FC<PianoRollProps> = memo(
     }, [context, onEdit, onHear, playingStep, range]);
 
     return (
-      <ScrollView ref={scrollerRef} onLayout={onLayout} style={styles.roll}>
-        <View style={styles.rows}>
-          <RollKeys range={range} keyRoot={songKey?.root} onPressKey={hearKey} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <GestureDetector gesture={gesture}>
-              <View
-                testID="roll-grid"
-                style={{
-                  width: steps * stepWidth,
-                  height: (highest - lowest + 1) * ROLL_ROW_HEIGHT,
-                }}
-              >
-                <RollGrid range={range} steps={steps} stepWidth={stepWidth} songKey={songKey} />
-                {/* Screen readers cannot draw with a finger: they add a note here, and each note
+      <View style={styles.roll}>
+        <ScrollView ref={scrollerRef} onLayout={onLayout} style={styles.roll}>
+          <View style={styles.rows}>
+            <RollKeys range={range} keyRoot={songKey?.root} onPressKey={hearKey} />
+            <ScrollView
+              horizontal
+              ref={synced.firstRef}
+              testID="roll-steps"
+              onScroll={synced.onFirstScroll}
+              onScrollBeginDrag={synced.onFirstDragBegin}
+              scrollEventThrottle={16}
+              showsHorizontalScrollIndicator={false}
+            >
+              <GestureDetector gesture={gesture}>
+                <View
+                  testID="roll-grid"
+                  style={{
+                    width: steps * stepWidth,
+                    height: (highest - lowest + 1) * ROLL_ROW_HEIGHT,
+                  }}
+                >
+                  <RollGrid range={range} steps={steps} stepWidth={stepWidth} songKey={songKey} />
+                  {/* Screen readers cannot draw with a finger: they add a note here, and each note
                     has actions to move, stretch or delete it. */}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Add a note to ${channel.id}`}
-                  accessibilityHint="At the step playing, or the first, at middle C."
-                  onPress={addNote}
-                  style={styles.screenReaderOnly}
-                />
-                {playingStep !== undefined && (
-                  <View
-                    pointerEvents="none"
-                    testID="roll-playhead"
-                    style={[styles.playhead, { left: playingStep * stepWidth, width: stepWidth }]}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Add a note to ${channel.id}`}
+                    accessibilityHint="At the step playing, or the first, at middle C."
+                    onPress={addNote}
+                    style={styles.screenReaderOnly}
                   />
-                )}
-                <RollGhosts notes={ghosts} range={range} stepWidth={stepWidth} />
-                <RollNotes
-                  notes={shownNotes}
-                  range={range}
-                  stepWidth={stepWidth}
-                  color={soundColor(channel.sound)}
-                  playingStep={playingStep}
-                  onNoteAction={onNoteAction}
-                />
-              </View>
-            </GestureDetector>
-          </ScrollView>
-        </View>
-      </ScrollView>
+                  {playingStep !== undefined && (
+                    <View
+                      pointerEvents="none"
+                      testID="roll-playhead"
+                      style={[styles.playhead, { left: playingStep * stepWidth, width: stepWidth }]}
+                    />
+                  )}
+                  <RollGhosts notes={ghosts} range={range} stepWidth={stepWidth} />
+                  <RollNotes
+                    notes={shownNotes}
+                    range={range}
+                    stepWidth={stepWidth}
+                    color={soundColor(channel.sound)}
+                    playingStep={playingStep}
+                    onNoteAction={onNoteAction}
+                  />
+                </View>
+              </GestureDetector>
+            </ScrollView>
+          </View>
+        </ScrollView>
+        <VelocityLane
+          notes={shownNotes}
+          steps={steps}
+          stepWidth={stepWidth}
+          color={soundColor(channel.sound)}
+          scrollRef={synced.secondRef}
+          onScroll={synced.onSecondScroll}
+          onScrollBeginDrag={synced.onSecondDragBegin}
+          onVelocity={onVelocity}
+        />
+      </View>
     );
   },
 );

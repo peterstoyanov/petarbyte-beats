@@ -1,7 +1,12 @@
 import { useCallback, useMemo, useState, type FC } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
-import type { NoteReplacement, NoteTrack, Transposition } from '@/domain/editing/noteEdits';
+import type {
+  NoteReplacement,
+  NoteTrack,
+  Transposition,
+  VelocityEdit,
+} from '@/domain/editing/noteEdits';
 import type { ChordShape } from '@/domain/music/chords';
 import type { MidiNote } from '@/domain/music/notes';
 import type { ChannelId } from '@/domain/song/ids';
@@ -29,6 +34,7 @@ type StudioRollProps = {
   readonly onReplaceNotes: (replacement: NoteReplacement) => void;
   readonly onTranspose: (transposition: Transposition) => boolean;
   readonly onClear: (track: NoteTrack) => void;
+  readonly onSetVelocity: (edit: VelocityEdit) => void;
   readonly onHearNote: (channel: InstrumentChannel, midi: MidiNote, velocity: number) => void;
 };
 
@@ -43,6 +49,7 @@ export const StudioRoll: FC<StudioRollProps> = ({
   onReplaceNotes,
   onTranspose,
   onClear,
+  onSetVelocity,
   onHearNote,
 }) => {
   const [shape, setShape] = useState<ChordShape>('note');
@@ -65,6 +72,14 @@ export const StudioRoll: FC<StudioRollProps> = ({
       if (channel !== undefined) onHearNote(channel, midi, velocity);
     },
     [onHearNote, channel],
+  );
+
+  const onVelocity = useCallback(
+    (step: Steps, velocity: number) => {
+      if (channelId !== undefined)
+        onSetVelocity({ pattern: patternName, channelId, step, velocity });
+    },
+    [onSetVelocity, patternName, channelId],
   );
 
   const transpose = useCallback(
@@ -131,6 +146,7 @@ export const StudioRoll: FC<StudioRollProps> = ({
         fixedLength={fixedLength}
         onEdit={onEdit}
         onHear={onHear}
+        onVelocity={onVelocity}
       />
     </View>
   );

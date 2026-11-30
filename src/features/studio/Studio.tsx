@@ -97,6 +97,7 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onReplaceNotes={editor.replaceNotes}
           onTranspose={editor.transposeNotes}
           onClear={editor.clearNotes}
+          onSetVelocity={editor.setVelocityAt}
           onHearNote={playback.auditionNote}
         />
       )}

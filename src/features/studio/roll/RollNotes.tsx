@@ -26,6 +26,8 @@ const ACTION_LABELS = {
   lower: 'A semitone lower',
   longer: 'A step longer',
   shorter: 'A step shorter',
+  louder: 'Louder',
+  softer: 'Softer',
 } as const satisfies Record<NoteAction, string>;
 const ACCESSIBILITY_ACTIONS = NOTE_ACTIONS.map((name) => ({ name, label: ACTION_LABELS[name] }));
 
@@ -116,6 +118,7 @@ const RollNote: FC<RollNoteProps> = memo(
         testID="roll-note"
         accessible
         accessibilityLabel={`${noteName(note.midi)}, step ${note.step + 1}, ${note.length} ${note.length === 1 ? 'step' : 'steps'} long`}
+        accessibilityValue={{ text: `velocity ${Math.round(note.velocity * 100)}%` }}
         accessibilityActions={ACCESSIBILITY_ACTIONS}
         onAccessibilityAction={onAccessibilityAction}
         style={[

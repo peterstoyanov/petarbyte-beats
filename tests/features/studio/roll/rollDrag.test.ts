@@ -117,4 +117,20 @@ describe('noteActionEdit', () => {
     expect(noteActionEdit(note(0, 1, 60), 'shorter', context())).toBeUndefined();
     expect(noteActionEdit(note(12, 4, 60), 'longer', context())).toBeUndefined();
   });
+
+  it('plays a note 10% louder or softer, within the velocity range', () => {
+    expect(noteActionEdit(C, 'louder', context())).toEqual({
+      remove: [C],
+      add: [{ ...C, velocity: 0.9 }],
+    });
+    expect(noteActionEdit(C, 'softer', context())).toEqual({
+      remove: [C],
+      add: [{ ...C, velocity: 0.7 }],
+    });
+    expect(noteActionEdit({ ...C, velocity: 1 }, 'louder', context())).toBeUndefined();
+    expect(noteActionEdit({ ...C, velocity: 0.1 }, 'softer', context())).toEqual({
+      remove: [{ ...C, velocity: 0.1 }],
+      add: [{ ...C, velocity: 0.05 }],
+    });
+  });
 });
