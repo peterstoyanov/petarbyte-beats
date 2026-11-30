@@ -6,7 +6,7 @@ import { requireChannelId, requirePatternName } from '@/domain/song/ids';
 import type { Song } from '@/domain/song/types';
 import { ChannelRack } from '@/features/studio/rack/ChannelRack';
 import { stepWidth } from '@/features/studio/rack/rackLayout';
-import type { Playhead } from '@/features/studio/useStudioPlayback';
+import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 
 import { songFrom } from '../../../domain/editing/songFrom';
 
@@ -18,7 +18,10 @@ const SONG = songFrom(
   'lead.Play(4, 1, "E4");',
 );
 
-const renderRack = async ({ song = SONG, playhead }: { song?: Song; playhead?: Playhead } = {}) => {
+const renderRack = async ({
+  song = SONG,
+  playhead,
+}: { song?: Song; playhead?: PlayingStep } = {}) => {
   const handlers = {
     onTapStep: jest.fn(),
     onToggleMute: jest.fn(),

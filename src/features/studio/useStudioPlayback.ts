@@ -15,7 +15,7 @@ const PLAYBACK_FAILED = 'Playback stopped because of an error. Try again.';
 const AUDITION_VELOCITY = { 1: 0.75, 2: 1 } as const satisfies Record<Exclude<DrumStep, 0>, number>;
 
 /** The step sounding now, for the rack to light up. */
-export type Playhead = {
+export type PlayingStep = {
   readonly patternName: PatternName;
   readonly step: Steps;
 };
@@ -30,7 +30,7 @@ type StudioPlaybackSpec = {
 export type StudioPlayback = {
   readonly mode: PlayMode;
   readonly isPlaying: boolean;
-  readonly playhead: Playhead | undefined;
+  readonly playhead: PlayingStep | undefined;
   readonly notice: string | undefined;
   readonly togglePlay: () => void;
   /** Plays a drum once, as a tapped step does; a rest makes no sound. */
@@ -140,10 +140,10 @@ type PlayheadSpec = {
 };
 
 /** Follows the step sounding now, once a frame while the song plays. */
-const usePlayhead = ({ isPlaying, onPatternPlaying }: PlayheadSpec): Playhead | undefined => {
+const usePlayhead = ({ isPlaying, onPatternPlaying }: PlayheadSpec): PlayingStep | undefined => {
   const { getPlayer } = usePlayer();
-  const [playhead, setPlayhead] = useState<Playhead | undefined>(undefined);
-  const shown = useRef<Playhead | undefined>(undefined);
+  const [playhead, setPlayhead] = useState<PlayingStep | undefined>(undefined);
+  const shown = useRef<PlayingStep | undefined>(undefined);
 
   useEffect(() => {
     if (!isPlaying) return;

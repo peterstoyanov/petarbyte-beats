@@ -5,7 +5,7 @@ import type { ChannelId } from '@/domain/song/ids';
 import { stepCount } from '@/domain/song/limits';
 import type { Channel, Pattern } from '@/domain/song/types';
 import type { StepTap } from '@/features/studio/useSongEditor';
-import type { Playhead } from '@/features/studio/useStudioPlayback';
+import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { colors } from '@/theme/colors';
 import { radius, spacing } from '@/theme/spacing';
 
@@ -21,7 +21,7 @@ const PLAYHEAD_OPACITY = 0.2;
 type ChannelRackProps = {
   readonly channels: readonly Channel[];
   readonly pattern: Pattern;
-  readonly playhead: Playhead | undefined;
+  readonly playhead: PlayingStep | undefined;
   readonly onTapStep: (tap: StepTap, channel: Channel) => void;
   readonly onToggleMute: (channelId: ChannelId) => void;
   readonly onToggleSolo: (channelId: ChannelId) => void;
