@@ -6,7 +6,8 @@ import type { PlayMode } from '@/domain/playback/scheduleSteps';
 import type { PatternName } from '@/domain/song/ids';
 import type { Steps } from '@/domain/song/limits';
 import type { MidiNote } from '@/domain/music/notes';
-import type { DrumChannel, DrumStep, InstrumentChannel, Song } from '@/domain/song/types';
+import { soundGroup } from '@/domain/sounds/catalog';
+import type { Channel, DrumChannel, DrumStep, InstrumentChannel, Song } from '@/domain/song/types';
 import { useNotice } from '@/features/notice/useNotice';
 
 const PIANO_MISSING = 'The piano recordings did not load, so the piano is silent.';
@@ -14,6 +15,11 @@ const PLAYBACK_FAILED = 'Playback stopped because of an error. Try again.';
 
 /** How hard a tapped drum sounds, as in the web studio. */
 const AUDITION_VELOCITY = { 1: 0.75, 2: 1 } as const satisfies Record<Exclude<DrumStep, 0>, number>;
+/** How the channel panel's Hear plays a drum and a note, as in the web studio. */
+const HEAR_DRUM_VELOCITY = 0.8;
+const HEAR_NOTE_VELOCITY = 0.75;
+/** The note Hear plays: C2 for a bass, middle C for anything else. */
+const HEAR_NOTE = { bass: 36, other: 60 } as const satisfies Record<string, MidiNote>;
 
 /** The step sounding now, for the rack to light up. */
 export type PlayingStep = {
@@ -40,6 +46,8 @@ export type StudioPlayback = {
   readonly audition: (channel: DrumChannel, value: DrumStep) => void;
   /** Plays a note once, as a tapped key or note of the piano roll does. */
   readonly auditionNote: (channel: InstrumentChannel, midi: MidiNote, velocity: number) => void;
+  /** Plays a channel's sound once, as the channel panel's Hear does: a drum hit, or one note. */
+  readonly hear: (channel: Channel) => void;
 };
 
 /**
@@ -141,13 +149,12 @@ export const useStudioPlayback = ({
 
   const togglePlay = useCallback(() => (isPlaying ? stop() : play()), [isPlaying, play, stop]);
 
-  const audition = useCallback(
-    (channel: DrumChannel, value: DrumStep) => {
-      if (value === 0) return;
-      const velocity = AUDITION_VELOCITY[value];
+  const playDrum = useCallback(
+    (channel: DrumChannel, velocity: number) => {
+      const song = withChannel(latestSettings.current.song, channel);
       // A drum that cannot sound is not worth stopping the studio over, but a developer should know.
       Promise.resolve()
-        .then(() => getPlayer().audition({ song: latestSettings.current.song, channel, velocity }))
+        .then(() => getPlayer().audition({ song, channel, velocity }))
         .catch((error: unknown) => {
           if (__DEV__) console.warn('A tapped drum could not be played.', error);
         });
@@ -155,9 +162,16 @@ export const useStudioPlayback = ({
     [getPlayer],
   );
 
+  const audition = useCallback(
+    (channel: DrumChannel, value: DrumStep) => {
+      if (value !== 0) playDrum(channel, AUDITION_VELOCITY[value]);
+    },
+    [playDrum],
+  );
+
   const auditionNote = useCallback(
     (channel: InstrumentChannel, midi: MidiNote, velocity: number) => {
-      const song = latestSettings.current.song;
+      const song = withChannel(latestSettings.current.song, channel);
       Promise.resolve()
         .then(() => getPlayer().auditionNote({ song, channel, midi, velocity }))
         .catch((error: unknown) => {
@@ -167,7 +181,16 @@ export const useStudioPlayback = ({
     [getPlayer],
   );
 
-  return { mode, isPlaying, playhead, notice, togglePlay, audition, auditionNote };
+  const hear = useCallback(
+    (channel: Channel) => {
+      if (channel.kind === 'drum') return playDrum(channel, HEAR_DRUM_VELOCITY);
+      const midi = soundGroup(channel.sound) === 'Bass' ? HEAR_NOTE.bass : HEAR_NOTE.other;
+      auditionNote(channel, midi, HEAR_NOTE_VELOCITY);
+    },
+    [playDrum, auditionNote],
+  );
+
+  return { mode, isPlaying, playhead, notice, togglePlay, audition, auditionNote, hear };
 };
 
 type PlayheadSpec = {
@@ -205,3 +228,12 @@ const usePlayhead = ({ isPlaying, onPatternPlaying }: PlayheadSpec): PlayingStep
 
   return playhead;
 };
+
+/**
+ * The song with a channel it does not have yet, as one just added is until the studio draws again,
+ * so the mixing desk sets the channel up from its own settings.
+ */
+const withChannel = (song: Song, channel: Channel): Song =>
+  song.channels.some((existing) => existing.id === channel.id)
+    ? song
+    : { ...song, channels: [...song.channels, channel] };
