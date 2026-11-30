@@ -1,5 +1,5 @@
 import { memo, type FC } from 'react';
-import { Pressable, StyleSheet, View, type AccessibilityActionEvent } from 'react-native';
+import { Platform, Pressable, StyleSheet, View, type AccessibilityActionEvent } from 'react-native';
 
 import type { Steps } from '@/domain/song/limits';
 import { colors } from '@/theme/colors';
@@ -8,6 +8,10 @@ import { radius, spacing } from '@/theme/spacing';
 import { isShadedBeat, type StepLook } from './stepLooks';
 
 const LOUD_BORDER_WIDTH = 2;
+/** iOS shows a press by shrinking the step a little; Android uses its ripple instead. */
+const PRESSED_SCALE = 0.96;
+const IS_IOS = Platform.OS === 'ios';
+const RIPPLE = { color: colors.ripple, foreground: true } as const;
 /** How strongly a held note tints its steps, as the web studio's 30% mix. */
 const HELD_OPACITY = 0.3;
 const ACCESSIBILITY_ACTIONS = [
@@ -49,7 +53,8 @@ export const DrumStepCell: FC<DrumStepCellProps> = memo(
         onAccessibilityAction={onAccessibilityAction}
         onPress={() => onTap(step, false)}
         onLongPress={() => onTap(step, true)}
-        style={[styles.cell, { width }]}
+        android_ripple={RIPPLE}
+        style={({ pressed }) => [styles.cell, { width }, IS_IOS && pressed && styles.pressed]}
       >
         <StepMark step={step} look={look} color={color} />
       </Pressable>
@@ -93,6 +98,9 @@ const styles = StyleSheet.create({
   cell: {
     height: '100%',
     padding: spacing.xs / 2,
+  },
+  pressed: {
+    transform: [{ scale: PRESSED_SCALE }],
   },
   noteCell: {
     paddingVertical: spacing.sm,
