@@ -92,15 +92,17 @@ export class SongPlayer {
     const hasPiano = await this.loadPianoFor(settings.song);
     if (thisPlay !== this.playCount) return 'stopped';
 
-    this.applyMix(settings.song);
-    this.settings = settings;
+    // An edit made while the piano loaded came through update(), and is newer than these settings.
+    const latest = this.settings ?? settings;
+    this.applyMix(latest.song);
+    this.settings = latest;
     this.playhead = startPlayhead(this.context.currentTime + START_DELAY_SECONDS);
     this.tick();
     this.timer = setInterval(() => this.tick(), TICK_MS);
     return hasPiano ? 'playing' : 'playing-without-piano';
   }
 
-  /** Takes in an edit, or a change of mode, while the song plays. */
+  /** Takes in an edit, or a change of mode, while the song plays or waits to start. */
   update(settings: PlaybackSettings): void {
     if (this.settings !== undefined && settings.song !== this.settings.song) {
       this.applyMix(settings.song);
@@ -128,6 +130,7 @@ export class SongPlayer {
     this.playCount++;
     clearInterval(this.timer);
     this.timer = undefined;
+    this.settings = undefined;
     this.playhead = undefined;
     this.scheduledSteps = [];
   }

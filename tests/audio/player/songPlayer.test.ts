@@ -203,6 +203,9 @@ describe('SongPlayer auditions', () => {
   });
 });
 
+/** A song with nothing in it, so a play of it sounds nothing. */
+const SILENCE = songFrom('var song = new Song(bpm: 120);');
+
 describe('SongPlayer and the piano', () => {
   const PIANO = songFrom(
     'var song = new Song();',
@@ -261,6 +264,29 @@ describe('SongPlayer while the piano loads', () => {
     piano.letThrough();
     expect(await playing).toBe('stopped');
     expect(player.isPlaying).toBe(false);
+  });
+
+  it('plays an edit made while the piano was loading, not the settings it started with', async () => {
+    const { context, player, advanceTo, hits } = playerOnClock();
+    const piano = slowPiano(context);
+    const playing = player.play(settingsFor(PIANO));
+    // While it waits, the studio passes on an edit: here the song becomes all kicks.
+    player.update(settingsFor(KICKS));
+    piano.letThrough();
+
+    expect(await playing).toBe('playing');
+    advanceTo(0.2);
+    // Three kicks by 0.32 s; the piano song would have sounded its one note only.
+    expect(hits()).toBe(3);
+  });
+
+  it('forgets settings passed on after it stopped once it plays again', async () => {
+    const { player, hits } = playerOnClock();
+    await player.play(settingsFor(KICKS));
+    player.stop();
+    player.update(settingsFor(KICKS));
+    await player.play(settingsFor(SILENCE));
+    expect(hits()).toBe(1);
   });
 
   it('lets the later of two plays win, with one timer only', async () => {
