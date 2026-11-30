@@ -18,7 +18,7 @@ const VELOCITY_STEPS = 20;
 export const noteAt = (notes: readonly Note[], step: Steps, midi: MidiNote): Note | undefined =>
   notes.find((note) => note.midi === midi && step >= note.step && step < note.step + note.length);
 
-type NoteReplacement = NoteTrack & {
+export type NoteReplacement = NoteTrack & {
   /** Notes taken out, as the same objects the pattern holds. */
   readonly remove: readonly Note[];
   readonly add: readonly Note[];

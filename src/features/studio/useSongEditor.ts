@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { nextDrumStep, setDrumStep } from '@/domain/editing/drumStepEdits';
 import { toggleMute, toggleSolo } from '@/domain/editing/muteEdits';
+import { replaceNotes, type NoteReplacement } from '@/domain/editing/noteEdits';
 import { setSwing, setTempo } from '@/domain/editing/tempoEdits';
 import type { ChannelId, PatternName } from '@/domain/song/ids';
 import type { Steps } from '@/domain/song/limits';
@@ -28,6 +29,8 @@ export type SongEditor = {
   readonly toggleSolo: (channelId: ChannelId) => void;
   readonly setTempo: (bpm: number) => void;
   readonly setSwing: (swing: number) => void;
+  /** Takes notes out of an instrument's track and puts notes in, as the piano roll does. */
+  readonly replaceNotes: (replacement: NoteReplacement) => void;
 };
 
 /** The song being edited in the studio, and the edits the studio can make to it. */
@@ -68,6 +71,7 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
       toggleSolo: edit(toggleSolo),
       setTempo: edit(setTempo),
       setSwing: edit(setSwing),
+      replaceNotes: edit(replaceNotes),
     };
   }, []);
 
