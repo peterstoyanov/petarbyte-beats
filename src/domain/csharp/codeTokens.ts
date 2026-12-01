@@ -53,6 +53,42 @@ const nameKind = (name: string, otherwise: TokenKind): TokenKind => {
   return otherwise;
 };
 
+/** A line's tokens either side of one character, and that character as a token of its own. */
+export type TokensAround = {
+  readonly before: readonly CodeToken[];
+  /** The character at the column, with the kind of the token it is in. */
+  readonly at: CodeToken | undefined;
+  readonly after: readonly CodeToken[];
+};
+
+/**
+ * Splits a line's tokens around the character at a column, keeping every piece's kind, so one
+ * character can be marked without coloring the rest of the line differently.
+ */
+export const splitTokensAt = (tokens: readonly CodeToken[], column: number): TokensAround => {
+  const before: CodeToken[] = [];
+  const after: CodeToken[] = [];
+  let at: CodeToken | undefined;
+  let start = 0;
+  for (const token of tokens) {
+    const end = start + token.text.length;
+    if (end <= column) before.push(token);
+    else if (start > column) after.push(token);
+    else {
+      const offset = column - start;
+      pushText(before, token.kind, token.text.slice(0, offset));
+      at = { kind: token.kind, text: token.text.charAt(offset) };
+      pushText(after, token.kind, token.text.slice(offset + 1));
+    }
+    start = end;
+  }
+  return { before, at, after };
+};
+
+const pushText = (tokens: CodeToken[], kind: TokenKind, text: string): void => {
+  if (text.length > 0) tokens.push({ kind, text });
+};
+
 /** Plain pieces in a row become one, so a line is drawn in few pieces. */
 const mergePlain = (tokens: CodeToken[], token: CodeToken): CodeToken[] => {
   const last = tokens.at(-1);

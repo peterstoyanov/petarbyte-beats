@@ -7,7 +7,7 @@ import type { TokenKind } from '@/domain/csharp/codeTokens';
 export const CODE_COLORS = {
   background: '#0b1020',
   text: '#c9d1e0',
-  /** A drum line while it plays. */
+  /** A drum line on a step that hits. */
   hitLine: 'rgba(249, 115, 22, 0.10)',
   /** The step playing, on a hit and on a rest. */
   stepOn: '#fb923c',
@@ -15,8 +15,12 @@ export const CODE_COLORS = {
   stepAt: 'rgba(125, 211, 252, 0.25)',
 } as const;
 
+/**
+ * The web studio's token colors. Comments are a little lighter than the web's #5f6b82, which is
+ * too faint to read on this background (3.5:1; this is 5.9:1).
+ */
 export const TOKEN_COLORS = {
-  comment: '#5f6b82',
+  comment: '#8390a8',
   string: '#fbbf24',
   number: '#c4b5fd',
   keyword: '#f472b6',

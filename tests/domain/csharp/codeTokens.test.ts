@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { tokenizeLine, type CodeToken } from '@/domain/csharp/codeTokens';
+import { splitTokensAt, tokenizeLine, type CodeToken } from '@/domain/csharp/codeTokens';
 
 const kinds = (tokens: readonly CodeToken[]) =>
   tokens.filter(({ kind }) => kind !== 'plain').map(({ kind, text }) => `${kind}:${text}`);
@@ -44,5 +44,22 @@ describe('tokenizeLine', () => {
       { kind: 'plain', text: ';  ' },
     ]);
     expect(tokenizeLine('')).toEqual([]);
+  });
+});
+
+describe('splitTokensAt', () => {
+  it("splits a line around one character, every piece keeping its token's kind", () => {
+    const line = 'A.Hits(kick, "x...x...");';
+    const column = line.indexOf('x', line.indexOf('"') + 2);
+    const { before, at, after } = splitTokensAt(tokenizeLine(line), column);
+    expect(at).toEqual({ kind: 'string', text: 'x' });
+    expect(before.at(-1)).toEqual({ kind: 'string', text: '"x...' });
+    expect(after[0]).toEqual({ kind: 'string', text: '..."' });
+    expect([...before, at, ...after].map((token) => token?.text).join('')).toBe(line);
+  });
+
+  it('finds nothing past the end of the line', () => {
+    const tokens = tokenizeLine('song.Play();');
+    expect(splitTokensAt(tokens, 40)).toEqual({ before: tokens, at: undefined, after: [] });
   });
 });

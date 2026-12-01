@@ -1,13 +1,17 @@
 import { Fragment, memo, useMemo, type FC } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { tokenizeLine } from '@/domain/csharp/codeTokens';
 import type { CodeProblem } from '@/domain/csharp/parseSongCode';
 import { CODE_COLORS } from '@/theme/codeColors';
 import { colors } from '@/theme/colors';
 import { radius, spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
-import { CODE_FONT, CODE_LINE_HEIGHT, Tokens } from './CodeLine';
+import { CODE_FONT, CODE_LINE_HEIGHT, CODE_MAX_FONT_SCALE } from './codeText';
+import { TokenText } from './TokenText';
+
+const PROBLEM_BORDER_WIDTH = 1;
 
 type CodeEditorProps = {
   readonly text: string;
@@ -17,34 +21,27 @@ type CodeEditorProps = {
 
 /**
  * The song's code to edit, colored as it is typed. What is wrong with it, if anything, shows
- * under it, as the web studio's "Line 3: ..." does.
+ * above it, as the web studio's "Line 3: ..." does.
  */
 export const CodeEditor: FC<CodeEditorProps> = memo(({ text, problem, onChange }) => {
-  // A TextInput takes styled text as one Text, which holds every line in its colors.
-  const colored = useMemo(
-    () => (
-      <Text>
-        {text.split('\n').map((line, index) => (
-          <Fragment key={index}>
-            {index > 0 && '\n'}
-            <Tokens text={line} />
-          </Fragment>
-        ))}
-      </Text>
-    ),
-    [text],
-  );
+  const lines = useMemo(() => text.split('\n'), [text]);
 
   return (
     <View style={styles.editor}>
       {problem !== undefined && (
-        <Text selectable accessibilityRole="alert" style={styles.problem}>
+        <Text
+          selectable
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          style={styles.problem}
+        >
           Line {problem.line}: {problem.message}
         </Text>
       )}
       <TextInput
         testID="code-editor"
-        accessibilityLabel="The song as C# code. Edit it and the beat changes."
+        accessibilityLabel="Song code"
+        accessibilityHint="Edit it and the beat changes."
         multiline
         autoFocus
         autoCapitalize="none"
@@ -52,17 +49,35 @@ export const CodeEditor: FC<CodeEditorProps> = memo(({ text, problem, onChange }
         autoCorrect={false}
         spellCheck={false}
         textAlignVertical="top"
+        maxFontSizeMultiplier={CODE_MAX_FONT_SCALE}
         onChangeText={onChange}
         style={[styles.field, problem !== undefined && styles.wrong]}
       >
-        {colored}
+        {/* A TextInput takes styled text as one Text, which holds every line in its colors. */}
+        <Text>
+          {lines.map((line, index) => (
+            <Fragment key={index}>
+              {index > 0 && '\n'}
+              <ColoredLine line={line} />
+            </Fragment>
+          ))}
+        </Text>
       </TextInput>
     </View>
   );
 });
 CodeEditor.displayName = 'CodeEditor';
 
-const PROBLEM_BORDER_WIDTH = 1;
+type ColoredLineProps = {
+  readonly line: string;
+};
+
+/** A line of the code being edited; only a line that changed is colored again. */
+const ColoredLine: FC<ColoredLineProps> = memo(({ line }) => {
+  const tokens = useMemo(() => tokenizeLine(line), [line]);
+  return <TokenText tokens={tokens} />;
+});
+ColoredLine.displayName = 'ColoredLine';
 
 const styles = StyleSheet.create({
   editor: {

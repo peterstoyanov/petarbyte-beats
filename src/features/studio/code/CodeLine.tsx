@@ -1,17 +1,15 @@
-import { memo, type FC } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { memo, useMemo, type FC } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { tokenizeLine, type TokenKind } from '@/domain/csharp/codeTokens';
-import { CODE_COLORS, NOTE_LINE_OPACITY, TOKEN_COLORS } from '@/theme/codeColors';
-import { radius } from '@/theme/spacing';
+import { splitTokensAt, tokenizeLine } from '@/domain/csharp/codeTokens';
+import { CODE_COLORS, NOTE_LINE_OPACITY } from '@/theme/codeColors';
 import { typography } from '@/theme/typography';
 
+import { CODE_FONT, CODE_LINE_HEIGHT, CODE_MAX_FONT_SCALE } from './codeText';
 import type { LineLight } from './lineLight';
+import { TokenText } from './TokenText';
 
-/** Every line is this tall, so lines line up with their numbers and never jump as they light. */
-export const CODE_LINE_HEIGHT = 20;
 const NOTE_MARK_WIDTH = 3;
-export const CODE_FONT = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
 type CodeLineProps = {
   readonly text: string;
@@ -22,22 +20,24 @@ type CodeLineProps = {
 
 /** One line of the code, colored, and lit while what it plays sounds. */
 export const CodeLine: FC<CodeLineProps> = memo(({ text, light, noteColor }) => {
+  const tokens = useMemo(() => tokenizeLine(text), [text]);
+
   if (light?.kind === 'step') {
+    const { before, at, after } = splitTokensAt(tokens, light.column);
     return (
       <View style={[styles.line, light.isHit && styles.hitLine]}>
-        <Text style={styles.code}>
-          <Tokens text={text.slice(0, light.column)} />
-          <Text style={light.isHit ? styles.stepOn : styles.stepAt}>
-            {text.charAt(light.column)}
-          </Text>
-          <Tokens text={text.slice(light.column + 1)} />
+        <Text maxFontSizeMultiplier={CODE_MAX_FONT_SCALE} style={styles.code}>
+          <TokenText tokens={before} />
+          <Text style={light.isHit ? styles.stepOn : styles.stepAt}>{at?.text}</Text>
+          <TokenText tokens={after} />
         </Text>
       </View>
     );
   }
-  if (light?.kind === 'note' && noteColor !== undefined) {
-    return (
-      <View style={styles.line}>
+  const isNoteLit = light?.kind === 'note' && noteColor !== undefined;
+  return (
+    <View style={styles.line}>
+      {isNoteLit && (
         <View
           style={[
             StyleSheet.absoluteFill,
@@ -47,50 +47,21 @@ export const CodeLine: FC<CodeLineProps> = memo(({ text, light, noteColor }) => 
             },
           ]}
         />
-        {light.isStart && <View style={[styles.noteMark, { backgroundColor: noteColor }]} />}
-        <Text style={styles.code}>
-          <Tokens text={text} />
-        </Text>
-      </View>
-    );
-  }
-  return (
-    <View style={styles.line}>
-      <Text style={styles.code}>
-        <Tokens text={text} />
+      )}
+      {isNoteLit && light.isStart && (
+        <View style={[styles.noteMark, { backgroundColor: noteColor }]} />
+      )}
+      <Text maxFontSizeMultiplier={CODE_MAX_FONT_SCALE} style={styles.code}>
+        <TokenText tokens={tokens} />
       </Text>
     </View>
   );
 });
 CodeLine.displayName = 'CodeLine';
 
-type TokensProps = {
-  readonly text: string;
-};
-
-/** A piece of a line, each token in its color. */
-export const Tokens: FC<TokensProps> = ({ text }) => {
-  return tokenizeLine(text).map((token, index) => (
-    <Text key={index} style={TOKEN_STYLES[token.kind]}>
-      {token.text}
-    </Text>
-  ));
-};
-
-/** A style for each kind of token, made once. */
-const TOKEN_STYLES = StyleSheet.create({
-  comment: { color: TOKEN_COLORS.comment },
-  string: { color: TOKEN_COLORS.string },
-  number: { color: TOKEN_COLORS.number },
-  keyword: { color: TOKEN_COLORS.keyword },
-  type: { color: TOKEN_COLORS.type },
-  function: { color: TOKEN_COLORS.function },
-  plain: { color: TOKEN_COLORS.plain },
-} satisfies Record<TokenKind, { color: string }>);
-
 const styles = StyleSheet.create({
   line: {
-    height: CODE_LINE_HEIGHT,
+    minHeight: CODE_LINE_HEIGHT,
     justifyContent: 'center',
   },
   hitLine: {
@@ -104,12 +75,10 @@ const styles = StyleSheet.create({
   stepOn: {
     color: CODE_COLORS.onStepOn,
     backgroundColor: CODE_COLORS.stepOn,
-    borderRadius: radius.note,
   },
   stepAt: {
     color: CODE_COLORS.text,
     backgroundColor: CODE_COLORS.stepAt,
-    borderRadius: radius.note,
   },
   noteMark: {
     position: 'absolute',
