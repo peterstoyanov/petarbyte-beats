@@ -5,7 +5,8 @@ import { plainTextOf, type CoachText } from '@/domain/coach/coachText';
 import { LESSONS } from '@/domain/coach/lessons';
 import type { CoachContext } from '@/domain/coach/topics';
 import { colors } from '@/theme/colors';
-import { radius, spacing } from '@/theme/spacing';
+import { spacing } from '@/theme/spacing';
+import { surfaces } from '@/theme/surfaces';
 import { fontWeight, typography } from '@/theme/typography';
 
 import { PanelButton } from '../PanelButton';
@@ -97,9 +98,7 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.lg,
     marginTop: spacing.sm,
     padding: spacing.md,
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: colors.row,
+    ...surfaces.panel,
   },
   header: {
     flexDirection: 'row',

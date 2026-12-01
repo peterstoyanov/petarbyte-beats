@@ -3,7 +3,8 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 
 import { LESSONS, type Lesson } from '@/domain/coach/lessons';
 import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { surfaces } from '@/theme/surfaces';
 import { fontWeight, typography } from '@/theme/typography';
 
 const PRESSED_OPACITY = 0.6;
@@ -75,9 +76,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     minHeight: MIN_TOUCH_TARGET,
     padding: spacing.md,
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: colors.row,
+    ...surfaces.panel,
   },
   pressed: {
     opacity: PRESSED_OPACITY,

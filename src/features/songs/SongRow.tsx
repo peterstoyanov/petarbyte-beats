@@ -3,7 +3,8 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Preset } from '@/presets/catalog';
 import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { surfaces } from '@/theme/surfaces';
 import { fontWeight, typography } from '@/theme/typography';
 
 /** iOS shows a press by shrinking what is pressed a little; Android uses its ripple instead. */
@@ -56,10 +57,8 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'stretch',
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
+    ...surfaces.panel,
     overflow: 'hidden',
-    backgroundColor: colors.row,
   },
   pressed: {
     transform: [{ scale: PRESSED_SCALE }],
