@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import type { CoachAction } from '@/domain/coach/coachCommands';
+import { leavesCoach, type CoachAction, type CoachCommand } from '@/domain/coach/coachCommands';
 import type { SongTitle } from '@/domain/coach/readCommand';
 import type { CoachContext } from '@/domain/coach/topics';
 import type { MidiNote } from '@/domain/music/notes';
@@ -38,7 +38,15 @@ export const useStudioCoach = ({
 }: StudioCoachSpec): StudioCoach => {
   const [isOpen, setIsOpen] = useState(false);
   const hearChords = useHearChords(auditionNote);
-  const run = useCoachCommands({ ...reach, hearChords });
+  const runInStudio = useCoachCommands({ ...reach, hearChords });
+  // The coach steps aside for a command whose result is to be seen, typed or tapped.
+  const run = useCallback(
+    (command: CoachCommand) => {
+      runInStudio(command);
+      if (leavesCoach(command)) setIsOpen(false);
+    },
+    [runInStudio],
+  );
   const chat = useCoachChat({ context, songs: SONG_TITLES, run });
   const { greet } = chat;
 

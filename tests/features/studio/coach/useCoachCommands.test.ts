@@ -7,9 +7,9 @@ import { useCoachCommands, type CoachReach } from '@/features/studio/coach/useCo
 
 jest.mock('expo-linking', () => ({ openURL: jest.fn(() => Promise.resolve(true)) }));
 
-const reachWith = (isPlaying: boolean) => ({
-  isPlaying,
-  togglePlay: jest.fn<CoachReach['togglePlay']>(),
+const reachWith = () => ({
+  play: jest.fn<CoachReach['play']>(),
+  stop: jest.fn<CoachReach['stop']>(),
   stepBy: jest.fn<CoachReach['stepBy']>(),
   setTempo: jest.fn<CoachReach['setTempo']>(),
   setSwing: jest.fn<CoachReach['setSwing']>(),
@@ -19,8 +19,8 @@ const reachWith = (isPlaying: boolean) => ({
   hearChords: jest.fn<CoachReach['hearChords']>(),
 });
 
-const runAll = async (isPlaying: boolean, commands: readonly CoachCommand[]) => {
-  const reach = reachWith(isPlaying);
+const runAll = async (commands: readonly CoachCommand[]) => {
+  const reach = reachWith();
   const { result } = await renderHook(() => useCoachCommands(reach));
   for (const command of commands) result.current(command);
   return reach;
@@ -31,17 +31,14 @@ afterEach(() => {
 });
 
 describe('useCoachCommands', () => {
-  it('plays only when stopped, and stops only when playing', async () => {
-    expect(
-      (await runAll(false, [{ kind: 'play' }, { kind: 'stop' }])).togglePlay,
-    ).toHaveBeenCalledTimes(1);
-    expect(
-      (await runAll(true, [{ kind: 'play' }, { kind: 'stop' }])).togglePlay,
-    ).toHaveBeenCalledTimes(1);
+  it('plays and stops', async () => {
+    const reach = await runAll([{ kind: 'play' }, { kind: 'stop' }]);
+    expect(reach.play).toHaveBeenCalledTimes(1);
+    expect(reach.stop).toHaveBeenCalledTimes(1);
   });
 
   it("carries out each command with the studio's own action", async () => {
-    const reach = await runAll(false, [
+    const reach = await runAll([
       { kind: 'stepForward' },
       { kind: 'setTempo', bpm: 90 },
       { kind: 'setSwing', swing: 30 },

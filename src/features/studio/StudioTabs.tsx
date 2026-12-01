@@ -1,6 +1,7 @@
 import { memo, type FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import type { StudioPlace } from '@/domain/coach/coachCommands';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
 import { fontWeight, typography } from '@/theme/typography';
@@ -9,7 +10,7 @@ import { fontWeight, typography } from '@/theme/typography';
  * The studio's views: the channel rack, the piano roll, the song's patterns and key, the mixer,
  * and the song as code.
  */
-export type StudioView = 'rack' | 'roll' | 'song' | 'mixer' | 'code';
+export type StudioView = StudioPlace;
 
 const VIEW_LABELS = {
   rack: 'Rack',

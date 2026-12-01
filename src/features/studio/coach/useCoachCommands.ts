@@ -10,8 +10,8 @@ import type { StudioView } from '../StudioTabs';
 
 /** What the coach can reach in the studio to carry out its commands. */
 export type CoachReach = {
-  readonly isPlaying: boolean;
-  readonly togglePlay: () => void;
+  readonly play: () => void;
+  readonly stop: () => void;
   readonly stepBy: (move: StepMove) => void;
   readonly setTempo: (bpm: number) => void;
   readonly setSwing: (swing: number) => void;
@@ -23,25 +23,16 @@ export type CoachReach = {
 
 /** Carries out the coach's commands with the studio's own actions. */
 export const useCoachCommands = (reach: CoachReach): ((command: CoachCommand) => void) => {
-  const {
-    isPlaying,
-    togglePlay,
-    stepBy,
-    setTempo,
-    setSwing,
-    addChannel,
-    openSong,
-    showView,
-    hearChords,
-  } = reach;
+  const { play, stop, stepBy, setTempo, setSwing, addChannel, openSong, showView, hearChords } =
+    reach;
   return useCallback(
     (command: CoachCommand) => {
       switch (command.kind) {
         case 'play':
-          if (!isPlaying) togglePlay();
+          play();
           return;
         case 'stop':
-          if (isPlaying) togglePlay();
+          stop();
           return;
         case 'stepForward':
           stepBy(1);
@@ -71,6 +62,6 @@ export const useCoachCommands = (reach: CoachReach): ((command: CoachCommand) =>
           return;
       }
     },
-    [isPlaying, togglePlay, stepBy, setTempo, setSwing, addChannel, openSong, showView, hearChords],
+    [play, stop, stepBy, setTempo, setSwing, addChannel, openSong, showView, hearChords],
   );
 };

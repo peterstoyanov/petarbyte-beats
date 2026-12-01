@@ -1,8 +1,8 @@
-import { useCallback, useRef, useState, type FC } from 'react';
+import { useCallback, useEffect, useRef, useState, type FC } from 'react';
 import {
+  AccessibilityInfo,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   type ScrollViewInstance,
@@ -13,16 +13,15 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { leavesCoach, type CoachAction } from '@/domain/coach/coachCommands';
+import type { CoachAction } from '@/domain/coach/coachCommands';
+import { plainTextOf } from '@/domain/coach/coachText';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
 import { fontWeight, typography } from '@/theme/typography';
 
 import { PanelButton } from '../PanelButton';
 import { CoachMessage } from './CoachMessage';
-import type { CoachChat, Suggestion } from './useCoachChat';
-
-const KEYBOARD_BEHAVIOR = Platform.OS === 'ios' ? 'padding' : undefined;
+import type { ChatMessage, CoachChat, Suggestion } from './useCoachChat';
 
 type CoachSheetProps = {
   readonly chat: CoachChat;
@@ -40,13 +39,7 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, onAction, onClose }) => 
     ask(question);
     setQuestion('');
   }, [ask, question]);
-  const act = useCallback(
-    (action: CoachAction) => {
-      onAction(action);
-      if (leavesCoach(action.command)) onClose();
-    },
-    [onAction, onClose],
-  );
+  useAnnounceAnswers(chat.messages);
   const showLatest = useCallback(() => log.current?.scrollToEnd({ animated: true }), []);
 
   return (
@@ -63,7 +56,7 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, onAction, onClose }) => 
           </Text>
           <PanelButton label="Done" spoken="Close the coach" onPress={onClose} />
         </View>
-        <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} style={styles.body}>
+        <KeyboardAvoidingView behavior="padding" style={styles.body}>
           <ScrollView
             ref={log}
             contentContainerStyle={styles.log}
@@ -71,7 +64,7 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, onAction, onClose }) => 
             onContentSizeChange={showLatest}
           >
             {chat.messages.map((message) => (
-              <CoachMessage key={message.id} message={message} onAction={act} />
+              <CoachMessage key={message.id} message={message} onAction={onAction} />
             ))}
           </ScrollView>
           <ScrollView
@@ -101,6 +94,16 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, onAction, onClose }) => 
       </SafeAreaView>
     </Modal>
   );
+};
+
+/** Reads each new answer aloud to a screen reader, as a chat does. */
+const useAnnounceAnswers = (messages: readonly ChatMessage[]): void => {
+  const latest = messages.at(-1);
+  useEffect(() => {
+    if (latest?.from !== 'coach') return;
+    const title = latest.title === undefined ? '' : `${latest.title}. `;
+    AccessibilityInfo.announceForAccessibility(title + plainTextOf(latest.text));
+  }, [latest]);
 };
 
 type SuggestionChipProps = {

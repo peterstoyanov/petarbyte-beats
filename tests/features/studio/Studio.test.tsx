@@ -421,14 +421,14 @@ describe('Studio', () => {
     expect(screen.getByRole('tab', { name: 'Mixer' })).toBeSelected();
   });
 
-  it('opens a song the coach is asked for, and keeps its chat when closed', async () => {
+  it('opens a song the coach is asked for, stepping aside, and keeps its chat', async () => {
     await renderStudio();
     await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
     await fireEvent.changeText(screen.getByLabelText('Your question'), 'open warehouse');
     await fireEvent(screen.getByLabelText('Your question'), 'submitEditing');
     expect(onOpenSong).toHaveBeenCalledWith('warehouse');
+    expect(screen.queryByTestId('coach')).not.toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Close the coach' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
     expect(screen.getByText('open warehouse')).toBeOnTheScreen();
     expect(screen.getAllByText('Hi, I am the coach.')).toHaveLength(1);

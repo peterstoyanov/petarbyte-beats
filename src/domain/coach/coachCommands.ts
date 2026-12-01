@@ -1,7 +1,7 @@
 import type { MidiNote } from '@/domain/music/notes';
 import type { SoundId } from '@/domain/sounds/catalog';
 
-/** The studio's views the coach can open, as its tabs name them. */
+/** The studio's views, which its tabs switch between and the coach can open. */
 export type StudioPlace = 'rack' | 'roll' | 'song' | 'mixer' | 'code';
 
 /** Something the coach does in the studio, when asked in words or with one of its buttons. */

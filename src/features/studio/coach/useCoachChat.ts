@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { CoachAction, CoachCommand } from '@/domain/coach/coachCommands';
 import type { CoachText } from '@/domain/coach/coachText';
@@ -73,6 +73,11 @@ const UNKNOWN: NewMessage = {
  */
 export const useCoachChat = ({ context, songs, run }: CoachChatSpec): CoachChat => {
   const [chat, setChat] = useState<Chat>({ messages: [], suggestions: STARTERS });
+  // Answers read the song as it is when asked, without remaking the chat at every edit.
+  const latestContext = useRef(context);
+  useEffect(() => {
+    latestContext.current = context;
+  }, [context]);
 
   const add = useCallback((said: readonly NewMessage[], suggestions: readonly Suggestion[]) => {
     setChat((previous) => ({
@@ -89,6 +94,7 @@ export const useCoachChat = ({ context, songs, run }: CoachChatSpec): CoachChat 
       const asked = question.trim();
       if (asked.length === 0) return;
       const mine: NewMessage = { from: 'person', text: [asked], actions: [] };
+      const context = latestContext.current;
       const spoken = readCommand(asked, { song: context.song, songs });
       if (spoken !== undefined) {
         run(spoken.command);
@@ -102,7 +108,7 @@ export const useCoachChat = ({ context, songs, run }: CoachChatSpec): CoachChat 
       }
       add([mine, answerOf(topic, context)], suggestionsAfter(topic));
     },
-    [context, songs, run, add],
+    [songs, run, add],
   );
 
   const greet = useCallback(() => {

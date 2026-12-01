@@ -142,19 +142,28 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong }) => {
   });
   const { recordDrum, recordKey } = recording;
 
+  // Another song opens over this studio, which stays open beneath it, so its song stops first.
+  const { stop } = playback;
+  const openAnotherSong = useCallback(
+    (presetId: string) => {
+      stop();
+      onOpenSong(presetId);
+    },
+    [stop, onOpenSong],
+  );
   const coachContext = useMemo(
     () => ({ song: editor.song, pattern: editor.pattern }),
     [editor.song, editor.pattern],
   );
   const coach = useStudioCoach({
     context: coachContext,
-    isPlaying: playback.isPlaying,
-    togglePlay: playback.togglePlay,
+    play: playback.play,
+    stop: playback.stop,
     stepBy: playback.stepBy,
     setTempo: editor.setTempo,
     setSwing: editor.setSwing,
     addChannel,
-    openSong: onOpenSong,
+    openSong: openAnotherSong,
     showView: studioView.showView,
     auditionNote: playback.auditionNote,
   });
