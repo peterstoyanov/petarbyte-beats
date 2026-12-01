@@ -35,9 +35,10 @@ const SCREEN_OPTIONS = {
 } as const;
 
 const RootLayout: FC = () => {
-  // The app's font is bundled, so it loads at once; until it has, nothing is drawn in another.
-  const [isFontLoaded] = useFonts(FONTS);
-  if (!isFontLoaded) return null;
+  // Until the bundled font is loaded nothing is drawn, so no text flashes in another font. A font
+  // that fails to load leaves the system's, rather than a blank screen.
+  const [isFontLoaded, fontError] = useFonts(FONTS);
+  if (!isFontLoaded && fontError === null) return null;
 
   return (
     // The piano roll's drags are gestures, which need a root view to be recognized.
