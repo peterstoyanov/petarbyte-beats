@@ -3,8 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { StudioPlace } from '@/domain/coach/coachCommands';
 import {
   moveLesson,
-  startPlace,
+  openLesson,
   type LessonHappening,
+  type LessonMove,
   type LessonPlace,
 } from '@/domain/coach/lessonProgress';
 import { LESSONS, type LessonCommand, type LessonStep } from '@/domain/coach/lessons';
@@ -25,7 +26,7 @@ export type LessonState =
     }
   | { readonly kind: 'finished'; readonly lesson: number };
 
-type LessonSpec = {
+type UseLessonProps = {
   readonly context: CoachContext;
   readonly isPlaying: boolean;
   readonly play: () => void;
@@ -36,7 +37,7 @@ type LessonSpec = {
   readonly markDone: (lesson: number) => void;
 };
 
-export type Lesson = {
+export type LessonRun = {
   readonly state: LessonState;
   readonly start: (lesson: number) => void;
   /** Presses a step's button to say it is read. */
@@ -65,16 +66,15 @@ export const useLesson = ({
   showView,
   replaceSong,
   markDone,
-}: LessonSpec): Lesson => {
+}: UseLessonProps): LessonRun => {
   const [state, setState] = useState<LessonState>({ kind: 'off' });
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const cancelTimers = useCallback(() => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-  }, []);
-  useEffect(() => cancelTimers, [cancelTimers]);
+  const { callSpaced, cancelCalls } = useSpacedCalls();
 
-  // The beat and Play are followed as they change, while rendering, as React adjusts state to props.
+  // Help still under way belongs to the step it was asked for, and stops when that step is left.
+  const stepKey = state.kind === 'step' ? `${state.place.lesson}:${state.place.step}` : state.kind;
+  useEffect(() => cancelCalls, [stepKey, cancelCalls]);
+
+  // A change of the beat or of Play is checked while rendering, React's way to adjust state to props.
   const { song, pattern } = context;
   const [followed, setFollowed] = useState({ song, pattern, isPlaying });
   const isEdited = followed.song !== song || followed.pattern !== pattern;
@@ -95,7 +95,7 @@ export const useLesson = ({
     if (finishedLesson !== undefined) markDone(finishedLesson);
   }, [finishedLesson, markDone]);
 
-  // Steps done for the person come one after another, so each counts from the one before it.
+  // The updater form applies events that come quickly, such as steps done for the person, in order.
   const happen = useCallback(
     (happening: LessonHappening) =>
       setState((current) => afterHappening(current, happening, context)),
@@ -106,14 +106,14 @@ export const useLesson = ({
   const start = useCallback(
     (lesson: number) => {
       const startCode = LESSONS[lesson]?.startCode;
-      cancelTimers();
+      cancelCalls();
       if (startCode !== undefined) {
         const opened = parseSongCode(startCode);
         if (opened.status === 'parsed') replaceSong(opened.song, `lesson:${lesson}`);
       }
-      setState(stepState(startPlace(lesson), false));
+      setState(stateAfter({ kind: 'off' }, lesson, openLesson(LESSONS, lesson, context)));
     },
-    [cancelTimers, replaceSong],
+    [cancelCalls, replaceSong, context],
   );
 
   const runCommand = useCallback(
@@ -135,20 +135,20 @@ export const useLesson = ({
       replaceSong(helped.song, `lesson:${state.place.lesson}:help`);
       return;
     }
-    cancelTimers();
-    timers.current = helped.commands.map((command, index) =>
-      setTimeout(() => runCommand(command), index * HELP_GAP_MS),
+    callSpaced(
+      helped.commands.map((command) => () => runCommand(command)),
+      HELP_GAP_MS,
     );
-  }, [state, context, replaceSong, cancelTimers, runCommand]);
+  }, [state, context, replaceSong, callSpaced, runCommand]);
 
   const next = useCallback(() => happen({ kind: 'read' }), [happen]);
   const show = useCallback(() => {
     if (state.kind === 'step' && state.step.show !== undefined) showView(state.step.show);
   }, [state, showView]);
   const stop = useCallback(() => {
-    cancelTimers();
+    cancelCalls();
     setState({ kind: 'off' });
-  }, [cancelTimers]);
+  }, [cancelCalls]);
 
   return useMemo(
     () => ({ state, start, next, help, show, stop, noteStep }),
@@ -162,17 +162,42 @@ const afterHappening = (
   context: CoachContext,
 ): LessonState => {
   if (state.kind !== 'step') return state;
-  const move = moveLesson(LESSONS, state.place, happening, context);
+  return stateAfter(
+    state,
+    state.place.lesson,
+    moveLesson(LESSONS, state.place, happening, context),
+  );
+};
+
+const stateAfter = (state: LessonState, lesson: number, move: LessonMove): LessonState => {
   switch (move.kind) {
     case 'stay':
       return state;
     case 'counted':
-      return { ...state, place: move.place };
+      return state.kind === 'step' ? { ...state, place: move.place } : state;
     case 'next':
-      return stepState(move.place, true);
+      return stepState(move.place, move.place.step > 0);
     case 'finished':
-      return { kind: 'finished', lesson: state.place.lesson };
+      return { kind: 'finished', lesson };
   }
+};
+
+/** Calls made one after another, a gap apart; each new batch, and leaving, cancels the last. */
+const useSpacedCalls = () => {
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const cancelCalls = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  }, []);
+  useEffect(() => cancelCalls, [cancelCalls]);
+  const callSpaced = useCallback(
+    (calls: readonly (() => void)[], gapMs: number) => {
+      cancelCalls();
+      timers.current = calls.map((call, index) => setTimeout(call, index * gapMs));
+    },
+    [cancelCalls],
+  );
+  return { callSpaced, cancelCalls };
 };
 
 const stepState = (place: LessonPlace, isFreshlyPassed: boolean): LessonState => {

@@ -12,7 +12,7 @@ import { PRESETS } from '@/presets/catalog';
 import { useCoachChat, type CoachChat } from './useCoachChat';
 import { useCoachCommands, type CoachReach } from './useCoachCommands';
 import { useHearChords } from './useHearChords';
-import { useLesson, type Lesson } from './useLesson';
+import { useLesson, type LessonRun } from './useLesson';
 
 /** The built-in songs, which the coach opens by their titles. */
 const SONG_TITLES: readonly SongTitle[] = PRESETS.map(({ id, title }) => ({ id, title }));
@@ -31,7 +31,7 @@ export type StudioCoach = {
   readonly close: () => void;
   readonly chat: CoachChat;
   readonly act: (action: CoachAction) => void;
-  readonly lesson: Lesson;
+  readonly lesson: LessonRun;
   /** Step by step, which a lesson may be waiting for. */
   readonly stepBy: (move: StepMove) => void;
 };
@@ -63,7 +63,8 @@ export const useStudioCoach = ({
   const stepBy = useCallback(
     (move: StepMove) => {
       stepInStudio(move);
-      noteStep();
+      // Lessons wait for steps forward.
+      if (move === 1) noteStep();
     },
     [stepInStudio, noteStep],
   );
