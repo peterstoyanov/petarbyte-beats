@@ -15,6 +15,7 @@ import type { SoundId } from '@/domain/sounds/catalog';
 import { ChannelPanel } from './channel/ChannelPanel';
 import { SoundPicker } from './channel/SoundPicker';
 import { useChannelActions } from './channel/useChannelActions';
+import { CodePanel } from './code/CodePanel';
 import { Mixer } from './mixer/Mixer';
 import { ChannelRack } from './rack/ChannelRack';
 import { StudioRoll } from './roll/StudioRoll';
@@ -214,6 +215,13 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onOpenSettings={studioView.openPanel}
           onSetting={editor.setChannelSetting}
           onMasterValue={editor.setMasterValue}
+        />
+      )}
+      {studioView.view === 'code' && (
+        <CodePanel
+          song={editor.song}
+          playhead={playback.playhead}
+          onSongFromCode={editor.replaceSong}
         />
       )}
       {isAddingChannel && (
