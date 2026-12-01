@@ -309,6 +309,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           playhead={playback.playhead}
           onSongFromCode={editor.replaceSong}
           onCopyCode={exporting.copyCode}
+          onExplainLine={coach.explainLine}
         />
       )}
       {isAddingChannel && (

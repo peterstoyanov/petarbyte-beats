@@ -485,4 +485,12 @@ describe('Studio', () => {
       screen.queryByRole('button', { name: 'Floppy, the helper: ask for help' }),
     ).not.toBeOnTheScreen();
   });
+
+  it('has the coach explain a line of the code on a long press', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Code' }));
+    await fireEvent(screen.getByLabelText(/^Line 1: /), 'longPress');
+    expect(screen.getByTestId('coach')).toBeOnTheScreen();
+    expect(screen.getByText('Line 1')).toBeOnTheScreen();
+  });
 });

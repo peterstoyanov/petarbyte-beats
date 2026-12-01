@@ -31,6 +31,8 @@ export type StudioCoach = {
   readonly close: () => void;
   readonly chat: CoachChat;
   readonly act: (action: CoachAction) => void;
+  /** Opens the coach on what a line of the code does. */
+  readonly explainLine: (line: string, lineNumber: number) => void;
   readonly lesson: LessonRun;
   /** Step by step, which a lesson may be waiting for. */
   readonly stepBy: (move: StepMove) => void;
@@ -87,9 +89,17 @@ export const useStudioCoach = ({
   }, [greet]);
   const close = useCallback(() => setIsOpen(false), []);
   const act = useCallback((action: CoachAction) => run(action.command), [run]);
+  const { explain } = chat;
+  const explainLine = useCallback(
+    (line: string, lineNumber: number) => {
+      explain(line, lineNumber);
+      setIsOpen(true);
+    },
+    [explain],
+  );
 
   return useMemo(
-    () => ({ isOpen, open, close, chat, act, lesson, stepBy }),
-    [isOpen, open, close, chat, act, lesson, stepBy],
+    () => ({ isOpen, open, close, chat, act, explainLine, lesson, stepBy }),
+    [isOpen, open, close, chat, act, explainLine, lesson, stepBy],
   );
 };

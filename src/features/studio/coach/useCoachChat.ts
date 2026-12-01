@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { CoachAction, CoachCommand } from '@/domain/coach/coachCommands';
 import type { CoachText } from '@/domain/coach/coachText';
+import { explainLine } from '@/domain/coach/explainLine';
 import { findTopic } from '@/domain/coach/findTopic';
 import { readCommand, type SongTitle } from '@/domain/coach/readCommand';
 import { TOPICS, type CoachContext, type Topic } from '@/domain/coach/topics';
@@ -38,6 +39,8 @@ export type CoachChat = Chat & {
   readonly ask: (question: string) => void;
   /** Says hello, if nothing has been said yet. */
   readonly greet: () => void;
+  /** Says what a line of the code does, as the web coach's "Line 5". */
+  readonly explain: (line: string, lineNumber: number) => void;
 };
 
 type NewMessage = Omit<ChatMessage, 'id'>;
@@ -119,7 +122,16 @@ export const useCoachChat = ({ context, songs, run }: CoachChatSpec): CoachChat 
     );
   }, []);
 
-  return useMemo(() => ({ ...chat, ask, greet }), [chat, ask, greet]);
+  const explain = useCallback(
+    (line: string, lineNumber: number) =>
+      add(
+        [{ from: 'coach', title: `Line ${lineNumber}`, text: explainLine(line), actions: [] }],
+        STARTERS,
+      ),
+    [add],
+  );
+
+  return useMemo(() => ({ ...chat, ask, greet, explain }), [chat, ask, greet, explain]);
 };
 
 const answerOf = (topic: Topic, context: CoachContext): NewMessage => ({
