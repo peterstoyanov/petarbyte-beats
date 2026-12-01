@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { nextDrumStep, setDrumStep } from '@/domain/editing/drumStepEdits';
+import { nextDrumStep, recordHit, setDrumStep } from '@/domain/editing/drumStepEdits';
+import { copyFirstBar } from '@/domain/editing/firstBarEdits';
 import {
   appendToArrangement,
   arrangementForSongMode,
@@ -33,7 +34,9 @@ import {
 import { setSwing, setTempo } from '@/domain/editing/tempoEdits';
 import type { ChannelId, PatternName } from '@/domain/song/ids';
 import type { BarCount, Steps } from '@/domain/song/limits';
-import type { PitchClass } from '@/domain/music/notes';
+import type { MidiNote, PitchClass } from '@/domain/music/notes';
+import type { PatternStep } from '@/domain/playback/stepping';
+import { DEFAULT_VELOCITY } from '@/domain/song/defaults';
 import type { ScaleName } from '@/domain/music/scales';
 import { editedPattern } from '@/domain/song/timing';
 import type { DrumStep, Pattern, Song } from '@/domain/song/types';
@@ -100,6 +103,12 @@ export type SongEditor = ChannelEditor & {
    * as one.
    */
   readonly replaceSong: (song: Song, mergingKind: string) => void;
+  /** Copies a channel's first bar into every bar of the pattern on screen, as "Bar 1 to all". */
+  readonly copyFirstBar: (channelId: ChannelId) => void;
+  /** Records a hit played now on a drum; a step already hit stays as it is, as in the web. */
+  readonly recordHit: (at: PatternStep, channelId: ChannelId) => void;
+  /** Records a note played now, one step long, in place of one of its pitch on that step. */
+  readonly recordNote: (at: PatternStep, channelId: ChannelId, midi: MidiNote) => void;
   /** Sets the master volume, reverb or delay; changes made by one gesture undo as one. */
   readonly setMasterValue: (setting: MasterSetting, value: number, gesture?: number) => void;
 };
@@ -216,6 +225,10 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
         }
         return result.status;
       },
+      copyFirstBar: (channelId: ChannelId) => {
+        const name = editedPattern(shownSong.current, shownPatternIndex.current).name;
+        setSong((latest) => copyFirstBar(latest, name, channelId));
+      },
       setPatternBars: (bars: BarCount) => {
         const name = editedPattern(shownSong.current, shownPatternIndex.current).name;
         setSong((latest) => setPatternBars(latest, name, bars));
@@ -251,6 +264,17 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
       fillArrangement: () => setSong(arrangementForSongMode),
       setKey: (root: PitchClass, scale: ScaleName) =>
         setSong((latest) => setKey(latest, root, scale)),
+      recordHit: ({ patternName, step }: PatternStep, channelId: ChannelId) =>
+        setSong((latest) => recordHit(latest, { pattern: patternName, channelId, step })),
+      recordNote: ({ patternName, step }: PatternStep, channelId: ChannelId, midi: MidiNote) =>
+        setSong((latest) =>
+          replaceNotes(latest, {
+            pattern: patternName,
+            channelId,
+            remove: [],
+            add: [{ step, length: 1, midi, velocity: DEFAULT_VELOCITY }],
+          }),
+        ),
       setMasterValue: (setting: MasterSetting, value: number, gesture?: number) =>
         setSong(
           (latest) => setMasterValue(latest, setting, value),

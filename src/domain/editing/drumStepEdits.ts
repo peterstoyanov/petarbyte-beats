@@ -24,6 +24,18 @@ export const setDrumStep = (song: Song, { pattern, channelId, step, value }: Dru
     return { ...current, hits: { ...current.hits, [channelId]: hits.with(step, value) } };
   });
 
+/** Where a hit played now goes: a step of a drum channel in one pattern. */
+export type HitPlace = Omit<DrumStepEdit, 'value'>;
+
+/**
+ * Records a hit played now, as the web studio records the computer keyboard: a resting step is
+ * hit, and a step already hit, softly or loudly, stays as it is.
+ */
+export const recordHit = (song: Song, place: HitPlace): Song => {
+  const hits = song.patterns.find(({ name }) => name === place.pattern)?.hits[place.channelId];
+  return hits?.[place.step] === 0 ? setDrumStep(song, { ...place, value: 1 }) : song;
+};
+
 /** A whole step inside the track. Without this, with(-1, …) would quietly change the last step. */
 const isStepOf = (hits: readonly DrumStep[], step: Steps): boolean =>
   Number.isInteger(step) && step >= 0 && step < hits.length;
