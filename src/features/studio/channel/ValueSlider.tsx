@@ -18,9 +18,7 @@ import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
-import type { ChannelSetting } from '@/domain/editing/channelSettingsEdits';
-
-import { fractionOf, nudged, valueAlong, type ChannelControl } from './channelControls';
+import { fractionOf, nudged, valueAlong, type SliderControl } from './channelControls';
 
 const TRACK_HEIGHT = 4;
 const THUMB_SIZE = 20;
@@ -39,15 +37,15 @@ const ACTIONS = [
 ] as const;
 
 type ValueSliderProps = {
-  readonly control: ChannelControl;
+  readonly control: SliderControl;
   readonly value: number;
   readonly color: ColorValue;
   /** Values set by one tap or drag carry the same gesture number, so they undo as one. */
-  readonly onChange: (setting: ChannelSetting, value: number, gesture: number) => void;
+  readonly onChange: (value: number, gesture: number) => void;
 };
 
 /**
- * A setting of a channel, as a web studio knob: tap or drag along it to set it, double tap to put
+ * A setting of a channel or of the master, as a web studio knob: tap or drag along it to set it, double tap to put
  * it back. Screen readers swipe it up or down, or reset it with an action.
  */
 export const ValueSlider: FC<ValueSliderProps> = memo(({ control, value, color, onChange }) => {
@@ -63,7 +61,7 @@ export const ValueSlider: FC<ValueSliderProps> = memo(({ control, value, color, 
   // can be a frame behind.
   const set = (next: number) => {
     const now = latest.current;
-    now.onChange(now.control.setting, next, gesture.current);
+    now.onChange(next, gesture.current);
   };
   const setAt = (x: number) => {
     if (width.current > 0) set(valueAlong(x / width.current, latest.current.control));

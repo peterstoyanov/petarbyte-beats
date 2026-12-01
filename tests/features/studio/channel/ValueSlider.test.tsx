@@ -3,7 +3,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { createGestureController } from 'react-native-gesture-handler/jest-utils';
 
-import type { ChannelSetting } from '@/domain/editing/channelSettingsEdits';
 import { channelControls, type ChannelControl } from '@/features/studio/channel/channelControls';
 import { ValueSlider } from '@/features/studio/channel/ValueSlider';
 
@@ -19,11 +18,11 @@ const controlNamed = (label: string): ChannelControl => {
   return found;
 };
 
-type Changes = jest.Mock<(setting: ChannelSetting, value: number, gesture: number) => void>;
+type Changes = jest.Mock<(value: number, gesture: number) => void>;
 
 /** The gesture number of the last change. */
 const gestureOf = (onChange: Changes): number => {
-  const gesture = onChange.mock.lastCall?.[2];
+  const gesture = onChange.mock.lastCall?.[1];
   if (gesture === undefined) throw new Error('Nothing changed.');
   return gesture;
 };
@@ -55,11 +54,7 @@ describe('ValueSlider', () => {
       tap.activate({ x: WIDTH / 4, y: 10 });
       tap.end({ x: WIDTH / 4, y: 10 });
     });
-    expect(onChange).toHaveBeenLastCalledWith(
-      { kind: 'mixer', setting: 'volume' },
-      0.25,
-      gestureOf(onChange),
-    );
+    expect(onChange).toHaveBeenLastCalledWith(0.25, gestureOf(onChange));
   });
 
   it('follows a drag as one gesture, and a double tap sets it back as another', async () => {
@@ -72,7 +67,7 @@ describe('ValueSlider', () => {
       drag.end({ x: WIDTH, y: 10 });
     });
     const dragGesture = gestureOf(onChange);
-    expect(onChange.mock.calls.map(([, value, gesture]) => [value, gesture])).toEqual([
+    expect(onChange.mock.calls).toEqual([
       [0.5, dragGesture],
       [1, dragGesture],
     ]);
@@ -83,11 +78,7 @@ describe('ValueSlider', () => {
       reset.activate({ x: 0, y: 10 });
       reset.end({ x: 0, y: 10 });
     });
-    expect(onChange).toHaveBeenLastCalledWith(
-      { kind: 'mixer', setting: 'pan' },
-      0,
-      dragGesture + 1,
-    );
+    expect(onChange).toHaveBeenLastCalledWith(0, dragGesture + 1);
   });
 
   it('numbers gestures across sliders, so a slider drawn again never reuses a number', async () => {
@@ -107,13 +98,9 @@ describe('ValueSlider', () => {
     const onChange = await renderSlider('Pitch', 3);
     const slider = screen.getByRole('adjustable', { name: 'Pitch' });
     await fireEvent(slider, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
-    expect(onChange).toHaveBeenLastCalledWith(
-      { kind: 'drum', setting: 'pitch' },
-      4,
-      expect.any(Number),
-    );
+    expect(onChange).toHaveBeenLastCalledWith(4, expect.any(Number));
     const nudge = gestureOf(onChange);
     await fireEvent(slider, 'accessibilityAction', { nativeEvent: { actionName: 'reset' } });
-    expect(onChange).toHaveBeenLastCalledWith({ kind: 'drum', setting: 'pitch' }, 0, nudge + 1);
+    expect(onChange).toHaveBeenLastCalledWith(0, nudge + 1);
   });
 });

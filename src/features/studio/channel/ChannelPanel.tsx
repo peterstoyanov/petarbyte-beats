@@ -1,4 +1,4 @@
-import { memo, useCallback, useState, type FC } from 'react';
+import { memo, useState, type FC } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ChannelId } from '@/domain/song/ids';
 import { soundLabel, type SoundId } from '@/domain/sounds/catalog';
 import type { Channel } from '@/domain/song/types';
-import { channelSettingValue, type ChannelSetting } from '@/domain/editing/channelSettingsEdits';
+import { channelSettingValue } from '@/domain/editing/channelSettingsEdits';
 import { colors } from '@/theme/colors';
 import { soundColor } from '@/theme/soundColors';
 import { spacing } from '@/theme/spacing';
@@ -18,7 +18,7 @@ import { PanelSection } from '../PanelSection';
 import { RenameDialog, type RenameRefusal } from '../patterns/RenameDialog';
 import { channelControls } from './channelControls';
 import { SoundPicker } from './SoundPicker';
-import { ValueSlider } from './ValueSlider';
+import { SettingSlider } from './SettingSlider';
 
 export type ChannelPanelActions = {
   readonly onRename: (channelId: ChannelId, text: string) => RenameRefusal | undefined;
@@ -44,12 +44,6 @@ export const ChannelPanel: FC<ChannelPanelProps> = memo(({ channel, ...actions }
   const [dialog, setDialog] = useState<Dialog>(undefined);
   const { id, sound, kind } = channel;
   const color = soundColor(sound);
-  const { onSetting } = actions;
-  const onChange = useCallback(
-    (setting: ChannelSetting, value: number, gesture: number) =>
-      onSetting({ channelId: id, setting, value }, gesture),
-    [id, onSetting],
-  );
 
   return (
     <Modal animationType="slide" presentationStyle="pageSheet" onRequestClose={actions.onClose}>
@@ -86,12 +80,13 @@ export const ChannelPanel: FC<ChannelPanelProps> = memo(({ channel, ...actions }
             <PanelSection title="Settings">
               <View style={styles.sliders}>
                 {channelControls(channel).map((control) => (
-                  <ValueSlider
+                  <SettingSlider
                     key={control.label}
+                    channelId={id}
                     control={control}
                     value={channelSettingValue(channel, control.setting) ?? control.defaultValue}
                     color={color}
-                    onChange={onChange}
+                    onSetting={actions.onSetting}
                   />
                 ))}
               </View>

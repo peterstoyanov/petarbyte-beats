@@ -5,10 +5,9 @@ import { SETTING_RANGES } from '@/domain/song/settingRanges';
 import { INSTRUMENTS, type InstrumentId } from '@/domain/sounds/catalog';
 import type { Channel } from '@/domain/song/types';
 
-/** One of the channel panel's controls, as the web studio's knobs. */
-export type ChannelControl = {
+/** What a slider needs to know of the number it sets, as a web studio knob. */
+export type SliderControl = {
   readonly label: string;
-  readonly setting: ChannelSetting;
   readonly range: Range;
   /** What a double tap sets it back to. */
   readonly defaultValue: number;
@@ -16,6 +15,11 @@ export type ChannelControl = {
   readonly step: number;
   /** The value as the panel shows and a screen reader says it. */
   readonly format: (value: number) => string;
+};
+
+/** One of the channel panel's controls, with the channel setting it sets. */
+export type ChannelControl = SliderControl & {
+  readonly setting: ChannelSetting;
 };
 
 const FINE_STEP = 0.01;
@@ -32,7 +36,7 @@ const NUDGE_FRACTION = 0.05;
 /** A number as the web studio prints it: whole, or to two decimals. */
 const formatNumber = (value: number): string =>
   Number.isInteger(value) ? String(value) : String(Math.round(value * 100) / 100);
-const percent = (value: number): string => `${Math.round(value * 100)}%`;
+export const percent = (value: number): string => `${Math.round(value * 100)}%`;
 const pan = (value: number): string =>
   Math.abs(value) < CENTRE ? 'C' : `${value < 0 ? 'L' : 'R'}${Math.round(Math.abs(value) * 100)}`;
 const cutoff = (value: number): string =>
@@ -111,20 +115,20 @@ const instrumentControls = (sound: InstrumentId): readonly ChannelControl[] => {
 };
 
 /** The value a control takes at a point along it, from 0 at the start to 1 at the end. */
-export const valueAlong = (fraction: number, { range, step }: ChannelControl): number => {
+export const valueAlong = (fraction: number, { range, step }: SliderControl): number => {
   const along = Math.min(1, Math.max(0, fraction));
   return snap(range.min + along * (range.max - range.min), step, range);
 };
 
 /** A value moved by a number of a screen reader's nudges: whole steps, or 5% of the range. */
-export const nudged = (value: number, nudges: number, control: ChannelControl): number => {
+export const nudged = (value: number, nudges: number, control: SliderControl): number => {
   const { range, step } = control;
   const nudge = step >= 1 ? step : (range.max - range.min) * NUDGE_FRACTION;
   return snap(value + nudges * nudge, step, range);
 };
 
 /** How far along its range a value is, from 0 to 1. */
-export const fractionOf = (value: number, { range }: ChannelControl): number =>
+export const fractionOf = (value: number, { range }: SliderControl): number =>
   (value - range.min) / (range.max - range.min);
 
 const snap = (value: number, step: number, { min, max }: Range): number => {
