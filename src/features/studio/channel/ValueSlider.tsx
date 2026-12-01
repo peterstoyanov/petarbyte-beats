@@ -38,6 +38,11 @@ const ACTIONS = [
 
 type ValueSliderProps = {
   readonly control: SliderControl;
+  /**
+   * What screen readers call it, when its label alone does not say whose it is, as in the mixer:
+   * "kick Volume". It names its test ids too.
+   */
+  readonly spokenLabel?: string;
   readonly value: number;
   readonly color: ColorValue;
   /** Values set by one tap or drag carry the same gesture number, so they undo as one. */
@@ -48,109 +53,114 @@ type ValueSliderProps = {
  * A setting of a channel or of the master, as a web studio knob: tap or drag along it to set it, double tap to put
  * it back. Screen readers swipe it up or down, or reset it with an action.
  */
-export const ValueSlider: FC<ValueSliderProps> = memo(({ control, value, color, onChange }) => {
-  const latest = useRef({ control, value, onChange });
-  useLayoutEffect(() => {
-    latest.current = { control, value, onChange };
-  }, [control, value, onChange]);
-  const width = useRef(0);
-  /** The number of this slider's gesture going on, so each tap or drag undoes on its own. */
-  const gesture = useRef(0);
+export const ValueSlider: FC<ValueSliderProps> = memo(
+  ({ control, spokenLabel, value, color, onChange }) => {
+    const name = spokenLabel ?? control.label;
+    const latest = useRef({ control, value, onChange });
+    useLayoutEffect(() => {
+      latest.current = { control, value, onChange };
+    }, [control, value, onChange]);
+    const width = useRef(0);
+    /** The number of this slider's gesture going on, so each tap or drag undoes on its own. */
+    const gesture = useRef(0);
 
-  // The song ignores a value it already has, so this does not compare with the value drawn, which
-  // can be a frame behind.
-  const set = (next: number) => {
-    const now = latest.current;
-    now.onChange(next, gesture.current);
-  };
-  const setAt = (x: number) => {
-    if (width.current > 0) set(valueAlong(x / width.current, latest.current.control));
-  };
-  const begin = () => {
-    gestureCount++;
-    gesture.current = gestureCount;
-  };
+    // The song ignores a value it already has, so this does not compare with the value drawn, which
+    // can be a frame behind.
+    const set = (next: number) => {
+      const now = latest.current;
+      now.onChange(next, gesture.current);
+    };
+    const setAt = (x: number) => {
+      if (width.current > 0) set(valueAlong(x / width.current, latest.current.control));
+    };
+    const begin = () => {
+      gestureCount++;
+      gesture.current = gestureCount;
+    };
 
-  const tap = useTapGesture({
-    runOnJS: true,
-    testID: `${control.label}-tap`,
-    onActivate: ({ x }) => {
+    const tap = useTapGesture({
+      runOnJS: true,
+      testID: `${name}-tap`,
+      onActivate: ({ x }) => {
+        begin();
+        setAt(x);
+      },
+    });
+    const doubleTap = useTapGesture({
+      runOnJS: true,
+      numberOfTaps: 2,
+      testID: `${name}-reset`,
+      onActivate: () => {
+        begin();
+        set(latest.current.control.defaultValue);
+      },
+    });
+    const drag = usePanGesture({
+      runOnJS: true,
+      testID: `${name}-drag`,
+      activeOffsetX: [-DRAG_START, DRAG_START],
+      failOffsetY: [-DRAG_START, DRAG_START],
+      onActivate: ({ x }) => {
+        begin();
+        setAt(x);
+      },
+      onUpdate: ({ x }) => setAt(x),
+    });
+    const gestures = useExclusiveGestures(drag, doubleTap, tap);
+
+    const onAccessibilityAction = (event: AccessibilityActionEvent) => {
       begin();
-      setAt(x);
-    },
-  });
-  const doubleTap = useTapGesture({
-    runOnJS: true,
-    numberOfTaps: 2,
-    testID: `${control.label}-reset`,
-    onActivate: () => {
-      begin();
-      set(latest.current.control.defaultValue);
-    },
-  });
-  const drag = usePanGesture({
-    runOnJS: true,
-    testID: `${control.label}-drag`,
-    activeOffsetX: [-DRAG_START, DRAG_START],
-    failOffsetY: [-DRAG_START, DRAG_START],
-    onActivate: ({ x }) => {
-      begin();
-      setAt(x);
-    },
-    onUpdate: ({ x }) => setAt(x),
-  });
-  const gestures = useExclusiveGestures(drag, doubleTap, tap);
+      const now = latest.current;
+      switch (event.nativeEvent.actionName) {
+        case 'increment':
+          return set(nudged(now.value, 1, now.control));
+        case 'decrement':
+          return set(nudged(now.value, -1, now.control));
+        case 'reset':
+          return set(now.control.defaultValue);
+      }
+    };
 
-  const onAccessibilityAction = (event: AccessibilityActionEvent) => {
-    begin();
-    const now = latest.current;
-    switch (event.nativeEvent.actionName) {
-      case 'increment':
-        return set(nudged(now.value, 1, now.control));
-      case 'decrement':
-        return set(nudged(now.value, -1, now.control));
-      case 'reset':
-        return set(now.control.defaultValue);
-    }
-  };
+    const fraction = Math.min(1, Math.max(0, fractionOf(value, control)));
+    const shown = control.format(value);
 
-  const fraction = Math.min(1, Math.max(0, fractionOf(value, control)));
-  const shown = control.format(value);
-
-  return (
-    <View style={styles.slider}>
-      {/* The adjustable view below says the label and value to screen readers. */}
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={styles.heading}
-      >
-        <Text style={styles.label}>{control.label}</Text>
-        <Text style={styles.value}>{shown}</Text>
-      </View>
-      <GestureDetector gesture={gestures}>
+    return (
+      <View style={styles.slider}>
+        {/* The adjustable view below says the label and value to screen readers. */}
         <View
-          testID={`${control.label}-slider`}
-          accessible
-          accessibilityRole="adjustable"
-          accessibilityLabel={control.label}
-          accessibilityValue={{ text: shown }}
-          accessibilityActions={ACTIONS}
-          onAccessibilityAction={onAccessibilityAction}
-          onLayout={(event: LayoutChangeEvent) => {
-            width.current = event.nativeEvent.layout.width;
-          }}
-          style={styles.touchArea}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={styles.heading}
         >
-          <View style={styles.track}>
-            <View style={[styles.fill, { width: `${fraction * 100}%`, backgroundColor: color }]} />
-          </View>
-          <View style={[styles.thumb, { left: `${fraction * 100}%`, borderColor: color }]} />
+          <Text style={styles.label}>{control.label}</Text>
+          <Text style={styles.value}>{shown}</Text>
         </View>
-      </GestureDetector>
-    </View>
-  );
-});
+        <GestureDetector gesture={gestures}>
+          <View
+            testID={`${name}-slider`}
+            accessible
+            accessibilityRole="adjustable"
+            accessibilityLabel={name}
+            accessibilityValue={{ text: shown }}
+            accessibilityActions={ACTIONS}
+            onAccessibilityAction={onAccessibilityAction}
+            onLayout={(event: LayoutChangeEvent) => {
+              width.current = event.nativeEvent.layout.width;
+            }}
+            style={styles.touchArea}
+          >
+            <View style={styles.track}>
+              <View
+                style={[styles.fill, { width: `${fraction * 100}%`, backgroundColor: color }]}
+              />
+            </View>
+            <View style={[styles.thumb, { left: `${fraction * 100}%`, borderColor: color }]} />
+          </View>
+        </GestureDetector>
+      </View>
+    );
+  },
+);
 ValueSlider.displayName = 'ValueSlider';
 
 const styles = StyleSheet.create({

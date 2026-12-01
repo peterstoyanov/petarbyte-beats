@@ -1,5 +1,9 @@
-import type { ChannelSetting, MixerSetting } from '@/domain/editing/channelSettingsEdits';
-import { DEFAULT_DRUM_SETTINGS, DEFAULT_MIXER } from '@/domain/song/defaults';
+import type {
+  ChannelSetting,
+  MasterSetting,
+  MixerSetting,
+} from '@/domain/editing/channelSettingsEdits';
+import { DEFAULT_DRUM_SETTINGS, DEFAULT_MASTER, DEFAULT_MIXER } from '@/domain/song/defaults';
 import type { Range } from '@/domain/song/limits';
 import { SETTING_RANGES } from '@/domain/song/settingRanges';
 import { INSTRUMENTS, type InstrumentId } from '@/domain/sounds/catalog';
@@ -36,7 +40,7 @@ const NUDGE_FRACTION = 0.05;
 /** A number as the web studio prints it: whole, or to two decimals. */
 const formatNumber = (value: number): string =>
   Number.isInteger(value) ? String(value) : String(Math.round(value * 100) / 100);
-export const percent = (value: number): string => `${Math.round(value * 100)}%`;
+const percent = (value: number): string => `${Math.round(value * 100)}%`;
 const pan = (value: number): string =>
   Math.abs(value) < CENTRE ? 'C' : `${value < 0 ? 'L' : 'R'}${Math.round(Math.abs(value) * 100)}`;
 const cutoff = (value: number): string =>
@@ -56,14 +60,39 @@ const mixerControl = (
   format,
 });
 
+/** The mixer's volume and pan of a channel, as the web studio's mixer strip shows them. */
+export const VOLUME_CONTROL = mixerControl('Volume', 'volume', percent);
+export const PAN_CONTROL = mixerControl('Pan', 'pan', pan);
+
 const MIXER_CONTROLS: readonly ChannelControl[] = [
-  mixerControl('Volume', 'volume', percent),
-  mixerControl('Pan', 'pan', pan),
+  VOLUME_CONTROL,
+  PAN_CONTROL,
   mixerControl('Reverb', 'reverb', percent),
   mixerControl('Delay', 'delay', percent),
   mixerControl('Cutoff', 'cutoff', cutoff),
   mixerControl('Resonance', 'resonance', percent),
   mixerControl('Sidechain', 'sidechain', percent),
+];
+
+/** One of the master's controls, with the setting it sets. */
+export type MasterControl = SliderControl & {
+  readonly setting: MasterSetting;
+};
+
+const masterControl = (label: string, setting: MasterSetting): MasterControl => ({
+  label,
+  setting,
+  range: { min: 0, max: 1 },
+  defaultValue: DEFAULT_MASTER[setting],
+  step: FINE_STEP,
+  format: percent,
+});
+
+/** The master's volume, and how much of the shared reverb and delay comes back. */
+export const MASTER_CONTROLS: readonly MasterControl[] = [
+  masterControl('Master volume', 'volume'),
+  masterControl('Reverb return', 'reverb'),
+  masterControl('Delay return', 'delay'),
 ];
 
 const DRUM_CONTROLS: readonly ChannelControl[] = [
@@ -85,13 +114,13 @@ const DRUM_CONTROLS: readonly ChannelControl[] = [
   },
 ];
 
+const DRUM_CHANNEL_CONTROLS: readonly ChannelControl[] = [...MIXER_CONTROLS, ...DRUM_CONTROLS];
+
 /** The controls a channel's panel shows: the mixer's, then a drum's pitch and decay or a release. */
 export const channelControls = (channel: Channel): readonly ChannelControl[] => {
   if (channel.kind === 'drum') return DRUM_CHANNEL_CONTROLS;
   return instrumentControls(channel.sound);
 };
-
-const DRUM_CHANNEL_CONTROLS = [...MIXER_CONTROLS, ...DRUM_CONTROLS];
 
 /** Each instrument's controls, made once, so a memoized slider keeps its control from draw to draw. */
 const INSTRUMENT_CONTROLS = new Map<InstrumentId, readonly ChannelControl[]>();

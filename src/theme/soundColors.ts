@@ -22,6 +22,9 @@ export const HOT_METER_COLOR = '#ef4444';
 /** The master's color in the mixer, the web studio's second accent. */
 export const MASTER_COLOR = '#22d3ee';
 
+/** A lit mute button of the mixer: light gray, so ON_SOUND_COLOR reads on it in either theme. */
+export const MUTE_COLOR = '#94a3b8';
+
 export const soundColor = (sound: SoundId): string => SOUND_GROUP_COLORS[soundGroup(sound)];
 
 /** Text on a note in the piano roll: the group colors are light, so it is dark in either theme. */
