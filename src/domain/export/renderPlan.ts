@@ -38,6 +38,7 @@ export const renderPlan = (song: Song, editedPatternIndex = 0): RenderPlan => {
       steps.push({ pattern, step, time });
     }
   }
+  // The length leaves out the lead-in, as the web studio's does, so both files are as long.
   const tail = hasArrangement ? TAIL_SECONDS.arrangement : TAIL_SECONDS.loop;
   return { steps, seconds: steps.length * stepLength + tail };
 };

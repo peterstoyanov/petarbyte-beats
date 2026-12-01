@@ -12,7 +12,7 @@ const MAX_DATA_BYTE = 127;
 /** How hard a drum hit and a loud hit play, as the web studio writes them. */
 const DRUM_VELOCITY = { 1: 96, 2: 120 } as const satisfies Record<Exclude<DrumStep, 0>, number>;
 const MICROSECONDS_PER_MINUTE = 60_000_000;
-const FILE_NAME_TRACK = 'PetarByte Beats';
+const SONG_NAME = 'PetarByte Beats';
 
 const STATUS = { noteOff: 0x80, noteOn: 0x90, programChange: 0xc0 } as const;
 const META = {
@@ -69,13 +69,16 @@ const partsInOrder = (order: readonly Pattern[]): Part[] => {
   });
 };
 
-/** Each instrument's MIDI channel: one after another from the first, never the drum channel. */
+/**
+ * Each instrument's MIDI channel: one after another from the first, never the drum channel. Past
+ * fifteen instruments the channels wrap and share a sound, as the web studio's files do.
+ */
 const midiChannels = (channels: readonly Channel[]): ReadonlyMap<Channel['id'], number> => {
   const instruments = channels.filter((channel) => channel.kind === 'instrument');
   return new Map(
     instruments.map((channel, index) => {
-      const skipsDrums = index >= DRUM_CHANNEL ? index + 1 : index;
-      return [channel.id, skipsDrums % MIDI_CHANNELS];
+      const channelNumber = index >= DRUM_CHANNEL ? index + 1 : index;
+      return [channel.id, channelNumber % MIDI_CHANNELS];
     }),
   );
 };
@@ -85,7 +88,7 @@ const tempoTrack = (bpm: number): TrackEvent[] => {
   return [
     metaEvent(META.tempo, uint24(microsecondsPerQuarter)),
     metaEvent(META.timeSignature, FOUR_FOUR),
-    metaEvent(META.name, textBytes(FILE_NAME_TRACK)),
+    metaEvent(META.name, textBytes(SONG_NAME)),
   ];
 };
 
@@ -98,7 +101,10 @@ const channelTrack = (
   if (channel.kind === 'drum') {
     return [named, ...parts.flatMap((part) => drumEvents(channel.sound, channel.id, part))];
   }
-  const midiChannel = instrumentChannels.get(channel.id) ?? 0;
+  const midiChannel = instrumentChannels.get(channel.id);
+  if (midiChannel === undefined) {
+    throw new Error(`No MIDI channel for the instrument ${channel.id}`);
+  }
   const program = {
     tick: 0,
     isNoteOn: false,
