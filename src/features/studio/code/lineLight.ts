@@ -1,4 +1,5 @@
 import type { LineInfo } from '@/domain/csharp/parseSongCode';
+import { drumStepOf } from '@/domain/song/drumSteps';
 import type { ChannelId } from '@/domain/song/ids';
 
 import type { PlayingStep } from '../useStudioPlayback';
@@ -9,8 +10,6 @@ export type LineLight =
   | { readonly kind: 'step'; readonly column: number; readonly isHit: boolean }
   /** A note that sounds now; brighter on the step it starts. */
   | { readonly kind: 'note'; readonly channel: ChannelId; readonly isStart: boolean };
-
-const HIT_CHARACTERS: ReadonlySet<string> = new Set(['x', 'X']);
 
 /**
  * How a line lights up at the step playing: a drum line at that step, a note line while its note
@@ -25,7 +24,7 @@ export const lineLight = (
   if (info.kind === 'hits' && info.pattern === playing.patternName) {
     const column = info.stepColumns[playing.step];
     if (column === undefined) return undefined;
-    return { kind: 'step', column, isHit: HIT_CHARACTERS.has(text.charAt(column)) };
+    return { kind: 'step', column, isHit: drumStepOf(text.charAt(column)) !== 0 };
   }
   if (info.kind === 'note' && info.pattern === playing.patternName) {
     const sounds = playing.step >= info.step && playing.step < info.step + info.length;
