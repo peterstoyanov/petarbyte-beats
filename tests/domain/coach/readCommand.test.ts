@@ -56,5 +56,6 @@ describe('readCommand', () => {
     expect(read('add a dragon')).toBeUndefined();
     expect(read('open the fridge')).toBeUndefined();
     expect(read('add a channel')).toBeUndefined();
+    expect(read('I want to know what a chord is')).toBeUndefined();
   });
 });

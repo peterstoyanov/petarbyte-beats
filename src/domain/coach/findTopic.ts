@@ -47,7 +47,7 @@ const keywordScore = (keyword: string, text: string, words: readonly string[]): 
 /** A phrase anywhere in the question, or a word standing on its own in it. */
 const isWritten = (keyword: string, text: string): boolean => {
   if (keyword.includes(' ')) return text.includes(keyword);
-  return new RegExp(`(^|[^a-z0-9#])${escapeRegExp(keyword)}($|[^a-z0-9])`).test(text);
+  return new RegExp(`(^|[^a-z0-9#])${escapeRegExp(keyword)}($|[^a-z0-9#])`).test(text);
 };
 
 const stem = (word: string): string => word.replace(ENDINGS, '');

@@ -81,10 +81,12 @@ const addCommand = (text: string): SpokenCommand | undefined => {
 /** A sound by its name, the closest match first: the whole name, part of it, its last word. */
 const soundNamed = (wanted: string): SoundId | undefined => {
   const label = (sound: SoundId): string => soundLabel(sound).toLowerCase();
+  // Whole words only, so "what" does not ask for a hat.
+  const wantedWords = wanted.split(/\s+/);
   return (
     SOUND_IDS.find((sound) => label(sound) === wanted) ??
     SOUND_IDS.find((sound) => label(sound).includes(wanted)) ??
-    SOUND_IDS.find((sound) => wanted.includes(label(sound).split(' ').pop() ?? '')) ??
+    SOUND_IDS.find((sound) => wantedWords.includes(label(sound).split(' ').at(-1) ?? '')) ??
     SOUND_IDS.find((sound) => sound === wanted.replace(/\s/g, ''))
   );
 };
