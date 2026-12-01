@@ -3,11 +3,15 @@ import { Platform, Pressable, StyleSheet, View, type AccessibilityActionEvent } 
 
 import type { Steps } from '@/domain/song/limits';
 import { colors } from '@/theme/colors';
+import { glowOf } from '@/theme/glow';
 import { radius, spacing } from '@/theme/spacing';
 
 import { isShadedBeat, type StepLook } from './stepLooks';
 
-const LOUD_BORDER_WIDTH = 2;
+/** A hit glows in its channel's color, a loud hit white, as the web studio draws them. */
+const HIT_GLOW_RADIUS = 10;
+const HIT_GLOW_ALPHA = 0.6;
+const LOUD_COLOR = '#ffffff';
 /** iOS shows a press by shrinking the step a little; Android uses its ripple instead. */
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
@@ -84,9 +88,9 @@ const StepMark: FC<StepMarkProps> = ({ step, look, color }) => {
           style={[
             StyleSheet.absoluteFill,
             styles.fill,
-            { backgroundColor: color },
             look === 'held' && styles.held,
-            look === 'loud' && styles.loud,
+            look !== 'held' && { boxShadow: glowOf(color, HIT_GLOW_RADIUS, HIT_GLOW_ALPHA) },
+            { backgroundColor: look === 'loud' ? LOUD_COLOR : color },
           ]}
         />
       )}
@@ -107,9 +111,9 @@ const styles = StyleSheet.create({
   },
   mark: {
     flex: 1,
+    borderWidth: 1,
+    borderColor: colors.separator,
     borderRadius: radius.step,
-    borderCurve: 'continuous',
-    overflow: 'hidden',
   },
   empty: {
     backgroundColor: colors.cell,
@@ -123,9 +127,5 @@ const styles = StyleSheet.create({
   },
   held: {
     opacity: HELD_OPACITY,
-  },
-  loud: {
-    borderWidth: LOUD_BORDER_WIDTH,
-    borderColor: colors.label,
   },
 });

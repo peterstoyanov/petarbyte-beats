@@ -13,7 +13,8 @@ import { soundLabel } from '@/domain/sounds/catalog';
 import type { Channel } from '@/domain/song/types';
 import { colors } from '@/theme/colors';
 import { SOLO_COLOR, soundColor } from '@/theme/soundColors';
-import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
+import { surfaces } from '@/theme/surfaces';
 import { fontWeight, typography } from '@/theme/typography';
 
 import { LABEL_WIDTH, ROW_HEIGHT } from './rackLayout';
@@ -21,7 +22,6 @@ import { LABEL_WIDTH, ROW_HEIGHT } from './rackLayout';
 const LIGHT_SIZE = 12;
 const SOLO_RING_WIDTH = 2;
 const NAME_STRIPE_WIDTH = 3;
-const NAME_RADIUS = 7;
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
 const RIPPLE = { color: colors.ripple, foreground: true } as const;
@@ -67,7 +67,7 @@ export const ChannelLabel: FC<ChannelLabelProps> = memo(
           <View
             style={[
               styles.light,
-              !mixer.isMuted && { backgroundColor: color },
+              !mixer.isMuted && styles.lightOn,
               mixer.isSoloed && styles.soloed,
             ]}
           />
@@ -116,7 +116,12 @@ const styles = StyleSheet.create({
     width: LIGHT_SIZE,
     height: LIGHT_SIZE,
     borderRadius: LIGHT_SIZE / 2,
-    backgroundColor: colors.cell,
+    backgroundColor: colors.track,
+  },
+  // Lit in the accent and glowing while the channel can be heard, as the web studio's light.
+  lightOn: {
+    backgroundColor: colors.accent,
+    ...surfaces.glow,
   },
   soloed: {
     outlineColor: SOLO_COLOR,
@@ -129,10 +134,10 @@ const styles = StyleSheet.create({
     height: ROW_HEIGHT - spacing.sm,
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
-    borderRadius: NAME_RADIUS,
-    borderCurve: 'continuous',
+    borderWidth: 1,
+    borderColor: colors.separator,
+    borderRadius: radius.tab,
     borderLeftWidth: NAME_STRIPE_WIDTH,
-    overflow: 'hidden',
     backgroundColor: colors.row,
   },
   pressed: {
@@ -140,12 +145,11 @@ const styles = StyleSheet.create({
   },
   id: {
     ...typography.footnote,
-    fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
     fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   sound: {
     ...typography.caption,
-    color: colors.secondaryLabel,
+    color: colors.tertiaryLabel,
   },
 });
