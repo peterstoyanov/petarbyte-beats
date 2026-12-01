@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type FC,
   type PropsWithChildren,
@@ -30,6 +31,8 @@ export const LessonsProvider: FC<LessonsProviderProps> = ({
   children,
 }) => {
   const [done, setDone] = useState<ReadonlySet<number>>(new Set());
+  /** Whether the saved list has been read, before which saving would overwrite it. */
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     let isCurrent = true;
@@ -41,23 +44,29 @@ export const LessonsProvider: FC<LessonsProviderProps> = ({
       })
       .catch((error: unknown) => {
         console.warn('The lessons done could not be read.', error);
+      })
+      .finally(() => {
+        if (isCurrent) setIsLoaded(true);
       });
     return () => {
       isCurrent = false;
     };
   }, [store]);
 
-  const markDone = useCallback(
-    (lesson: number) => {
-      if (done.has(lesson)) return;
-      const next = new Set(done).add(lesson);
-      setDone(next);
-      store.save([...next]).catch((error: unknown) => {
-        console.warn('The lessons done could not be saved.', error);
-      });
-    },
-    [done, store],
-  );
+  // A lesson finished before the saved list is in waits for it, so saving loses no other lesson.
+  const hasUnsavedLesson = useRef(false);
+  useEffect(() => {
+    if (!isLoaded || !hasUnsavedLesson.current) return;
+    hasUnsavedLesson.current = false;
+    store.save([...done]).catch((error: unknown) => {
+      console.warn('The lessons done could not be saved.', error);
+    });
+  }, [isLoaded, done, store]);
+
+  const markDone = useCallback((lesson: number) => {
+    hasUnsavedLesson.current = true;
+    setDone((shown) => (shown.has(lesson) ? shown : new Set(shown).add(lesson)));
+  }, []);
 
   const value = useMemo(() => ({ done, markDone }), [done, markDone]);
   return <LessonsContext value={value}>{children}</LessonsContext>;
