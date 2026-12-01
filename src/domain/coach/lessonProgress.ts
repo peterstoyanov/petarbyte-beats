@@ -24,6 +24,21 @@ export type LessonMove =
 export const startPlace = (lesson: number): LessonPlace => ({ lesson, step: 0, counted: 0 });
 
 /**
+ * Where a lesson on the beat there is begins: at its first step the beat does not meet already.
+ * A lesson that opens a beat of its own begins at its first step.
+ */
+export const openLesson = (
+  lessons: readonly Lesson[],
+  lesson: number,
+  context: CoachContext,
+): LessonMove => {
+  const opened = lessons[lesson];
+  if (opened === undefined) return { kind: 'stay' };
+  if (opened.startCode !== undefined) return { kind: 'next', place: startPlace(lesson) };
+  return passStep(opened, { lesson, step: -1, counted: 0 }, context);
+};
+
+/**
  * Where a lesson goes after something happens, as the web studio's lessons check: a step that asks
  * for a beat moves on once the beat is so, one that waits for Play or step by step once it has
  * happened often enough, and one to read when its button is pressed. A step whose beat is already

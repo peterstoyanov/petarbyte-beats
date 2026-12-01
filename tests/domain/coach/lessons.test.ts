@@ -1,7 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { parseSongCode } from '@/domain/csharp/parseSongCode';
-import { moveLesson, startPlace, type LessonPlace } from '@/domain/coach/lessonProgress';
+import {
+  moveLesson,
+  openLesson,
+  startPlace,
+  type LessonPlace,
+} from '@/domain/coach/lessonProgress';
 import { LESSONS, type Lesson } from '@/domain/coach/lessons';
 import { plainTextOf } from '@/domain/coach/coachText';
 import type { CoachContext } from '@/domain/coach/topics';
@@ -103,5 +108,19 @@ describe('moveLesson', () => {
       kind: 'next',
       place: { lesson: 3, step: 2, counted: 0 },
     });
+  });
+
+  it('opens a lesson on the beat there is at its first step not met already', () => {
+    const twoPatterns = songFrom(
+      'var song = new Song();',
+      'var kick = song.Drum(Drums.Kick909);',
+      'var a = song.Pattern(bars: 1);',
+      'var b = song.Pattern(bars: 1);',
+    );
+    expect(openLesson(LESSONS, 8, contextOf(twoPatterns))).toEqual({
+      kind: 'next',
+      place: { lesson: 8, step: 1, counted: 0 },
+    });
+    expect(openLesson(LESSONS, 0, start)).toEqual({ kind: 'next', place: startPlace(0) });
   });
 });

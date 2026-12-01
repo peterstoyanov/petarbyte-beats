@@ -1,16 +1,28 @@
-import { addChannel } from '@/domain/editing/channelEdits';
 import { setMixerValue } from '@/domain/editing/channelSettingsEdits';
 import { appendToArrangement } from '@/domain/editing/arrangementEdits';
-import { withPattern } from '@/domain/editing/patternEdits';
 import { duplicatePattern } from '@/domain/editing/patternListEdits';
 import { setSwing, setTempo } from '@/domain/editing/tempoEdits';
 import type { MidiNote } from '@/domain/music/notes';
-import type { ChannelId } from '@/domain/song/ids';
 import type { Steps } from '@/domain/song/limits';
-import type { Channel, DrumStep, Note, Pattern, Song } from '@/domain/song/types';
-import { INSTRUMENTS, isInstrumentId, type DrumId, type SoundId } from '@/domain/sounds/catalog';
+import type { Song } from '@/domain/song/types';
 
 import type { CoachCommand, StudioPlace } from './coachCommands';
+import {
+  drumWith,
+  instruments,
+  hitCount,
+  hasHitsOn,
+  notesOf,
+  notesStartingOn,
+  isAnyDrum,
+  isClapOrSnare,
+  isHat,
+  isBass,
+  withSound,
+  withHits,
+  withChord,
+  ensureDrum,
+} from './lessonBeat';
 import type { CoachText } from './coachText';
 import type { CoachContext } from './topics';
 
@@ -54,8 +66,6 @@ export type Lesson = {
 };
 
 const GOT_IT: LessonGoal = { kind: 'read', label: 'Got it' };
-const HIT: DrumStep = 1;
-const NOTE_VELOCITY = 0.8;
 const BEATS: readonly Steps[] = [0, 4, 8, 12];
 const BACKBEAT: readonly Steps[] = [4, 12];
 const EIGHTHS: readonly Steps[] = [0, 2, 4, 6, 8, 10, 12, 14];
@@ -75,83 +85,6 @@ const LONG_CHORD: Steps = 12;
 const SEMITONES = 12;
 const LESSON_STEPS_TO_WATCH = 4;
 const MIN_ARRANGEMENT = 4;
-
-// Reading the beat
-
-const drumWith = (song: Song, isSound: (sound: DrumId) => boolean) =>
-  song.channels.find((channel) => channel.kind === 'drum' && isSound(channel.sound));
-
-const instruments = (song: Song) =>
-  song.channels.filter((channel) => channel.kind === 'instrument');
-
-const hitsOf = (pattern: Pattern, channel: Channel | undefined): readonly DrumStep[] =>
-  channel === undefined ? [] : (pattern.hits[channel.id] ?? []);
-
-const hitCount = (pattern: Pattern, channel: Channel | undefined): number =>
-  hitsOf(pattern, channel).filter((hit) => hit > 0).length;
-
-const hasHitsOn = (pattern: Pattern, channel: Channel | undefined, steps: readonly Steps[]) => {
-  const hits = hitsOf(pattern, channel);
-  return steps.every((step) => (hits[step] ?? 0) > 0);
-};
-
-const notesOf = (pattern: Pattern, channel: Channel): readonly Note[] =>
-  pattern.notes[channel.id] ?? [];
-
-const notesStartingOn = (pattern: Pattern, channel: Channel, step: Steps): readonly Note[] =>
-  notesOf(pattern, channel).filter((note) => note.step === step);
-
-const isAnyDrum = () => true;
-const isClapOrSnare = (sound: DrumId) => /clap|snare/.test(sound);
-const isHat = (sound: DrumId) => sound.includes('hat');
-const isBass = (sound: SoundId) => isInstrumentId(sound) && INSTRUMENTS[sound].group === 'Bass';
-
-// Changing the beat
-
-const withSound = (song: Song, sound: SoundId): Song => {
-  const added = addChannel(song, sound);
-  return added.status === 'added' ? added.song : song;
-};
-
-const withHits = (
-  song: Song,
-  pattern: Pattern,
-  channelId: ChannelId | undefined,
-  steps: readonly Steps[],
-): Song => {
-  if (channelId === undefined) return song;
-  return withPattern(song, pattern.name, (current) => {
-    const hits = current.hits[channelId];
-    if (hits === undefined) return current;
-    const hit = hits.map((value, step) => (steps.includes(step) ? HIT : value));
-    return { ...current, hits: { ...current.hits, [channelId]: hit } };
-  });
-};
-
-const withChord = (
-  song: Song,
-  pattern: Pattern,
-  channelId: ChannelId | undefined,
-  chord: { readonly step: Steps; readonly length: Steps; readonly midis: readonly MidiNote[] },
-): Song => {
-  if (channelId === undefined) return song;
-  return withPattern(song, pattern.name, (current) => {
-    const kept = (current.notes[channelId] ?? []).filter((note) => note.step !== chord.step);
-    const added = chord.midis.map((midi) => ({
-      step: chord.step,
-      length: chord.length,
-      midi,
-      velocity: NOTE_VELOCITY,
-    }));
-    return { ...current, notes: { ...current.notes, [channelId]: [...kept, ...added] } };
-  });
-};
-
-/** The song after a sound is added if it has none like it, with the channel to change next. */
-const ensureDrum = (song: Song, isSound: (sound: DrumId) => boolean, sound: DrumId) => {
-  const withIt = drumWith(song, isSound) === undefined ? withSound(song, sound) : song;
-  return { song: withIt, channel: drumWith(withIt, isSound) };
-};
 
 const edit = (song: Song): LessonHelp => ({ kind: 'edit', song });
 
