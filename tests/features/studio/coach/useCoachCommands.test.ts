@@ -17,6 +17,7 @@ const reachWith = () => ({
   openSong: jest.fn<CoachReach['openSong']>(),
   showView: jest.fn<CoachReach['showView']>(),
   hearChords: jest.fn<CoachReach['hearChords']>(),
+  startLesson: jest.fn<CoachReach['startLesson']>(),
 });
 
 const runAll = async (commands: readonly CoachCommand[]) => {
@@ -47,6 +48,7 @@ describe('useCoachCommands', () => {
       { kind: 'show', place: 'mixer' },
       { kind: 'hear', chords: [[60, 64]], gapSeconds: 0.5 },
       { kind: 'openLink', url: 'https://pstoyanov.net' },
+      { kind: 'startLesson', lesson: 2 },
     ]);
     expect(reach.stepBy).toHaveBeenCalledWith(1);
     expect(reach.setTempo).toHaveBeenCalledWith(90);
@@ -56,5 +58,6 @@ describe('useCoachCommands', () => {
     expect(reach.showView).toHaveBeenCalledWith('mixer');
     expect(reach.hearChords).toHaveBeenCalledWith([[60, 64]], 0.5);
     expect(openURL).toHaveBeenCalledWith('https://pstoyanov.net');
+    expect(reach.startLesson).toHaveBeenCalledWith(2);
   });
 });

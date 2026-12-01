@@ -3,8 +3,10 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
+import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 
 import { memoryDraftStore } from '../support/memoryDraftStore';
+import { memoryLessonsStore } from '../support/memoryLessonsStore';
 import * as scheduler from '@/domain/playback/scheduleSteps';
 import { SongList } from '@/features/songs/SongList';
 import { Studio } from '@/features/studio/Studio';
@@ -29,8 +31,10 @@ describe('screens sharing the player', () => {
     await render(
       <PlayerProvider>
         <DraftProvider store={memoryDraftStore().store}>
-          <SongList onOpen={() => {}} onOpenDraft={() => {}} />
-          <Studio initialSong={SONG} onOpenSong={jest.fn()} />
+          <LessonsProvider store={memoryLessonsStore().store}>
+            <SongList onOpen={() => {}} onOpenDraft={() => {}} />
+            <Studio initialSong={SONG} onOpenSong={jest.fn()} />
+          </LessonsProvider>
         </DraftProvider>
       </PlayerProvider>,
     );
