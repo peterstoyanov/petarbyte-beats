@@ -2,7 +2,8 @@ import type { FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { surfaces } from '@/theme/surfaces';
 import { fontWeight, typography } from '@/theme/typography';
 
 const PRESSED_SCALE = 0.96;
@@ -51,9 +52,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
-    borderRadius: radius.tab,
-    borderCurve: 'continuous',
-    backgroundColor: colors.cell,
+    ...surfaces.button,
   },
   pressed: {
     transform: [{ scale: PRESSED_SCALE }],
@@ -61,7 +60,7 @@ const styles = StyleSheet.create({
   label: {
     ...typography.subhead,
     fontWeight: fontWeight.semibold,
-    color: colors.accent,
+    color: colors.label,
   },
   destructive: {
     color: colors.destructive,

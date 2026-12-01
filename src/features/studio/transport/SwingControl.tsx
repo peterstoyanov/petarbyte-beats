@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, type AccessibilityActionEvent } from 'react-nat
 
 import { SONG_LIMITS } from '@/domain/song/limits';
 import { colors } from '@/theme/colors';
-import { typography } from '@/theme/typography';
+import { LABEL_LETTER_SPACING, typography } from '@/theme/typography';
 
 import { StepperButton } from './StepperButton';
 
@@ -39,7 +39,7 @@ export const SwingControl: FC<SwingControlProps> = ({ swing, onChange }) => {
         onAccessibilityAction={onAction}
         style={styles.value}
       >
-        <Text style={styles.caption}>Swing</Text>
+        <Text style={styles.caption}>SWING</Text>
         <Text style={styles.number}>{swing}%</Text>
       </View>
       <StepperButton
@@ -62,11 +62,12 @@ const styles = StyleSheet.create({
   },
   caption: {
     ...typography.caption,
-    color: colors.secondaryLabel,
+    letterSpacing: LABEL_LETTER_SPACING,
+    color: colors.tertiaryLabel,
   },
   number: {
     ...typography.body,
     fontVariant: ['tabular-nums'],
-    color: colors.label,
+    color: colors.secondaryLabel,
   },
 });

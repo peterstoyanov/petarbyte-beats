@@ -11,13 +11,14 @@ export const spacing = {
 /** The smallest area a finger can hit reliably, in points (Apple's guideline). */
 export const MIN_TOUCH_TARGET = 44;
 
-/** Corner radii. */
+/** Corner radii, as small as the web studio's PetarByte OS look draws them. */
 export const radius = {
-  card: 12,
+  /** A panel or a card, the web's --r2. */
+  card: 4,
+  /** A button or a tab, the web's --r. */
+  tab: 3,
   /** A step of the channel rack. */
-  step: 6,
-  /** A tab of a segmented switch. */
-  tab: 8,
+  step: 2,
   /** A note of the piano roll. */
-  note: 4,
+  note: 2,
 } as const;

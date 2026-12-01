@@ -3,9 +3,9 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native'
 
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { surfaces } from '@/theme/surfaces';
 import { fontWeight, typography } from '@/theme/typography';
 
-const CHIP_RADIUS = MIN_TOUCH_TARGET / 2;
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
 
@@ -68,13 +68,9 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH_TARGET,
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
-    borderRadius: CHIP_RADIUS,
-    borderCurve: 'continuous',
-    backgroundColor: colors.cell,
+    ...surfaces.button,
   },
-  selected: {
-    backgroundColor: colors.accent,
-  },
+  selected: surfaces.buttonOn,
   pressed: {
     transform: [{ scale: PRESSED_SCALE }],
   },

@@ -3,12 +3,15 @@ import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { SONG_LIMITS } from '@/domain/song/limits';
 import { colors } from '@/theme/colors';
-import { radius, spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
+import { LABEL_LETTER_SPACING, typography } from '@/theme/typography';
 
 import { StepperButton } from './StepperButton';
 
-const TEMPO_FIELD_WIDTH = 56;
+const TEMPO_FIELD_WIDTH = 64;
+/** The digits are as large as the web's display's. */
+const LCD_FONT_SIZE = 30;
+const LCD_GLOW_RADIUS = 10;
 const MAX_DIGITS = 3;
 
 type TempoControlProps = {
@@ -39,8 +42,8 @@ export const TempoControl: FC<TempoControlProps> = ({ bpm, onChange }) => {
         isDisabled={bpm <= min}
         onPress={() => onChange(bpm - 1)}
       />
-      <View style={styles.value}>
-        <Text style={styles.caption}>BPM</Text>
+      <View style={styles.lcd}>
+        <Text style={styles.caption}>{'BPM\nTEMPO'}</Text>
         <TextInput
           accessibilityLabel="Tempo in beats per minute"
           value={draft ?? String(bpm)}
@@ -68,23 +71,34 @@ const styles = StyleSheet.create({
   control: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.xs,
   },
-  value: {
+  // The web studio's tempo display: a green LCD with glowing digits.
+  lcd: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.outline,
+    borderRadius: radius.tab,
+    backgroundColor: colors.lcdBackground,
   },
   caption: {
     ...typography.caption,
-    color: colors.secondaryLabel,
+    letterSpacing: LABEL_LETTER_SPACING,
+    color: colors.tertiaryLabel,
   },
   field: {
     ...typography.body,
+    fontSize: LCD_FONT_SIZE,
     width: TEMPO_FIELD_WIDTH,
     paddingVertical: Platform.select({ android: 0, default: spacing.xs }),
-    borderRadius: radius.step,
-    borderCurve: 'continuous',
-    textAlign: 'center',
+    textAlign: 'right',
     fontVariant: ['tabular-nums'],
-    color: colors.label,
-    backgroundColor: colors.cell,
+    color: colors.lcdText,
+    textShadowColor: colors.glow,
+    textShadowRadius: LCD_GLOW_RADIUS,
   },
 });
