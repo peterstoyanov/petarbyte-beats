@@ -1,4 +1,5 @@
 import type {
+  AnalyserNode,
   AudioBuffer,
   AudioNode,
   BaseAudioContext,
@@ -11,6 +12,7 @@ import { DEFAULT_MASTER } from '@/domain/song/defaults';
 import { stepSeconds } from '@/domain/song/timing';
 import type { Song } from '@/domain/song/types';
 
+import { METER_FFT_SIZE } from './channelStrip';
 import { chain, filterNode, gainNode } from './nodes';
 import { softLimiter } from './softLimiter';
 
@@ -41,13 +43,27 @@ export type MasterBus = {
   readonly delaySend: GainNode;
   readonly delayReturn: GainNode;
   readonly delay: DelayNode;
+  /** Hears what goes to the speakers, for the master's level meter. */
+  readonly meter: AnalyserNode;
+  readonly meterSamples: Float32Array;
 };
 
 export const createMasterBus = (context: BaseAudioContext): MasterBus => {
   const input = gainNode(context);
   const volume = gainNode(context, DEFAULT_MASTER.volume);
   const output = chain(input, volume, ...softLimiter(context));
-  return { input, output, volume, ...reverb(context, input), ...echo(context, input) };
+  const meter = context.createAnalyser();
+  meter.fftSize = METER_FFT_SIZE;
+  output.connect(meter);
+  return {
+    input,
+    output,
+    volume,
+    meter,
+    meterSamples: new Float32Array(METER_FFT_SIZE),
+    ...reverb(context, input),
+    ...echo(context, input),
+  };
 };
 
 /** Sets the master volume, the reverb and delay returns, and the delay time to the tempo. */

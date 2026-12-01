@@ -9,6 +9,7 @@ import {
 } from '@/domain/playback/scheduleSteps';
 import type { MidiNote } from '@/domain/music/notes';
 import { soundGroup } from '@/domain/sounds/catalog';
+import type { ChannelId } from '@/domain/song/ids';
 import type { DrumChannel, InstrumentChannel, Song } from '@/domain/song/types';
 
 import { MixingDesk } from '../mixingDesk';
@@ -168,6 +169,16 @@ export class SongPlayer {
     this.settings = undefined;
     this.playhead = undefined;
     this.scheduledSteps = [];
+  }
+
+  /** How loud a channel is playing now, from 0, for the mixer's meters. */
+  levelOf(channelId: ChannelId): number {
+    return this.isDisposed ? 0 : this.instruments.desk.levelOf(channelId);
+  }
+
+  /** How loud the whole song is playing now, from 0, for the master's meter. */
+  masterLevel(): number {
+    return this.isDisposed ? 0 : this.instruments.desk.masterLevel();
   }
 
   /** The step sounding now, for the screen to follow; undefined before the first or when stopped. */

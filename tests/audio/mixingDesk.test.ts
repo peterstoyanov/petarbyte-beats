@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { AudioContext } from 'react-native-audio-api';
+import { AnalyserNode, AudioContext } from 'react-native-audio-api';
 
 import { MixingDesk } from '@/audio/mixingDesk';
 import { createInstrumentChannel } from '@/domain/song/channels';
@@ -40,5 +40,16 @@ describe('MixingDesk', () => {
   it('reads silence for a channel that has not played', () => {
     const desk = new MixingDesk(new AudioContext());
     expect(desk.levelOf(requireChannelId('drums'))).toBe(0);
+  });
+
+  it("reads the loudest sample going to the speakers, for the master's meter", () => {
+    const desk = new MixingDesk(new AudioContext());
+    expect(desk.masterLevel()).toBe(0);
+
+    const read = jest
+      .spyOn(AnalyserNode.prototype, 'getFloatTimeDomainData')
+      .mockImplementation((samples) => samples.set([0.2, -0.5, 0.1]));
+    expect(desk.masterLevel()).toBe(0.5);
+    read.mockRestore();
   });
 });

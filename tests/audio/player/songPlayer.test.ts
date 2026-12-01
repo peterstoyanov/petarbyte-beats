@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { AudioContext } from 'react-native-audio-api';
+import { AnalyserNode, AudioContext } from 'react-native-audio-api';
 
 import { MixingDesk } from '@/audio/mixingDesk';
 import { PianoSampler } from '@/audio/piano/pianoSampler';
@@ -7,6 +7,7 @@ import * as drumKit from '@/audio/sounds/drums/drumKit';
 import * as instrumentRack from '@/audio/sounds/instruments/instrumentRack';
 import { SongPlayer, type PlaybackSettings } from '@/audio/player/songPlayer';
 import { parseSongCode } from '@/domain/csharp/parseSongCode';
+import { requireChannelId } from '@/domain/song/ids';
 import type { DrumChannel, InstrumentChannel, Song } from '@/domain/song/types';
 
 const songFrom = (...lines: string[]): Song => {
@@ -134,6 +135,16 @@ describe('SongPlayer', () => {
     const { player } = playerOnClock();
     player.dispose();
     await expect(player.play(settingsFor(KICKS))).rejects.toThrow('disposed');
+  });
+
+  it('reads silence for the meters once disposed of, touching no audio node', async () => {
+    const { player } = playerOnClock();
+    const read = jest.spyOn(AnalyserNode.prototype, 'getFloatTimeDomainData');
+    player.dispose();
+    expect(player.levelOf(requireChannelId('kick'))).toBe(0);
+    expect(player.masterLevel()).toBe(0);
+    expect(read).not.toHaveBeenCalled();
+    read.mockRestore();
   });
 
   it('wakes a suspended context before it plays', async () => {
