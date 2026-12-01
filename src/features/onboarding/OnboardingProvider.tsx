@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type FC,
   type PropsWithChildren,
@@ -33,7 +34,8 @@ type OnboardingProviderProps = PropsWithChildren<{
 
 /**
  * What the person has been shown once, as the web studio remembers it in the browser: the welcome,
- * and Floppy's offer. Nothing is offered until it is read, so nothing shows twice.
+ * and Floppy's offer. Nothing is offered until it is read, so nothing shows twice. What happens
+ * while it is read is kept along with what was saved, and saved once it is in.
  */
 export const OnboardingProvider: FC<OnboardingProviderProps> = ({
   store = fileOnboardingStore,
@@ -41,41 +43,45 @@ export const OnboardingProvider: FC<OnboardingProviderProps> = ({
 }) => {
   const [onboarding, setOnboarding] = useState<Onboarding>(NEW_ONBOARDING);
   const [isLoaded, setIsLoaded] = useState(false);
+  /** What changed here: applied over what was saved, and saved again once that is read. */
+  const changes = useRef<Partial<Onboarding>>({});
+  const hasUnsavedChange = useRef(false);
 
   useEffect(() => {
     let isCurrent = true;
     store
       .load()
-      .then((saved) => {
-        if (isCurrent) setOnboarding(saved);
-      })
       .catch((error: unknown) => {
         console.warn('What was shown before could not be read.', error);
+        return NEW_ONBOARDING;
       })
-      .finally(() => {
-        if (isCurrent) setIsLoaded(true);
+      .then((saved) => {
+        if (!isCurrent) return;
+        setOnboarding({ ...saved, ...changes.current });
+        setIsLoaded(true);
       });
     return () => {
       isCurrent = false;
     };
   }, [store]);
 
-  const change = useCallback(
-    (next: Onboarding) => {
-      setOnboarding(next);
-      store.save(next).catch((error: unknown) => {
-        console.warn('What was shown could not be saved.', error);
-      });
-    },
-    [store],
-  );
-  const markWelcomed = useCallback(
-    () => change({ ...onboarding, isWelcomed: true }),
-    [change, onboarding],
-  );
+  useEffect(() => {
+    if (!isLoaded || !hasUnsavedChange.current) return;
+    hasUnsavedChange.current = false;
+    store.save(onboarding).catch((error: unknown) => {
+      console.warn('What was shown could not be saved.', error);
+    });
+  }, [isLoaded, onboarding, store]);
+
+  const change = useCallback((change: Partial<Onboarding>) => {
+    changes.current = { ...changes.current, ...change };
+    hasUnsavedChange.current = true;
+    setOnboarding((current) => ({ ...current, ...change }));
+  }, []);
+  const markWelcomed = useCallback(() => change({ isWelcomed: true }), [change]);
   const answerHelper = useCallback(
-    (answer: HelperAnswer) => change({ ...onboarding, helperAnswer: answer }),
-    [change, onboarding],
+    (answer: HelperAnswer) => change({ helperAnswer: answer }),
+    [change],
   );
 
   const value = useMemo(
@@ -87,7 +93,8 @@ export const OnboardingProvider: FC<OnboardingProviderProps> = ({
 
 export const useOnboarding = (): OnboardingState => {
   const onboarding = use(OnboardingContext);
-  if (onboarding === undefined)
+  if (onboarding === undefined) {
     throw new Error('useOnboarding needs an OnboardingProvider above it.');
+  }
   return onboarding;
 };
