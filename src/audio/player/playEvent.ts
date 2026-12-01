@@ -1,4 +1,4 @@
-import type { AudioContext } from 'react-native-audio-api';
+import type { BaseAudioContext } from 'react-native-audio-api';
 
 import type { PlaybackEvent } from '@/domain/playback/scheduleSteps';
 
@@ -11,7 +11,7 @@ import { playNoteStart } from '../sounds/instruments/instrumentRack';
 
 /** Where the sounds of a song go. */
 export type Instruments = {
-  readonly context: AudioContext;
+  readonly context: BaseAudioContext;
   readonly desk: MixingDesk;
   readonly piano: PianoSampler;
   readonly hiHatChoke: HiHatChoke;
