@@ -19,18 +19,31 @@ import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
 import { fontWeight, typography } from '@/theme/typography';
 
+import { ChoiceChips, type Choice } from '../ChoiceChips';
 import { PanelButton } from '../PanelButton';
+import { LessonList } from './LessonList';
 import { CoachMessage } from './CoachMessage';
 import type { ChatMessage, CoachChat, Suggestion } from './useCoachChat';
 
+type CoachTab = 'chat' | 'lessons';
+const TABS: readonly Choice<CoachTab>[] = [
+  { value: 'chat', label: 'Chat' },
+  { value: 'lessons', label: 'Lessons' },
+];
+
 type CoachSheetProps = {
   readonly chat: CoachChat;
+  readonly lessonsDone: ReadonlySet<number>;
   readonly onAction: (action: CoachAction) => void;
   readonly onClose: () => void;
 };
 
-/** The coach in a sheet over the studio: the chat, questions to tap, and a field to ask in. */
-export const CoachSheet: FC<CoachSheetProps> = ({ chat, onAction, onClose }) => {
+/**
+ * The coach in a sheet over the studio: the chat, with questions to tap and a field to ask in, and
+ * the list of lessons.
+ */
+export const CoachSheet: FC<CoachSheetProps> = ({ chat, lessonsDone, onAction, onClose }) => {
+  const [tab, setTab] = useState<CoachTab>('chat');
   const [question, setQuestion] = useState('');
   const log = useRef<ScrollViewInstance>(null);
   const { ask } = chat;
@@ -40,6 +53,10 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, onAction, onClose }) => 
     setQuestion('');
   }, [ask, question]);
   useAnnounceAnswers(chat.messages);
+  const startLesson = useCallback(
+    (lesson: number) => onAction({ label: 'Start', command: { kind: 'startLesson', lesson } }),
+    [onAction],
+  );
   const showLatest = useCallback(() => log.current?.scrollToEnd({ animated: true }), []);
 
   return (
@@ -56,41 +73,45 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, onAction, onClose }) => 
           </Text>
           <PanelButton label="Done" spoken="Close the coach" onPress={onClose} />
         </View>
-        <KeyboardAvoidingView behavior="padding" style={styles.body}>
-          <ScrollView
-            ref={log}
-            contentContainerStyle={styles.log}
-            keyboardDismissMode="interactive"
-            onContentSizeChange={showLatest}
-          >
-            {chat.messages.map((message) => (
-              <CoachMessage key={message.id} message={message} onAction={onAction} />
-            ))}
-          </ScrollView>
-          <ScrollView
-            horizontal
-            keyboardShouldPersistTaps="handled"
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.suggestions}
-          >
-            {chat.suggestions.map((suggestion) => (
-              <SuggestionChip key={suggestion.label} suggestion={suggestion} onAsk={ask} />
-            ))}
-          </ScrollView>
-          <View style={styles.askRow}>
-            <TextInput
-              value={question}
-              onChangeText={setQuestion}
-              onSubmitEditing={send}
-              placeholder="Ask about the beat or the code"
-              placeholderTextColor={colors.secondaryLabel}
-              returnKeyType="send"
-              accessibilityLabel="Your question"
-              style={styles.field}
-            />
-            <PanelButton label="Ask" isDisabled={question.trim().length === 0} onPress={send} />
-          </View>
-        </KeyboardAvoidingView>
+        <ChoiceChips name="Coach" choices={TABS} selected={tab} onSelect={setTab} />
+        {tab === 'lessons' && <LessonList done={lessonsDone} onStart={startLesson} />}
+        {tab === 'chat' && (
+          <KeyboardAvoidingView behavior="padding" style={styles.body}>
+            <ScrollView
+              ref={log}
+              contentContainerStyle={styles.log}
+              keyboardDismissMode="interactive"
+              onContentSizeChange={showLatest}
+            >
+              {chat.messages.map((message) => (
+                <CoachMessage key={message.id} message={message} onAction={onAction} />
+              ))}
+            </ScrollView>
+            <ScrollView
+              horizontal
+              keyboardShouldPersistTaps="handled"
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.suggestions}
+            >
+              {chat.suggestions.map((suggestion) => (
+                <SuggestionChip key={suggestion.label} suggestion={suggestion} onAsk={ask} />
+              ))}
+            </ScrollView>
+            <View style={styles.askRow}>
+              <TextInput
+                value={question}
+                onChangeText={setQuestion}
+                onSubmitEditing={send}
+                placeholder="Ask about the beat or the code"
+                placeholderTextColor={colors.secondaryLabel}
+                returnKeyType="send"
+                accessibilityLabel="Your question"
+                style={styles.field}
+              />
+              <PanelButton label="Ask" isDisabled={question.trim().length === 0} onPress={send} />
+            </View>
+          </KeyboardAvoidingView>
+        )}
       </SafeAreaView>
     </Modal>
   );

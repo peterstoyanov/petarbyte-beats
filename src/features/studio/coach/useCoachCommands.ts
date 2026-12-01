@@ -19,12 +19,23 @@ export type CoachReach = {
   readonly openSong: (presetId: string) => void;
   readonly showView: (view: StudioView) => void;
   readonly hearChords: (chords: readonly (readonly MidiNote[])[], gapSeconds: number) => void;
+  readonly startLesson: (lesson: number) => void;
 };
 
 /** Carries out the coach's commands with the studio's own actions. */
 export const useCoachCommands = (reach: CoachReach): ((command: CoachCommand) => void) => {
-  const { play, stop, stepBy, setTempo, setSwing, addChannel, openSong, showView, hearChords } =
-    reach;
+  const {
+    play,
+    stop,
+    stepBy,
+    setTempo,
+    setSwing,
+    addChannel,
+    openSong,
+    showView,
+    hearChords,
+    startLesson,
+  } = reach;
   return useCallback(
     (command: CoachCommand) => {
       switch (command.kind) {
@@ -60,8 +71,22 @@ export const useCoachCommands = (reach: CoachReach): ((command: CoachCommand) =>
             if (__DEV__) console.warn('The coach could not open a link.', error);
           });
           return;
+        case 'startLesson':
+          startLesson(command.lesson);
+          return;
       }
     },
-    [play, stop, stepBy, setTempo, setSwing, addChannel, openSong, showView, hearChords],
+    [
+      play,
+      stop,
+      stepBy,
+      setTempo,
+      setSwing,
+      addChannel,
+      openSong,
+      showView,
+      hearChords,
+      startLesson,
+    ],
   );
 };

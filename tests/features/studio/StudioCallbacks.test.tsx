@@ -4,8 +4,10 @@ import type { ComponentProps } from 'react';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
+import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 
 import { memoryDraftStore } from '../../support/memoryDraftStore';
+import { memoryLessonsStore } from '../../support/memoryLessonsStore';
 import { requireChannelId } from '@/domain/song/ids';
 import { ChannelRack } from '@/features/studio/rack/ChannelRack';
 import { Studio } from '@/features/studio/Studio';
@@ -38,7 +40,9 @@ describe("Studio's callbacks to the rack", () => {
     await render(
       <PlayerProvider>
         <DraftProvider store={memoryDraftStore().store}>
-          <Studio initialSong={SONG} onOpenSong={jest.fn()} />
+          <LessonsProvider store={memoryLessonsStore().store}>
+            <Studio initialSong={SONG} onOpenSong={jest.fn()} />
+          </LessonsProvider>
         </DraftProvider>
       </PlayerProvider>,
     );

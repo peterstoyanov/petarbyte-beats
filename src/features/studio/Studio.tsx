@@ -7,6 +7,7 @@ import type { PatternName } from '@/domain/song/ids';
 import { SONG_LIMITS } from '@/domain/song/limits';
 import type { Channel, InstrumentChannel, Song } from '@/domain/song/types';
 import type { SoundId } from '@/domain/sounds/catalog';
+import { useLessonsDone } from '@/features/lessons/LessonsProvider';
 import { useNotice } from '@/features/notice/useNotice';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
@@ -16,6 +17,7 @@ import { ChannelPanel } from './channel/ChannelPanel';
 import { SoundPicker } from './channel/SoundPicker';
 import { useChannelActions } from './channel/useChannelActions';
 import { CoachSheet } from './coach/CoachSheet';
+import { LessonBanner } from './coach/LessonBanner';
 import { useStudioCoach } from './coach/useStudioCoach';
 import { CodePanel } from './code/CodePanel';
 import { useSongCode } from './code/useSongCode';
@@ -151,14 +153,17 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong }) => {
     },
     [stop, onOpenSong],
   );
+  const { done: lessonsDone } = useLessonsDone();
   const coachContext = useMemo(
     () => ({ song: editor.song, pattern: editor.pattern }),
     [editor.song, editor.pattern],
   );
   const coach = useStudioCoach({
     context: coachContext,
+    isPlaying: playback.isPlaying,
     play: playback.play,
     stop: playback.stop,
+    replaceSong: editor.replaceSong,
     stepBy: playback.stepBy,
     setTempo: editor.setTempo,
     setSwing: editor.setSwing,
@@ -205,10 +210,11 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong }) => {
         isRecording={recording.isRecording}
         onToggleMetronome={playback.toggleMetronome}
         onToggleRecording={recording.toggleRecording}
-        onStep={playback.stepBy}
+        onStep={coach.stepBy}
         onTempoChange={editor.setTempo}
         onOpenCoach={coach.open}
       />
+      <LessonBanner lesson={coach.lesson} context={coachContext} />
       {notice !== undefined && (
         <Text
           selectable
@@ -301,7 +307,14 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong }) => {
           onClose={stopAddingChannel}
         />
       )}
-      {coach.isOpen && <CoachSheet chat={coach.chat} onAction={coach.act} onClose={coach.close} />}
+      {coach.isOpen && (
+        <CoachSheet
+          chat={coach.chat}
+          lessonsDone={lessonsDone}
+          onAction={coach.act}
+          onClose={coach.close}
+        />
+      )}
       {studioView.panelChannel !== undefined && (
         <ChannelPanel
           channel={studioView.panelChannel}

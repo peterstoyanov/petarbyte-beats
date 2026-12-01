@@ -6,8 +6,10 @@ import { createGestureController } from 'react-native-gesture-handler/jest-utils
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
+import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 
 import { memoryDraftStore } from '../../support/memoryDraftStore';
+import { memoryLessonsStore } from '../../support/memoryLessonsStore';
 import { SongPlayer } from '@/audio/player/songPlayer';
 import { stepWidth } from '@/features/studio/rack/rackLayout';
 import { ROLL_ROW_HEIGHT } from '@/features/studio/roll/rollLayout';
@@ -46,7 +48,9 @@ const renderStudio = async () => {
     <GestureHandlerRootView>
       <PlayerProvider>
         <DraftProvider store={memoryDraftStore().store}>
-          <Studio initialSong={SONG} onOpenSong={onOpenSong} />
+          <LessonsProvider store={memoryLessonsStore().store}>
+            <Studio initialSong={SONG} onOpenSong={onOpenSong} />
+          </LessonsProvider>
         </DraftProvider>
       </PlayerProvider>
     </GestureHandlerRootView>,
@@ -432,5 +436,33 @@ describe('Studio', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
     expect(screen.getByText('open warehouse')).toBeOnTheScreen();
     expect(screen.getAllByText('Hi, I am the coach.')).toHaveLength(1);
+  });
+
+  it('takes a lesson from the coach, step by step, until it is done', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Lessons' }));
+    expect(screen.getByText('0 of 9 done')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: /^Lesson 1: The pulse/ }));
+
+    expect(screen.queryByTestId('coach')).not.toBeOnTheScreen();
+    expect(screen.getByText('Lesson 1 of 9, step 1 of 3')).toBeOnTheScreen();
+    expect(screen.getByLabelText('kick, step 1')).toHaveAccessibilityValue({ text: 'rest' });
+
+    await fireEvent.press(screen.getByLabelText('kick, step 1'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Do it for me' }));
+    expect(screen.getByText('✓ Nice. Lesson 1 of 9, step 2 of 3')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Play' }));
+    await settle();
+    expect(screen.getByText('✓ Nice. Lesson 1 of 9, step 3 of 3')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Do it for me' }));
+    expect(screen.getByText('✓ Lesson 1 done: The pulse.')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Next lesson' }));
+    expect(screen.getByText('Lesson 2 of 9, step 1 of 3')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Stop the lesson' }));
+    expect(screen.queryByText(/^Lesson 2 of 9/)).not.toBeOnTheScreen();
   });
 });

@@ -5,8 +5,10 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import DraftScreen from '@/app/studio/draft';
 import { DraftProvider } from '@/features/draft/DraftProvider';
+import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 
 import { memoryDraftStore } from '../support/memoryDraftStore';
+import { memoryLessonsStore } from '../support/memoryLessonsStore';
 
 const mockBack = jest.fn();
 
@@ -23,7 +25,9 @@ const openDraft = async (code?: string) => {
     <GestureHandlerRootView>
       <PlayerProvider>
         <DraftProvider store={draft.store}>
-          <DraftScreen />
+          <LessonsProvider store={memoryLessonsStore().store}>
+            <DraftScreen />
+          </LessonsProvider>
         </DraftProvider>
       </PlayerProvider>
     </GestureHandlerRootView>,

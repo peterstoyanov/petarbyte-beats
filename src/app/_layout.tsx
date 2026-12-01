@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
+import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 
 const RootLayout: FC = () => {
   return (
@@ -12,7 +13,9 @@ const RootLayout: FC = () => {
     <GestureHandlerRootView style={styles.root}>
       <PlayerProvider>
         <DraftProvider>
-          <Stack />
+          <LessonsProvider>
+            <Stack />
+          </LessonsProvider>
         </DraftProvider>
       </PlayerProvider>
     </GestureHandlerRootView>
