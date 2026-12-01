@@ -8,8 +8,9 @@ import { BAR_COUNTS, type BarCount } from '@/domain/song/limits';
 import { formatDuration, songSeconds } from '@/domain/song/timing';
 import type { Pattern, Song } from '@/domain/song/types';
 import { colors } from '@/theme/colors';
-import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import { patternColor } from '@/theme/patternColors';
+import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
+import { fontWeight, typography } from '@/theme/typography';
 
 import { ChoiceChips, type Choice } from '../ChoiceChips';
 import { PanelButton } from '../PanelButton';
@@ -144,9 +145,11 @@ const Arrangement: FC<ArrangementProps> = ({ song, onRemove, onMove }) => {
       </Text>
       {arrangement.map((name, position) => (
         <View key={`${name}-${position}`} style={styles.entry}>
-          <Text style={styles.entryName}>
-            {position + 1}. {name}
-          </Text>
+          <View style={[styles.entryChip, entryColors(indexOfName(song, name))]}>
+            <Text style={styles.entryName}>
+              {position + 1}. {name}
+            </Text>
+          </View>
           <PanelButton
             label="↑"
             spoken={`Play ${name} earlier`}
@@ -170,6 +173,18 @@ const Arrangement: FC<ArrangementProps> = ({ song, onRemove, onMove }) => {
   );
 };
 
+const indexOfName = (song: Song, name: PatternName): number =>
+  song.patterns.findIndex((pattern) => pattern.name === name);
+
+/** An entry of the arrangement in its pattern's color, as the web studio's song chips. */
+const entryColors = (index: number) => ({
+  borderColor: patternColor(index, ENTRY_OUTLINE),
+  backgroundColor: patternColor(index, ENTRY_TINT),
+});
+
+const ENTRY_TINT = 0.22;
+const ENTRY_OUTLINE = 0.6;
+
 const styles = StyleSheet.create({
   panel: {
     gap: spacing.xl,
@@ -190,9 +205,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
   },
+  entryChip: {
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: spacing.md,
+    borderWidth: 1,
+    borderRadius: radius.card,
+  },
   entryName: {
     ...typography.body,
-    flex: 1,
+    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   summary: {
