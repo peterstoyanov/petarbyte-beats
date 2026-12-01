@@ -40,4 +40,11 @@ describe('copyFirstBar', () => {
     expect(copyFirstBar(oneBar, oneBar.patterns[0].name, KICK)).toBe(oneBar);
     expect(copyFirstBar(SONG, MAIN, requireChannelId('nobody'))).toBe(SONG);
   });
+
+  it('gives the same song when copying changes nothing, so no empty undo step is recorded', () => {
+    const once = copyFirstBar(SONG, MAIN, KICK);
+    expect(copyFirstBar(once, MAIN, KICK)).toBe(once);
+    const notesOnce = copyFirstBar(SONG, MAIN, LEAD);
+    expect(copyFirstBar(notesOnce, MAIN, LEAD)).toBe(notesOnce);
+  });
 });
