@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   track: {
     height: TRACK_HEIGHT,
     borderRadius: TRACK_HEIGHT / 2,
-    backgroundColor: colors.cell,
+    backgroundColor: colors.track,
     overflow: 'hidden',
   },
   fill: {

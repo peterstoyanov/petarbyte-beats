@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     height: METER_HEIGHT,
     borderRadius: METER_HEIGHT / 2,
     overflow: 'hidden',
-    backgroundColor: colors.cell,
+    backgroundColor: colors.track,
   },
   level: {
     height: '100%',

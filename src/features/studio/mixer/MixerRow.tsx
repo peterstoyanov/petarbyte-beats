@@ -6,7 +6,8 @@ import { soundLabel } from '@/domain/sounds/catalog';
 import type { Channel } from '@/domain/song/types';
 import { colors } from '@/theme/colors';
 import { MUTE_COLOR, ON_SOUND_COLOR, SOLO_COLOR, soundColor } from '@/theme/soundColors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { surfaces } from '@/theme/surfaces';
 import { fontWeight, typography } from '@/theme/typography';
 
 import { PAN_CONTROL, VOLUME_CONTROL } from '../channel/channelControls';
@@ -133,10 +134,8 @@ const styles = StyleSheet.create({
   row: {
     gap: spacing.sm,
     padding: spacing.md,
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
+    ...surfaces.panel,
     borderLeftWidth: STRIPE_WIDTH,
-    backgroundColor: colors.row,
   },
   heading: {
     flexDirection: 'row',
@@ -153,24 +152,22 @@ const styles = StyleSheet.create({
   },
   id: {
     ...typography.subhead,
-    fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
     fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   sound: {
     ...typography.footnote,
-    color: colors.secondaryLabel,
+    color: colors.tertiaryLabel,
   },
   toggle: {
     width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.tab,
-    borderCurve: 'continuous',
-    backgroundColor: colors.cell,
+    ...surfaces.button,
   },
   lit: {
+    borderStyle: 'solid',
     borderWidth: LIT_OUTLINE_WIDTH,
     borderColor: ON_SOUND_COLOR,
   },
