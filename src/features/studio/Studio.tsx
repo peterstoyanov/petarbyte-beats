@@ -7,6 +7,8 @@ import type { PatternName } from '@/domain/song/ids';
 import { SONG_LIMITS } from '@/domain/song/limits';
 import type { Channel, InstrumentChannel, Song } from '@/domain/song/types';
 import type { SoundId } from '@/domain/sounds/catalog';
+import { FloppyHelper } from '@/features/helper/FloppyHelper';
+import { useStudioHelper } from '@/features/helper/useStudioHelper';
 import { useLessonsDone } from '@/features/lessons/LessonsProvider';
 import { useNotice } from '@/features/notice/useNotice';
 import { colors } from '@/theme/colors';
@@ -177,6 +179,11 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
     auditionNote: playback.auditionNote,
   });
   useStudioStart(start, { play: playback.play, startLesson: coach.lesson.start });
+  const helper = useStudioHelper({
+    coach,
+    isPlaying: playback.isPlaying,
+    lessonsDoneCount: lessonsDone.size,
+  });
 
   const onTapName = useCallback(
     (channel: Channel) => {
@@ -310,6 +317,15 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           choice="any"
           onPick={addChannelWith}
           onClose={stopAddingChannel}
+        />
+      )}
+      {helper.isShown && (
+        <FloppyHelper
+          floppy={helper.floppy}
+          onFirstBeat={helper.firstBeat}
+          onAsk={coach.open}
+          onWriteCode={helper.writeCode}
+          onOpenBook={helper.openBook}
         />
       )}
       {coach.isOpen && (

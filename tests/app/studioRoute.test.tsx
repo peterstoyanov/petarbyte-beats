@@ -5,9 +5,11 @@ import { useLocalSearchParams } from 'expo-router';
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { LessonsProvider } from '@/features/lessons/LessonsProvider';
+import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
 
 import { memoryDraftStore } from '../support/memoryDraftStore';
 import { memoryLessonsStore } from '../support/memoryLessonsStore';
+import { memoryOnboardingStore } from '../support/memoryOnboardingStore';
 import StudioScreen from '@/app/studio/[id]';
 
 // The screen is rendered on its own: the test gives the id the URL would, and drops the header.
@@ -23,7 +25,9 @@ const openStudio = async (id: string, start?: string) => {
     <PlayerProvider>
       <DraftProvider store={memoryDraftStore().store}>
         <LessonsProvider store={memoryLessonsStore().store}>
-          <StudioScreen />
+          <OnboardingProvider store={memoryOnboardingStore().store}>
+            <StudioScreen />
+          </OnboardingProvider>
         </LessonsProvider>
       </DraftProvider>
     </PlayerProvider>,
