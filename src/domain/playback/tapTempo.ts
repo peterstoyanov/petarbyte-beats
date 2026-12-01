@@ -1,4 +1,7 @@
-/** Taps further back than this are forgotten, so a new round of tapping starts afresh. */
+/**
+ * Taps further back than this are forgotten, so a new round of tapping starts afresh. As in the
+ * web studio; three taps within it reach 48 BPM at the slowest, below which the tempo is typed.
+ */
 const TAP_MEMORY_MS = 2500;
 /** A tempo needs this many taps: two intervals to average. */
 const TAPS_FOR_A_TEMPO = 3;

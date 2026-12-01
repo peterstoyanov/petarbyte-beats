@@ -36,16 +36,20 @@ describe('TransportTools', () => {
     expect(onToggleRecording).toHaveBeenCalledTimes(1);
   });
 
-  it('sets the tempo from three taps along with the beat', async () => {
+  it('sets the tempo from three taps, timed when the finger lands, one round as one gesture', async () => {
     const { onTempoChange } = await renderTools();
-    const now = jest.spyOn(performance, 'now');
-    const tap = screen.getByRole('button', { name: 'Tap the beat to set the tempo' });
-    for (const time of [1000, 1500, 2000]) {
-      now.mockReturnValue(time);
-      await fireEvent.press(tap);
+    const tap = screen.getByRole('button', { name: 'Tap tempo' });
+    for (const timestamp of [1000, 1500, 2000, 2500]) {
+      await fireEvent(tap, 'pressIn', { nativeEvent: { timestamp } });
     }
-    expect(onTempoChange).toHaveBeenCalledTimes(1);
-    expect(onTempoChange).toHaveBeenCalledWith(120);
-    now.mockRestore();
+    expect(onTempoChange.mock.calls).toEqual([
+      [120, 1],
+      [120, 1],
+    ]);
+    // A tap after a long pause starts a new round.
+    for (const timestamp of [9000, 9400, 9800]) {
+      await fireEvent(tap, 'pressIn', { nativeEvent: { timestamp } });
+    }
+    expect(onTempoChange).toHaveBeenLastCalledWith(150, 2);
   });
 });
