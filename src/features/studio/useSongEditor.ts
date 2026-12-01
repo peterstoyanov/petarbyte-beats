@@ -8,6 +8,7 @@ import {
   removeFromArrangement,
 } from '@/domain/editing/arrangementEdits';
 import { recordEdit, redo, startHistory, undo, type History } from '@/domain/editing/history';
+import { setMasterValue, type MasterSetting } from '@/domain/editing/channelSettingsEdits';
 import { setKey } from '@/domain/editing/keyEdits';
 import {
   addPattern,
@@ -93,10 +94,16 @@ export type SongEditor = ChannelEditor & {
   /** Gives an empty arrangement every pattern once, as choosing song mode does. */
   readonly fillArrangement: () => void;
   readonly setKey: (root: PitchClass, scale: ScaleName) => void;
+  /** Sets the master volume, reverb or delay; changes made by one gesture undo as one. */
+  readonly setMasterValue: (setting: MasterSetting, value: number, gesture?: number) => void;
 };
 
 /** The merging kind of one gesture's velocity edits, so a whole drag of the lane undoes as one. */
 const velocityGesture = (gesture: number): string => `velocity:${gesture}`;
+
+/** The merging kind of one gesture on a master control. */
+const masterGesture = (setting: MasterSetting, gesture: number): string =>
+  `master:${setting}:${gesture}`;
 
 /** The song being edited in the studio, and the edits the studio can make to it. */
 export const useSongEditor = (initialSong: Song): SongEditor => {
@@ -229,6 +236,11 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
       fillArrangement: () => setSong(arrangementForSongMode),
       setKey: (root: PitchClass, scale: ScaleName) =>
         setSong((latest) => setKey(latest, root, scale)),
+      setMasterValue: (setting: MasterSetting, value: number, gesture?: number) =>
+        setSong(
+          (latest) => setMasterValue(latest, setting, value),
+          gesture === undefined ? undefined : masterGesture(setting, gesture),
+        ),
     };
   }, [setSong]);
 

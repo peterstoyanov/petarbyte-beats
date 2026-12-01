@@ -227,4 +227,15 @@ describe('useSongEditor', () => {
     await act(() => result.current.deleteChannel(snap));
     expect(result.current.song.channels.map((channel) => channel.id)).toEqual(['kick']);
   });
+
+  it('sets the master, a drag of one control undoing as one', async () => {
+    const { result } = await renderEditor();
+    await act(() => {
+      result.current.setMasterValue('reverb', 0.5, 7);
+      result.current.setMasterValue('reverb', 0.3, 7);
+    });
+    expect(result.current.song.master.reverb).toBe(0.3);
+    await act(() => result.current.undo());
+    expect(result.current.song.master.reverb).toBe(SONG.master.reverb);
+  });
 });
