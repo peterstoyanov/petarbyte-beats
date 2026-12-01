@@ -4,6 +4,7 @@ import { parseKey, SCALES } from '@/domain/music/scales';
 import type { Pattern, Song } from '@/domain/song/types';
 import { DRUMS, INSTRUMENTS } from '@/domain/sounds/catalog';
 
+import { BOOK_URL } from './bookLink';
 import { action, hearEach, type CoachAction } from './coachCommands';
 import { LESSONS } from './lessons';
 import type { CoachText } from './coachText';
@@ -22,7 +23,6 @@ export type Topic = {
   readonly actions?: (context: CoachContext) => readonly CoachAction[];
 };
 
-const BOOK_URL = 'https://pstoyanov.net/assets/book/music-with-code';
 const SECONDS_PER_MINUTE = 60;
 const STEPS_PER_BEAT = 4;
 const MIDDLE_C: MidiNote = 60;

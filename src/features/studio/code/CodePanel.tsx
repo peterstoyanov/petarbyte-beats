@@ -31,6 +31,8 @@ type CodePanelProps = SongCodeState & {
   /** Puts in a song read from the code; songs with one merging kind undo as one. */
   readonly onSongFromCode: (song: Song, mergingKind: string) => void;
   readonly onCopyCode: () => void;
+  /** Asks the coach what a line does, as the web studio's "?" beside a line. */
+  readonly onExplainLine: (line: string, lineNumber: number) => void;
 };
 
 /**
@@ -46,6 +48,7 @@ export const CodePanel: FC<CodePanelProps> = ({
   playhead,
   onSongFromCode,
   onCopyCode,
+  onExplainLine,
 }) => {
   const [session, setSession] = useState<Session | undefined>(undefined);
   if (session !== undefined && session.song !== song) {
@@ -82,7 +85,12 @@ export const CodePanel: FC<CodePanelProps> = ({
             <PanelButton label="Copy" spoken="Copy the code" onPress={onCopyCode} />
             <PanelButton label="Edit" spoken="Edit the code" onPress={startEditing} />
           </View>
-          <CodeView code={code} channels={song.channels} playhead={playhead} />
+          <CodeView
+            code={code}
+            channels={song.channels}
+            playhead={playhead}
+            onExplainLine={onExplainLine}
+          />
         </>
       ) : (
         <EditingSession

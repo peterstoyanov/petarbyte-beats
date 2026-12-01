@@ -65,6 +65,10 @@ export type Lesson = {
   readonly ending: CoachText;
 };
 
+/** The first lesson, and "Write it yourself", where a beat is written in code. */
+export const FIRST_LESSON = 0;
+export const CODE_LESSON = 7;
+
 const GOT_IT: LessonGoal = { kind: 'read', label: 'Got it' };
 const BEATS: readonly Steps[] = [0, 4, 8, 12];
 const BACKBEAT: readonly Steps[] = [4, 12];

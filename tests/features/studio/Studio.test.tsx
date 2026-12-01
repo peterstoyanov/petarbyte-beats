@@ -7,9 +7,11 @@ import { createGestureController } from 'react-native-gesture-handler/jest-utils
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { LessonsProvider } from '@/features/lessons/LessonsProvider';
+import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
 
 import { memoryDraftStore } from '../../support/memoryDraftStore';
 import { memoryLessonsStore } from '../../support/memoryLessonsStore';
+import { memoryOnboardingStore } from '../../support/memoryOnboardingStore';
 import { SongPlayer } from '@/audio/player/songPlayer';
 import { stepWidth } from '@/features/studio/rack/rackLayout';
 import { ROLL_ROW_HEIGHT } from '@/features/studio/roll/rollLayout';
@@ -49,7 +51,9 @@ const renderStudio = async () => {
       <PlayerProvider>
         <DraftProvider store={memoryDraftStore().store}>
           <LessonsProvider store={memoryLessonsStore().store}>
-            <Studio initialSong={SONG} onOpenSong={onOpenSong} />
+            <OnboardingProvider store={memoryOnboardingStore().store}>
+              <Studio initialSong={SONG} onOpenSong={onOpenSong} />
+            </OnboardingProvider>
           </LessonsProvider>
         </DraftProvider>
       </PlayerProvider>
@@ -464,5 +468,29 @@ describe('Studio', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Stop the lesson' }));
     expect(screen.queryByText(/^Lesson 2 of 9/)).not.toBeOnTheScreen();
+  });
+
+  it('asks Floppy, who opens the coach or starts a lesson', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('button', { name: 'Floppy, the helper: ask for help' }));
+    expect(screen.getByText('What shall we do?', { exact: false })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ask a question' }));
+    expect(screen.getByTestId('coach')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Close the coach' }));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Floppy, the helper: ask for help' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Write it in code' }));
+    expect(screen.getByText('Lesson 8 of 9, step 1 of 2')).toBeOnTheScreen();
+    expect(
+      screen.queryByRole('button', { name: 'Floppy, the helper: ask for help' }),
+    ).not.toBeOnTheScreen();
+  });
+
+  it('has the coach explain a line of the code on a long press', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Code' }));
+    await fireEvent(screen.getByLabelText(/^Line 1: /), 'longPress');
+    expect(screen.getByTestId('coach')).toBeOnTheScreen();
+    expect(screen.getByText('Line 1')).toBeOnTheScreen();
   });
 });

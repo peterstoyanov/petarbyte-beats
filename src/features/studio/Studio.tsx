@@ -7,6 +7,8 @@ import type { PatternName } from '@/domain/song/ids';
 import { SONG_LIMITS } from '@/domain/song/limits';
 import type { Channel, InstrumentChannel, Song } from '@/domain/song/types';
 import type { SoundId } from '@/domain/sounds/catalog';
+import { FloppyHelper } from '@/features/helper/FloppyHelper';
+import { useStudioHelper } from '@/features/helper/useStudioHelper';
 import { useLessonsDone } from '@/features/lessons/LessonsProvider';
 import { useNotice } from '@/features/notice/useNotice';
 import { colors } from '@/theme/colors';
@@ -27,6 +29,8 @@ import { SongPanel } from './patterns/SongPanel';
 import { ChannelRack } from './rack/ChannelRack';
 import { StudioRoll } from './roll/StudioRoll';
 import { useExport } from './share/useExport';
+import type { StudioStart } from './studioStart';
+import { useStudioStart } from './useStudioStart';
 import { StudioTabs } from './StudioTabs';
 import { TransportBar } from './transport/TransportBar';
 import { TransportTools } from './transport/TransportTools';
@@ -43,13 +47,15 @@ type StudioProps = {
   readonly initialSong: Song;
   /** Opens a built-in song in a studio of its own, when the coach is asked to. */
   readonly onOpenSong: (presetId: string) => void;
+  /** What to do as the studio opens, as the welcome asks. */
+  readonly start?: StudioStart | undefined;
 };
 
 /**
  * The studio: the transport on top, the patterns, and below them one of its views: the channel
  * rack, the piano roll, the song's settings, the mixer or the code.
  */
-export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong }) => {
+export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
   const editor = useSongEditor(initialSong);
   // A song opens in song mode when it has an arrangement, as in the web studio.
   const [chosenMode, setChosenMode] = useState<PlayMode>(
@@ -171,6 +177,12 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong }) => {
     openSong: openAnotherSong,
     showView: studioView.showView,
     auditionNote: playback.auditionNote,
+  });
+  useStudioStart(start, { play: playback.play, startLesson: coach.lesson.start });
+  const helper = useStudioHelper({
+    coach,
+    isPlaying: playback.isPlaying,
+    lessonsDoneCount: lessonsDone.size,
   });
 
   const onTapName = useCallback(
@@ -297,6 +309,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong }) => {
           playhead={playback.playhead}
           onSongFromCode={editor.replaceSong}
           onCopyCode={exporting.copyCode}
+          onExplainLine={coach.explainLine}
         />
       )}
       {isAddingChannel && (
@@ -305,6 +318,15 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong }) => {
           choice="any"
           onPick={addChannelWith}
           onClose={stopAddingChannel}
+        />
+      )}
+      {helper.isShown && (
+        <FloppyHelper
+          floppy={helper.floppy}
+          onFirstBeat={helper.firstBeat}
+          onAsk={coach.open}
+          onWriteCode={helper.writeCode}
+          onOpenBook={helper.openBook}
         />
       )}
       {coach.isOpen && (
