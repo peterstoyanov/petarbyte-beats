@@ -83,4 +83,27 @@ describe('useExport', () => {
     expect(tell).toHaveBeenLastCalledWith('Could not render the WAV. Try again.');
     render.mockRestore();
   });
+
+  it('renders one WAV for a quick double tap', async () => {
+    const { result } = await renderExport();
+    const render = jest.spyOn(rendering, 'renderSong');
+    const { shareWav } = result.current;
+    await act(async () => {
+      shareWav();
+      shareWav();
+    });
+    await settle();
+    expect(render).toHaveBeenCalledTimes(1);
+    render.mockRestore();
+  });
+
+  it('opens no share sheet for a WAV that finishes after the studio is gone', async () => {
+    const { result, unmount } = await renderExport();
+    jest.mocked(shareFile).mockClear();
+    const { shareWav } = result.current;
+    shareWav();
+    await unmount();
+    await settle();
+    expect(shareFile).not.toHaveBeenCalled();
+  });
 });
