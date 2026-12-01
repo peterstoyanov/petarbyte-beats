@@ -185,7 +185,7 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
       <PatternStrip
         patterns={editor.song.patterns}
         shownIndex={editor.editedPatternIndex}
-        playingName={playback.playhead?.patternName}
+        playingName={playback.isPlaying ? playback.playhead?.patternName : undefined}
         onShow={editor.showPattern}
         onAdd={add}
       />

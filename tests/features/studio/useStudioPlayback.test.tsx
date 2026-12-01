@@ -211,6 +211,21 @@ describe('useStudioPlayback', () => {
     expect(result.current.playhead).toBeUndefined();
   });
 
+  it('forgets a step stepped to once the pattern is made shorter than it', async () => {
+    const twoBars = songFrom(
+      'var song = new Song(bars: 2);',
+      'var kick = song.Drum(Drums.Kick808, "x...............|x...............");',
+    );
+    const { result, rerender } = await renderPlayback(twoBars);
+    await act(() => result.current.stepBy(-1));
+    expect(result.current.playhead?.step).toBe(31);
+
+    await rerender({ current: LOOP, mode: 'pattern' });
+    expect(result.current.playhead).toBeUndefined();
+    await act(() => result.current.stepBy(1));
+    expect(result.current.playhead?.step).toBe(0);
+  });
+
   it('records nowhere while the song is stopped', async () => {
     const { result } = await renderPlayback(LOOP);
     expect(result.current.recordingStep()).toBeUndefined();

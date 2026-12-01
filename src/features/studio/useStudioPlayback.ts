@@ -1,14 +1,22 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 
 import { usePlayer } from '@/audio/player/PlayerProvider';
 import type { PlaybackSettings } from '@/audio/player/songPlayer';
 import type { MidiNote } from '@/domain/music/notes';
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
-import { steppedTo, type PatternStep } from '@/domain/playback/stepping';
+import { steppedTo, type PatternStep, type StepMove } from '@/domain/playback/stepping';
 import type { ChannelId, PatternName } from '@/domain/song/ids';
 import { stepCount } from '@/domain/song/limits';
 import { editedPattern } from '@/domain/song/timing';
-import type { Channel, DrumChannel, DrumStep, InstrumentChannel, Song } from '@/domain/song/types';
+import type {
+  Channel,
+  DrumChannel,
+  DrumStep,
+  InstrumentChannel,
+  Pattern,
+  Song,
+} from '@/domain/song/types';
 import { soundGroup } from '@/domain/sounds/catalog';
 import { useNotice } from '@/features/notice/useNotice';
 
@@ -22,9 +30,6 @@ const HEAR_DRUM_VELOCITY = 0.8;
 const HEAR_NOTE_VELOCITY = 0.75;
 /** The note Hear plays: C2 for a bass, middle C for anything else. */
 const HEAR_NOTE = { bass: 36, other: 60 } as const satisfies Record<string, MidiNote>;
-
-/** A move of step by step: one step forward or one back. */
-export type StepMove = 1 | -1;
 
 /** The step sounding now, for the rack to light up. */
 export type PlayingStep = PatternStep;
@@ -88,8 +93,18 @@ export const useStudioPlayback = ({
     () => ({ song, mode, editedPatternIndex, isMetronomeOn }),
     [song, mode, editedPatternIndex, isMetronomeOn],
   );
+  // A step stepped to counts only while its pattern is on screen and still that long.
+  const steppedHere = stepInPattern(stepped, editedPattern(song, editedPatternIndex));
+  const shownStep = isPlaying ? playingStep : steppedHere;
   /** The settings as last drawn, for a play that starts from a tap. */
   const latestSettings = useRef(settings);
+  /** The step shown as last drawn, for step by step to move on from. */
+  const latestShownStep = useRef(shownStep);
+  const isPlayingNow = useRef(isPlaying);
+  useLayoutEffect(() => {
+    latestShownStep.current = shownStep;
+    isPlayingNow.current = isPlaying;
+  }, [shownStep, isPlaying]);
   /** Counts plays and stops, so the answer to an earlier play cannot override a later choice. */
   const requestCount = useRef(0);
   /** Whether this studio has played, so leaving it does not start an audio context to stop. */
@@ -154,8 +169,12 @@ export const useStudioPlayback = ({
     [getPlayer, clear, tell, fail],
   );
 
-  useEffect(() => {
+  // Before the next tap, as the song editor's refs, so a tap never reads the settings of before.
+  useLayoutEffect(() => {
     latestSettings.current = settings;
+  }, [settings]);
+
+  useEffect(() => {
     if (!isPlaying) return;
     if (settings.mode === playingMode.current) getPlayer().update(settings);
     else start(settings);
@@ -171,24 +190,24 @@ export const useStudioPlayback = ({
 
   const stepBy = useCallback(
     (move: StepMove) => {
-      if (isPlaying) stop();
-      const {
-        song: now,
-        editedPatternIndex: index,
-        isMetronomeOn: withClick,
-      } = latestSettings.current;
-      const pattern = editedPattern(now, index);
-      const from = stepped?.patternName === pattern.name ? stepped.step : undefined;
-      const step = steppedTo(from, move, stepCount(pattern.bars));
+      if (isPlayingNow.current) stop();
+      const latest = latestSettings.current;
+      const pattern = editedPattern(latest.song, latest.editedPatternIndex);
+      // Stepping on from the song playing carries on from the step it was on.
+      const from = stepInPattern(latestShownStep.current, pattern)?.step;
+      const steps = stepCount(pattern.bars);
+      const step = steppedTo(from, move, steps);
       setStepped({ patternName: pattern.name, step });
+      AccessibilityInfo.announceForAccessibility(`Step ${step + 1} of ${steps}`);
       hasPlayed.current = true;
+      const single = { song: latest.song, pattern, step, isMetronomeOn: latest.isMetronomeOn };
       Promise.resolve()
-        .then(() => getPlayer().playStep({ song: now, pattern, step, isMetronomeOn: withClick }))
+        .then(() => getPlayer().playStep(single))
         .catch((error: unknown) => {
           if (__DEV__) console.warn('A step could not be played.', error);
         });
     },
-    [isPlaying, stop, stepped, getPlayer],
+    [stop, getPlayer],
   );
 
   const recordingStep = useCallback(
@@ -252,7 +271,7 @@ export const useStudioPlayback = ({
   return {
     mode,
     isPlaying,
-    playhead: isPlaying ? playingStep : stepped,
+    playhead: shownStep,
     isMetronomeOn,
     toggleMetronome,
     stepBy,
@@ -280,7 +299,8 @@ const usePlayhead = ({ isPlaying, onPatternPlaying }: PlayheadSpec): PlayingStep
 
   useEffect(() => {
     if (!isPlaying) return;
-    let frame = requestAnimationFrame(function follow() {
+    let frame = 0;
+    const follow = () => {
       const sounding = getPlayer().currentStep();
       const last = shown.current;
       if (
@@ -292,7 +312,8 @@ const usePlayhead = ({ isPlaying, onPatternPlaying }: PlayheadSpec): PlayingStep
         setPlayhead(shown.current);
       }
       frame = requestAnimationFrame(follow);
-    });
+    };
+    frame = requestAnimationFrame(follow);
     return () => {
       cancelAnimationFrame(frame);
       shown.current = undefined;
@@ -311,3 +332,9 @@ const withChannel = (song: Song, channel: Channel): Song =>
   song.channels.some((existing) => existing.id === channel.id)
     ? song
     : { ...song, channels: [...song.channels, channel] };
+
+/** A step of a pattern, if it is in the pattern given, which may since have been made shorter. */
+const stepInPattern = (at: PatternStep | undefined, pattern: Pattern): PatternStep | undefined =>
+  at !== undefined && at.patternName === pattern.name && at.step < stepCount(pattern.bars)
+    ? at
+    : undefined;
