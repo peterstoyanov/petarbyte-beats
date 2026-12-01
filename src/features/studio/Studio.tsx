@@ -10,6 +10,12 @@ import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
+import type { SoundId } from '@/domain/sounds/catalog';
+
+import { ChannelPanel } from './channel/ChannelPanel';
+import { SoundPicker } from './channel/SoundPicker';
+import { useChannelActions } from './channel/useChannelActions';
+import { Mixer } from './mixer/Mixer';
 import { ChannelRack } from './rack/ChannelRack';
 import { StudioRoll } from './roll/StudioRoll';
 import { PatternStrip } from './patterns/PatternStrip';
@@ -80,7 +86,27 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
   const { tapStep } = editor;
   const { audition } = playback;
   const studioView = useStudioView(editor.song.channels);
-  const { openInRoll } = studioView;
+  const { openInRoll, closePanel, followRename } = studioView;
+
+  const [isAddingChannel, setIsAddingChannel] = useState(false);
+  const channelActions = useChannelActions({
+    editor,
+    hear: playback.hear,
+    openInRoll,
+    closePanel,
+    followRename,
+    tell,
+  });
+  const { add: addChannel } = channelActions;
+  const startAddingChannel = useCallback(() => setIsAddingChannel(true), []);
+  const stopAddingChannel = useCallback(() => setIsAddingChannel(false), []);
+  const addChannelWith = useCallback(
+    (sound: SoundId) => {
+      setIsAddingChannel(false);
+      addChannel(sound);
+    },
+    [addChannel],
+  );
 
   // The rack says which channel was tapped, so this keeps its identity when channels change, and a
   // mute does not redraw every step.
@@ -144,6 +170,8 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onToggleMute={editor.toggleMute}
           onToggleSolo={editor.toggleSolo}
           onTapName={onTapName}
+          onOpenSettings={studioView.openPanel}
+          onAddChannel={startAddingChannel}
         />
       )}
       {studioView.view === 'roll' && (
@@ -173,6 +201,38 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onAppend={editor.appendToArrangement}
           onRemove={editor.removeFromArrangement}
           onMove={editor.moveInArrangement}
+        />
+      )}
+      {studioView.view === 'mixer' && (
+        <Mixer
+          song={editor.song}
+          isPlaying={playback.isPlaying}
+          levelOf={playback.levelOf}
+          masterLevel={playback.masterLevel}
+          onToggleMute={editor.toggleMute}
+          onToggleSolo={editor.toggleSolo}
+          onOpenSettings={studioView.openPanel}
+          onSetting={editor.setChannelSetting}
+          onMasterValue={editor.setMasterValue}
+        />
+      )}
+      {isAddingChannel && (
+        <SoundPicker
+          title="Add a channel"
+          choice="any"
+          onPick={addChannelWith}
+          onClose={stopAddingChannel}
+        />
+      )}
+      {studioView.panelChannel !== undefined && (
+        <ChannelPanel
+          channel={studioView.panelChannel}
+          onRename={channelActions.rename}
+          onChangeSound={editor.changeSound}
+          onSetting={editor.setChannelSetting}
+          onHear={playback.hear}
+          onDelete={channelActions.remove}
+          onClose={closePanel}
         />
       )}
     </View>

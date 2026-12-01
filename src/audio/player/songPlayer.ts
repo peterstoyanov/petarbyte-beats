@@ -9,6 +9,7 @@ import {
 } from '@/domain/playback/scheduleSteps';
 import type { MidiNote } from '@/domain/music/notes';
 import { soundGroup } from '@/domain/sounds/catalog';
+import type { ChannelId } from '@/domain/song/ids';
 import type { DrumChannel, InstrumentChannel, Song } from '@/domain/song/types';
 
 import { MixingDesk } from '../mixingDesk';
@@ -118,6 +119,7 @@ export class SongPlayer {
   update(settings: PlaybackSettings): void {
     if (this.settings !== undefined && settings.song !== this.settings.song) {
       this.applyMix(settings.song);
+      this.loadPianoIfNeeded(settings.song);
     }
     this.settings = settings;
   }
@@ -169,6 +171,16 @@ export class SongPlayer {
     this.scheduledSteps = [];
   }
 
+  /** How loud a channel is playing now, from 0, for the mixer's meters. */
+  levelOf(channelId: ChannelId): number {
+    return this.isDisposed ? 0 : this.instruments.desk.levelOf(channelId);
+  }
+
+  /** How loud the whole song is playing now, from 0, for the master's meter. */
+  masterLevel(): number {
+    return this.isDisposed ? 0 : this.instruments.desk.masterLevel();
+  }
+
   /** The step sounding now, for the screen to follow; undefined before the first or when stopped. */
   currentStep(): ScheduledStep | undefined {
     const now = this.context.currentTime;
@@ -191,6 +203,16 @@ export class SongPlayer {
     if (this.isDisposed) throw new Error('This player has been disposed of.');
     if (this.context.state === 'suspended') await this.context.resume();
     return !this.isDisposed;
+  }
+
+  /**
+   * Starts loading the piano's recordings for a song that has gained a piano while it plays; it is
+   * silent until they are in, as in the web studio. A failed load is tried again on the next play.
+   */
+  private loadPianoIfNeeded(song: Song): void {
+    const { piano } = this.instruments;
+    if (piano.isReady || !song.channels.some((channel) => channel.sound === 'piano')) return;
+    piano.load().catch(() => {});
   }
 
   private async loadPianoFor(song: Song): Promise<boolean> {

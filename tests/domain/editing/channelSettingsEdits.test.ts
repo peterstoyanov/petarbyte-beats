@@ -2,11 +2,13 @@ import { describe, expect, it } from '@jest/globals';
 
 import {
   changeSound,
+  channelSettingValue,
   deleteChannel,
   renameChannel,
   setDrumValue,
   setMasterValue,
   setMixerValue,
+  setChannelSetting,
   setRelease,
 } from '@/domain/editing/channelSettingsEdits';
 import { requireChannelId } from '@/domain/song/ids';
@@ -41,6 +43,17 @@ describe('channel settings', () => {
   it("sets an instrument's release", () => {
     expect(channel(setRelease(SONG, LEAD, 1.5), 'lead')).toMatchObject({ releaseSeconds: 1.5 });
     expect(setRelease(SONG, KICK, 1.5)).toBe(SONG);
+  });
+
+  it('sets and reads a setting of any kind through one function', () => {
+    const louder = setChannelSetting(SONG, KICK, { kind: 'mixer', setting: 'volume' }, 0.5);
+    const kick = channel(louder, 'kick');
+    if (kick === undefined) throw new Error('The kick should still be there.');
+    expect(channelSettingValue(kick, { kind: 'mixer', setting: 'volume' })).toBe(0.5);
+    expect(channelSettingValue(kick, { kind: 'drum', setting: 'pitch' })).toBe(0);
+    expect(channelSettingValue(kick, { kind: 'release' })).toBeUndefined();
+    const lead = setChannelSetting(SONG, LEAD, { kind: 'release' }, 2);
+    expect(channel(lead, 'lead')).toMatchObject({ releaseSeconds: 2 });
   });
 
   it('sets the master volume, reverb and delay', () => {

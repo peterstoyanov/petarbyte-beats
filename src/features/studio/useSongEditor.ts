@@ -8,6 +8,7 @@ import {
   removeFromArrangement,
 } from '@/domain/editing/arrangementEdits';
 import { recordEdit, redo, startHistory, undo, type History } from '@/domain/editing/history';
+import { setMasterValue, type MasterSetting } from '@/domain/editing/channelSettingsEdits';
 import { setKey } from '@/domain/editing/keyEdits';
 import {
   addPattern,
@@ -37,6 +38,8 @@ import type { ScaleName } from '@/domain/music/scales';
 import { editedPattern } from '@/domain/song/timing';
 import type { DrumStep, Pattern, Song } from '@/domain/song/types';
 
+import { useChannelEdits, type ChannelEditor } from './useChannelEdits';
+
 export type StepTap = {
   readonly channelId: ChannelId;
   readonly step: Steps;
@@ -44,7 +47,7 @@ export type StepTap = {
   readonly isLoud: boolean;
 };
 
-export type SongEditor = {
+export type SongEditor = ChannelEditor & {
   readonly song: Song;
   /** The pattern on screen, which the channel rack shows and edits. */
   readonly pattern: Pattern;
@@ -79,7 +82,6 @@ export type SongEditor = {
   readonly addPattern: () => boolean;
   /** Adds a copy of the pattern on screen and shows it; false when full. */
   readonly duplicatePattern: () => boolean;
-  /** Deletes the pattern on screen, unless it is the last, and shows the one before it. */
   /** Deletes a pattern by name, so a pattern the song moved on to is not the one deleted. */
   readonly deletePattern: (patternName: PatternName) => void;
   /** Renames a pattern by its name, which the screen had when the rename began. */
@@ -92,10 +94,16 @@ export type SongEditor = {
   /** Gives an empty arrangement every pattern once, as choosing song mode does. */
   readonly fillArrangement: () => void;
   readonly setKey: (root: PitchClass, scale: ScaleName) => void;
+  /** Sets the master volume, reverb or delay; changes made by one gesture undo as one. */
+  readonly setMasterValue: (setting: MasterSetting, value: number, gesture?: number) => void;
 };
 
 /** The merging kind of one gesture's velocity edits, so a whole drag of the lane undoes as one. */
 const velocityGesture = (gesture: number): string => `velocity:${gesture}`;
+
+/** The merging kind of one gesture on a master control. */
+const masterGesture = (setting: MasterSetting, gesture: number): string =>
+  `master:${setting}:${gesture}`;
 
 /** The song being edited in the studio, and the edits the studio can make to it. */
 export const useSongEditor = (initialSong: Song): SongEditor => {
@@ -228,8 +236,15 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
       fillArrangement: () => setSong(arrangementForSongMode),
       setKey: (root: PitchClass, scale: ScaleName) =>
         setSong((latest) => setKey(latest, root, scale)),
+      setMasterValue: (setting: MasterSetting, value: number, gesture?: number) =>
+        setSong(
+          (latest) => setMasterValue(latest, setting, value),
+          gesture === undefined ? undefined : masterGesture(setting, gesture),
+        ),
     };
   }, [setSong]);
+
+  const channelEdits = useChannelEdits(setSong, shownSong);
 
   return {
     song,
@@ -242,6 +257,7 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
     canRedo: history.future.length > 0,
     ...edits,
     ...patternEdits,
+    ...channelEdits,
   };
 };
 

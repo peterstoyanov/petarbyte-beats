@@ -26,6 +26,7 @@ const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
 const RIPPLE = { color: colors.ripple, foreground: true } as const;
 const LIGHT_ACTIONS = [{ name: 'activate' }, { name: 'longpress', label: 'Solo' }] as const;
+const NAME_ACTIONS = [{ name: 'activate' }, { name: 'longpress', label: 'Settings' }] as const;
 
 type ChannelLabelProps = {
   readonly channel: Channel;
@@ -33,18 +34,22 @@ type ChannelLabelProps = {
   readonly onToggleSolo: (channelId: ChannelId) => void;
   /** A tap on the name plays a drum once, as in the web studio. */
   readonly onTapName: (channel: Channel) => void;
+  /** A long press on the name opens the channel's settings. */
+  readonly onOpenSettings: (channelId: ChannelId) => void;
 };
 
 /**
  * The start of a channel's row: its light, lit while it can be heard (tap to mute, long press to
- * solo), and its name with the sound it plays.
+ * solo), and its name with the sound it plays (long press for its settings).
  */
 export const ChannelLabel: FC<ChannelLabelProps> = memo(
-  ({ channel, onToggleMute, onToggleSolo, onTapName }) => {
+  ({ channel, onToggleMute, onToggleSolo, onTapName, onOpenSettings }) => {
     const { id, mixer, sound } = channel;
     const color = soundColor(sound);
     const onLightAction = (event: AccessibilityActionEvent) =>
       event.nativeEvent.actionName === 'longpress' ? onToggleSolo(id) : onToggleMute(id);
+    const onNameAction = (event: AccessibilityActionEvent) =>
+      event.nativeEvent.actionName === 'longpress' ? onOpenSettings(id) : onTapName(channel);
 
     return (
       <View style={styles.label}>
@@ -70,8 +75,11 @@ export const ChannelLabel: FC<ChannelLabelProps> = memo(
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${id}, ${soundLabel(sound)}`}
+          accessibilityActions={NAME_ACTIONS}
+          onAccessibilityAction={onNameAction}
           android_ripple={RIPPLE}
           onPress={() => onTapName(channel)}
+          onLongPress={() => onOpenSettings(id)}
           style={({ pressed }) => [
             styles.name,
             { borderLeftColor: color },

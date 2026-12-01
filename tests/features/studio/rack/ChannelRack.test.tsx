@@ -27,6 +27,8 @@ const renderRack = async ({
     onToggleMute: jest.fn(),
     onToggleSolo: jest.fn(),
     onTapName: jest.fn(),
+    onOpenSettings: jest.fn(),
+    onAddChannel: jest.fn(),
   };
   await render(
     <ChannelRack
@@ -103,6 +105,23 @@ describe('ChannelRack', () => {
     const { onTapName } = await renderRack();
     await fireEvent.press(screen.getByLabelText('kick, 808 Kick'));
     expect(onTapName).toHaveBeenCalledWith(SONG.channels[0]);
+  });
+
+  it("opens a channel's settings on a long press of its name, or a screen reader's action", async () => {
+    const { onOpenSettings, onTapName } = await renderRack();
+    const name = screen.getByLabelText('kick, 808 Kick');
+    await fireEvent(name, 'longPress');
+    expect(onOpenSettings).toHaveBeenCalledWith('kick');
+    await fireEvent(name, 'accessibilityAction', { nativeEvent: { actionName: 'longpress' } });
+    expect(onOpenSettings).toHaveBeenCalledTimes(2);
+    await fireEvent(name, 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
+    expect(onTapName).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for a new channel from its button', async () => {
+    const { onAddChannel } = await renderRack();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add channel' }));
+    expect(onAddChannel).toHaveBeenCalled();
   });
 
   it('sums up an instrument row, whose notes are drawn in the piano roll', async () => {

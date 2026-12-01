@@ -9,6 +9,7 @@ import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { colors } from '@/theme/colors';
 import { radius, spacing } from '@/theme/spacing';
 
+import { PanelButton } from '../PanelButton';
 import { ChannelLabel } from './ChannelLabel';
 import { ChannelSteps } from './ChannelSteps';
 import { stepWidth as stepWidthFor } from './rackLayout';
@@ -26,6 +27,8 @@ type ChannelRackProps = {
   readonly onToggleMute: (channelId: ChannelId) => void;
   readonly onToggleSolo: (channelId: ChannelId) => void;
   readonly onTapName: (channel: Channel) => void;
+  readonly onOpenSettings: (channelId: ChannelId) => void;
+  readonly onAddChannel: () => void;
 };
 
 /**
@@ -40,6 +43,8 @@ export const ChannelRack: FC<ChannelRackProps> = ({
   onToggleMute,
   onToggleSolo,
   onTapName,
+  onOpenSettings,
+  onAddChannel,
 }) => {
   const { width: windowWidth } = useWindowDimensions();
   const steps = stepCount(pattern.bars);
@@ -69,6 +74,7 @@ export const ChannelRack: FC<ChannelRackProps> = ({
               onToggleMute={onToggleMute}
               onToggleSolo={onToggleSolo}
               onTapName={onTapName}
+              onOpenSettings={onOpenSettings}
             />
           ))}
         </View>
@@ -107,6 +113,9 @@ export const ChannelRack: FC<ChannelRackProps> = ({
           </View>
         </ScrollView>
       </View>
+      <View style={styles.footer}>
+        <PanelButton label="Add channel" onPress={onAddChannel} />
+      </View>
     </ScrollView>
   );
 };
@@ -117,6 +126,10 @@ const styles = StyleSheet.create({
   },
   rack: {
     flexDirection: 'row',
+  },
+  footer: {
+    flexDirection: 'row',
+    paddingTop: spacing.md,
   },
   playhead: {
     position: 'absolute',

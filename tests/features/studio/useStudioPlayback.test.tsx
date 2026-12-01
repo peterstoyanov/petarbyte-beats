@@ -210,6 +210,46 @@ describe('useStudioPlayback', () => {
     ]);
   });
 
+  it("plays a channel's sound as Hear does, even for a channel the song has not drawn yet", async () => {
+    const { result, player } = await renderPlayback(LOOP);
+    const kick = kickOf(LOOP);
+    const withBass = songFrom(
+      'var song = new Song();',
+      'var bass = song.Instrument(Instruments.SubBass);',
+      'var lead = song.Instrument(Instruments.Pluck);',
+    );
+    const [bass, lead] = withBass.channels;
+    if (bass === undefined || lead === undefined) throw new Error('The song has no instruments.');
+
+    await act(() => result.current.hear(kick));
+    await act(() => result.current.hear(bass));
+    await act(() => result.current.hear(lead));
+    await settle();
+
+    expect(player.audition).toHaveBeenCalledWith({ song: LOOP, channel: kick, velocity: 0.8 });
+    expect(player.auditionNote.mock.calls.map(([call]) => [call.midi, call.velocity])).toEqual([
+      [36, 0.75],
+      [60, 0.75],
+    ]);
+    // The bass is not in the song playing, so it goes in for the desk to set it up.
+    expect(player.auditionNote.mock.calls[0]?.[0].song.channels).toContain(bass);
+  });
+
+  it('reads the levels for the meters, and starts no player for them before a play', async () => {
+    const { result } = await renderPlayback(LOOP);
+    const levelOf = jest.spyOn(SongPlayer.prototype, 'levelOf').mockReturnValue(0.5);
+    const masterLevel = jest.spyOn(SongPlayer.prototype, 'masterLevel').mockReturnValue(0.25);
+    const kick = kickOf(LOOP);
+    expect(result.current.levelOf(kick.id)).toBe(0);
+    expect(levelOf).not.toHaveBeenCalled();
+
+    await act(() => result.current.togglePlay());
+    await settle();
+    expect(result.current.levelOf(kick.id)).toBe(0.5);
+    expect(result.current.masterLevel()).toBe(0.25);
+    expect(masterLevel).toHaveBeenCalled();
+  });
+
   it('plays a tapped note through its channel', async () => {
     const withLead = songFrom(
       'var song = new Song();',

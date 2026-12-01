@@ -196,4 +196,46 @@ describe('useSongEditor', () => {
     expect(result.current.song.patterns.map((pattern) => pattern.name)).toEqual(['verse']);
     expect(result.current.renamePattern(intro, 'again')).toBe('invalid');
   });
+
+  it('adds, renames, mixes and deletes a channel', async () => {
+    const { result } = await renderEditor();
+    let added: ReturnType<typeof result.current.addChannel>;
+    await act(() => {
+      added = result.current.addChannel('clap');
+    });
+    expect(added).toMatchObject({ id: 'clap', kind: 'drum' });
+
+    const clap = requireChannelId('clap');
+    await act(() => {
+      expect(result.current.renameChannel(clap, 'kick')).toBe('taken');
+      expect(result.current.renameChannel(clap, 'snap')).toBe('renamed');
+    });
+    const snap = requireChannelId('snap');
+    expect(result.current.song.channels.map((channel) => channel.id)).toEqual(['kick', 'snap']);
+
+    const volume = { kind: 'mixer', setting: 'volume' } as const;
+    // One drag sets the volume three times and undoes as one.
+    await act(() => {
+      for (const value of [0.5, 0.4, 0.3]) {
+        result.current.setChannelSetting({ channelId: snap, setting: volume, value }, 1);
+      }
+    });
+    expect(result.current.song.channels[1]?.mixer.volume).toBe(0.3);
+    await act(() => result.current.undo());
+    expect(result.current.song.channels[1]?.mixer.volume).toBe(0.8);
+
+    await act(() => result.current.deleteChannel(snap));
+    expect(result.current.song.channels.map((channel) => channel.id)).toEqual(['kick']);
+  });
+
+  it('sets the master, a drag of one control undoing as one', async () => {
+    const { result } = await renderEditor();
+    await act(() => {
+      result.current.setMasterValue('reverb', 0.5, 7);
+      result.current.setMasterValue('reverb', 0.3, 7);
+    });
+    expect(result.current.song.master.reverb).toBe(0.3);
+    await act(() => result.current.undo());
+    expect(result.current.song.master.reverb).toBe(SONG.master.reverb);
+  });
 });
