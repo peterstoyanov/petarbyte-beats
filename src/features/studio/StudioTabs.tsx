@@ -5,15 +5,16 @@ import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
 import { fontWeight, typography } from '@/theme/typography';
 
-/** The studio's views: the channel rack, the piano roll, and the song's patterns and key. */
-export type StudioView = 'rack' | 'roll' | 'song';
+/** The studio's views: the channel rack, the piano roll, the song's patterns and key, the mixer. */
+export type StudioView = 'rack' | 'roll' | 'song' | 'mixer';
 
 const VIEW_LABELS = {
   rack: 'Rack',
   roll: 'Piano roll',
   song: 'Song',
+  mixer: 'Mixer',
 } as const satisfies Record<StudioView, string>;
-const VIEWS = ['rack', 'roll', 'song'] as const satisfies readonly StudioView[];
+const VIEWS = ['rack', 'roll', 'song', 'mixer'] as const satisfies readonly StudioView[];
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
 
@@ -22,7 +23,7 @@ type StudioTabsProps = {
   readonly onChange: (view: StudioView) => void;
 };
 
-/** Switches between the channel rack, the piano roll and the song's settings. */
+/** Switches between the channel rack, the piano roll, the song's settings and the mixer. */
 export const StudioTabs: FC<StudioTabsProps> = memo(({ view, onChange }) => {
   return (
     <View accessibilityRole="tablist" style={styles.tabs}>

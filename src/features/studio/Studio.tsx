@@ -15,6 +15,7 @@ import type { SoundId } from '@/domain/sounds/catalog';
 import { ChannelPanel } from './channel/ChannelPanel';
 import { SoundPicker } from './channel/SoundPicker';
 import { useChannelActions } from './channel/useChannelActions';
+import { Mixer } from './mixer/Mixer';
 import { ChannelRack } from './rack/ChannelRack';
 import { StudioRoll } from './roll/StudioRoll';
 import { PatternStrip } from './patterns/PatternStrip';
@@ -200,6 +201,19 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onAppend={editor.appendToArrangement}
           onRemove={editor.removeFromArrangement}
           onMove={editor.moveInArrangement}
+        />
+      )}
+      {studioView.view === 'mixer' && (
+        <Mixer
+          song={editor.song}
+          isPlaying={playback.isPlaying}
+          levelOf={playback.levelOf}
+          masterLevel={playback.masterLevel}
+          onToggleMute={editor.toggleMute}
+          onToggleSolo={editor.toggleSolo}
+          onOpenSettings={studioView.openPanel}
+          onSetting={editor.setChannelSetting}
+          onMasterValue={editor.setMasterValue}
         />
       )}
       {isAddingChannel && (

@@ -252,4 +252,33 @@ describe('Studio', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
     expect(screen.getByLabelText('boom, step 1')).toBeOnTheScreen();
   });
+
+  it('mixes the channels and the master in the Mixer tab', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Mixer' }));
+
+    await fireEvent.press(screen.getByRole('switch', { name: 'Mute kick' }));
+    expect(screen.getByRole('switch', { name: 'Mute kick' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('switch', { name: 'Solo lead' }));
+    expect(screen.getByRole('switch', { name: 'Solo lead' })).toBeChecked();
+    // The rack shows the same mute.
+    await fireEvent.press(screen.getByRole('tab', { name: 'Rack' }));
+    expect(screen.getByRole('switch', { name: 'Mute kick' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Mixer' }));
+
+    // Each slider says whose it is, among the other channels'.
+    const kickVolume = screen.getByRole('adjustable', { name: 'kick Volume' });
+    expect(screen.getByRole('adjustable', { name: 'lead Pan' })).toBeOnTheScreen();
+    await fireEvent(kickVolume, 'accessibilityAction', {
+      nativeEvent: { actionName: 'decrement' },
+    });
+    expect(kickVolume).toHaveAccessibilityValue({ text: '75%' });
+
+    const reverb = screen.getByRole('adjustable', { name: 'Reverb return' });
+    await fireEvent(reverb, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+    expect(reverb).toHaveAccessibilityValue({ text: '85%' });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'lead, Pluck' }));
+    expect(screen.getByRole('header', { name: 'lead' })).toBeOnTheScreen();
+  });
 });
