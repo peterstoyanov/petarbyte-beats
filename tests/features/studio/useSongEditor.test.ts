@@ -260,8 +260,15 @@ describe('useSongEditor', () => {
   it('records hits and notes played now, and copies bar 1 into every bar', async () => {
     const { result } = await renderEditor();
     const intro = requirePatternName('intro');
-    await act(() => result.current.recordHit({ patternName: intro, step: 2 }, KICK));
+    await act(() => {
+      result.current.recordHit({ patternName: intro, step: 2, channelId: KICK }, 1);
+      result.current.recordHit({ patternName: intro, step: 6, channelId: KICK }, 1);
+    });
     expect(result.current.song.patterns[0].hits[KICK]?.slice(0, 3)).toEqual([1, 0, 1]);
+    // One take undoes as one.
+    await act(() => result.current.undo());
+    expect(result.current.song.patterns[0].hits[KICK]?.slice(0, 7)).toEqual([1, 0, 0, 0, 0, 0, 0]);
+    await act(() => result.current.redo());
 
     await act(() => result.current.setPatternBars(2));
     await act(() => result.current.copyFirstBar(KICK));

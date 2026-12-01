@@ -68,7 +68,7 @@ describe('setDrumStep in a song in parts', () => {
 
 describe('recordHit', () => {
   it('hits a resting step, and leaves a step already hit as it is', () => {
-    const at = { pattern: main, channelId: kick };
+    const at = { patternName: main, channelId: kick };
     const hit = recordHit(SONG, { ...at, step: 1 });
     expect(hit.patterns[0].hits[kick]?.[1]).toBe(1);
     expect(recordHit(hit, { ...at, step: 1 })).toBe(hit);

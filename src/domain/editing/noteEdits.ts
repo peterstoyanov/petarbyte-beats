@@ -1,7 +1,9 @@
 import type { MidiNote } from '../music/notes';
+import type { PatternStep } from '../playback/stepping';
 import { INSTRUMENTS } from '../sounds/catalog';
 import type { ChannelId, PatternName } from '../song/ids';
-import { VELOCITY_RANGE, type Steps } from '../song/limits';
+import { DEFAULT_VELOCITY } from '../song/defaults';
+import { stepCount, VELOCITY_RANGE, type Steps } from '../song/limits';
 import type { Note, Pattern, Song } from '../song/types';
 import { withPattern } from './patternEdits';
 
@@ -110,6 +112,26 @@ export const clearNotes = (song: Song, track: NoteTrack): Song =>
   withNotes(song, track, (notes) => (notes.length === 0 ? notes : []));
 
 /** The same note, or one just like it. */
+/** A note played now on an instrument: where it goes, and its pitch. */
+export type NotePlace = PatternStep & {
+  readonly channelId: ChannelId;
+  readonly midi: MidiNote;
+};
+
+/**
+ * Records a note played now, one step long, as the web studio records the computer keyboard. A
+ * note of that pitch already sounding on the step stays as it is, held over it or not, so playing
+ * along never cuts a long note short; a step past the pattern records nothing.
+ */
+export const recordNote = (song: Song, { patternName, step, channelId, midi }: NotePlace): Song =>
+  withPattern(song, patternName, (pattern) => {
+    const notes = pattern.notes[channelId];
+    const isOutside = step < 0 || step >= stepCount(pattern.bars);
+    if (notes === undefined || isOutside || noteAt(notes, step, midi) !== undefined) return pattern;
+    const recorded: Note = { step, length: 1, midi, velocity: DEFAULT_VELOCITY };
+    return { ...pattern, notes: { ...pattern.notes, [channelId]: [...notes, recorded] } };
+  });
+
 const isSameNote = (note: Note, other: Note): boolean =>
   note === other ||
   (note.step === other.step &&

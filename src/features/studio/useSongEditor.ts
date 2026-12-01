@@ -1,6 +1,11 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { nextDrumStep, recordHit, setDrumStep } from '@/domain/editing/drumStepEdits';
+import {
+  nextDrumStep,
+  recordHit,
+  setDrumStep,
+  type HitPlace,
+} from '@/domain/editing/drumStepEdits';
 import { copyFirstBar } from '@/domain/editing/firstBarEdits';
 import {
   appendToArrangement,
@@ -23,9 +28,11 @@ import { setPatternBars } from '@/domain/editing/patternLengthEdits';
 import { toggleMute, toggleSolo } from '@/domain/editing/muteEdits';
 import {
   clearNotes,
+  recordNote,
   replaceNotes,
   setVelocityAt,
   transposeNotes,
+  type NotePlace,
   type NoteReplacement,
   type NoteTrack,
   type Transposition,
@@ -34,9 +41,7 @@ import {
 import { setSwing, setTempo } from '@/domain/editing/tempoEdits';
 import type { ChannelId, PatternName } from '@/domain/song/ids';
 import type { BarCount, Steps } from '@/domain/song/limits';
-import type { MidiNote, PitchClass } from '@/domain/music/notes';
-import type { PatternStep } from '@/domain/playback/stepping';
-import { DEFAULT_VELOCITY } from '@/domain/song/defaults';
+import type { PitchClass } from '@/domain/music/notes';
 import type { ScaleName } from '@/domain/music/scales';
 import { editedPattern } from '@/domain/song/timing';
 import type { DrumStep, Pattern, Song } from '@/domain/song/types';
@@ -61,7 +66,8 @@ export type SongEditor = ChannelEditor & {
   readonly tapStep: (tap: StepTap) => DrumStep;
   readonly toggleMute: (channelId: ChannelId) => void;
   readonly toggleSolo: (channelId: ChannelId) => void;
-  readonly setTempo: (bpm: number) => void;
+  /** Sets the tempo; tempos set by one round of tapping it, as its number says, undo as one. */
+  readonly setTempo: (bpm: number, gesture?: number) => void;
   readonly setSwing: (swing: number) => void;
   /** Takes notes out of an instrument's track and puts notes in, as the piano roll does. */
   readonly replaceNotes: (replacement: NoteReplacement) => void;
@@ -105,16 +111,25 @@ export type SongEditor = ChannelEditor & {
   readonly replaceSong: (song: Song, mergingKind: string) => void;
   /** Copies a channel's first bar into every bar of the pattern on screen, as "Bar 1 to all". */
   readonly copyFirstBar: (channelId: ChannelId) => void;
-  /** Records a hit played now on a drum; a step already hit stays as it is, as in the web. */
-  readonly recordHit: (at: PatternStep, channelId: ChannelId) => void;
-  /** Records a note played now, one step long, in place of one of its pitch on that step. */
-  readonly recordNote: (at: PatternStep, channelId: ChannelId, midi: MidiNote) => void;
+  /**
+   * Records a hit played now on a drum; a step already hit stays as it is, as in the web. What
+   * one take of recording, as its number says, records undoes as one.
+   */
+  readonly recordHit: (place: HitPlace, take: number) => void;
+  /**
+   * Records a note played now, one step long; a note of its pitch already sounding there stays.
+   * What one take records undoes as one.
+   */
+  readonly recordNote: (place: NotePlace, take: number) => void;
   /** Sets the master volume, reverb or delay; changes made by one gesture undo as one. */
   readonly setMasterValue: (setting: MasterSetting, value: number, gesture?: number) => void;
 };
 
 /** The merging kind of one gesture's velocity edits, so a whole drag of the lane undoes as one. */
 const velocityGesture = (gesture: number): string => `velocity:${gesture}`;
+
+/** The merging kind of one take of recording, so a whole take undoes as one. */
+const recordingTake = (take: number): string => `record:${take}`;
 
 /** The merging kind of one gesture on a master control. */
 const masterGesture = (setting: MasterSetting, gesture: number): string =>
@@ -246,7 +261,11 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
     return {
       toggleMute: edit(toggleMute),
       toggleSolo: edit(toggleSolo),
-      setTempo: edit(setTempo),
+      setTempo: (bpm: number, gesture?: number) =>
+        setSong(
+          (latest) => setTempo(latest, bpm),
+          gesture === undefined ? undefined : `tempo:${gesture}`,
+        ),
       setSwing: edit(setSwing),
       replaceNotes: edit(replaceNotes),
       setVelocityAt: (velocityEdit: VelocityEdit, gesture?: number) =>
@@ -264,17 +283,10 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
       fillArrangement: () => setSong(arrangementForSongMode),
       setKey: (root: PitchClass, scale: ScaleName) =>
         setSong((latest) => setKey(latest, root, scale)),
-      recordHit: ({ patternName, step }: PatternStep, channelId: ChannelId) =>
-        setSong((latest) => recordHit(latest, { pattern: patternName, channelId, step })),
-      recordNote: ({ patternName, step }: PatternStep, channelId: ChannelId, midi: MidiNote) =>
-        setSong((latest) =>
-          replaceNotes(latest, {
-            pattern: patternName,
-            channelId,
-            remove: [],
-            add: [{ step, length: 1, midi, velocity: DEFAULT_VELOCITY }],
-          }),
-        ),
+      recordHit: (place: HitPlace, take: number) =>
+        setSong((latest) => recordHit(latest, place), recordingTake(take)),
+      recordNote: (place: NotePlace, take: number) =>
+        setSong((latest) => recordNote(latest, place), recordingTake(take)),
       setMasterValue: (setting: MasterSetting, value: number, gesture?: number) =>
         setSong(
           (latest) => setMasterValue(latest, setting, value),

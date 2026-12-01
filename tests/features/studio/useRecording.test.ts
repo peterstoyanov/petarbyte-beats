@@ -31,11 +31,17 @@ describe('useRecording', () => {
 
     result.current.recordDrum(KICK);
     result.current.recordKey(requireChannelId('lead'), 64);
-    expect(recordHit).toHaveBeenCalledWith(AT, KICK);
-    expect(recordNote).toHaveBeenCalledWith(AT, 'lead', 64);
+    expect(recordHit).toHaveBeenCalledWith({ ...AT, channelId: KICK }, 1);
+    expect(recordNote).toHaveBeenCalledWith({ ...AT, channelId: 'lead', midi: 64 }, 1);
+    // Switching recording on again starts a take of its own.
+    await act(() => result.current.toggleRecording());
+    await act(() => result.current.toggleRecording());
+    result.current.recordDrum(KICK);
+    expect(recordHit).toHaveBeenLastCalledWith({ ...AT, channelId: KICK }, 2);
 
     await act(() => result.current.toggleRecording());
     expect(tell).toHaveBeenLastCalledWith('Recording off.');
+    expect(result.current.isRecording).toBe(false);
   });
 
   it('records nothing while the song is stopped', async () => {
