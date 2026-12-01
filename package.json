@@ -52,6 +52,16 @@
     "lint:secrets": "secretlint \"**/*\""
   },
   "private": true,
+  "expo": {
+    "autolinking": {
+      "ios": {
+        "buildFromSource": [
+          "ExpoFileSystem",
+          "ExpoFont"
+        ]
+      }
+    }
+  },
   "jest": {
     "preset": "jest-expo",
     "moduleNameMapper": {
