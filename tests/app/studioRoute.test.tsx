@@ -17,8 +17,8 @@ jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
 }));
 
-const openStudio = async (id: string) => {
-  jest.mocked(useLocalSearchParams).mockReturnValue({ id });
+const openStudio = async (id: string, start?: string) => {
+  jest.mocked(useLocalSearchParams).mockReturnValue(start === undefined ? { id } : { id, start });
   await render(
     <PlayerProvider>
       <DraftProvider store={memoryDraftStore().store}>
@@ -35,6 +35,11 @@ describe('the studio screen', () => {
     await openStudio('house');
     expect(screen.getByLabelText('Play')).toBeOnTheScreen();
     expect(screen.getByLabelText('kick, 909 Kick')).toBeOnTheScreen();
+  });
+
+  it('starts the lesson it is opened for', async () => {
+    await openStudio('empty', 'lesson-0');
+    expect(screen.getByText('Lesson 1 of 9, step 1 of 3')).toBeOnTheScreen();
   });
 
   it('says so when there is no such song', async () => {

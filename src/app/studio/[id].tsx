@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useOpenSong } from '@/features/songs/useOpenSong';
 import { Studio } from '@/features/studio/Studio';
+import { parseStudioStart } from '@/features/studio/studioStart';
 import { findPreset } from '@/presets/catalog';
 import { openPreset } from '@/presets/openPreset';
 import { colors } from '@/theme/colors';
@@ -11,7 +12,7 @@ import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
 const StudioScreen: FC = () => {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, start } = useLocalSearchParams<{ id: string; start?: string }>();
   const openSong = useOpenSong();
   const preset = findPreset(id);
   const initialSong = useMemo(
@@ -34,7 +35,12 @@ const StudioScreen: FC = () => {
     <>
       <Stack.Screen options={{ title: preset.title }} />
       {/* A new song starts a new studio, with its own edits. */}
-      <Studio key={preset.id} initialSong={initialSong} onOpenSong={openSong} />
+      <Studio
+        key={preset.id}
+        initialSong={initialSong}
+        start={parseStudioStart(start)}
+        onOpenSong={openSong}
+      />
     </>
   );
 };
