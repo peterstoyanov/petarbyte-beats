@@ -3,6 +3,7 @@ import type { AudioContext } from 'react-native-audio-api';
 import {
   eventsOfStep,
   scheduleSteps,
+  stepAtPlayhead,
   startPlayhead,
   type Playhead,
   type ScheduledStep,
@@ -12,8 +13,7 @@ import type { MidiNote } from '@/domain/music/notes';
 import { soundGroup } from '@/domain/sounds/catalog';
 import { nearestStep, type PatternStep } from '@/domain/playback/stepping';
 import type { ChannelId } from '@/domain/song/ids';
-import { stepCount, type Steps } from '@/domain/song/limits';
-import { stepSeconds } from '@/domain/song/timing';
+import type { Steps } from '@/domain/song/limits';
 import type { DrumChannel, InstrumentChannel, Pattern, Song } from '@/domain/song/types';
 
 import { MixingDesk } from '../mixingDesk';
@@ -151,9 +151,13 @@ export class SongPlayer {
     });
   }
 
-  /** Plays one step of a pattern at once: its drums, notes and the metronome's click. */
+  /**
+   * Plays one step of a pattern at once: its drums, notes and the metronome's click. A play or
+   * stop that comes while the context wakes wins, so no stray step sounds before the song.
+   */
   async playStep({ song, pattern, step, isMetronomeOn }: SingleStep): Promise<void> {
-    if (!(await this.wakeForAudition())) return;
+    const thisStep = this.playCount;
+    if (!(await this.wakeForAudition()) || thisStep !== this.playCount || this.isPlaying) return;
     this.loadPianoIfNeeded(song);
     this.applyMix(song);
     const time = this.context.currentTime + AUDITION_DELAY_SECONDS;
@@ -163,22 +167,17 @@ export class SongPlayer {
   }
 
   /**
-   * The step a note played now is recorded on: the step sounding, or the next once it is more
-   * than half over. Undefined while the song is stopped.
+   * The step a note played now is recorded on: the step sounding or the next one, whichever is
+   * nearer, the next being the one that really comes next, in the next pattern of the song or
+   * late by its swing. Undefined while the song is stopped.
    */
   recordingStep(): PatternStep | undefined {
-    const sounding = this.currentStep();
-    const song = this.settings?.song;
-    const pattern = song?.patterns.find(({ name }) => name === sounding?.patternName);
-    if (sounding === undefined || song === undefined || pattern === undefined) return undefined;
-    const step = nearestStep({
-      step: sounding.step,
-      startedAt: sounding.time,
-      now: this.context.currentTime,
-      stepSeconds: stepSeconds(song.bpm),
-      steps: stepCount(pattern.bars),
-    });
-    return { patternName: pattern.name, step };
+    if (this.settings === undefined || this.playhead === undefined) return undefined;
+    const now = this.context.currentTime;
+    const next =
+      this.scheduledSteps.find((scheduled) => scheduled.time > now) ??
+      stepAtPlayhead({ ...this.settings, playhead: this.playhead });
+    return nearestStep(this.currentStep(), next, now);
   }
 
   /**

@@ -86,7 +86,18 @@ export const scheduleSteps = (spec: ScheduleSpec): Schedule => {
   return { steps, playhead };
 };
 
-const patternsInPlay = ({ song, mode, editedPatternIndex }: ScheduleSpec): PlayOrder =>
+/** The step the playhead stands on, which plays next, as it will be scheduled. */
+export const stepAtPlayhead = (spec: Omit<ScheduleSpec, 'until'>): ScheduledStep => {
+  const position = positionOf(spec.playhead, patternsInPlay(spec));
+  const { song, isMetronomeOn, playhead } = spec;
+  return scheduledStep({ song, isMetronomeOn, position, time: playhead.time });
+};
+
+const patternsInPlay = ({
+  song,
+  mode,
+  editedPatternIndex,
+}: Pick<ScheduleSpec, 'song' | 'mode' | 'editedPatternIndex'>): PlayOrder =>
   mode === 'song' ? playOrder(song, editedPatternIndex) : [editedPattern(song, editedPatternIndex)];
 
 type Position = {
