@@ -5,6 +5,7 @@ import type { Pattern, Song } from '@/domain/song/types';
 import { DRUMS, INSTRUMENTS } from '@/domain/sounds/catalog';
 
 import { action, hearEach, type CoachAction } from './coachCommands';
+import { LESSONS } from './lessons';
 import type { CoachText } from './coachText';
 
 /** What an answer can tell about: the song and the pattern on screen. */
@@ -637,6 +638,14 @@ export const TOPICS: readonly Topic[] = [
       'The two arrow buttons next to Play play one step at a time: the step on its own, so you hear which drums hit and which notes start on it.',
     ],
     actions: () => [action('Try it', { kind: 'stepForward' }, true)],
+  },
+  {
+    keywords: ['lesson', 'lessons', 'learn', 'teach', 'tutorial', 'course', 'beginner', 'start'],
+    title: 'Lessons',
+    answer: () => [
+      `There are ${LESSONS.length} short lessons. Each one teaches one thing about music and one thing about code, together, and checks your beat as you go. Start with the first, or pick any under Lessons.`,
+    ],
+    actions: () => [action('Start lesson 1', { kind: 'startLesson', lesson: 0 }, true)],
   },
   {
     keywords: ['book', 'guide', 'read', 'theory', 'learn more', 'explain more', 'music theory'],

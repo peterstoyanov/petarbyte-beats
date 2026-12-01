@@ -3,6 +3,7 @@ import type { Song } from '@/domain/song/types';
 import { isDrumId, SOUND_IDS, soundLabel, type SoundId } from '@/domain/sounds/catalog';
 
 import type { CoachCommand } from './coachCommands';
+import { LESSONS } from './lessons';
 
 /** A command said in words, and what the coach says back once it is done. */
 export type SpokenCommand = {
@@ -32,10 +33,11 @@ const SLOWER = /\b(slower|slow down)\b/;
 const ADD = /\b(?:add|give me|i want|put)\s+(?:a |an |some )?(.+?)$/;
 const ADD_FILLER = /\b(channel|sound|please|track)\b/g;
 const OPEN = /\bopen\s+(.+)$/;
+const LESSON = /\blesson\s*(\d+)\b/;
 
 /**
  * A command in plain words, as the web studio's coach takes them: "play", "stop", "tempo 90",
- * "faster", "add a flute", "open warehouse". Anything else is a question.
+ * "faster", "add a flute", "open warehouse", "lesson 3". Anything else is a question.
  */
 export const readCommand = (
   question: string,
@@ -44,7 +46,22 @@ export const readCommand = (
   const text = question.toLowerCase().trim();
   if (PLAY.test(text)) return { command: { kind: 'play' }, reply: 'Playing. Say stop to stop.' };
   if (STOP.test(text)) return { command: { kind: 'stop' }, reply: 'Stopped.' };
-  return tempoCommand(text, context.song) ?? addCommand(text) ?? openCommand(text, context.songs);
+  return (
+    lessonCommand(text) ??
+    tempoCommand(text, context.song) ??
+    addCommand(text) ??
+    openCommand(text, context.songs)
+  );
+};
+
+const lessonCommand = (text: string): SpokenCommand | undefined => {
+  const number = Number(LESSON.exec(text)?.[1]);
+  const lesson = LESSONS[number - 1];
+  if (lesson === undefined) return undefined;
+  return {
+    command: { kind: 'startLesson', lesson: number - 1 },
+    reply: `Lesson ${number}: ${lesson.title}.`,
+  };
 };
 
 const tempoCommand = (text: string, song: Song): SpokenCommand | undefined => {

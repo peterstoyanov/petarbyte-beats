@@ -20,7 +20,9 @@ export type CoachCommand =
       readonly chords: readonly (readonly MidiNote[])[];
       readonly gapSeconds: number;
     }
-  | { readonly kind: 'openLink'; readonly url: string };
+  | { readonly kind: 'openLink'; readonly url: string }
+  /** Starts one of the lessons, numbered from 0. */
+  | { readonly kind: 'startLesson'; readonly lesson: number };
 
 /** A button under the coach's answer. */
 export type CoachAction = {
@@ -45,7 +47,7 @@ export const hearEach = (notes: readonly MidiNote[], gapSeconds: number): CoachC
 
 /**
  * Whether the coach steps aside for a command, so its result can be seen: a view, a new channel,
- * another song, step by step or a page. Sound and tempo can be heard with the coach still open.
+ * another song, step by step, a page or a lesson. Sound and tempo can be heard with the coach still open.
  */
 export const leavesCoach = (command: CoachCommand): boolean => LEAVING_KINDS.has(command.kind);
 
@@ -55,4 +57,5 @@ const LEAVING_KINDS: ReadonlySet<CoachCommand['kind']> = new Set([
   'openSong',
   'stepForward',
   'openLink',
+  'startLesson',
 ]);

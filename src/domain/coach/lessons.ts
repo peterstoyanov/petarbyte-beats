@@ -26,10 +26,13 @@ export type LessonGoal =
   /** Only reading: a button says it is understood. */
   | { readonly kind: 'read'; readonly label: string };
 
+/** A studio command a lesson can carry out for the person. */
+export type LessonCommand = Extract<CoachCommand, { kind: 'play' | 'stepForward' }>;
+
 /** What "Do it for me" does: a change to the beat, or the studio's own commands. */
 export type LessonHelp =
   | { readonly kind: 'edit'; readonly song: Song }
-  | { readonly kind: 'commands'; readonly commands: readonly CoachCommand[] };
+  | { readonly kind: 'commands'; readonly commands: readonly LessonCommand[] };
 
 export type LessonStep = {
   readonly say: (context: CoachContext) => CoachText;

@@ -51,6 +51,15 @@ describe('readCommand', () => {
     });
   });
 
+  it('starts a lesson by its number, and only one there is', () => {
+    expect(read('lesson 3')).toEqual({
+      command: { kind: 'startLesson', lesson: 2 },
+      reply: 'Lesson 3: Hi-hats and the loop.',
+    });
+    expect(read('lesson 99')).toBeUndefined();
+    expect(read('lesson 0')).toBeUndefined();
+  });
+
   it('leaves a question, an unknown sound or song, and an empty add to the answers', () => {
     expect(read('what is a chord?')).toBeUndefined();
     expect(read('add a dragon')).toBeUndefined();
