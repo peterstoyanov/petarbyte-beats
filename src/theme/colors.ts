@@ -1,67 +1,42 @@
-import { Color } from 'expo-router';
-import { Platform, type ColorValue } from 'react-native';
+import { OS_THEME } from './osTheme';
 
 /**
- * The system's own colors, which follow light and dark mode and the user's contrast settings by
- * themselves. iOS uses UIKit's semantic colors, Android its Material 3 dynamic ones.
+ * The app's colors, by what they are for, in the web studio's PetarByte OS look. The look is dark
+ * whatever the system's, as the web studio's is.
  */
 export const colors = {
-  label: Platform.select<ColorValue>({
-    ios: Color.ios.label,
-    android: Color.android.dynamic.onSurface,
-    default: '#000000',
-  }),
-  secondaryLabel: Platform.select<ColorValue>({
-    ios: Color.ios.secondaryLabel,
-    android: Color.android.dynamic.onSurfaceVariant,
-    default: '#3c3c43',
-  }),
-  background: Platform.select<ColorValue>({
-    ios: Color.ios.systemGroupedBackground,
-    android: Color.android.dynamic.surface,
-    default: '#f2f2f7',
-  }),
-  row: Platform.select<ColorValue>({
-    ios: Color.ios.secondarySystemGroupedBackground,
-    android: Color.android.dynamic.surfaceContainer,
-    default: '#ffffff',
-  }),
-  accent: Platform.select<ColorValue>({
-    ios: Color.ios.systemBlue,
-    android: Color.android.dynamic.primary,
-    default: '#007aff',
-  }),
+  label: OS_THEME.text,
+  secondaryLabel: OS_THEME.muted,
+  /** Hints and captions, quieter than secondary text. */
+  tertiaryLabel: OS_THEME.dim,
+  background: OS_THEME.bg,
+  /** The transport and the header, a shade apart from the page. */
+  bar: OS_THEME.top,
+  row: OS_THEME.panel2,
+  /** A row picked or lit up. */
+  raised: OS_THEME.raise,
+  /** A button's face. */
+  button: OS_THEME.btn,
+  accent: OS_THEME.a1,
+  /** The second accent: amber, for what plays and what is to be noticed. */
+  accentAlt: OS_THEME.a2,
   /** Text on the accent color, such as the Play button's. */
-  onAccent: Platform.select<ColorValue>({
-    ios: '#ffffff',
-    android: Color.android.dynamic.onPrimary,
-    default: '#ffffff',
-  }),
+  onAccent: OS_THEME.ink,
   /** An empty step of the channel rack. */
-  cell: Platform.select<ColorValue>({
-    ios: Color.ios.tertiarySystemFill,
-    android: Color.android.dynamic.surfaceContainerHighest,
-    default: '#e5e5ea',
-  }),
+  cell: OS_THEME.cell,
   /** Every second beat's steps, a shade apart so the beats can be counted. */
-  cellAlternate: Platform.select<ColorValue>({
-    ios: Color.ios.secondarySystemFill,
-    android: Color.android.dynamic.surfaceContainerHigh,
-    default: '#d1d1d6',
-  }),
-  separator: Platform.select<ColorValue>({
-    ios: Color.ios.separator,
-    android: Color.android.dynamic.outlineVariant,
-    default: '#c6c6c8',
-  }),
+  cellAlternate: OS_THEME.cell2,
+  separator: OS_THEME.line,
+  /** The outline of buttons and fields. */
+  outline: OS_THEME.line2,
   /** A button that deletes something. */
-  destructive: Platform.select<ColorValue>({
-    ios: Color.ios.systemRed,
-    android: Color.android.dynamic.error,
-    default: '#ff3b30',
-  }),
-  ripple: Platform.select<ColorValue>({
-    android: Color.android.dynamic.onSurfaceVariant,
-    default: 'transparent',
-  }),
+  destructive: OS_THEME.bad,
+  ripple: OS_THEME.line2,
+  glow: OS_THEME.glow,
+  textGlow: OS_THEME.textGlow,
+  /** The tempo's display, a green LCD. */
+  lcdBackground: OS_THEME.lcdBg,
+  lcdText: OS_THEME.lcdFg,
+  /** The track of a knob or a meter. */
+  track: OS_THEME.knobTrack,
 } as const;

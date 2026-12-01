@@ -1,9 +1,10 @@
-import { Platform } from 'react-native';
+import { FONT_FAMILY } from '@/theme/typography';
 
 /** The smallest height of a line of code, so lines never jump as they light up. */
 export const CODE_LINE_HEIGHT = 20;
 
-export const CODE_FONT = Platform.select({ ios: 'Menlo', default: 'monospace' });
+/** Code is in the app's own monospaced font, as in the web studio's PetarByte OS look. */
+export const CODE_FONT = FONT_FAMILY;
 
 /**
  * How far the code follows a larger text size. Code lines are long and scroll sideways, so they

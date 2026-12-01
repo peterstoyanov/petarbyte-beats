@@ -1,12 +1,14 @@
 import type { TokenKind } from '@/domain/csharp/codeTokens';
 
+import { OS_THEME } from './osTheme';
+
 /**
- * The code view is dark in either theme, as the web studio's and as most code editors are, with
- * the web's own colors for each kind of token and for the lines that light up while it plays.
+ * The code view in the web studio's PetarByte OS look, with the web's own colors for the lines
+ * that light up while it plays.
  */
 export const CODE_COLORS = {
-  background: '#0b1020',
-  text: '#c9d1e0',
+  background: OS_THEME.codeBg,
+  text: OS_THEME.codeText,
   /** A drum line on a step that hits. */
   hitLine: 'rgba(249, 115, 22, 0.10)',
   /** The step playing, on a hit and on a rest. */
@@ -16,16 +18,16 @@ export const CODE_COLORS = {
 } as const;
 
 /**
- * The web studio's token colors. Comments are a little lighter than the web's #5f6b82, which is
- * too faint to read on this background (3.5:1; this is 5.9:1).
+ * The web studio's token colors in its PetarByte OS look. Comments are a little lighter than the
+ * web's #2f7d57, which is too faint to read on this background (4.0:1; this is 5.8:1).
  */
 export const TOKEN_COLORS = {
-  comment: '#8390a8',
-  string: '#fbbf24',
-  number: '#c4b5fd',
-  keyword: '#f472b6',
-  type: '#5eead4',
-  function: '#7dd3fc',
+  comment: '#3f9a6c',
+  string: OS_THEME.hlStr,
+  number: OS_THEME.hlNum,
+  keyword: OS_THEME.hlKw,
+  type: OS_THEME.hlType,
+  function: OS_THEME.hlFn,
   plain: CODE_COLORS.text,
 } as const satisfies Record<TokenKind, string>;
 
