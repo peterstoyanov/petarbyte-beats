@@ -1,12 +1,11 @@
 import { openURL } from 'expo-linking';
 import { useCallback, useMemo, useState } from 'react';
 
+import { BOOK_URL } from '@/domain/coach/bookLink';
 import type { StudioStart } from '@/features/studio/studioStart';
 
 import { useOnboarding } from './OnboardingProvider';
 import type { WelcomeChoice } from './WelcomeSheet';
-
-const BOOK_URL = 'https://pstoyanov.net/assets/book/music-with-code';
 
 /** Where each start of the welcome opens, as the web studio's welcome does. */
 const STARTS = {
