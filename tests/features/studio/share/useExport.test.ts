@@ -1,0 +1,86 @@
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { act, renderHook } from '@testing-library/react-native';
+
+import * as rendering from '@/audio/export/renderSong';
+import { useExport } from '@/features/studio/share/useExport';
+import { copyText } from '@/platform/clipboard';
+import { shareFile, SharingUnavailableError } from '@/platform/shareFile';
+
+import { songFrom } from '../../../domain/editing/songFrom';
+
+jest.mock('@/platform/clipboard', () => ({ copyText: jest.fn(() => Promise.resolve()) }));
+jest.mock('@/platform/shareFile', () => ({
+  ...jest.requireActual<object>('@/platform/shareFile'),
+  shareFile: jest.fn(() => Promise.resolve()),
+}));
+
+const SONG = songFrom(
+  'var song = new Song();',
+  'var kick = song.Drum(Drums.Kick808, "x...............");',
+);
+const CODE = '// my beat\nvar song = new Song();';
+
+const renderExport = async () => {
+  const tell = jest.fn();
+  const view = await renderHook(() =>
+    useExport({ song: SONG, editedPatternIndex: 0, code: CODE, tell }),
+  );
+  return { ...view, tell };
+};
+
+const settle = () => act(async () => {});
+const sharedFile = () => jest.mocked(shareFile).mock.lastCall?.[0];
+const header = (bytes: Uint8Array | undefined) =>
+  bytes === undefined ? '' : String.fromCharCode(...bytes.subarray(0, 4));
+
+afterEach(() => {
+  jest.clearAllMocks();
+});
+
+describe('useExport', () => {
+  it('copies the code as shown, and a link to the web studio with it inside', async () => {
+    const { result, tell } = await renderExport();
+    await act(() => result.current.copyCode());
+    await settle();
+    expect(copyText).toHaveBeenLastCalledWith(CODE);
+    expect(tell).toHaveBeenLastCalledWith('Code copied.');
+
+    await act(() => result.current.copyLink());
+    await settle();
+    expect(jest.mocked(copyText).mock.lastCall?.[0]).toMatch(
+      /^https:\/\/pstoyanov\.net\/studio\/beats\/#b=u/,
+    );
+    expect(tell).toHaveBeenLastCalledWith('Link copied. The whole beat is inside the link.');
+  });
+
+  it('shares the song as a MIDI file', async () => {
+    const { result } = await renderExport();
+    await act(() => result.current.shareMidi());
+    await settle();
+    expect(sharedFile()).toMatchObject({ name: 'petarbyte-beat.mid', mimeType: 'audio/midi' });
+    expect(header(sharedFile()?.bytes)).toBe('MThd');
+  });
+
+  it('renders the song and shares it as a WAV file, saying it is rendering meanwhile', async () => {
+    const { result } = await renderExport();
+    await act(() => result.current.shareWav());
+    await settle();
+    expect(result.current.isRendering).toBe(false);
+    expect(sharedFile()).toMatchObject({ name: 'petarbyte-beat.wav', mimeType: 'audio/wav' });
+    expect(header(sharedFile()?.bytes)).toBe('RIFF');
+  });
+
+  it('says why a file could not be shared or rendered', async () => {
+    const { result, tell } = await renderExport();
+    jest.mocked(shareFile).mockRejectedValueOnce(new SharingUnavailableError());
+    await act(() => result.current.shareMidi());
+    await settle();
+    expect(tell).toHaveBeenLastCalledWith('This device has no way to share a file.');
+
+    const render = jest.spyOn(rendering, 'renderSong').mockRejectedValueOnce(new Error('no audio'));
+    await act(() => result.current.shareWav());
+    await settle();
+    expect(tell).toHaveBeenLastCalledWith('Could not render the WAV. Try again.');
+    render.mockRestore();
+  });
+});
