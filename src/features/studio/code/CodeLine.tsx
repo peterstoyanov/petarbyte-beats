@@ -29,6 +29,7 @@ export const CodeLine: FC<CodeLineProps> = memo(
     const explain = () => onExplain(text, lineNumber);
     return (
       <Pressable
+        accessibilityRole="button"
         accessibilityLabel={`Line ${lineNumber}: ${text.trim() || 'empty'}`}
         accessibilityHint="Long press to have the coach explain it."
         accessibilityActions={EXPLAIN_ACTIONS}

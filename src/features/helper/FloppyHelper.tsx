@@ -55,14 +55,14 @@ export const FloppyHelper: FC<FloppyHelperProps> = ({
   return (
     <View pointerEvents="box-none" style={styles.corner}>
       {speech !== undefined && (
-        <View accessibilityRole="alert" style={styles.bubble}>
+        <View style={styles.bubble}>
           <View style={styles.bubbleHeader}>
             <Text style={styles.name}>{NAME.toUpperCase()}</Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close"
-              hitSlop={spacing.md}
               onPress={close}
+              style={styles.closeTarget}
             >
               <Text style={styles.close}>×</Text>
             </Pressable>
@@ -123,6 +123,12 @@ const styles = StyleSheet.create({
     ...typography.caption,
     letterSpacing: LABEL_LETTER_SPACING,
     color: colors.secondaryLabel,
+  },
+  closeTarget: {
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
   },
   close: {
     ...typography.body,

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useOnboarding } from '@/features/onboarding/OnboardingProvider';
 
@@ -19,10 +19,8 @@ export type Floppy = {
   readonly answer: (isYes: boolean) => void;
 };
 
-/** As the web's Floppy: he waits a few seconds after the studio opens before offering. */
-const FIRST_OFFER_MS = 6000;
-/** When he may not speak yet, he looks again this much later. */
-const RETRY_MS = 4000;
+/** As the web's Floppy: he waits a few seconds of quiet before offering. */
+const QUIET_MS = 6000;
 
 /**
  * Floppy, the web studio's helper: once, a few seconds in, he offers to show how a beat is made,
@@ -34,18 +32,12 @@ export const useFloppy = ({ canOffer, startFirstLesson }: FloppySpec): Floppy =>
   const [speech, setSpeech] = useState<FloppySpeech | undefined>(undefined);
   const hasAnswer = helperAnswer !== undefined;
 
-  const tryOffer = useEffectEvent((): boolean => {
-    if (!canOffer) return false;
-    setSpeech((current) => current ?? 'offer');
-    return true;
-  });
+  // He offers once the studio has been quiet for a few seconds, and only while it still is.
   useEffect(() => {
-    if (!isLoaded || hasAnswer) return undefined;
-    let timer = setTimeout(function offerWhenQuiet() {
-      if (!tryOffer()) timer = setTimeout(offerWhenQuiet, RETRY_MS);
-    }, FIRST_OFFER_MS);
+    if (!isLoaded || hasAnswer || !canOffer) return undefined;
+    const timer = setTimeout(() => setSpeech((current) => current ?? 'offer'), QUIET_MS);
     return () => clearTimeout(timer);
-  }, [isLoaded, hasAnswer]);
+  }, [isLoaded, hasAnswer, canOffer]);
 
   const hush = useCallback(() => setSpeech(undefined), []);
   const tap = useCallback(

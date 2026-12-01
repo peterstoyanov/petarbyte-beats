@@ -49,7 +49,9 @@ describe('useFloppy', () => {
     await act(() => jest.advanceTimersByTime(10000));
     expect(result.current.speech).toBeUndefined();
     await rerender({ isQuiet: true });
-    await act(() => jest.advanceTimersByTime(4000));
+    await act(() => jest.advanceTimersByTime(5900));
+    expect(result.current.speech).toBeUndefined();
+    await act(() => jest.advanceTimersByTime(100));
     expect(result.current.speech).toBe('offer');
   });
 
