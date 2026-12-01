@@ -127,9 +127,22 @@ const scheduledStep = ({
     slot,
     patternName: pattern.name,
     step,
-    events: [...stepEvents({ song, pattern, step }), ...metronomeClicks(isMetronomeOn, step)],
+    events: eventsOfStep({ song, pattern, step, isMetronomeOn }),
   };
 };
+
+type StepSpec = {
+  readonly song: Song;
+  readonly pattern: Pattern;
+  readonly step: Steps;
+  readonly isMetronomeOn: boolean;
+};
+
+/** What one step of a pattern plays on its own, as the web studio's step by step plays it. */
+export const eventsOfStep = ({ song, pattern, step, isMetronomeOn }: StepSpec): PlaybackEvent[] => [
+  ...stepEvents({ song, pattern, step }),
+  ...metronomeClicks(isMetronomeOn, step),
+];
 
 /** The metronome clicks on every beat, louder at the start of a bar. */
 const metronomeClicks = (isMetronomeOn: boolean, step: Steps): MetronomeClick[] =>
