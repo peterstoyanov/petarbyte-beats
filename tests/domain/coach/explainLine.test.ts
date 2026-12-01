@@ -9,7 +9,7 @@ describe('explainLine', () => {
   it('shows the line, then what it does', () => {
     expect(explainLine('  kick.Volume = 0.8;')).toEqual([
       { code: 'kick.Volume = 0.8;' },
-      'This sets the **property** Volume of kick to 0.8. Volume goes from 0 to 1.',
+      'This sets the **property** Volume of kick to `0.8`. Volume goes from 0 to 1.',
     ]);
   });
 
@@ -25,10 +25,25 @@ describe('explainLine', () => {
     );
   });
 
+  it('keeps what was typed as it is, and reads nothing inherited as a setting', () => {
+    expect(explained('kick.Volume = 0.**8**;')).toContain('to 0.**8**.');
+    expect(explained('kick.constructor = 1;')).toBe(
+      'kick.constructor = 1;\nThis sets the property constructor of kick to 1.',
+    );
+    expect(explained('kick.Volume == 1;')).toContain('A line I do not recognise');
+  });
+
+  it('names two notes an octave apart', () => {
+    expect(explained('keys.Play(0, 4, "C4 C5");')).toContain('C4 C5 (an octave of C)');
+  });
+
   it.each([
     ['', 'An empty line'],
     ['// the hook', 'A comment'],
-    ['var song = new Song(bpm: 90);', 'This makes the song object with named arguments: bpm: 90.'],
+    [
+      'var song = new Song(bpm: 90); // slow',
+      'This makes the song object with named arguments: bpm: 90.',
+    ],
     ['var keys = song.Instrument(Instruments.ElectricPiano);', 'Electric Piano'],
     ['var hook = song.Pattern(bars: 4);', 'called hook, 4 bars long'],
     ['hook.Hits(kick, "x...|x...");', 'In pattern hook, drum kick plays'],

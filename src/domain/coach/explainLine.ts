@@ -6,7 +6,7 @@ import { soundLabel } from '@/domain/sounds/catalog';
 
 import type { CoachText } from './coachText';
 
-const NEW_SONG = /new Song\((.*)\)/;
+const NEW_SONG = /^var \w+\s*=\s*new Song\(([^)]*)\)/;
 const DRUM = /^var (\w+)\s*=\s*song\.Drum\(Drums\.(\w+)(?:,\s*"([^"]*)")?/;
 const INSTRUMENT = /^var (\w+)\s*=\s*song\.Instrument\(Instruments\.(\w+)/;
 const PATTERN = /^var (\w+)\s*=\s*song\.Pattern\((?:bars:\s*)?(\d+)/;
@@ -14,24 +14,26 @@ const HITS = /^(\w+)\.Hits\((\w+),\s*"([^"]*)"/;
 const PLAY =
   /^(?:(\w+)\.Play\((\w+),\s*|(\w+)\.Play\()(\d+),\s*(\d+),\s*"([^"]*)"(?:,\s*velocity:\s*([\d.]+))?/;
 const ARRANGE = /^song\.Arrange\(/;
-const SETTING = /^(\w+)\.(\w+)\s*=\s*(.+);/;
+const SETTING = /^(\w+)\.(\w+)\s*=(?!=)\s*([^;]+);/;
 const SONG_PLAY = /^song\.Play\(/;
 
 /** What each setting means, as the web coach says it. */
-const SETTING_MEANINGS: Readonly<Record<string, string>> = {
-  Volume: 'Volume goes from 0 to 1.',
-  Pan: '-1 is left, 1 is right.',
-  Reverb: 'How much of it goes to the reverb, the sound of a room.',
-  Delay: 'How much echo, in time with the beat.',
-  Cutoff: 'Lower is darker: a low-pass filter.',
-  Resonance: 'A whistle at the cutoff.',
-  Sidechain: 'How much it dips when the kick hits.',
-  Pitch: 'In semitones.',
-  Decay: 'How long the drum rings.',
-  Release: 'How long a note rings after it ends, in seconds.',
-  Mute: 'true silences it.',
-  Solo: 'true plays only the soloed channels.',
-};
+const SETTING_MEANINGS: ReadonlyMap<string, string> = new Map(
+  Object.entries({
+    Volume: 'Volume goes from 0 to 1.',
+    Pan: '-1 is left, 1 is right.',
+    Reverb: 'How much of it goes to the reverb, the sound of a room.',
+    Delay: 'How much echo, in time with the beat.',
+    Cutoff: 'Lower is darker: a low-pass filter.',
+    Resonance: 'A whistle at the cutoff.',
+    Sidechain: 'How much it dips when the kick hits.',
+    Pitch: 'In semitones.',
+    Decay: 'How long the drum rings.',
+    Release: 'How long a note rings after it ends, in seconds.',
+    Mute: 'true silences it.',
+    Solo: 'true plays only the soloed channels.',
+  }),
+);
 
 /**
  * What a line of the code does, in words, as the web coach explains it: the line itself, then
@@ -65,7 +67,7 @@ const newSong = (line: string): string | undefined => {
   const settings = NEW_SONG.exec(line)?.[1];
   return settings === undefined
     ? undefined
-    : `This makes the **song object** with **named arguments**: ${settings}. Everything else in the code hangs on this song.`;
+    : `This makes the **song object** with **named arguments**: ${asCode(settings)}. Everything else in the code hangs on this song.`;
 };
 
 const labelOf = (csharpName: string): string => {
@@ -130,14 +132,20 @@ const play = (line: string): string | undefined => {
   const where = patternName === undefined ? '' : ` in pattern ${patternName}`;
   const loudness = velocity === undefined ? '' : `, velocity ${velocity}`;
   const together = notes.length > 1 ? ' Several notes in one string sound together: a chord.' : '';
-  return `A **method call**: ${onChannel ?? ownChannel ?? ''} plays ${notesText}${chord}${where}, starting at **step ${start}** (${placeOf(start)}) and held for **${lengthText} steps**${loudness}.${together}`;
+  return `A **method call**: ${onChannel ?? ownChannel ?? ''} plays ${asCode(notesText)}${chord}${where}, starting at **step ${start}** (${placeOf(start)}) and held for **${lengthText} steps**${loudness}.${together}`;
 };
 
 const chordOf = (notes: readonly string[]): string => {
   const midis = notes.map(parseNote).filter((midi): midi is MidiNote => midi !== undefined);
-  const name = midis.length > 2 ? chordName(midis) : undefined;
+  const name = midis.length >= 2 ? chordName(midis) : undefined;
   return name === undefined ? '' : ` (${name})`;
 };
+
+/**
+ * What the person typed, set as code in the explanation, so stars or backticks in it are shown
+ * as they are and not read as marks.
+ */
+const asCode = (typed: string = ''): string => `\`${typed.trim().replaceAll('`', "'")}\``;
 
 const placeOf = (step: number): string =>
   `bar ${Math.floor(step / STEPS_PER_BAR) + 1}, beat ${Math.floor((step % STEPS_PER_BAR) / STEPS_PER_BEAT) + 1}`;
@@ -151,8 +159,8 @@ const setting = (line: string): string | undefined => {
   const match = SETTING.exec(line);
   if (match === null) return undefined;
   const [, owner, name = '', value] = match;
-  const meaning = SETTING_MEANINGS[name];
-  return `This sets the **property** ${name} of ${owner} to ${value}.${meaning === undefined ? '' : ` ${meaning}`}`;
+  const meaning = SETTING_MEANINGS.get(name);
+  return `This sets the **property** ${name} of ${owner} to ${asCode(value)}.${meaning === undefined ? '' : ` ${meaning}`}`;
 };
 
 const songPlay = (line: string): string | undefined =>
