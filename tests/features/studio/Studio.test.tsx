@@ -11,6 +11,7 @@ import { memoryDraftStore } from '../../support/memoryDraftStore';
 import { SongPlayer } from '@/audio/player/songPlayer';
 import { stepWidth } from '@/features/studio/rack/rackLayout';
 import { ROLL_ROW_HEIGHT } from '@/features/studio/roll/rollLayout';
+import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import { Studio } from '@/features/studio/Studio';
 
 import { songFrom } from '../../domain/editing/songFrom';
@@ -280,5 +281,58 @@ describe('Studio', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'lead, Pluck' }));
     expect(screen.getByRole('header', { name: 'lead' })).toBeOnTheScreen();
+  });
+
+  it('shows the song as code, and an edit of the code changes the beat, undoing as one', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Code' }));
+    expect(screen.getByText(/song\.Drum\(/)).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit the code' }));
+    const editor = screen.getByLabelText('Song code');
+
+    await fireEvent.changeText(editor, writeSongCode(SONG).replace('Kick808', 'Kik808'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done editing the code' }));
+    // A mistake keeps the editor open, saying where it is.
+    expect(screen.getByText(/^Line 6: /)).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Discard the code with the mistake' }),
+    ).toBeOnTheScreen();
+
+    const slower = writeSongCode(SONG).replace('bpm: 120', 'bpm: 90');
+    await fireEvent.changeText(editor, slower.replace('"x...............', '"x...x...........'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done editing the code' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Rack' }));
+    expect(screen.getByLabelText('kick, step 5')).toHaveAccessibilityValue({ text: 'hit' });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByLabelText('kick, step 5')).toHaveAccessibilityValue({ text: 'rest' });
+  });
+
+  it('gives the open code editor the song anew after an undo made outside it', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByLabelText('kick, step 5'));
+    await settle();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Code' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit the code' }));
+    expect(screen.getAllByText(/"x\.\.\.x\.{11}"/).length).toBeGreaterThan(0);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.queryAllByText(/"x\.\.\.x\.{11}"/)).toHaveLength(0);
+    expect(screen.getAllByText(/"x\.{15}"/).length).toBeGreaterThan(0);
+  });
+
+  it('keeps a change to the comments only, without an undo step that changes nothing', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Code' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit the code' }));
+    await fireEvent.changeText(
+      screen.getByLabelText('Song code'),
+      `// mine\n${writeSongCode(SONG)}`,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Done editing the code' }));
+
+    expect(screen.getByText('// mine')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
   });
 });

@@ -35,8 +35,9 @@ export const fitDrumSteps = (text: string, count: Steps): DrumStep[] => {
   const symbols = text.replace(IGNORED_CHARACTERS, '');
   const shouldRepeat = symbols.length > 0 && symbols.length < count && count % symbols.length === 0;
   const filled = shouldRepeat ? symbols.repeat(count / symbols.length) : symbols;
-  return Array.from({ length: count }, (_, index) => stepOf(filled[index]));
+  return Array.from({ length: count }, (_, index) => drumStepOf(filled[index]));
 };
 
-const stepOf = (symbol: string | undefined): DrumStep =>
+/** The step a symbol of the code stands for: x a hit, X a loud hit, anything else a rest. */
+export const drumStepOf = (symbol: string | undefined): DrumStep =>
   symbol === undefined ? 0 : (STEPS_BY_SYMBOL.get(symbol) ?? 0);

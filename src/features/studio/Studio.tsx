@@ -1,32 +1,31 @@
 import { useCallback, useState, type FC } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
 import type { PatternName } from '@/domain/song/ids';
 import { SONG_LIMITS } from '@/domain/song/limits';
-import { StyleSheet, Text, View } from 'react-native';
-
 import type { Channel, Song } from '@/domain/song/types';
+import type { SoundId } from '@/domain/sounds/catalog';
+import { useNotice } from '@/features/notice/useNotice';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
-import type { SoundId } from '@/domain/sounds/catalog';
-
 import { ChannelPanel } from './channel/ChannelPanel';
 import { SoundPicker } from './channel/SoundPicker';
 import { useChannelActions } from './channel/useChannelActions';
+import { CodePanel } from './code/CodePanel';
+import { useSongCode } from './code/useSongCode';
 import { Mixer } from './mixer/Mixer';
-import { ChannelRack } from './rack/ChannelRack';
-import { StudioRoll } from './roll/StudioRoll';
 import { PatternStrip } from './patterns/PatternStrip';
 import { SongPanel } from './patterns/SongPanel';
+import { ChannelRack } from './rack/ChannelRack';
+import { StudioRoll } from './roll/StudioRoll';
 import { StudioTabs } from './StudioTabs';
 import { TransportBar } from './transport/TransportBar';
+import { useAutosave } from './useAutosave';
 import { useSongEditor, type StepTap } from './useSongEditor';
 import { useStudioPlayback } from './useStudioPlayback';
-import { useNotice } from '@/features/notice/useNotice';
-
-import { useAutosave } from './useAutosave';
 import { useStudioView } from './useStudioView';
 
 /** What the studio says when a song has as many patterns as it can, as the web studio does. */
@@ -37,8 +36,8 @@ type StudioProps = {
 };
 
 /**
- * The studio: the transport on top, and below it the pattern on screen in the channel rack or, for
- * one instrument, in the piano roll.
+ * The studio: the transport on top, the patterns, and below them one of its views: the channel
+ * rack, the piano roll, the song's settings, the mixer or the code.
  */
 export const Studio: FC<StudioProps> = ({ initialSong }) => {
   const editor = useSongEditor(initialSong);
@@ -83,6 +82,8 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
     [fillArrangement],
   );
   useAutosave(editor.song);
+  // The studio holds the code, so code as the user typed it outlives a switch of tabs.
+  const songCode = useSongCode(editor.song);
   const { tapStep } = editor;
   const { audition } = playback;
   const studioView = useStudioView(editor.song.channels);
@@ -214,6 +215,14 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onOpenSettings={studioView.openPanel}
           onSetting={editor.setChannelSetting}
           onMasterValue={editor.setMasterValue}
+        />
+      )}
+      {studioView.view === 'code' && (
+        <CodePanel
+          {...songCode}
+          song={editor.song}
+          playhead={playback.playhead}
+          onSongFromCode={editor.replaceSong}
         />
       )}
       {isAddingChannel && (

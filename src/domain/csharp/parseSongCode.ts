@@ -19,6 +19,12 @@ import { splitStatements } from './statements';
 
 export type { LineInfo } from './parse/lineInfo';
 
+/** A song's code, and what each of its lines declares or plays. */
+export type SongCode = {
+  readonly text: string;
+  readonly lines: readonly (LineInfo | undefined)[];
+};
+
 /** A mistake in the code, on a line counted from 1. */
 export type CodeProblem = {
   readonly line: number;
