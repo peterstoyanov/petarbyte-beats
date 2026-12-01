@@ -10,8 +10,8 @@ import {
 } from '@/domain/playback/scheduleSteps';
 import type { MidiNote } from '@/domain/music/notes';
 import { soundGroup } from '@/domain/sounds/catalog';
-import { nearestStep } from '@/domain/playback/stepping';
-import type { ChannelId, PatternName } from '@/domain/song/ids';
+import { nearestStep, type PatternStep } from '@/domain/playback/stepping';
+import type { ChannelId } from '@/domain/song/ids';
 import { stepCount, type Steps } from '@/domain/song/limits';
 import { stepSeconds } from '@/domain/song/timing';
 import type { DrumChannel, InstrumentChannel, Pattern, Song } from '@/domain/song/types';
@@ -62,12 +62,6 @@ export type SingleStep = {
   readonly pattern: Pattern;
   readonly step: Steps;
   readonly isMetronomeOn: boolean;
-};
-
-/** Where in which pattern a note played now is recorded. */
-export type RecordingStep = {
-  readonly patternName: PatternName;
-  readonly step: Steps;
 };
 
 type SongPlayerSpec = {
@@ -172,7 +166,7 @@ export class SongPlayer {
    * The step a note played now is recorded on: the step sounding, or the next once it is more
    * than half over. Undefined while the song is stopped.
    */
-  recordingStep(): RecordingStep | undefined {
+  recordingStep(): PatternStep | undefined {
     const sounding = this.currentStep();
     const song = this.settings?.song;
     const pattern = song?.patterns.find(({ name }) => name === sounding?.patternName);

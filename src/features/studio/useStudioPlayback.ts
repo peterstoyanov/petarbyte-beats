@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { usePlayer } from '@/audio/player/PlayerProvider';
-import type { PlaybackSettings, RecordingStep } from '@/audio/player/songPlayer';
+import type { PlaybackSettings } from '@/audio/player/songPlayer';
+import type { MidiNote } from '@/domain/music/notes';
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
-import { steppedTo } from '@/domain/playback/stepping';
+import { steppedTo, type PatternStep } from '@/domain/playback/stepping';
+import type { ChannelId, PatternName } from '@/domain/song/ids';
 import { stepCount } from '@/domain/song/limits';
 import { editedPattern } from '@/domain/song/timing';
-import type { ChannelId, PatternName } from '@/domain/song/ids';
-import type { Steps } from '@/domain/song/limits';
-import type { MidiNote } from '@/domain/music/notes';
-import { soundGroup } from '@/domain/sounds/catalog';
 import type { Channel, DrumChannel, DrumStep, InstrumentChannel, Song } from '@/domain/song/types';
+import { soundGroup } from '@/domain/sounds/catalog';
 import { useNotice } from '@/features/notice/useNotice';
 
 const PIANO_MISSING = 'The piano recordings did not load, so the piano is silent.';
@@ -28,10 +27,7 @@ const HEAR_NOTE = { bass: 36, other: 60 } as const satisfies Record<string, Midi
 export type StepMove = 1 | -1;
 
 /** The step sounding now, for the rack to light up. */
-export type PlayingStep = {
-  readonly patternName: PatternName;
-  readonly step: Steps;
-};
+export type PlayingStep = PatternStep;
 
 type StudioPlaybackSpec = {
   readonly song: Song;
@@ -63,7 +59,7 @@ export type StudioPlayback = {
    */
   readonly stepBy: (move: StepMove) => void;
   /** Where a note played now is recorded, while the song plays. */
-  readonly recordingStep: () => RecordingStep | undefined;
+  readonly recordingStep: () => PatternStep | undefined;
   /** How loud a channel plays now, from 0, for the mixer's meters. */
   readonly levelOf: (channelId: ChannelId) => number;
   /** How loud the whole song plays now, from 0, for the master's meter. */

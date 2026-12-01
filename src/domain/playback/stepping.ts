@@ -1,4 +1,11 @@
+import type { PatternName } from '../song/ids';
 import type { Steps } from '../song/limits';
+
+/** A step of a named pattern: the one playing, stepped to, or to record on. */
+export type PatternStep = {
+  readonly patternName: PatternName;
+  readonly step: Steps;
+};
 
 /**
  * The step one move away in a pattern of `steps` steps, going round at either end, as the web
