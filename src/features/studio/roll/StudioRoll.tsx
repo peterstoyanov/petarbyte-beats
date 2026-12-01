@@ -37,6 +37,8 @@ type StudioRollProps = {
   /** Edits with the same gesture number undo as one. */
   readonly onSetVelocity: (edit: VelocityEdit, gesture: number) => void;
   readonly onHearNote: (channel: InstrumentChannel, midi: MidiNote, velocity: number) => void;
+  /** Told of a key of the roll pressed, so a key can record a note while the song plays. */
+  readonly onPressKey: (channel: InstrumentChannel, midi: MidiNote) => void;
 };
 
 /** The studio's piano roll view: the instrument to edit, the roll's tools, and the roll. */
@@ -52,6 +54,7 @@ export const StudioRoll: FC<StudioRollProps> = ({
   onClear,
   onSetVelocity,
   onHearNote,
+  onPressKey,
 }) => {
   const [shape, setShape] = useState<ChordShape>('note');
   const [snapsToKey, setSnapsToKey] = useState(false);
@@ -73,6 +76,12 @@ export const StudioRoll: FC<StudioRollProps> = ({
       if (channel !== undefined) onHearNote(channel, midi, velocity);
     },
     [onHearNote, channel],
+  );
+  const pressKey = useCallback(
+    (midi: MidiNote) => {
+      if (channel !== undefined) onPressKey(channel, midi);
+    },
+    [onPressKey, channel],
   );
 
   const onVelocity = useCallback(
@@ -148,6 +157,7 @@ export const StudioRoll: FC<StudioRollProps> = ({
         fixedLength={fixedLength}
         onEdit={onEdit}
         onHear={onHear}
+        onPressKey={pressKey}
         onVelocity={onVelocity}
       />
     </View>
