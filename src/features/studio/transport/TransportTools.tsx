@@ -30,14 +30,23 @@ type TransportToolsProps = {
   readonly onStep: (move: StepMove) => void;
   /** Tempos set by one round of tapping carry the same gesture number. */
   readonly onTempoChange: (bpm: number, gesture: number) => void;
+  readonly onOpenCoach: () => void;
 };
 
 /**
  * The web studio's smaller transport buttons: step by step back and forward, the metronome,
- * recording, and TAP to set the tempo by tapping along. Memoized, as the transport is.
+ * recording, TAP to set the tempo by tapping along, and the coach. Memoized, as the transport is.
  */
 export const TransportTools: FC<TransportToolsProps> = memo(
-  ({ isMetronomeOn, isRecording, onToggleMetronome, onToggleRecording, onStep, onTempoChange }) => {
+  ({
+    isMetronomeOn,
+    isRecording,
+    onToggleMetronome,
+    onToggleRecording,
+    onStep,
+    onTempoChange,
+    onOpenCoach,
+  }) => {
     const tap = useTapTempo(onTempoChange);
     const stepBack = useCallback(() => onStep(-1), [onStep]);
     const stepForward = useCallback(() => onStep(1), [onStep]);
@@ -75,6 +84,12 @@ export const TransportTools: FC<TransportToolsProps> = memo(
             onPressIn={tapIn}
           />
         </View>
+        <ToolButton
+          label="Coach"
+          spoken="Coach"
+          hint="Ask about the beat or the code."
+          onPress={onOpenCoach}
+        />
       </View>
     );
   },

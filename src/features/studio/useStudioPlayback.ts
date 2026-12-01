@@ -50,6 +50,9 @@ export type StudioPlayback = {
   readonly playhead: PlayingStep | undefined;
   readonly notice: string | undefined;
   readonly togglePlay: () => void;
+  /** Plays the song from the start, as Play does. */
+  readonly play: () => void;
+  readonly stop: () => void;
   /** Plays a drum once, as a tapped step does; a rest makes no sound. */
   readonly audition: (channel: DrumChannel, value: DrumStep) => void;
   /** Plays a note once, as a tapped key or note of the piano roll does. */
@@ -278,6 +281,8 @@ export const useStudioPlayback = ({
     recordingStep,
     notice,
     togglePlay,
+    play,
+    stop,
     audition,
     auditionNote,
     hear,

@@ -30,7 +30,7 @@ describe('screens sharing the player', () => {
       <PlayerProvider>
         <DraftProvider store={memoryDraftStore().store}>
           <SongList onOpen={() => {}} onOpenDraft={() => {}} />
-          <Studio initialSong={SONG} />
+          <Studio initialSong={SONG} onOpenSong={jest.fn()} />
         </DraftProvider>
       </PlayerProvider>,
     );

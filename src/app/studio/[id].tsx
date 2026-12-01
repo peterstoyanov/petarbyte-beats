@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, type FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useOpenSong } from '@/features/songs/useOpenSong';
 import { Studio } from '@/features/studio/Studio';
 import { findPreset } from '@/presets/catalog';
 import { openPreset } from '@/presets/openPreset';
@@ -11,6 +12,7 @@ import { typography } from '@/theme/typography';
 
 const StudioScreen: FC = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const openSong = useOpenSong();
   const preset = findPreset(id);
   const initialSong = useMemo(
     () => (preset === undefined ? undefined : openPreset(preset)),
@@ -32,7 +34,7 @@ const StudioScreen: FC = () => {
     <>
       <Stack.Screen options={{ title: preset.title }} />
       {/* A new song starts a new studio, with its own edits. */}
-      <Studio key={preset.id} initialSong={initialSong} />
+      <Studio key={preset.id} initialSong={initialSong} onOpenSong={openSong} />
     </>
   );
 };

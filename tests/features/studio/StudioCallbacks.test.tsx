@@ -38,7 +38,7 @@ describe("Studio's callbacks to the rack", () => {
     await render(
       <PlayerProvider>
         <DraftProvider store={memoryDraftStore().store}>
-          <Studio initialSong={SONG} />
+          <Studio initialSong={SONG} onOpenSong={jest.fn()} />
         </DraftProvider>
       </PlayerProvider>,
     );
