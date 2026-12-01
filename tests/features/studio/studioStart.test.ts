@@ -16,5 +16,7 @@ describe('studio starts', () => {
     expect(parseStudioStart('dance')).toBeUndefined();
     expect(parseStudioStart('lesson-99')).toBeUndefined();
     expect(parseStudioStart('lesson-1.5')).toBeUndefined();
+    expect(parseStudioStart('lesson-')).toBeUndefined();
+    expect(parseStudioStart('lesson-1e0')).toBeUndefined();
   });
 });

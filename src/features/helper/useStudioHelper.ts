@@ -1,13 +1,10 @@
 import { useCallback, useMemo } from 'react';
 
 import { BOOK_URL } from '@/domain/coach/bookLink';
+import { CODE_LESSON, FIRST_LESSON } from '@/domain/coach/lessons';
 import type { StudioCoach } from '@/features/studio/coach/useStudioCoach';
 
 import { useFloppy, type Floppy } from './useFloppy';
-
-/** The lessons Floppy starts: the first, and "Write it yourself" for writing a beat in code. */
-const FIRST_LESSON = 0;
-const CODE_LESSON = 7;
 
 type StudioHelperSpec = {
   readonly coach: StudioCoach;

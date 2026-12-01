@@ -2,6 +2,7 @@ import { openURL } from 'expo-linking';
 import { useCallback, useMemo, useState } from 'react';
 
 import { BOOK_URL } from '@/domain/coach/bookLink';
+import { CODE_LESSON, FIRST_LESSON } from '@/domain/coach/lessons';
 import type { StudioStart } from '@/features/studio/studioStart';
 
 import { useOnboarding } from './OnboardingProvider';
@@ -10,9 +11,8 @@ import type { WelcomeChoice } from './WelcomeSheet';
 /** Where each start of the welcome opens, as the web studio's welcome does. */
 const STARTS = {
   listen: { presetId: 'neon-rooftop', start: { kind: 'listen' } },
-  'first-beat': { presetId: 'empty', start: { kind: 'lesson', lesson: 0 } },
-  // The web's lesson for writing a beat by hand, "Write it yourself".
-  code: { presetId: 'empty', start: { kind: 'lesson', lesson: 7 } },
+  'first-beat': { presetId: 'empty', start: { kind: 'lesson', lesson: FIRST_LESSON } },
+  code: { presetId: 'empty', start: { kind: 'lesson', lesson: CODE_LESSON } },
   producer: { presetId: 'neon-rooftop', start: undefined },
 } as const satisfies Record<WelcomeChoice, { presetId: string; start: StudioStart | undefined }>;
 

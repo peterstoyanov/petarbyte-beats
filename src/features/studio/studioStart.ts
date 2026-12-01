@@ -6,6 +6,7 @@ export type StudioStart =
 
 const LISTEN = 'listen';
 const LESSON_PREFIX = 'lesson-';
+const LESSON_PARAM = /^lesson-(\d+)$/;
 
 /** A start written into a route's address, as the welcome opens a studio. */
 export const studioStartParam = (start: StudioStart): string =>
@@ -14,9 +15,8 @@ export const studioStartParam = (start: StudioStart): string =>
 /** The start a route's address asks for; anything else asks for none. */
 export const parseStudioStart = (param: string | undefined): StudioStart | undefined => {
   if (param === LISTEN) return { kind: 'listen' };
-  if (param?.startsWith(LESSON_PREFIX) !== true) return undefined;
-  const lesson = Number(param.slice(LESSON_PREFIX.length));
-  return Number.isInteger(lesson) && LESSONS[lesson] !== undefined
-    ? { kind: 'lesson', lesson }
-    : undefined;
+  const digits = LESSON_PARAM.exec(param ?? '')?.[1];
+  if (digits === undefined) return undefined;
+  const lesson = Number(digits);
+  return LESSONS[lesson] === undefined ? undefined : { kind: 'lesson', lesson };
 };
