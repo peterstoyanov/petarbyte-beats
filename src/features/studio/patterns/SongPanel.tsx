@@ -14,6 +14,8 @@ import { typography } from '@/theme/typography';
 import { ChoiceChips, type Choice } from '../ChoiceChips';
 import { PanelButton } from '../PanelButton';
 import { PanelSection as Section } from '../PanelSection';
+import { ShareSection } from '../share/ShareSection';
+import type { Export } from '../share/useExport';
 import { RenameDialog, type RenameRefusal } from './RenameDialog';
 
 const BAR_CHOICES: readonly Choice<BarCount>[] = BAR_COUNTS.map((bars) => ({
@@ -41,6 +43,8 @@ export type SongPanelActions = {
 
 type SongPanelProps = SongPanelActions & {
   readonly song: Song;
+  /** Taking the beat out of the app: the link, the code, MIDI and WAV. */
+  readonly exporting: Export;
   readonly pattern: Pattern;
 };
 
@@ -49,7 +53,7 @@ type SongPanelProps = SongPanelActions & {
  * length, name, a copy, or deleting it), the key, and the arrangement, the patterns in the order
  * song mode plays them.
  */
-export const SongPanel: FC<SongPanelProps> = memo(({ song, pattern, ...actions }) => {
+export const SongPanel: FC<SongPanelProps> = memo(({ song, pattern, exporting, ...actions }) => {
   // The pattern being renamed, held so a song playing on to another pattern does not change it.
   const [renaming, setRenaming] = useState<PatternName | undefined>(undefined);
   const key = parseKey(song.key) ?? { root: 0, scale: 'major' as const };
@@ -99,6 +103,8 @@ export const SongPanel: FC<SongPanelProps> = memo(({ song, pattern, ...actions }
           />
         </View>
       </Section>
+
+      <ShareSection exporting={exporting} />
 
       {renaming !== undefined && (
         <RenameDialog

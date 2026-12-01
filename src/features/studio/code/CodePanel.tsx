@@ -30,6 +30,7 @@ type CodePanelProps = SongCodeState & {
   readonly playhead: PlayingStep | undefined;
   /** Puts in a song read from the code; songs with one merging kind undo as one. */
   readonly onSongFromCode: (song: Song, mergingKind: string) => void;
+  readonly onCopyCode: () => void;
 };
 
 /**
@@ -44,6 +45,7 @@ export const CodePanel: FC<CodePanelProps> = ({
   nextSessionKind,
   playhead,
   onSongFromCode,
+  onCopyCode,
 }) => {
   const [session, setSession] = useState<Session | undefined>(undefined);
   if (session !== undefined && session.song !== song) {
@@ -77,6 +79,7 @@ export const CodePanel: FC<CodePanelProps> = ({
         <>
           <View style={styles.bar}>
             <Text style={styles.hint}>Draw on the grid or edit the code: they stay in sync.</Text>
+            <PanelButton label="Copy" spoken="Copy the code" onPress={onCopyCode} />
             <PanelButton label="Edit" spoken="Edit the code" onPress={startEditing} />
           </View>
           <CodeView code={code} channels={song.channels} playhead={playhead} />

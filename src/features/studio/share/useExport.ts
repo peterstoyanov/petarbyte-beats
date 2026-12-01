@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { renderSong } from '@/audio/export/renderSong';
 import { midiFile } from '@/domain/export/midiFile';
@@ -93,5 +93,8 @@ export const useExport = ({ song, editedPatternIndex, code, tell }: ExportSpec):
       .finally(() => setIsRendering(false));
   }, [share, tell, song, editedPatternIndex]);
 
-  return { copyCode, copyLink, shareMidi, shareWav, isRendering };
+  return useMemo(
+    () => ({ copyCode, copyLink, shareMidi, shareWav, isRendering }),
+    [copyCode, copyLink, shareMidi, shareWav, isRendering],
+  );
 };

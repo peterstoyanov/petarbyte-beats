@@ -13,8 +13,16 @@ import { stepWidth } from '@/features/studio/rack/rackLayout';
 import { ROLL_ROW_HEIGHT } from '@/features/studio/roll/rollLayout';
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import { Studio } from '@/features/studio/Studio';
+import { copyText } from '@/platform/clipboard';
+import { shareFile } from '@/platform/shareFile';
 
 import { songFrom } from '../../domain/editing/songFrom';
+
+jest.mock('@/platform/clipboard', () => ({ copyText: jest.fn(() => Promise.resolve()) }));
+jest.mock('@/platform/shareFile', () => ({
+  ...jest.requireActual<object>('@/platform/shareFile'),
+  shareFile: jest.fn(() => Promise.resolve()),
+}));
 
 const SONG = songFrom(
   'var song = new Song(bpm: 120);',
@@ -371,5 +379,25 @@ describe('Studio', () => {
     );
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
     expect(screen.getByLabelText('kick, step 21')).toHaveAccessibilityValue({ text: 'hit' });
+  });
+
+  it('copies a link and the code, and shares the beat as MIDI, from the Song tab', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Song' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Copy a link to the beat' }));
+    await settle();
+    expect(jest.mocked(copyText).mock.lastCall?.[0]).toMatch(
+      /^https:\/\/pstoyanov\.net\/studio\/beats\/#b=u/,
+    );
+    expect(screen.getByText('Link copied. The whole beat is inside the link.')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Share as MIDI' }));
+    await settle();
+    expect(jest.mocked(shareFile).mock.lastCall?.[0]).toMatchObject({ name: 'petarbyte-beat.mid' });
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Code' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Copy the code' }));
+    await settle();
+    expect(copyText).toHaveBeenLastCalledWith(writeSongCode(SONG));
   });
 });

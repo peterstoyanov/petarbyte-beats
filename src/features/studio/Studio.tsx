@@ -22,6 +22,7 @@ import { PatternStrip } from './patterns/PatternStrip';
 import { SongPanel } from './patterns/SongPanel';
 import { ChannelRack } from './rack/ChannelRack';
 import { StudioRoll } from './roll/StudioRoll';
+import { useExport } from './share/useExport';
 import { StudioTabs } from './StudioTabs';
 import { TransportBar } from './transport/TransportBar';
 import { TransportTools } from './transport/TransportTools';
@@ -87,6 +88,12 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
   useAutosave(editor.song);
   // The studio holds the code, so code as the user typed it outlives a switch of tabs.
   const songCode = useSongCode(editor.song);
+  const exporting = useExport({
+    song: editor.song,
+    editedPatternIndex: editor.editedPatternIndex,
+    code: songCode.code.text,
+    tell,
+  });
   const { tapStep } = editor;
   const { audition } = playback;
   const studioView = useStudioView(editor.song.channels);
@@ -230,6 +237,7 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onAppend={editor.appendToArrangement}
           onRemove={editor.removeFromArrangement}
           onMove={editor.moveInArrangement}
+          exporting={exporting}
         />
       )}
       {studioView.view === 'mixer' && (
@@ -251,6 +259,7 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           song={editor.song}
           playhead={playback.playhead}
           onSongFromCode={editor.replaceSong}
+          onCopyCode={exporting.copyCode}
         />
       )}
       {isAddingChannel && (
