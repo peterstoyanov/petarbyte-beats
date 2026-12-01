@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePlayer } from '@/audio/player/PlayerProvider';
 import type { PlaybackSettings } from '@/audio/player/songPlayer';
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
-import type { PatternName } from '@/domain/song/ids';
+import type { ChannelId, PatternName } from '@/domain/song/ids';
 import type { Steps } from '@/domain/song/limits';
 import type { MidiNote } from '@/domain/music/notes';
 import { soundGroup } from '@/domain/sounds/catalog';
@@ -48,6 +48,10 @@ export type StudioPlayback = {
   readonly auditionNote: (channel: InstrumentChannel, midi: MidiNote, velocity: number) => void;
   /** Plays a channel's sound once, as the channel panel's Hear does: a drum hit, or one note. */
   readonly hear: (channel: Channel) => void;
+  /** How loud a channel plays now, from 0, for the mixer's meters. */
+  readonly levelOf: (channelId: ChannelId) => number;
+  /** How loud the whole song plays now, from 0, for the master's meter. */
+  readonly masterLevel: () => number;
 };
 
 /**
@@ -190,7 +194,28 @@ export const useStudioPlayback = ({
     [playDrum, auditionNote],
   );
 
-  return { mode, isPlaying, playhead, notice, togglePlay, audition, auditionNote, hear };
+  // Before the studio plays there is nothing to hear, and no audio context to start for it.
+  const levelOf = useCallback(
+    (channelId: ChannelId) => (hasPlayed.current ? getPlayer().levelOf(channelId) : 0),
+    [getPlayer],
+  );
+  const masterLevel = useCallback(
+    () => (hasPlayed.current ? getPlayer().masterLevel() : 0),
+    [getPlayer],
+  );
+
+  return {
+    mode,
+    isPlaying,
+    playhead,
+    notice,
+    togglePlay,
+    audition,
+    auditionNote,
+    hear,
+    levelOf,
+    masterLevel,
+  };
 };
 
 type PlayheadSpec = {

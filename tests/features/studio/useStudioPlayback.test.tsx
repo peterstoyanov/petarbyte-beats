@@ -235,6 +235,21 @@ describe('useStudioPlayback', () => {
     expect(player.auditionNote.mock.calls[0]?.[0].song.channels).toContain(bass);
   });
 
+  it('reads the levels for the meters, and starts no player for them before a play', async () => {
+    const { result } = await renderPlayback(LOOP);
+    const levelOf = jest.spyOn(SongPlayer.prototype, 'levelOf').mockReturnValue(0.5);
+    const masterLevel = jest.spyOn(SongPlayer.prototype, 'masterLevel').mockReturnValue(0.25);
+    const kick = kickOf(LOOP);
+    expect(result.current.levelOf(kick.id)).toBe(0);
+    expect(levelOf).not.toHaveBeenCalled();
+
+    await act(() => result.current.togglePlay());
+    await settle();
+    expect(result.current.levelOf(kick.id)).toBe(0.5);
+    expect(result.current.masterLevel()).toBe(0.25);
+    expect(masterLevel).toHaveBeenCalled();
+  });
+
   it('plays a tapped note through its channel', async () => {
     const withLead = songFrom(
       'var song = new Song();',

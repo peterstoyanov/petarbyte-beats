@@ -16,6 +16,12 @@ export const SOUND_GROUP_COLORS = {
 /** The outline of a soloed channel's light, as in the web studio. */
 export const SOLO_COLOR = '#fbbf24';
 
+/** A level meter just after its channel clipped, as the web studio's. */
+export const HOT_METER_COLOR = '#ef4444';
+
+/** The master's color in the mixer, the web studio's second accent. */
+export const MASTER_COLOR = '#22d3ee';
+
 export const soundColor = (sound: SoundId): string => SOUND_GROUP_COLORS[soundGroup(sound)];
 
 /** Text on a note in the piano roll: the group colors are light, so it is dark in either theme. */

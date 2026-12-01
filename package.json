@@ -73,8 +73,10 @@
     },
     "setupFiles": [
       "react-native-gesture-handler/jestSetup",
-      "<rootDir>/tests/setup/audioApiMock.ts"
-    ]
+      "<rootDir>/tests/setup/audioApiMock.ts",
+      "<rootDir>/tests/setup/workletsMock.ts"
+    ],
+    "resolver": "react-native-reanimated/jest/resolver.js"
   },
   "lint-staged": {
     "*": [
