@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { usePlayer } from '@/audio/player/PlayerProvider';
-import type { PlaybackSettings } from '@/audio/player/songPlayer';
+import type { PlaybackSettings, RecordingStep } from '@/audio/player/songPlayer';
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
+import { steppedTo } from '@/domain/playback/stepping';
+import { stepCount } from '@/domain/song/limits';
+import { editedPattern } from '@/domain/song/timing';
 import type { ChannelId, PatternName } from '@/domain/song/ids';
 import type { Steps } from '@/domain/song/limits';
 import type { MidiNote } from '@/domain/music/notes';
@@ -20,6 +23,9 @@ const HEAR_DRUM_VELOCITY = 0.8;
 const HEAR_NOTE_VELOCITY = 0.75;
 /** The note Hear plays: C2 for a bass, middle C for anything else. */
 const HEAR_NOTE = { bass: 36, other: 60 } as const satisfies Record<string, MidiNote>;
+
+/** A move of step by step: one step forward or one back. */
+export type StepMove = 1 | -1;
 
 /** The step sounding now, for the rack to light up. */
 export type PlayingStep = {
@@ -39,6 +45,7 @@ type StudioPlaybackSpec = {
 export type StudioPlayback = {
   readonly mode: PlayMode;
   readonly isPlaying: boolean;
+  /** The step sounding now, or the step stepped to while the song is stopped. */
   readonly playhead: PlayingStep | undefined;
   readonly notice: string | undefined;
   readonly togglePlay: () => void;
@@ -48,6 +55,15 @@ export type StudioPlayback = {
   readonly auditionNote: (channel: InstrumentChannel, midi: MidiNote, velocity: number) => void;
   /** Plays a channel's sound once, as the channel panel's Hear does: a drum hit, or one note. */
   readonly hear: (channel: Channel) => void;
+  readonly isMetronomeOn: boolean;
+  readonly toggleMetronome: () => void;
+  /**
+   * Stops the song and moves one step forward or back in the pattern on screen, playing that step
+   * on its own and showing it, as the web studio's step by step does.
+   */
+  readonly stepBy: (move: StepMove) => void;
+  /** Where a note played now is recorded, while the song plays. */
+  readonly recordingStep: () => RecordingStep | undefined;
   /** How loud a channel plays now, from 0, for the mixer's meters. */
   readonly levelOf: (channelId: ChannelId) => number;
   /** How loud the whole song plays now, from 0, for the master's meter. */
@@ -68,10 +84,13 @@ export const useStudioPlayback = ({
   const { getPlayer, listenForErrors } = usePlayer();
   const { notice, tell, clear } = useNotice();
   const [isPlaying, setIsPlaying] = useState(false);
-  const playhead = usePlayhead({ isPlaying, onPatternPlaying });
+  const [isMetronomeOn, setIsMetronomeOn] = useState(false);
+  /** The step stepped to last, shown while the song is stopped. */
+  const [stepped, setStepped] = useState<PlayingStep | undefined>(undefined);
+  const playingStep = usePlayhead({ isPlaying, onPatternPlaying });
   const settings = useMemo<PlaybackSettings>(
-    () => ({ song, mode, editedPatternIndex, isMetronomeOn: false }),
-    [song, mode, editedPatternIndex],
+    () => ({ song, mode, editedPatternIndex, isMetronomeOn }),
+    [song, mode, editedPatternIndex, isMetronomeOn],
   );
   /** The settings as last drawn, for a play that starts from a tap. */
   const latestSettings = useRef(settings);
@@ -148,8 +167,38 @@ export const useStudioPlayback = ({
 
   const play = useCallback(() => {
     setIsPlaying(true);
+    setStepped(undefined);
     start(latestSettings.current);
   }, [start]);
+
+  const toggleMetronome = useCallback(() => setIsMetronomeOn((isOn) => !isOn), []);
+
+  const stepBy = useCallback(
+    (move: StepMove) => {
+      if (isPlaying) stop();
+      const {
+        song: now,
+        editedPatternIndex: index,
+        isMetronomeOn: withClick,
+      } = latestSettings.current;
+      const pattern = editedPattern(now, index);
+      const from = stepped?.patternName === pattern.name ? stepped.step : undefined;
+      const step = steppedTo(from, move, stepCount(pattern.bars));
+      setStepped({ patternName: pattern.name, step });
+      hasPlayed.current = true;
+      Promise.resolve()
+        .then(() => getPlayer().playStep({ song: now, pattern, step, isMetronomeOn: withClick }))
+        .catch((error: unknown) => {
+          if (__DEV__) console.warn('A step could not be played.', error);
+        });
+    },
+    [isPlaying, stop, stepped, getPlayer],
+  );
+
+  const recordingStep = useCallback(
+    () => (isOwnSongPlaying.current ? getPlayer().recordingStep() : undefined),
+    [getPlayer],
+  );
 
   const togglePlay = useCallback(() => (isPlaying ? stop() : play()), [isPlaying, play, stop]);
 
@@ -207,7 +256,11 @@ export const useStudioPlayback = ({
   return {
     mode,
     isPlaying,
-    playhead,
+    playhead: isPlaying ? playingStep : stepped,
+    isMetronomeOn,
+    toggleMetronome,
+    stepBy,
+    recordingStep,
     notice,
     togglePlay,
     audition,

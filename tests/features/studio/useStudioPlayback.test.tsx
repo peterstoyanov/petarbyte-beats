@@ -41,6 +41,7 @@ const renderPlayback = async (song: Song, outcome: PlayOutcome = 'playing') => {
     stop: jest.spyOn(SongPlayer.prototype, 'stop'),
     audition: jest.spyOn(SongPlayer.prototype, 'audition').mockResolvedValue(),
     auditionNote: jest.spyOn(SongPlayer.prototype, 'auditionNote').mockResolvedValue(),
+    playStep: jest.spyOn(SongPlayer.prototype, 'playStep').mockResolvedValue(),
     currentStep: jest
       .spyOn(SongPlayer.prototype, 'currentStep')
       .mockReturnValue(undefined as ScheduledStep | undefined),
@@ -175,6 +176,44 @@ describe('useStudioPlayback', () => {
     await settle();
     expect(result.current.isPlaying).toBe(false);
     expect(result.current.notice).toBeUndefined();
+  });
+
+  it('plays with the metronome once it is on', async () => {
+    const { result, player } = await renderPlayback(LOOP);
+    expect(result.current.isMetronomeOn).toBe(false);
+    await act(() => result.current.toggleMetronome());
+    await act(() => result.current.togglePlay());
+    await settle();
+    expect(player.play).toHaveBeenLastCalledWith(expect.objectContaining({ isMetronomeOn: true }));
+  });
+
+  it('steps through the pattern, playing and showing each step, and stops the song first', async () => {
+    const { result, player } = await renderPlayback(LOOP);
+    const main = LOOP.patterns[0].name;
+    await act(() => result.current.togglePlay());
+    await settle();
+
+    await act(() => result.current.stepBy(-1));
+    await settle();
+    expect(result.current.isPlaying).toBe(false);
+    expect(player.stop).toHaveBeenCalled();
+    expect(result.current.playhead).toEqual({ patternName: main, step: 15 });
+    await act(() => result.current.stepBy(1));
+    await settle();
+    expect(result.current.playhead).toEqual({ patternName: main, step: 0 });
+    expect(player.playStep).toHaveBeenLastCalledWith(
+      expect.objectContaining({ step: 0, isMetronomeOn: false }),
+    );
+
+    // Playing again leaves step by step.
+    await act(() => result.current.togglePlay());
+    await settle();
+    expect(result.current.playhead).toBeUndefined();
+  });
+
+  it('records nowhere while the song is stopped', async () => {
+    const { result } = await renderPlayback(LOOP);
+    expect(result.current.recordingStep()).toBeUndefined();
   });
 
   it('says when the piano is silent', async () => {
