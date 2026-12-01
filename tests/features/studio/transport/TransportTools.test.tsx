@@ -9,6 +9,7 @@ const renderTools = async (state = { isMetronomeOn: false, isRecording: false })
     onToggleRecording: jest.fn(),
     onStep: jest.fn(),
     onTempoChange: jest.fn(),
+    onOpenCoach: jest.fn(),
   };
   await render(<TransportTools {...state} {...handlers} />);
   return handlers;
@@ -20,6 +21,12 @@ describe('TransportTools', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'One step back' }));
     await fireEvent.press(screen.getByRole('button', { name: 'One step forward' }));
     expect(onStep.mock.calls).toEqual([[-1], [1]]);
+  });
+
+  it('opens the coach', async () => {
+    const { onOpenCoach } = await renderTools();
+    await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
+    expect(onOpenCoach).toHaveBeenCalledTimes(1);
   });
 
   it('switches the metronome and recording, showing whether each is on', async () => {

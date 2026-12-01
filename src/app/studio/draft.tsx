@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { parseSongCode } from '@/domain/csharp/parseSongCode';
 import { useDraftActions, useDraftState } from '@/features/draft/DraftProvider';
+import { useOpenSong } from '@/features/songs/useOpenSong';
 import { Studio } from '@/features/studio/Studio';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
@@ -16,6 +17,7 @@ const DraftScreen: FC = () => {
   const draft = useDraftState();
   const { discardDraft } = useDraftActions();
   const router = useRouter();
+  const openSong = useOpenSong();
   /** The code as it was when the studio opened; the studio keeps its own edits from there. */
   const [opened, setOpened] = useState<string | undefined>(undefined);
   if (opened === undefined && draft.status === 'ready' && draft.code !== undefined) {
@@ -54,7 +56,7 @@ const DraftScreen: FC = () => {
   return (
     <>
       <Stack.Screen options={{ title: TITLE }} />
-      <Studio initialSong={result.song} />
+      <Studio initialSong={result.song} onOpenSong={openSong} />
     </>
   );
 };

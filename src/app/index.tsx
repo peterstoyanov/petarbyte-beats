@@ -2,14 +2,13 @@ import { Stack, useRouter } from 'expo-router';
 import { useCallback, type FC } from 'react';
 
 import { SongList } from '@/features/songs/SongList';
+import { useOpenSong } from '@/features/songs/useOpenSong';
 import type { Preset } from '@/presets/catalog';
 
 const SongsScreen: FC = () => {
   const router = useRouter();
-  const openSong = useCallback(
-    (preset: Preset) => router.push({ pathname: '/studio/[id]', params: { id: preset.id } }),
-    [router],
-  );
+  const openSongWithId = useOpenSong();
+  const openSong = useCallback((preset: Preset) => openSongWithId(preset.id), [openSongWithId]);
   const openDraft = useCallback(() => router.push('/studio/draft'), [router]);
 
   return (

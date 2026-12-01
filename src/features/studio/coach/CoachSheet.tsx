@@ -1,0 +1,180 @@
+import { useCallback, useRef, useState, type FC } from 'react';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { leavesCoach, type CoachAction } from '@/domain/coach/coachCommands';
+import { colors } from '@/theme/colors';
+import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
+import { fontWeight, typography } from '@/theme/typography';
+
+import { PanelButton } from '../PanelButton';
+import { CoachMessage } from './CoachMessage';
+import type { CoachChat, Suggestion } from './useCoachChat';
+
+const KEYBOARD_BEHAVIOR = Platform.OS === 'ios' ? 'padding' : undefined;
+
+type CoachSheetProps = {
+  readonly chat: CoachChat;
+  readonly onAction: (action: CoachAction) => void;
+  readonly onClose: () => void;
+};
+
+/** The coach in a sheet over the studio: the chat, questions to tap, and a field to ask in. */
+export const CoachSheet: FC<CoachSheetProps> = ({ chat, onAction, onClose }) => {
+  const [question, setQuestion] = useState('');
+  const log = useRef<ScrollViewInstance>(null);
+  const { ask } = chat;
+
+  const send = useCallback(() => {
+    ask(question);
+    setQuestion('');
+  }, [ask, question]);
+  const act = useCallback(
+    (action: CoachAction) => {
+      onAction(action);
+      if (leavesCoach(action.command)) onClose();
+    },
+    [onAction, onClose],
+  );
+  const showLatest = useCallback(() => log.current?.scrollToEnd({ animated: true }), []);
+
+  return (
+    <Modal
+      animationType="slide"
+      presentationStyle="pageSheet"
+      onRequestClose={onClose}
+      testID="coach"
+    >
+      <SafeAreaView edges={['top', 'bottom']} style={styles.sheet}>
+        <View style={styles.header}>
+          <Text accessibilityRole="header" style={styles.heading}>
+            Coach
+          </Text>
+          <PanelButton label="Done" spoken="Close the coach" onPress={onClose} />
+        </View>
+        <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} style={styles.body}>
+          <ScrollView
+            ref={log}
+            contentContainerStyle={styles.log}
+            keyboardDismissMode="interactive"
+            onContentSizeChange={showLatest}
+          >
+            {chat.messages.map((message) => (
+              <CoachMessage key={message.id} message={message} onAction={act} />
+            ))}
+          </ScrollView>
+          <ScrollView
+            horizontal
+            keyboardShouldPersistTaps="handled"
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.suggestions}
+          >
+            {chat.suggestions.map((suggestion) => (
+              <SuggestionChip key={suggestion.label} suggestion={suggestion} onAsk={ask} />
+            ))}
+          </ScrollView>
+          <View style={styles.askRow}>
+            <TextInput
+              value={question}
+              onChangeText={setQuestion}
+              onSubmitEditing={send}
+              placeholder="Ask about the beat or the code"
+              placeholderTextColor={colors.secondaryLabel}
+              returnKeyType="send"
+              accessibilityLabel="Your question"
+              style={styles.field}
+            />
+            <PanelButton label="Ask" isDisabled={question.trim().length === 0} onPress={send} />
+          </View>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </Modal>
+  );
+};
+
+type SuggestionChipProps = {
+  readonly suggestion: Suggestion;
+  readonly onAsk: (question: string) => void;
+};
+
+const SuggestionChip: FC<SuggestionChipProps> = ({ suggestion, onAsk }) => {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => onAsk(suggestion.question)}
+      style={styles.chip}
+    >
+      <Text style={styles.chipLabel}>{suggestion.label}</Text>
+    </Pressable>
+  );
+};
+
+const styles = StyleSheet.create({
+  sheet: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: spacing.lg,
+  },
+  heading: {
+    ...typography.body,
+    fontWeight: fontWeight.semibold,
+    color: colors.label,
+  },
+  body: {
+    flex: 1,
+  },
+  log: {
+    gap: spacing.md,
+    padding: spacing.lg,
+  },
+  suggestions: {
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
+  chip: {
+    justifyContent: 'center',
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.card,
+    borderCurve: 'continuous',
+    backgroundColor: colors.row,
+  },
+  chipLabel: {
+    ...typography.subhead,
+    color: colors.label,
+  },
+  askRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
+  },
+  field: {
+    ...typography.body,
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.tab,
+    borderCurve: 'continuous',
+    color: colors.label,
+    backgroundColor: colors.row,
+  },
+});

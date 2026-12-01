@@ -31,6 +31,8 @@ const SONG = songFrom(
   'lead.Play(0, 2, "C4");',
 );
 
+const onOpenSong = jest.fn<(presetId: string) => void>();
+
 const renderStudio = async () => {
   const player = {
     play: jest.spyOn(SongPlayer.prototype, 'play').mockResolvedValue('playing'),
@@ -44,7 +46,7 @@ const renderStudio = async () => {
     <GestureHandlerRootView>
       <PlayerProvider>
         <DraftProvider store={memoryDraftStore().store}>
-          <Studio initialSong={SONG} />
+          <Studio initialSong={SONG} onOpenSong={onOpenSong} />
         </DraftProvider>
       </PlayerProvider>
     </GestureHandlerRootView>,
@@ -56,6 +58,7 @@ const settle = () => act(async () => {});
 
 afterEach(() => {
   jest.restoreAllMocks();
+  onOpenSong.mockClear();
 });
 
 describe('Studio', () => {
@@ -399,5 +402,35 @@ describe('Studio', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Copy the code' }));
     await settle();
     expect(copyText).toHaveBeenLastCalledWith(writeSongCode(SONG));
+  });
+
+  it('asks the coach, which answers and carries out its buttons', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
+    expect(screen.getByText('Hi, I am the coach.')).toBeOnTheScreen();
+
+    await fireEvent.changeText(screen.getByLabelText('Your question'), 'What is BPM?');
+    await fireEvent.press(screen.getByRole('button', { name: 'Ask' }));
+    expect(screen.getByText('Tempo (BPM)')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Set 90 BPM' }));
+    expect(screen.getByLabelText('Tempo in beats per minute')).toHaveDisplayValue('90');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'What is sidechain?' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Show me the mixer' }));
+    expect(screen.queryByTestId('coach')).not.toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: 'Mixer' })).toBeSelected();
+  });
+
+  it('opens a song the coach is asked for, and keeps its chat when closed', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
+    await fireEvent.changeText(screen.getByLabelText('Your question'), 'open warehouse');
+    await fireEvent(screen.getByLabelText('Your question'), 'submitEditing');
+    expect(onOpenSong).toHaveBeenCalledWith('warehouse');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Close the coach' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
+    expect(screen.getByText('open warehouse')).toBeOnTheScreen();
+    expect(screen.getAllByText('Hi, I am the coach.')).toHaveLength(1);
   });
 });

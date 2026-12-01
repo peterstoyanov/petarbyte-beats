@@ -1,4 +1,4 @@
-import { useCallback, useState, type FC } from 'react';
+import { useCallback, useMemo, useState, type FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { MidiNote } from '@/domain/music/notes';
@@ -15,6 +15,8 @@ import { typography } from '@/theme/typography';
 import { ChannelPanel } from './channel/ChannelPanel';
 import { SoundPicker } from './channel/SoundPicker';
 import { useChannelActions } from './channel/useChannelActions';
+import { CoachSheet } from './coach/CoachSheet';
+import { useStudioCoach } from './coach/useStudioCoach';
 import { CodePanel } from './code/CodePanel';
 import { useSongCode } from './code/useSongCode';
 import { Mixer } from './mixer/Mixer';
@@ -37,13 +39,15 @@ const PATTERNS_FULL = `${SONG_LIMITS.maxPatterns} patterns at most.`;
 
 type StudioProps = {
   readonly initialSong: Song;
+  /** Opens a built-in song in a studio of its own, when the coach is asked to. */
+  readonly onOpenSong: (presetId: string) => void;
 };
 
 /**
  * The studio: the transport on top, the patterns, and below them one of its views: the channel
  * rack, the piano roll, the song's settings, the mixer or the code.
  */
-export const Studio: FC<StudioProps> = ({ initialSong }) => {
+export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong }) => {
   const editor = useSongEditor(initialSong);
   // A song opens in song mode when it has an arrangement, as in the web studio.
   const [chosenMode, setChosenMode] = useState<PlayMode>(
@@ -138,6 +142,23 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
   });
   const { recordDrum, recordKey } = recording;
 
+  const coachContext = useMemo(
+    () => ({ song: editor.song, pattern: editor.pattern }),
+    [editor.song, editor.pattern],
+  );
+  const coach = useStudioCoach({
+    context: coachContext,
+    isPlaying: playback.isPlaying,
+    togglePlay: playback.togglePlay,
+    stepBy: playback.stepBy,
+    setTempo: editor.setTempo,
+    setSwing: editor.setSwing,
+    addChannel,
+    openSong: onOpenSong,
+    showView: studioView.showView,
+    auditionNote: playback.auditionNote,
+  });
+
   const onTapName = useCallback(
     (channel: Channel) => {
       if (channel.kind === 'drum') {
@@ -177,6 +198,7 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
         onToggleRecording={recording.toggleRecording}
         onStep={playback.stepBy}
         onTempoChange={editor.setTempo}
+        onOpenCoach={coach.open}
       />
       {notice !== undefined && (
         <Text
@@ -270,6 +292,7 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onClose={stopAddingChannel}
         />
       )}
+      {coach.isOpen && <CoachSheet chat={coach.chat} onAction={coach.act} onClose={coach.close} />}
       {studioView.panelChannel !== undefined && (
         <ChannelPanel
           channel={studioView.panelChannel}
