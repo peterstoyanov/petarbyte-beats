@@ -55,8 +55,8 @@ export const TOPICS: readonly Topic[] = [
       { code: `var song = new Song(bpm: ${song.bpm});` },
     ],
     actions: () => [
-      action('Hear it at 90', { kind: 'setTempo', bpm: 90 }),
-      action('Hear it at 140', { kind: 'setTempo', bpm: 140 }),
+      action('Set 90 BPM', { kind: 'setTempo', bpm: 90 }),
+      action('Set 140 BPM', { kind: 'setTempo', bpm: 140 }),
     ],
   },
   {

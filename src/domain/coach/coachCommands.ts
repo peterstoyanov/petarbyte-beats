@@ -42,3 +42,17 @@ export const hearEach = (notes: readonly MidiNote[], gapSeconds: number): CoachC
   chords: notes.map((midi) => [midi]),
   gapSeconds,
 });
+
+/**
+ * Whether the coach steps aside for a command, so its result can be seen: a view, a new channel,
+ * another song, step by step or a page. Sound and tempo can be heard with the coach still open.
+ */
+export const leavesCoach = (command: CoachCommand): boolean => LEAVING_KINDS.has(command.kind);
+
+const LEAVING_KINDS: ReadonlySet<CoachCommand['kind']> = new Set([
+  'show',
+  'addChannel',
+  'openSong',
+  'stepForward',
+  'openLink',
+]);
