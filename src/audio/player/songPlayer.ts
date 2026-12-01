@@ -1,6 +1,7 @@
 import type { AudioContext } from 'react-native-audio-api';
 
 import {
+  eventsOfStep,
   scheduleSteps,
   startPlayhead,
   type Playhead,
@@ -9,8 +10,11 @@ import {
 } from '@/domain/playback/scheduleSteps';
 import type { MidiNote } from '@/domain/music/notes';
 import { soundGroup } from '@/domain/sounds/catalog';
-import type { ChannelId } from '@/domain/song/ids';
-import type { DrumChannel, InstrumentChannel, Song } from '@/domain/song/types';
+import { nearestStep } from '@/domain/playback/stepping';
+import type { ChannelId, PatternName } from '@/domain/song/ids';
+import { stepCount, type Steps } from '@/domain/song/limits';
+import { stepSeconds } from '@/domain/song/timing';
+import type { DrumChannel, InstrumentChannel, Pattern, Song } from '@/domain/song/types';
 
 import { MixingDesk } from '../mixingDesk';
 import { PianoSampler } from '../piano/pianoSampler';
@@ -50,6 +54,20 @@ export type NoteAudition = {
   readonly channel: InstrumentChannel;
   readonly midi: MidiNote;
   readonly velocity: number;
+};
+
+/** One step of a pattern to hear on its own, as the web studio's step by step plays it. */
+export type SingleStep = {
+  readonly song: Song;
+  readonly pattern: Pattern;
+  readonly step: Steps;
+  readonly isMetronomeOn: boolean;
+};
+
+/** Where in which pattern a note played now is recorded. */
+export type RecordingStep = {
+  readonly patternName: PatternName;
+  readonly step: Steps;
 };
 
 type SongPlayerSpec = {
@@ -137,6 +155,36 @@ export class SongPlayer {
       time: this.context.currentTime + AUDITION_DELAY_SECONDS,
       bpm: song.bpm,
     });
+  }
+
+  /** Plays one step of a pattern at once: its drums, notes and the metronome's click. */
+  async playStep({ song, pattern, step, isMetronomeOn }: SingleStep): Promise<void> {
+    if (!(await this.wakeForAudition())) return;
+    this.loadPianoIfNeeded(song);
+    this.applyMix(song);
+    const time = this.context.currentTime + AUDITION_DELAY_SECONDS;
+    for (const event of eventsOfStep({ song, pattern, step, isMetronomeOn })) {
+      playEvent({ instruments: this.instruments, event, time, bpm: song.bpm });
+    }
+  }
+
+  /**
+   * The step a note played now is recorded on: the step sounding, or the next once it is more
+   * than half over. Undefined while the song is stopped.
+   */
+  recordingStep(): RecordingStep | undefined {
+    const sounding = this.currentStep();
+    const song = this.settings?.song;
+    const pattern = song?.patterns.find(({ name }) => name === sounding?.patternName);
+    if (sounding === undefined || song === undefined || pattern === undefined) return undefined;
+    const step = nearestStep({
+      step: sounding.step,
+      startedAt: sounding.time,
+      now: this.context.currentTime,
+      stepSeconds: stepSeconds(song.bpm),
+      steps: stepCount(pattern.bars),
+    });
+    return { patternName: pattern.name, step };
   }
 
   /**
