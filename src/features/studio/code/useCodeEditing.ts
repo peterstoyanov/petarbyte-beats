@@ -25,8 +25,11 @@ export type CodeEditing = {
   /** The first mistake in the code as typed, until it is put right. */
   readonly problem: CodeProblem | undefined;
   readonly change: (text: string) => void;
-  /** Reads the code typed last at once, rather than after the pause. */
-  readonly finish: () => void;
+  /**
+   * Reads at once any code typed since the last read, rather than after the pause, and says
+   * whether the code reads, so editing can end.
+   */
+  readonly finish: () => boolean;
 };
 
 /**
@@ -39,22 +42,27 @@ export const useCodeEditing = ({ initialText, onRead }: CodeEditingSpec): CodeEd
   const [problem, setProblem] = useState<CodeProblem | undefined>(undefined);
   const latest = useRef({ text: initialText, onRead });
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** How the code read last time; code not edited yet is the song's own, which reads. */
+  const lastRead = useRef<'parsed' | 'failed'>('parsed');
 
   useEffect(() => {
     latest.current.onRead = onRead;
   }, [onRead]);
 
-  const read = useCallback(() => {
+  /** Reads the code typed last, and says whether it reads. */
+  const read = useCallback((): boolean => {
     clearTimeout(timer.current);
     timer.current = undefined;
     const { text: code, onRead: tell } = latest.current;
     const parsed = parseSongCode(code);
+    lastRead.current = parsed.status;
     if (parsed.status === 'failed') {
       setProblem(parsed.problem);
-      return;
+      return false;
     }
     setProblem(undefined);
     tell(parsed.song, { text: code, lines: parsed.lines });
+    return true;
   }, []);
 
   const change = useCallback(
@@ -63,14 +71,15 @@ export const useCodeEditing = ({ initialText, onRead }: CodeEditingSpec): CodeEd
       latest.current.text = next;
       setText(next);
       clearTimeout(timer.current);
-      timer.current = setTimeout(read, READ_DELAY_MS);
+      timer.current = setTimeout(() => read(), READ_DELAY_MS);
     },
     [read],
   );
 
-  const finish = useCallback(() => {
-    if (timer.current !== undefined) read();
-  }, [read]);
+  const finish = useCallback(
+    (): boolean => (timer.current === undefined ? lastRead.current === 'parsed' : read()),
+    [read],
+  );
 
   useEffect(() => () => clearTimeout(timer.current), []);
 

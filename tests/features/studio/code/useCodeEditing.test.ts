@@ -54,11 +54,30 @@ describe('useCodeEditing', () => {
       result.current.change(CODE.replace('"x..............."', '“x...x...........”')),
     );
     expect(result.current.text).toContain('"x...x..........."');
-    await act(() => result.current.finish());
+    await act(() => {
+      expect(result.current.finish()).toBe(true);
+    });
     expect(onRead).toHaveBeenCalledTimes(1);
 
     // Nothing was typed since, so there is nothing more to read.
-    await act(() => result.current.finish());
+    await act(() => {
+      expect(result.current.finish()).toBe(true);
+    });
     expect(onRead).toHaveBeenCalledTimes(1);
+  });
+
+  it('says that code with a mistake does not read, until it is put right', async () => {
+    const { result } = await renderEditing();
+    await act(() => result.current.change(CODE.replace('Kick808', 'Kik808')));
+    await act(() => {
+      expect(result.current.finish()).toBe(false);
+    });
+    await act(() => {
+      expect(result.current.finish()).toBe(false);
+    });
+    await act(() => result.current.change(CODE));
+    await act(() => {
+      expect(result.current.finish()).toBe(true);
+    });
   });
 });
