@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { AnalyserNode, AudioContext } from 'react-native-audio-api';
 
+import * as metronome from '@/audio/metronome';
 import { MixingDesk } from '@/audio/mixingDesk';
 import { PianoSampler } from '@/audio/piano/pianoSampler';
 import * as drumKit from '@/audio/sounds/drums/drumKit';
@@ -94,6 +95,60 @@ describe('SongPlayer', () => {
     expect(player.currentStep()).toBeUndefined();
     advanceTo(0.2);
     expect(player.currentStep()?.step).toBe(1);
+  });
+
+  it('records on the step sounding, or the next once it is half over, and nowhere when stopped', async () => {
+    const { player, advanceTo } = playerOnClock();
+    expect(player.recordingStep()).toBeUndefined();
+    await player.play(settingsFor(KICKS));
+    const main = KICKS.patterns[0].name;
+    // The first step sounds from 0.06 s and lasts 0.125 s.
+    advanceTo(0.1);
+    expect(player.recordingStep()).toEqual({ patternName: main, step: 0 });
+    advanceTo(0.13);
+    expect(player.recordingStep()).toEqual({ patternName: main, step: 1 });
+  });
+
+  it('records on the first step of the next pattern after the last of one, in song mode', async () => {
+    const { player, advanceTo } = playerOnClock();
+    const parts = songFrom(
+      'var song = new Song(bpm: 120);',
+      'var kick = song.Drum(Drums.Kick808);',
+      'var intro = song.Pattern(bars: 1);',
+      'var verse = song.Pattern(bars: 1);',
+      'song.Arrange(intro, verse);',
+    );
+    await player.play({ ...settingsFor(parts), mode: 'song' });
+    // Step 15 of the intro sounds from 0.06 + 15 x 0.125 = 1.935 s; the verse starts at 2.06 s.
+    for (let time = 0.05; time < 2.02; time += 0.05) advanceTo(time);
+    advanceTo(2.02);
+    expect(player.recordingStep()).toEqual({ patternName: 'verse', step: 0 });
+  });
+
+  it('plays no single step once the song plays', async () => {
+    const { player, hits } = playerOnClock();
+    await player.play(settingsFor(KICKS));
+    const before = hits();
+    await player.playStep({
+      song: KICKS,
+      pattern: KICKS.patterns[0],
+      step: 4,
+      isMetronomeOn: false,
+    });
+    expect(hits()).toBe(before);
+  });
+
+  it('plays one step on its own, with the click of the metronome', async () => {
+    const { player, hits } = playerOnClock();
+    const click = jest.spyOn(metronome, 'playClick');
+    const settings = { song: KICKS, pattern: KICKS.patterns[0], step: 4 };
+    await player.playStep({ ...settings, isMetronomeOn: false });
+    expect(hits()).toBe(1);
+    expect(click).not.toHaveBeenCalled();
+    await player.playStep({ ...settings, isMetronomeOn: true });
+    expect(hits()).toBe(2);
+    expect(click).toHaveBeenCalled();
+    expect(player.isPlaying).toBe(false);
   });
 
   it('moves up to the clock after the app was in the background', async () => {

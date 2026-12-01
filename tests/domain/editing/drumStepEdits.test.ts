@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { nextDrumStep, setDrumStep } from '@/domain/editing/drumStepEdits';
+import { nextDrumStep, recordHit, setDrumStep } from '@/domain/editing/drumStepEdits';
 import { requireChannelId, requirePatternName } from '@/domain/song/ids';
 
 import { songFrom } from './songFrom';
@@ -63,5 +63,14 @@ describe('setDrumStep in a song in parts', () => {
     }).patterns;
     expect(intro).toBe(song.patterns[0]);
     expect(drop?.hits[kick]?.[0]).toBe(1);
+  });
+});
+
+describe('recordHit', () => {
+  it('hits a resting step, and leaves a step already hit as it is', () => {
+    const at = { patternName: main, channelId: kick };
+    const hit = recordHit(SONG, { ...at, step: 1 });
+    expect(hit.patterns[0].hits[kick]?.[1]).toBe(1);
+    expect(recordHit(hit, { ...at, step: 1 })).toBe(hit);
   });
 });

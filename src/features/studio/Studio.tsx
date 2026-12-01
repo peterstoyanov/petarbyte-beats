@@ -1,10 +1,11 @@
 import { useCallback, useState, type FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import type { MidiNote } from '@/domain/music/notes';
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
 import type { PatternName } from '@/domain/song/ids';
 import { SONG_LIMITS } from '@/domain/song/limits';
-import type { Channel, Song } from '@/domain/song/types';
+import type { Channel, InstrumentChannel, Song } from '@/domain/song/types';
 import type { SoundId } from '@/domain/sounds/catalog';
 import { useNotice } from '@/features/notice/useNotice';
 import { colors } from '@/theme/colors';
@@ -23,7 +24,9 @@ import { ChannelRack } from './rack/ChannelRack';
 import { StudioRoll } from './roll/StudioRoll';
 import { StudioTabs } from './StudioTabs';
 import { TransportBar } from './transport/TransportBar';
+import { TransportTools } from './transport/TransportTools';
 import { useAutosave } from './useAutosave';
+import { useRecording } from './useRecording';
 import { useSongEditor, type StepTap } from './useSongEditor';
 import { useStudioPlayback } from './useStudioPlayback';
 import { useStudioView } from './useStudioView';
@@ -120,12 +123,28 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
   );
 
   // A drum's name plays it; an instrument's name opens its notes, as in the web studio.
+  const recording = useRecording({
+    recordingStep: playback.recordingStep,
+    recordHit: editor.recordHit,
+    recordNote: editor.recordNote,
+    tell,
+  });
+  const { recordDrum, recordKey } = recording;
+
   const onTapName = useCallback(
     (channel: Channel) => {
-      if (channel.kind === 'drum') audition(channel, 1);
-      else openInRoll(channel);
+      if (channel.kind === 'drum') {
+        audition(channel, 1);
+        recordDrum(channel.id);
+      } else {
+        openInRoll(channel);
+      }
     },
-    [audition, openInRoll],
+    [audition, openInRoll, recordDrum],
+  );
+  const onPressKey = useCallback(
+    (channel: InstrumentChannel, midi: MidiNote) => recordKey(channel.id, midi),
+    [recordKey],
   );
 
   return (
@@ -144,6 +163,14 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
         onUndo={editor.undo}
         onRedo={editor.redo}
       />
+      <TransportTools
+        isMetronomeOn={playback.isMetronomeOn}
+        isRecording={recording.isRecording}
+        onToggleMetronome={playback.toggleMetronome}
+        onToggleRecording={recording.toggleRecording}
+        onStep={playback.stepBy}
+        onTempoChange={editor.setTempo}
+      />
       {notice !== undefined && (
         <Text
           selectable
@@ -158,7 +185,7 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
       <PatternStrip
         patterns={editor.song.patterns}
         shownIndex={editor.editedPatternIndex}
-        playingName={playback.playhead?.patternName}
+        playingName={playback.isPlaying ? playback.playhead?.patternName : undefined}
         onShow={editor.showPattern}
         onAdd={add}
       />
@@ -188,6 +215,7 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onClear={editor.clearNotes}
           onSetVelocity={editor.setVelocityAt}
           onHearNote={playback.auditionNote}
+          onPressKey={onPressKey}
         />
       )}
       {studioView.view === 'song' && (
@@ -241,6 +269,8 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onSetting={editor.setChannelSetting}
           onHear={playback.hear}
           onDelete={channelActions.remove}
+          onCopyFirstBar={editor.copyFirstBar}
+          hasSeveralBars={editor.pattern.bars > 1}
           onClose={closePanel}
         />
       )}

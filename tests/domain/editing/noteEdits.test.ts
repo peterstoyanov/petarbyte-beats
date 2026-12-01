@@ -3,11 +3,12 @@ import { describe, expect, it } from '@jest/globals';
 import {
   clearNotes,
   noteAt,
+  recordNote,
   replaceNotes,
   setVelocityAt,
   transposeNotes,
 } from '@/domain/editing/noteEdits';
-import { requireChannelId } from '@/domain/song/ids';
+import { requireChannelId, requirePatternName } from '@/domain/song/ids';
 import type { Note, Song } from '@/domain/song/types';
 
 import { songFrom } from './songFrom';
@@ -159,5 +160,23 @@ describe('clearNotes', () => {
     const cleared = clearNotes(SONG, TRACK);
     expect(notesOf(cleared)).toEqual([]);
     expect(clearNotes(cleared, TRACK)).toBe(cleared);
+  });
+});
+
+describe('recordNote', () => {
+  const place = { patternName: requirePatternName('main'), channelId: requireChannelId('lead') };
+
+  it('records a note one step long, and keeps a note of its pitch already sounding there', () => {
+    const song = songFrom(
+      'var song = new Song();',
+      'var lead = song.Instrument(Instruments.Pluck);',
+      'lead.Play(0, 16, "C4");',
+    );
+    expect(recordNote(song, { ...place, step: 4, midi: 60 })).toBe(song);
+    const notes = recordNote(song, { ...place, step: 4, midi: 64 }).patterns[0].notes[
+      place.channelId
+    ];
+    expect(notes?.at(-1)).toEqual({ step: 4, length: 1, midi: 64, velocity: 0.8 });
+    expect(recordNote(song, { ...place, step: 16, midi: 64 })).toBe(song);
   });
 });

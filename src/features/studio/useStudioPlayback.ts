@@ -1,13 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 
 import { usePlayer } from '@/audio/player/PlayerProvider';
 import type { PlaybackSettings } from '@/audio/player/songPlayer';
-import type { PlayMode } from '@/domain/playback/scheduleSteps';
-import type { ChannelId, PatternName } from '@/domain/song/ids';
-import type { Steps } from '@/domain/song/limits';
 import type { MidiNote } from '@/domain/music/notes';
+import type { PlayMode } from '@/domain/playback/scheduleSteps';
+import { steppedTo, type PatternStep, type StepMove } from '@/domain/playback/stepping';
+import type { ChannelId, PatternName } from '@/domain/song/ids';
+import { stepCount } from '@/domain/song/limits';
+import { editedPattern } from '@/domain/song/timing';
+import type {
+  Channel,
+  DrumChannel,
+  DrumStep,
+  InstrumentChannel,
+  Pattern,
+  Song,
+} from '@/domain/song/types';
 import { soundGroup } from '@/domain/sounds/catalog';
-import type { Channel, DrumChannel, DrumStep, InstrumentChannel, Song } from '@/domain/song/types';
 import { useNotice } from '@/features/notice/useNotice';
 
 const PIANO_MISSING = 'The piano recordings did not load, so the piano is silent.';
@@ -22,10 +32,7 @@ const HEAR_NOTE_VELOCITY = 0.75;
 const HEAR_NOTE = { bass: 36, other: 60 } as const satisfies Record<string, MidiNote>;
 
 /** The step sounding now, for the rack to light up. */
-export type PlayingStep = {
-  readonly patternName: PatternName;
-  readonly step: Steps;
-};
+export type PlayingStep = PatternStep;
 
 type StudioPlaybackSpec = {
   readonly song: Song;
@@ -39,6 +46,7 @@ type StudioPlaybackSpec = {
 export type StudioPlayback = {
   readonly mode: PlayMode;
   readonly isPlaying: boolean;
+  /** The step sounding now, or the step stepped to while the song is stopped. */
   readonly playhead: PlayingStep | undefined;
   readonly notice: string | undefined;
   readonly togglePlay: () => void;
@@ -48,6 +56,15 @@ export type StudioPlayback = {
   readonly auditionNote: (channel: InstrumentChannel, midi: MidiNote, velocity: number) => void;
   /** Plays a channel's sound once, as the channel panel's Hear does: a drum hit, or one note. */
   readonly hear: (channel: Channel) => void;
+  readonly isMetronomeOn: boolean;
+  readonly toggleMetronome: () => void;
+  /**
+   * Stops the song and moves one step forward or back in the pattern on screen, playing that step
+   * on its own and showing it, as the web studio's step by step does.
+   */
+  readonly stepBy: (move: StepMove) => void;
+  /** Where a note played now is recorded, while the song plays. */
+  readonly recordingStep: () => PatternStep | undefined;
   /** How loud a channel plays now, from 0, for the mixer's meters. */
   readonly levelOf: (channelId: ChannelId) => number;
   /** How loud the whole song plays now, from 0, for the master's meter. */
@@ -68,13 +85,26 @@ export const useStudioPlayback = ({
   const { getPlayer, listenForErrors } = usePlayer();
   const { notice, tell, clear } = useNotice();
   const [isPlaying, setIsPlaying] = useState(false);
-  const playhead = usePlayhead({ isPlaying, onPatternPlaying });
+  const [isMetronomeOn, setIsMetronomeOn] = useState(false);
+  /** The step stepped to last, shown while the song is stopped. */
+  const [stepped, setStepped] = useState<PlayingStep | undefined>(undefined);
+  const playingStep = usePlayhead({ isPlaying, onPatternPlaying });
   const settings = useMemo<PlaybackSettings>(
-    () => ({ song, mode, editedPatternIndex, isMetronomeOn: false }),
-    [song, mode, editedPatternIndex],
+    () => ({ song, mode, editedPatternIndex, isMetronomeOn }),
+    [song, mode, editedPatternIndex, isMetronomeOn],
   );
+  // A step stepped to counts only while its pattern is on screen and still that long.
+  const steppedHere = stepInPattern(stepped, editedPattern(song, editedPatternIndex));
+  const shownStep = isPlaying ? playingStep : steppedHere;
   /** The settings as last drawn, for a play that starts from a tap. */
   const latestSettings = useRef(settings);
+  /** The step shown as last drawn, for step by step to move on from. */
+  const latestShownStep = useRef(shownStep);
+  const isPlayingNow = useRef(isPlaying);
+  useLayoutEffect(() => {
+    latestShownStep.current = shownStep;
+    isPlayingNow.current = isPlaying;
+  }, [shownStep, isPlaying]);
   /** Counts plays and stops, so the answer to an earlier play cannot override a later choice. */
   const requestCount = useRef(0);
   /** Whether this studio has played, so leaving it does not start an audio context to stop. */
@@ -139,8 +169,12 @@ export const useStudioPlayback = ({
     [getPlayer, clear, tell, fail],
   );
 
-  useEffect(() => {
+  // Before the next tap, as the song editor's refs, so a tap never reads the settings of before.
+  useLayoutEffect(() => {
     latestSettings.current = settings;
+  }, [settings]);
+
+  useEffect(() => {
     if (!isPlaying) return;
     if (settings.mode === playingMode.current) getPlayer().update(settings);
     else start(settings);
@@ -148,8 +182,38 @@ export const useStudioPlayback = ({
 
   const play = useCallback(() => {
     setIsPlaying(true);
+    setStepped(undefined);
     start(latestSettings.current);
   }, [start]);
+
+  const toggleMetronome = useCallback(() => setIsMetronomeOn((isOn) => !isOn), []);
+
+  const stepBy = useCallback(
+    (move: StepMove) => {
+      if (isPlayingNow.current) stop();
+      const latest = latestSettings.current;
+      const pattern = editedPattern(latest.song, latest.editedPatternIndex);
+      // Stepping on from the song playing carries on from the step it was on.
+      const from = stepInPattern(latestShownStep.current, pattern)?.step;
+      const steps = stepCount(pattern.bars);
+      const step = steppedTo(from, move, steps);
+      setStepped({ patternName: pattern.name, step });
+      AccessibilityInfo.announceForAccessibility(`Step ${step + 1} of ${steps}`);
+      hasPlayed.current = true;
+      const single = { song: latest.song, pattern, step, isMetronomeOn: latest.isMetronomeOn };
+      Promise.resolve()
+        .then(() => getPlayer().playStep(single))
+        .catch((error: unknown) => {
+          if (__DEV__) console.warn('A step could not be played.', error);
+        });
+    },
+    [stop, getPlayer],
+  );
+
+  const recordingStep = useCallback(
+    () => (isOwnSongPlaying.current ? getPlayer().recordingStep() : undefined),
+    [getPlayer],
+  );
 
   const togglePlay = useCallback(() => (isPlaying ? stop() : play()), [isPlaying, play, stop]);
 
@@ -207,7 +271,11 @@ export const useStudioPlayback = ({
   return {
     mode,
     isPlaying,
-    playhead,
+    playhead: shownStep,
+    isMetronomeOn,
+    toggleMetronome,
+    stepBy,
+    recordingStep,
     notice,
     togglePlay,
     audition,
@@ -231,7 +299,8 @@ const usePlayhead = ({ isPlaying, onPatternPlaying }: PlayheadSpec): PlayingStep
 
   useEffect(() => {
     if (!isPlaying) return;
-    let frame = requestAnimationFrame(function follow() {
+    let frame = 0;
+    const follow = () => {
       const sounding = getPlayer().currentStep();
       const last = shown.current;
       if (
@@ -243,7 +312,8 @@ const usePlayhead = ({ isPlaying, onPatternPlaying }: PlayheadSpec): PlayingStep
         setPlayhead(shown.current);
       }
       frame = requestAnimationFrame(follow);
-    });
+    };
+    frame = requestAnimationFrame(follow);
     return () => {
       cancelAnimationFrame(frame);
       shown.current = undefined;
@@ -262,3 +332,9 @@ const withChannel = (song: Song, channel: Channel): Song =>
   song.channels.some((existing) => existing.id === channel.id)
     ? song
     : { ...song, channels: [...song.channels, channel] };
+
+/** A step of a pattern, if it is in the pattern given, which may since have been made shorter. */
+const stepInPattern = (at: PatternStep | undefined, pattern: Pattern): PatternStep | undefined =>
+  at !== undefined && at.patternName === pattern.name && at.step < stepCount(pattern.bars)
+    ? at
+    : undefined;

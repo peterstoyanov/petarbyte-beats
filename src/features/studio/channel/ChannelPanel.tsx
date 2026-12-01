@@ -26,11 +26,15 @@ export type ChannelPanelActions = {
   readonly onSetting: (change: ChannelSettingChange, gesture: number) => void;
   readonly onHear: (channel: Channel) => void;
   readonly onDelete: (channelId: ChannelId) => void;
+  /** Copies the channel's bar 1 into every bar of the pattern on screen. */
+  readonly onCopyFirstBar: (channelId: ChannelId) => void;
   readonly onClose: () => void;
 };
 
 type ChannelPanelProps = ChannelPanelActions & {
   readonly channel: Channel;
+  /** Whether the pattern on screen has more than one bar, for bar 1 to go into. */
+  readonly hasSeveralBars: boolean;
 };
 
 /** The dialog open over the panel: none, the rename or the sound browser. */
@@ -40,84 +44,92 @@ type Dialog = 'rename' | 'sound' | undefined;
  * A channel's settings, as the web studio's channel panel: its name, its sound, a button to hear
  * it, one to delete it, and its mixer and sound settings.
  */
-export const ChannelPanel: FC<ChannelPanelProps> = memo(({ channel, ...actions }) => {
-  const [dialog, setDialog] = useState<Dialog>(undefined);
-  const { id, sound, kind } = channel;
-  const color = soundColor(sound);
+export const ChannelPanel: FC<ChannelPanelProps> = memo(
+  ({ channel, hasSeveralBars, ...actions }) => {
+    const [dialog, setDialog] = useState<Dialog>(undefined);
+    const { id, sound, kind } = channel;
+    const color = soundColor(sound);
 
-  return (
-    <Modal animationType="slide" presentationStyle="pageSheet" onRequestClose={actions.onClose}>
-      {/* A modal is a root of its own, where gestures need their own root to work on Android. */}
-      <GestureHandlerRootView style={styles.sheet}>
-        <SafeAreaView edges={['top', 'bottom']} style={styles.sheet}>
-          <View style={styles.header}>
-            <View style={styles.heading}>
-              <Text accessibilityRole="header" style={styles.title}>
-                {id}
-              </Text>
-              <Text style={styles.subtitle}>{soundLabel(sound)}</Text>
-            </View>
-            <PanelButton label="Done" onPress={actions.onClose} />
-          </View>
-          <ScrollView
-            contentInsetAdjustmentBehavior="automatic"
-            contentContainerStyle={styles.content}
-          >
-            <View style={styles.buttons}>
-              <PanelButton label="Rename" onPress={() => setDialog('rename')} />
-              <PanelButton
-                label="Sound"
-                spoken={`Change the sound of ${id}`}
-                onPress={() => setDialog('sound')}
-              />
-              <PanelButton
-                label="Hear"
-                spoken={`Hear ${id}`}
-                onPress={() => actions.onHear(channel)}
-              />
-              <PanelButton label="Delete" isDestructive onPress={() => actions.onDelete(id)} />
-            </View>
-            <PanelSection title="Settings">
-              <View style={styles.sliders}>
-                {channelControls(channel).map((control) => (
-                  <SettingSlider
-                    key={control.label}
-                    channelId={id}
-                    control={control}
-                    value={channelSettingValue(channel, control.setting) ?? control.defaultValue}
-                    color={color}
-                    onSetting={actions.onSetting}
-                  />
-                ))}
+    return (
+      <Modal animationType="slide" presentationStyle="pageSheet" onRequestClose={actions.onClose}>
+        {/* A modal is a root of its own, where gestures need their own root to work on Android. */}
+        <GestureHandlerRootView style={styles.sheet}>
+          <SafeAreaView edges={['top', 'bottom']} style={styles.sheet}>
+            <View style={styles.header}>
+              <View style={styles.heading}>
+                <Text accessibilityRole="header" style={styles.title}>
+                  {id}
+                </Text>
+                <Text style={styles.subtitle}>{soundLabel(sound)}</Text>
               </View>
-            </PanelSection>
-          </ScrollView>
-        </SafeAreaView>
-      </GestureHandlerRootView>
+              <PanelButton label="Done" onPress={actions.onClose} />
+            </View>
+            <ScrollView
+              contentInsetAdjustmentBehavior="automatic"
+              contentContainerStyle={styles.content}
+            >
+              <View style={styles.buttons}>
+                <PanelButton label="Rename" onPress={() => setDialog('rename')} />
+                <PanelButton
+                  label="Sound"
+                  spoken={`Change the sound of ${id}`}
+                  onPress={() => setDialog('sound')}
+                />
+                <PanelButton
+                  label="Hear"
+                  spoken={`Hear ${id}`}
+                  onPress={() => actions.onHear(channel)}
+                />
+                <PanelButton
+                  label="Bar 1 to all"
+                  spoken={`Copy bar 1 of ${id} into every bar`}
+                  isDisabled={!hasSeveralBars}
+                  onPress={() => actions.onCopyFirstBar(id)}
+                />
+                <PanelButton label="Delete" isDestructive onPress={() => actions.onDelete(id)} />
+              </View>
+              <PanelSection title="Settings">
+                <View style={styles.sliders}>
+                  {channelControls(channel).map((control) => (
+                    <SettingSlider
+                      key={control.label}
+                      channelId={id}
+                      control={control}
+                      value={channelSettingValue(channel, control.setting) ?? control.defaultValue}
+                      color={color}
+                      onSetting={actions.onSetting}
+                    />
+                  ))}
+                </View>
+              </PanelSection>
+            </ScrollView>
+          </SafeAreaView>
+        </GestureHandlerRootView>
 
-      {dialog === 'rename' && (
-        <RenameDialog
-          current={id}
-          fieldLabel="Channel name"
-          onRename={(text) => actions.onRename(id, text)}
-          onClose={() => setDialog(undefined)}
-        />
-      )}
-      {dialog === 'sound' && (
-        <SoundPicker
-          title={`Sound of ${id}`}
-          choice={kind}
-          selected={sound}
-          onPick={(picked) => {
-            actions.onChangeSound(id, picked);
-            setDialog(undefined);
-          }}
-          onClose={() => setDialog(undefined)}
-        />
-      )}
-    </Modal>
-  );
-});
+        {dialog === 'rename' && (
+          <RenameDialog
+            current={id}
+            fieldLabel="Channel name"
+            onRename={(text) => actions.onRename(id, text)}
+            onClose={() => setDialog(undefined)}
+          />
+        )}
+        {dialog === 'sound' && (
+          <SoundPicker
+            title={`Sound of ${id}`}
+            choice={kind}
+            selected={sound}
+            onPick={(picked) => {
+              actions.onChangeSound(id, picked);
+              setDialog(undefined);
+            }}
+            onClose={() => setDialog(undefined)}
+          />
+        )}
+      </Modal>
+    );
+  },
+);
 ChannelPanel.displayName = 'ChannelPanel';
 
 const styles = StyleSheet.create({

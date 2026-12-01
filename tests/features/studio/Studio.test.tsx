@@ -29,6 +29,8 @@ const renderStudio = async () => {
     update: jest.spyOn(SongPlayer.prototype, 'update').mockImplementation(() => {}),
     audition: jest.spyOn(SongPlayer.prototype, 'audition').mockResolvedValue(),
     auditionNote: jest.spyOn(SongPlayer.prototype, 'auditionNote').mockResolvedValue(),
+    playStep: jest.spyOn(SongPlayer.prototype, 'playStep').mockResolvedValue(),
+    recordingStep: jest.spyOn(SongPlayer.prototype, 'recordingStep'),
   };
   await render(
     <GestureHandlerRootView>
@@ -334,5 +336,40 @@ describe('Studio', () => {
 
     expect(screen.getByText('// mine')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+  });
+
+  it('steps through the pattern, lighting the step and playing it with the metronome', async () => {
+    const player = await renderStudio();
+    await fireEvent.press(screen.getByRole('switch', { name: 'Metronome' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'One step forward' }));
+    await settle();
+    expect(player.playStep).toHaveBeenLastCalledWith(
+      expect.objectContaining({ step: 0, isMetronomeOn: true }),
+    );
+    expect(screen.getByTestId('playhead')).toBeOnTheScreen();
+  });
+
+  it('records a tapped drum on the step sounding while the song plays', async () => {
+    const player = await renderStudio();
+    player.recordingStep.mockReturnValue({ patternName: SONG.patterns[0].name, step: 6 });
+    await fireEvent.press(screen.getByRole('switch', { name: 'Record' }));
+    await fireEvent.press(screen.getByLabelText('Play'));
+    await settle();
+    await fireEvent.press(screen.getByLabelText('kick, 808 Kick'));
+    expect(screen.getByLabelText('kick, step 7')).toHaveAccessibilityValue({ text: 'hit' });
+  });
+
+  it("copies a channel's bar 1 into every bar from its settings", async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByLabelText('kick, step 5'));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Song' }));
+    await fireEvent.press(screen.getByRole('radio', { name: '2 bars' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Rack' }));
+    await fireEvent(screen.getByRole('button', { name: 'kick, 808 Kick' }), 'longPress');
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Copy bar 1 of kick into every bar' }),
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByLabelText('kick, step 21')).toHaveAccessibilityValue({ text: 'hit' });
   });
 });

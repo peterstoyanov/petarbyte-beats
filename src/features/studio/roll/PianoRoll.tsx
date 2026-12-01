@@ -53,6 +53,8 @@ type PianoRollProps = {
   readonly fixedLength: Steps | undefined;
   readonly onEdit: (edit: RollEdit) => void;
   readonly onHear: (midi: MidiNote, velocity: number) => void;
+  /** Told of a key pressed, besides hearing it, so a key can record a note. */
+  readonly onPressKey: (midi: MidiNote) => void;
   /** Sets the velocity of the notes starting on a step, from the velocity lane. */
   readonly onVelocity: (step: Steps, velocity: number, gesture: number) => void;
 };
@@ -64,7 +66,18 @@ type PianoRollProps = {
  * Under the roll, its velocity lane scrolls sideways with it.
  */
 export const PianoRoll: FC<PianoRollProps> = memo(
-  ({ song, channel, pattern, playhead, draw, fixedLength, onEdit, onHear, onVelocity }) => {
+  ({
+    song,
+    channel,
+    pattern,
+    playhead,
+    draw,
+    fixedLength,
+    onEdit,
+    onHear,
+    onPressKey,
+    onVelocity,
+  }) => {
     const { width: windowWidth } = useWindowDimensions();
     const [lastLength, setLastLength] = useState<Steps>(FIRST_DRAW_LENGTH);
     const drawLength = fixedLength ?? lastLength;
@@ -102,7 +115,13 @@ export const PianoRoll: FC<PianoRollProps> = memo(
     });
 
     const synced = useSyncedScroll();
-    const hearKey = useCallback((midi: MidiNote) => onHear(midi, KEY_VELOCITY), [onHear]);
+    const pressKey = useCallback(
+      (midi: MidiNote) => {
+        onHear(midi, KEY_VELOCITY);
+        onPressKey(midi);
+      },
+      [onHear, onPressKey],
+    );
 
     const onNoteAction = useCallback(
       (note: Note, action: NoteAction) => {
@@ -128,7 +147,7 @@ export const PianoRoll: FC<PianoRollProps> = memo(
       <View style={styles.roll}>
         <ScrollView ref={scrollerRef} onLayout={onLayout} style={styles.roll}>
           <View style={styles.rows}>
-            <RollKeys range={range} keyRoot={songKey?.root} onPressKey={hearKey} />
+            <RollKeys range={range} keyRoot={songKey?.root} onPressKey={pressKey} />
             <ScrollView
               horizontal
               ref={synced.firstRef}
