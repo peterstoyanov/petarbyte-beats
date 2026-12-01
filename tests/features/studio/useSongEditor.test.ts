@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
 
 import { requireChannelId, requirePatternName } from '@/domain/song/ids';
+import type { Song } from '@/domain/song/types';
 import { useSongEditor } from '@/features/studio/useSongEditor';
 
 import { songFrom } from '../../domain/editing/songFrom';
@@ -237,5 +238,22 @@ describe('useSongEditor', () => {
     expect(result.current.song.master.reverb).toBe(0.3);
     await act(() => result.current.undo());
     expect(result.current.song.master.reverb).toBe(SONG.master.reverb);
+  });
+
+  it('puts in a song read from its code, keeping the pattern on screen, one session undoing as one', async () => {
+    const { result } = await renderEditor();
+    await act(() => result.current.showPattern(requirePatternName('verse')));
+    const [intro, verse] = SONG.patterns;
+    if (verse === undefined) throw new Error('The song has two patterns.');
+    const slower: Song = { ...SONG, bpm: 90, patterns: [verse, intro] };
+
+    await act(() => {
+      result.current.replaceSong({ ...SONG, bpm: 100 }, 'code:1');
+      result.current.replaceSong(slower, 'code:1');
+    });
+    expect(result.current.song).toBe(slower);
+    expect(result.current.pattern.name).toBe('verse');
+    await act(() => result.current.undo());
+    expect(result.current.song).toBe(SONG);
   });
 });

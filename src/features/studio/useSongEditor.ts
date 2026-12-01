@@ -94,6 +94,12 @@ export type SongEditor = ChannelEditor & {
   /** Gives an empty arrangement every pattern once, as choosing song mode does. */
   readonly fillArrangement: () => void;
   readonly setKey: (root: PitchClass, scale: ScaleName) => void;
+  /**
+   * Puts in a whole song read from its code, keeping the pattern on screen if it still has it.
+   * Songs put in with the same merging kind in a row, as one session of editing the code, undo
+   * as one.
+   */
+  readonly replaceSong: (song: Song, mergingKind: string) => void;
   /** Sets the master volume, reverb or delay; changes made by one gesture undo as one. */
   readonly setMasterValue: (setting: MasterSetting, value: number, gesture?: number) => void;
 };
@@ -125,6 +131,15 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
     shownSong.current = song;
     shownPatternIndex.current = shownIndex;
   }, [song, shownIndex]);
+
+  const replaceSong = useCallback(
+    (next: Song, mergingKind: string) => {
+      const shownName = editedPattern(shownSong.current, shownPatternIndex.current).name;
+      setSong(() => next, mergingKind);
+      setEditedPatternIndex(Math.max(0, indexOfPattern(next, shownName) ?? 0));
+    },
+    [setSong],
+  );
 
   const showPattern = useCallback((name: PatternName) => {
     const index = shownSong.current.patterns.findIndex((pattern) => pattern.name === name);
@@ -251,6 +266,7 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
     pattern: editedPattern(song, shownIndex),
     editedPatternIndex: shownIndex,
     showPattern,
+    replaceSong,
     tapStep,
     transposeNotes: transpose,
     canUndo: history.past.length > 0,
