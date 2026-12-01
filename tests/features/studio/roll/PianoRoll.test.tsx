@@ -46,6 +46,7 @@ const rollOf = (
   onEdit: () => void,
   onHear: () => void,
   onVelocity: () => void = () => {},
+  onPressKey: () => void = () => {},
 ) => {
   return (
     <GestureHandlerRootView>
@@ -58,6 +59,7 @@ const rollOf = (
         fixedLength={undefined}
         onEdit={onEdit}
         onHear={onHear}
+        onPressKey={onPressKey}
         onVelocity={onVelocity}
       />
     </GestureHandlerRootView>
@@ -171,6 +173,15 @@ describe('PianoRoll', () => {
     expect(onHear).toHaveBeenCalledWith(72, 0.75);
     // C2 to C7: six Cs.
     expect(screen.getAllByLabelText(/^Hear /)).toHaveLength(6);
+  });
+
+  it('tells of a pressed key besides playing it, and of nothing drawn on the grid', async () => {
+    const onPressKey = jest.fn();
+    await render(rollOf(SONG, jest.fn(), jest.fn(), jest.fn(), onPressKey));
+    await fireEvent.press(screen.getByLabelText('Hear C5'));
+    expect(onPressKey).toHaveBeenCalledWith(72);
+    await tapAt(at(8, 67));
+    expect(onPressKey).toHaveBeenCalledTimes(1);
   });
 
   it("marks the key's root on the keys, and shows the other instruments' notes faintly", async () => {

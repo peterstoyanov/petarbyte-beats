@@ -1,26 +1,34 @@
 import { useCallback, useState, type FC } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
+import type { MidiNote } from '@/domain/music/notes';
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
 import type { PatternName } from '@/domain/song/ids';
 import { SONG_LIMITS } from '@/domain/song/limits';
-import { StyleSheet, Text, View } from 'react-native';
-
-import type { Channel, Song } from '@/domain/song/types';
+import type { Channel, InstrumentChannel, Song } from '@/domain/song/types';
+import type { SoundId } from '@/domain/sounds/catalog';
+import { useNotice } from '@/features/notice/useNotice';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
-import { ChannelRack } from './rack/ChannelRack';
-import { StudioRoll } from './roll/StudioRoll';
+import { ChannelPanel } from './channel/ChannelPanel';
+import { SoundPicker } from './channel/SoundPicker';
+import { useChannelActions } from './channel/useChannelActions';
+import { CodePanel } from './code/CodePanel';
+import { useSongCode } from './code/useSongCode';
+import { Mixer } from './mixer/Mixer';
 import { PatternStrip } from './patterns/PatternStrip';
 import { SongPanel } from './patterns/SongPanel';
+import { ChannelRack } from './rack/ChannelRack';
+import { StudioRoll } from './roll/StudioRoll';
 import { StudioTabs } from './StudioTabs';
 import { TransportBar } from './transport/TransportBar';
+import { TransportTools } from './transport/TransportTools';
+import { useAutosave } from './useAutosave';
+import { useRecording } from './useRecording';
 import { useSongEditor, type StepTap } from './useSongEditor';
 import { useStudioPlayback } from './useStudioPlayback';
-import { useNotice } from '@/features/notice/useNotice';
-
-import { useAutosave } from './useAutosave';
 import { useStudioView } from './useStudioView';
 
 /** What the studio says when a song has as many patterns as it can, as the web studio does. */
@@ -31,8 +39,8 @@ type StudioProps = {
 };
 
 /**
- * The studio: the transport on top, and below it the pattern on screen in the channel rack or, for
- * one instrument, in the piano roll.
+ * The studio: the transport on top, the patterns, and below them one of its views: the channel
+ * rack, the piano roll, the song's settings, the mixer or the code.
  */
 export const Studio: FC<StudioProps> = ({ initialSong }) => {
   const editor = useSongEditor(initialSong);
@@ -77,10 +85,32 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
     [fillArrangement],
   );
   useAutosave(editor.song);
+  // The studio holds the code, so code as the user typed it outlives a switch of tabs.
+  const songCode = useSongCode(editor.song);
   const { tapStep } = editor;
   const { audition } = playback;
   const studioView = useStudioView(editor.song.channels);
-  const { openInRoll } = studioView;
+  const { openInRoll, closePanel, followRename } = studioView;
+
+  const [isAddingChannel, setIsAddingChannel] = useState(false);
+  const channelActions = useChannelActions({
+    editor,
+    hear: playback.hear,
+    openInRoll,
+    closePanel,
+    followRename,
+    tell,
+  });
+  const { add: addChannel } = channelActions;
+  const startAddingChannel = useCallback(() => setIsAddingChannel(true), []);
+  const stopAddingChannel = useCallback(() => setIsAddingChannel(false), []);
+  const addChannelWith = useCallback(
+    (sound: SoundId) => {
+      setIsAddingChannel(false);
+      addChannel(sound);
+    },
+    [addChannel],
+  );
 
   // The rack says which channel was tapped, so this keeps its identity when channels change, and a
   // mute does not redraw every step.
@@ -93,12 +123,28 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
   );
 
   // A drum's name plays it; an instrument's name opens its notes, as in the web studio.
+  const recording = useRecording({
+    recordingStep: playback.recordingStep,
+    recordHit: editor.recordHit,
+    recordNote: editor.recordNote,
+    tell,
+  });
+  const { recordDrum, recordKey } = recording;
+
   const onTapName = useCallback(
     (channel: Channel) => {
-      if (channel.kind === 'drum') audition(channel, 1);
-      else openInRoll(channel);
+      if (channel.kind === 'drum') {
+        audition(channel, 1);
+        recordDrum(channel.id);
+      } else {
+        openInRoll(channel);
+      }
     },
-    [audition, openInRoll],
+    [audition, openInRoll, recordDrum],
+  );
+  const onPressKey = useCallback(
+    (channel: InstrumentChannel, midi: MidiNote) => recordKey(channel.id, midi),
+    [recordKey],
   );
 
   return (
@@ -117,6 +163,14 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
         onUndo={editor.undo}
         onRedo={editor.redo}
       />
+      <TransportTools
+        isMetronomeOn={playback.isMetronomeOn}
+        isRecording={recording.isRecording}
+        onToggleMetronome={playback.toggleMetronome}
+        onToggleRecording={recording.toggleRecording}
+        onStep={playback.stepBy}
+        onTempoChange={editor.setTempo}
+      />
       {notice !== undefined && (
         <Text
           selectable
@@ -131,7 +185,7 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
       <PatternStrip
         patterns={editor.song.patterns}
         shownIndex={editor.editedPatternIndex}
-        playingName={playback.playhead?.patternName}
+        playingName={playback.isPlaying ? playback.playhead?.patternName : undefined}
         onShow={editor.showPattern}
         onAdd={add}
       />
@@ -144,6 +198,8 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onToggleMute={editor.toggleMute}
           onToggleSolo={editor.toggleSolo}
           onTapName={onTapName}
+          onOpenSettings={studioView.openPanel}
+          onAddChannel={startAddingChannel}
         />
       )}
       {studioView.view === 'roll' && (
@@ -159,6 +215,7 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onClear={editor.clearNotes}
           onSetVelocity={editor.setVelocityAt}
           onHearNote={playback.auditionNote}
+          onPressKey={onPressKey}
         />
       )}
       {studioView.view === 'song' && (
@@ -173,6 +230,48 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onAppend={editor.appendToArrangement}
           onRemove={editor.removeFromArrangement}
           onMove={editor.moveInArrangement}
+        />
+      )}
+      {studioView.view === 'mixer' && (
+        <Mixer
+          song={editor.song}
+          isPlaying={playback.isPlaying}
+          levelOf={playback.levelOf}
+          masterLevel={playback.masterLevel}
+          onToggleMute={editor.toggleMute}
+          onToggleSolo={editor.toggleSolo}
+          onOpenSettings={studioView.openPanel}
+          onSetting={editor.setChannelSetting}
+          onMasterValue={editor.setMasterValue}
+        />
+      )}
+      {studioView.view === 'code' && (
+        <CodePanel
+          {...songCode}
+          song={editor.song}
+          playhead={playback.playhead}
+          onSongFromCode={editor.replaceSong}
+        />
+      )}
+      {isAddingChannel && (
+        <SoundPicker
+          title="Add a channel"
+          choice="any"
+          onPick={addChannelWith}
+          onClose={stopAddingChannel}
+        />
+      )}
+      {studioView.panelChannel !== undefined && (
+        <ChannelPanel
+          channel={studioView.panelChannel}
+          onRename={channelActions.rename}
+          onChangeSound={editor.changeSound}
+          onSetting={editor.setChannelSetting}
+          onHear={playback.hear}
+          onDelete={channelActions.remove}
+          onCopyFirstBar={editor.copyFirstBar}
+          hasSeveralBars={editor.pattern.bars > 1}
+          onClose={closePanel}
         />
       )}
     </View>

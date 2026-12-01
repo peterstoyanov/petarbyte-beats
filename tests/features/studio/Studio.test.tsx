@@ -11,6 +11,7 @@ import { memoryDraftStore } from '../../support/memoryDraftStore';
 import { SongPlayer } from '@/audio/player/songPlayer';
 import { stepWidth } from '@/features/studio/rack/rackLayout';
 import { ROLL_ROW_HEIGHT } from '@/features/studio/roll/rollLayout';
+import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import { Studio } from '@/features/studio/Studio';
 
 import { songFrom } from '../../domain/editing/songFrom';
@@ -28,6 +29,8 @@ const renderStudio = async () => {
     update: jest.spyOn(SongPlayer.prototype, 'update').mockImplementation(() => {}),
     audition: jest.spyOn(SongPlayer.prototype, 'audition').mockResolvedValue(),
     auditionNote: jest.spyOn(SongPlayer.prototype, 'auditionNote').mockResolvedValue(),
+    playStep: jest.spyOn(SongPlayer.prototype, 'playStep').mockResolvedValue(),
+    recordingStep: jest.spyOn(SongPlayer.prototype, 'recordingStep'),
   };
   await render(
     <GestureHandlerRootView>
@@ -196,5 +199,177 @@ describe('Studio', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
     expect(screen.queryByRole('tab', { name: 'part, 1 bar' })).not.toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled();
+  });
+
+  it('adds a channel from the sound browser, plays it and says what it is called', async () => {
+    const player = await renderStudio();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add channel' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Clap' }));
+    await settle();
+
+    expect(screen.getByText('Added Clap as "clap".')).toBeOnTheScreen();
+    expect(screen.getByLabelText('clap, step 1')).toBeOnTheScreen();
+    expect(player.audition).toHaveBeenCalledWith(
+      expect.objectContaining({ channel: expect.objectContaining({ id: 'clap' }), velocity: 0.8 }),
+    );
+  });
+
+  it("opens an instrument's notes once it is added", async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add channel' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Sub Bass' }));
+    expect(screen.getByRole('tab', { name: 'Piano roll' })).toBeSelected();
+  });
+
+  it('renames, resounds, mixes and deletes a channel from its settings', async () => {
+    const player = await renderStudio();
+    await fireEvent(screen.getByRole('button', { name: 'kick, 808 Kick' }), 'longPress');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Rename' }));
+    await fireEvent.changeText(screen.getByLabelText('Channel name'), 'boom');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByRole('header', { name: 'boom' })).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Change the sound of boom' }));
+    // A drum changes only to another drum.
+    expect(screen.queryByRole('button', { name: 'Grand Piano' })).not.toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: '909 Kick' }));
+    expect(screen.getByRole('button', { name: 'boom, 909 Kick' })).toBeOnTheScreen();
+
+    const volume = screen.getByRole('adjustable', { name: 'Volume' });
+    await fireEvent(volume, 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
+    expect(volume).toHaveAccessibilityValue({ text: '75%' });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Hear boom' }));
+    await settle();
+    expect(player.audition).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        channel: expect.objectContaining({ id: 'boom', sound: 'kick909' }),
+        velocity: 0.8,
+      }),
+    );
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
+    expect(screen.getByText('Deleted boom. Undo brings it back.')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('boom, step 1')).not.toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByLabelText('boom, step 1')).toBeOnTheScreen();
+  });
+
+  it('mixes the channels and the master in the Mixer tab', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Mixer' }));
+
+    await fireEvent.press(screen.getByRole('switch', { name: 'Mute kick' }));
+    expect(screen.getByRole('switch', { name: 'Mute kick' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('switch', { name: 'Solo lead' }));
+    expect(screen.getByRole('switch', { name: 'Solo lead' })).toBeChecked();
+    // The rack shows the same mute.
+    await fireEvent.press(screen.getByRole('tab', { name: 'Rack' }));
+    expect(screen.getByRole('switch', { name: 'Mute kick' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Mixer' }));
+
+    // Each slider says whose it is, among the other channels'.
+    const kickVolume = screen.getByRole('adjustable', { name: 'kick Volume' });
+    expect(screen.getByRole('adjustable', { name: 'lead Pan' })).toBeOnTheScreen();
+    await fireEvent(kickVolume, 'accessibilityAction', {
+      nativeEvent: { actionName: 'decrement' },
+    });
+    expect(kickVolume).toHaveAccessibilityValue({ text: '75%' });
+
+    const reverb = screen.getByRole('adjustable', { name: 'Reverb return' });
+    await fireEvent(reverb, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+    expect(reverb).toHaveAccessibilityValue({ text: '85%' });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'lead, Pluck' }));
+    expect(screen.getByRole('header', { name: 'lead' })).toBeOnTheScreen();
+  });
+
+  it('shows the song as code, and an edit of the code changes the beat, undoing as one', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Code' }));
+    expect(screen.getByText(/song\.Drum\(/)).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit the code' }));
+    const editor = screen.getByLabelText('Song code');
+
+    await fireEvent.changeText(editor, writeSongCode(SONG).replace('Kick808', 'Kik808'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done editing the code' }));
+    // A mistake keeps the editor open, saying where it is.
+    expect(screen.getByText(/^Line 6: /)).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Discard the code with the mistake' }),
+    ).toBeOnTheScreen();
+
+    const slower = writeSongCode(SONG).replace('bpm: 120', 'bpm: 90');
+    await fireEvent.changeText(editor, slower.replace('"x...............', '"x...x...........'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done editing the code' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Rack' }));
+    expect(screen.getByLabelText('kick, step 5')).toHaveAccessibilityValue({ text: 'hit' });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByLabelText('kick, step 5')).toHaveAccessibilityValue({ text: 'rest' });
+  });
+
+  it('gives the open code editor the song anew after an undo made outside it', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByLabelText('kick, step 5'));
+    await settle();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Code' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit the code' }));
+    expect(screen.getAllByText(/"x\.\.\.x\.{11}"/).length).toBeGreaterThan(0);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.queryAllByText(/"x\.\.\.x\.{11}"/)).toHaveLength(0);
+    expect(screen.getAllByText(/"x\.{15}"/).length).toBeGreaterThan(0);
+  });
+
+  it('keeps a change to the comments only, without an undo step that changes nothing', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Code' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit the code' }));
+    await fireEvent.changeText(
+      screen.getByLabelText('Song code'),
+      `// mine\n${writeSongCode(SONG)}`,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Done editing the code' }));
+
+    expect(screen.getByText('// mine')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+  });
+
+  it('steps through the pattern, lighting the step and playing it with the metronome', async () => {
+    const player = await renderStudio();
+    await fireEvent.press(screen.getByRole('switch', { name: 'Metronome' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'One step forward' }));
+    await settle();
+    expect(player.playStep).toHaveBeenLastCalledWith(
+      expect.objectContaining({ step: 0, isMetronomeOn: true }),
+    );
+    expect(screen.getByTestId('playhead')).toBeOnTheScreen();
+  });
+
+  it('records a tapped drum on the step sounding while the song plays', async () => {
+    const player = await renderStudio();
+    player.recordingStep.mockReturnValue({ patternName: SONG.patterns[0].name, step: 6 });
+    await fireEvent.press(screen.getByRole('switch', { name: 'Record' }));
+    await fireEvent.press(screen.getByLabelText('Play'));
+    await settle();
+    await fireEvent.press(screen.getByLabelText('kick, 808 Kick'));
+    expect(screen.getByLabelText('kick, step 7')).toHaveAccessibilityValue({ text: 'hit' });
+  });
+
+  it("copies a channel's bar 1 into every bar from its settings", async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByLabelText('kick, step 5'));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Song' }));
+    await fireEvent.press(screen.getByRole('radio', { name: '2 bars' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Rack' }));
+    await fireEvent(screen.getByRole('button', { name: 'kick, 808 Kick' }), 'longPress');
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Copy bar 1 of kick into every bar' }),
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByLabelText('kick, step 21')).toHaveAccessibilityValue({ text: 'hit' });
   });
 });

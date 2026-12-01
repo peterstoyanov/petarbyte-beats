@@ -1,6 +1,12 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { nextDrumStep, setDrumStep } from '@/domain/editing/drumStepEdits';
+import {
+  nextDrumStep,
+  recordHit,
+  setDrumStep,
+  type HitPlace,
+} from '@/domain/editing/drumStepEdits';
+import { copyFirstBar } from '@/domain/editing/firstBarEdits';
 import {
   appendToArrangement,
   arrangementForSongMode,
@@ -8,6 +14,7 @@ import {
   removeFromArrangement,
 } from '@/domain/editing/arrangementEdits';
 import { recordEdit, redo, startHistory, undo, type History } from '@/domain/editing/history';
+import { setMasterValue, type MasterSetting } from '@/domain/editing/channelSettingsEdits';
 import { setKey } from '@/domain/editing/keyEdits';
 import {
   addPattern,
@@ -21,9 +28,11 @@ import { setPatternBars } from '@/domain/editing/patternLengthEdits';
 import { toggleMute, toggleSolo } from '@/domain/editing/muteEdits';
 import {
   clearNotes,
+  recordNote,
   replaceNotes,
   setVelocityAt,
   transposeNotes,
+  type NotePlace,
   type NoteReplacement,
   type NoteTrack,
   type Transposition,
@@ -37,6 +46,8 @@ import type { ScaleName } from '@/domain/music/scales';
 import { editedPattern } from '@/domain/song/timing';
 import type { DrumStep, Pattern, Song } from '@/domain/song/types';
 
+import { useChannelEdits, type ChannelEditor } from './useChannelEdits';
+
 export type StepTap = {
   readonly channelId: ChannelId;
   readonly step: Steps;
@@ -44,7 +55,7 @@ export type StepTap = {
   readonly isLoud: boolean;
 };
 
-export type SongEditor = {
+export type SongEditor = ChannelEditor & {
   readonly song: Song;
   /** The pattern on screen, which the channel rack shows and edits. */
   readonly pattern: Pattern;
@@ -55,7 +66,8 @@ export type SongEditor = {
   readonly tapStep: (tap: StepTap) => DrumStep;
   readonly toggleMute: (channelId: ChannelId) => void;
   readonly toggleSolo: (channelId: ChannelId) => void;
-  readonly setTempo: (bpm: number) => void;
+  /** Sets the tempo; tempos set by one round of tapping it, as its number says, undo as one. */
+  readonly setTempo: (bpm: number, gesture?: number) => void;
   readonly setSwing: (swing: number) => void;
   /** Takes notes out of an instrument's track and puts notes in, as the piano roll does. */
   readonly replaceNotes: (replacement: NoteReplacement) => void;
@@ -79,7 +91,6 @@ export type SongEditor = {
   readonly addPattern: () => boolean;
   /** Adds a copy of the pattern on screen and shows it; false when full. */
   readonly duplicatePattern: () => boolean;
-  /** Deletes the pattern on screen, unless it is the last, and shows the one before it. */
   /** Deletes a pattern by name, so a pattern the song moved on to is not the one deleted. */
   readonly deletePattern: (patternName: PatternName) => void;
   /** Renames a pattern by its name, which the screen had when the rename began. */
@@ -92,10 +103,37 @@ export type SongEditor = {
   /** Gives an empty arrangement every pattern once, as choosing song mode does. */
   readonly fillArrangement: () => void;
   readonly setKey: (root: PitchClass, scale: ScaleName) => void;
+  /**
+   * Puts in a whole song read from its code, keeping the pattern on screen if it still has it.
+   * Songs put in with the same merging kind in a row, as one session of editing the code, undo
+   * as one.
+   */
+  readonly replaceSong: (song: Song, mergingKind: string) => void;
+  /** Copies a channel's first bar into every bar of the pattern on screen, as "Bar 1 to all". */
+  readonly copyFirstBar: (channelId: ChannelId) => void;
+  /**
+   * Records a hit played now on a drum; a step already hit stays as it is, as in the web. What
+   * one take of recording, as its number says, records undoes as one.
+   */
+  readonly recordHit: (place: HitPlace, take: number) => void;
+  /**
+   * Records a note played now, one step long; a note of its pitch already sounding there stays.
+   * What one take records undoes as one.
+   */
+  readonly recordNote: (place: NotePlace, take: number) => void;
+  /** Sets the master volume, reverb or delay; changes made by one gesture undo as one. */
+  readonly setMasterValue: (setting: MasterSetting, value: number, gesture?: number) => void;
 };
 
 /** The merging kind of one gesture's velocity edits, so a whole drag of the lane undoes as one. */
 const velocityGesture = (gesture: number): string => `velocity:${gesture}`;
+
+/** The merging kind of one take of recording, so a whole take undoes as one. */
+const recordingTake = (take: number): string => `record:${take}`;
+
+/** The merging kind of one gesture on a master control. */
+const masterGesture = (setting: MasterSetting, gesture: number): string =>
+  `master:${setting}:${gesture}`;
 
 /** The song being edited in the studio, and the edits the studio can make to it. */
 export const useSongEditor = (initialSong: Song): SongEditor => {
@@ -117,6 +155,15 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
     shownSong.current = song;
     shownPatternIndex.current = shownIndex;
   }, [song, shownIndex]);
+
+  const replaceSong = useCallback(
+    (next: Song, mergingKind: string) => {
+      const shownName = editedPattern(shownSong.current, shownPatternIndex.current).name;
+      setSong(() => next, mergingKind);
+      setEditedPatternIndex(indexOfPattern(next, shownName) ?? 0);
+    },
+    [setSong],
+  );
 
   const showPattern = useCallback((name: PatternName) => {
     const index = shownSong.current.patterns.findIndex((pattern) => pattern.name === name);
@@ -193,6 +240,10 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
         }
         return result.status;
       },
+      copyFirstBar: (channelId: ChannelId) => {
+        const name = editedPattern(shownSong.current, shownPatternIndex.current).name;
+        setSong((latest) => copyFirstBar(latest, name, channelId));
+      },
       setPatternBars: (bars: BarCount) => {
         const name = editedPattern(shownSong.current, shownPatternIndex.current).name;
         setSong((latest) => setPatternBars(latest, name, bars));
@@ -210,7 +261,11 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
     return {
       toggleMute: edit(toggleMute),
       toggleSolo: edit(toggleSolo),
-      setTempo: edit(setTempo),
+      setTempo: (bpm: number, gesture?: number) =>
+        setSong(
+          (latest) => setTempo(latest, bpm),
+          gesture === undefined ? undefined : `tempo:${gesture}`,
+        ),
       setSwing: edit(setSwing),
       replaceNotes: edit(replaceNotes),
       setVelocityAt: (velocityEdit: VelocityEdit, gesture?: number) =>
@@ -228,20 +283,33 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
       fillArrangement: () => setSong(arrangementForSongMode),
       setKey: (root: PitchClass, scale: ScaleName) =>
         setSong((latest) => setKey(latest, root, scale)),
+      recordHit: (place: HitPlace, take: number) =>
+        setSong((latest) => recordHit(latest, place), recordingTake(take)),
+      recordNote: (place: NotePlace, take: number) =>
+        setSong((latest) => recordNote(latest, place), recordingTake(take)),
+      setMasterValue: (setting: MasterSetting, value: number, gesture?: number) =>
+        setSong(
+          (latest) => setMasterValue(latest, setting, value),
+          gesture === undefined ? undefined : masterGesture(setting, gesture),
+        ),
     };
   }, [setSong]);
+
+  const channelEdits = useChannelEdits(setSong, shownSong);
 
   return {
     song,
     pattern: editedPattern(song, shownIndex),
     editedPatternIndex: shownIndex,
     showPattern,
+    replaceSong,
     tapStep,
     transposeNotes: transpose,
     canUndo: history.past.length > 0,
     canRedo: history.future.length > 0,
     ...edits,
     ...patternEdits,
+    ...channelEdits,
   };
 };
 

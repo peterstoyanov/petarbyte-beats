@@ -1,7 +1,9 @@
 import type { AudioContext } from 'react-native-audio-api';
 
 import {
+  eventsOfStep,
   scheduleSteps,
+  stepAtPlayhead,
   startPlayhead,
   type Playhead,
   type ScheduledStep,
@@ -9,7 +11,10 @@ import {
 } from '@/domain/playback/scheduleSteps';
 import type { MidiNote } from '@/domain/music/notes';
 import { soundGroup } from '@/domain/sounds/catalog';
-import type { DrumChannel, InstrumentChannel, Song } from '@/domain/song/types';
+import { nearestStep, type PatternStep } from '@/domain/playback/stepping';
+import type { ChannelId } from '@/domain/song/ids';
+import type { Steps } from '@/domain/song/limits';
+import type { DrumChannel, InstrumentChannel, Pattern, Song } from '@/domain/song/types';
 
 import { MixingDesk } from '../mixingDesk';
 import { PianoSampler } from '../piano/pianoSampler';
@@ -49,6 +54,14 @@ export type NoteAudition = {
   readonly channel: InstrumentChannel;
   readonly midi: MidiNote;
   readonly velocity: number;
+};
+
+/** One step of a pattern to hear on its own, as the web studio's step by step plays it. */
+export type SingleStep = {
+  readonly song: Song;
+  readonly pattern: Pattern;
+  readonly step: Steps;
+  readonly isMetronomeOn: boolean;
 };
 
 type SongPlayerSpec = {
@@ -118,6 +131,7 @@ export class SongPlayer {
   update(settings: PlaybackSettings): void {
     if (this.settings !== undefined && settings.song !== this.settings.song) {
       this.applyMix(settings.song);
+      this.loadPianoIfNeeded(settings.song);
     }
     this.settings = settings;
   }
@@ -135,6 +149,35 @@ export class SongPlayer {
       time: this.context.currentTime + AUDITION_DELAY_SECONDS,
       bpm: song.bpm,
     });
+  }
+
+  /**
+   * Plays one step of a pattern at once: its drums, notes and the metronome's click. A play or
+   * stop that comes while the context wakes wins, so no stray step sounds before the song.
+   */
+  async playStep({ song, pattern, step, isMetronomeOn }: SingleStep): Promise<void> {
+    const thisStep = this.playCount;
+    if (!(await this.wakeForAudition()) || thisStep !== this.playCount || this.isPlaying) return;
+    this.loadPianoIfNeeded(song);
+    this.applyMix(song);
+    const time = this.context.currentTime + AUDITION_DELAY_SECONDS;
+    for (const event of eventsOfStep({ song, pattern, step, isMetronomeOn })) {
+      playEvent({ instruments: this.instruments, event, time, bpm: song.bpm });
+    }
+  }
+
+  /**
+   * The step a note played now is recorded on: the step sounding or the next one, whichever is
+   * nearer, the next being the one that really comes next, in the next pattern of the song or
+   * late by its swing. Undefined while the song is stopped.
+   */
+  recordingStep(): PatternStep | undefined {
+    if (this.settings === undefined || this.playhead === undefined) return undefined;
+    const now = this.context.currentTime;
+    const next =
+      this.scheduledSteps.find((scheduled) => scheduled.time > now) ??
+      stepAtPlayhead({ ...this.settings, playhead: this.playhead });
+    return nearestStep(this.currentStep(), next, now);
   }
 
   /**
@@ -169,6 +212,16 @@ export class SongPlayer {
     this.scheduledSteps = [];
   }
 
+  /** How loud a channel is playing now, from 0, for the mixer's meters. */
+  levelOf(channelId: ChannelId): number {
+    return this.isDisposed ? 0 : this.instruments.desk.levelOf(channelId);
+  }
+
+  /** How loud the whole song is playing now, from 0, for the master's meter. */
+  masterLevel(): number {
+    return this.isDisposed ? 0 : this.instruments.desk.masterLevel();
+  }
+
   /** The step sounding now, for the screen to follow; undefined before the first or when stopped. */
   currentStep(): ScheduledStep | undefined {
     const now = this.context.currentTime;
@@ -191,6 +244,16 @@ export class SongPlayer {
     if (this.isDisposed) throw new Error('This player has been disposed of.');
     if (this.context.state === 'suspended') await this.context.resume();
     return !this.isDisposed;
+  }
+
+  /**
+   * Starts loading the piano's recordings for a song that has gained a piano while it plays; it is
+   * silent until they are in, as in the web studio. A failed load is tried again on the next play.
+   */
+  private loadPianoIfNeeded(song: Song): void {
+    const { piano } = this.instruments;
+    if (piano.isReady || !song.channels.some((channel) => channel.sound === 'piano')) return;
+    piano.load().catch(() => {});
   }
 
   private async loadPianoFor(song: Song): Promise<boolean> {

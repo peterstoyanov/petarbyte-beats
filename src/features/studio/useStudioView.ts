@@ -14,9 +14,15 @@ export type StudioViewState = {
   readonly pickRollChannel: (channelId: ChannelId) => void;
   /** Opens an instrument's notes in the piano roll, as a tap on its name does in the web studio. */
   readonly openInRoll: (channel: Channel) => void;
+  /** The channel whose panel is open, if one is and the song still has it. */
+  readonly panelChannel: Channel | undefined;
+  readonly openPanel: (channelId: ChannelId) => void;
+  readonly closePanel: () => void;
+  /** Keeps the piano roll and the panel on a channel that has been renamed. */
+  readonly followRename: (from: ChannelId, to: ChannelId) => void;
 };
 
-/** Which view the studio shows, and whose notes its piano roll shows. */
+/** Which view the studio shows, whose notes its piano roll shows and whose panel is open. */
 export const useStudioView = (channels: readonly Channel[]): StudioViewState => {
   const [view, setView] = useState<StudioView>('rack');
   const [pickedId, setPickedId] = useState<ChannelId | undefined>(undefined);
@@ -25,11 +31,19 @@ export const useStudioView = (channels: readonly Channel[]): StudioViewState => 
     [channels],
   );
   const rollChannel = instruments.find((channel) => channel.id === pickedId) ?? instruments[0];
+  const [panelId, setPanelId] = useState<ChannelId | undefined>(undefined);
+  const panelChannel = channels.find((channel) => channel.id === panelId);
 
   const openInRoll = useCallback((channel: Channel) => {
     if (channel.kind !== 'instrument') return;
     setPickedId(channel.id);
     setView('roll');
+  }, []);
+
+  const closePanel = useCallback(() => setPanelId(undefined), []);
+  const followRename = useCallback((from: ChannelId, to: ChannelId) => {
+    setPickedId((picked) => (picked === from ? to : picked));
+    setPanelId((open) => (open === from ? to : open));
   }, []);
 
   return {
@@ -39,5 +53,9 @@ export const useStudioView = (channels: readonly Channel[]): StudioViewState => 
     rollChannel,
     pickRollChannel: setPickedId,
     openInRoll,
+    panelChannel,
+    openPanel: setPanelId,
+    closePanel,
+    followRename,
   };
 };

@@ -127,3 +127,13 @@ export const soundLabel = (id: SoundId): string =>
 
 export const soundGroup = (id: SoundId): SoundGroup =>
   isDrumId(id) ? 'Drums' : INSTRUMENTS[id].group;
+
+/** Every sound, in the sound browser's order: the drums, then the instruments. */
+export const SOUND_IDS: readonly SoundId[] = [
+  ...Object.keys(DRUMS).filter(isDrumId),
+  ...Object.keys(INSTRUMENTS).filter(isInstrumentId),
+];
+
+/** The sounds of a group, in the sound browser's order. */
+export const soundsIn = (group: SoundGroup): readonly SoundId[] =>
+  SOUND_IDS.filter((id) => soundGroup(id) === group);

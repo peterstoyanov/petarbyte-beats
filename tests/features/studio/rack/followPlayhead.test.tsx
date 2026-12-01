@@ -33,6 +33,8 @@ const rackPlaying = (step: number | undefined) => {
       onToggleMute={() => {}}
       onToggleSolo={() => {}}
       onTapName={() => {}}
+      onOpenSettings={() => {}}
+      onAddChannel={() => {}}
     />
   );
 };

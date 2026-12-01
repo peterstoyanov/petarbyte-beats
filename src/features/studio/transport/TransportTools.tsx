@@ -1,0 +1,179 @@
+import { memo, useCallback, type FC } from 'react';
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type GestureResponderEvent,
+} from 'react-native';
+
+import type { StepMove } from '@/domain/playback/stepping';
+import { colors } from '@/theme/colors';
+import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
+import { fontWeight, typography } from '@/theme/typography';
+
+import { useTapTempo } from './useTapTempo';
+
+const PRESSED_SCALE = 0.96;
+const IS_IOS = Platform.OS === 'ios';
+const RIPPLE = { color: colors.ripple, foreground: true } as const;
+const ON_BORDER_WIDTH = 2;
+/** Asks for a symbol drawn as text, so iOS never turns these into color emoji. */
+const AS_TEXT = '︎';
+
+type TransportToolsProps = {
+  readonly isMetronomeOn: boolean;
+  readonly isRecording: boolean;
+  readonly onToggleMetronome: () => void;
+  readonly onToggleRecording: () => void;
+  readonly onStep: (move: StepMove) => void;
+  /** Tempos set by one round of tapping carry the same gesture number. */
+  readonly onTempoChange: (bpm: number, gesture: number) => void;
+};
+
+/**
+ * The web studio's smaller transport buttons: step by step back and forward, the metronome,
+ * recording, and TAP to set the tempo by tapping along. Memoized, as the transport is.
+ */
+export const TransportTools: FC<TransportToolsProps> = memo(
+  ({ isMetronomeOn, isRecording, onToggleMetronome, onToggleRecording, onStep, onTempoChange }) => {
+    const tap = useTapTempo(onTempoChange);
+    const stepBack = useCallback(() => onStep(-1), [onStep]);
+    const stepForward = useCallback(() => onStep(1), [onStep]);
+    // A tap counts the moment the finger lands, timed by the touch itself, not by a busy thread.
+    const tapIn = useCallback(
+      (event: GestureResponderEvent) => tap(event.nativeEvent.timestamp),
+      [tap],
+    );
+
+    return (
+      <View style={styles.tools}>
+        <View accessibilityRole="toolbar" accessibilityLabel="Step by step" style={styles.group}>
+          <ToolButton label={`|◀${AS_TEXT}`} spoken="One step back" onPress={stepBack} />
+          <ToolButton label={`▶${AS_TEXT}|`} spoken="One step forward" onPress={stepForward} />
+        </View>
+        <View accessibilityRole="toolbar" accessibilityLabel="Tools" style={styles.group}>
+          <ToolToggle
+            label={`♩${AS_TEXT}`}
+            spoken="Metronome"
+            tone="accent"
+            isOn={isMetronomeOn}
+            onPress={onToggleMetronome}
+          />
+          <ToolToggle
+            label={`●${AS_TEXT}`}
+            spoken="Record"
+            tone="record"
+            isOn={isRecording}
+            onPress={onToggleRecording}
+          />
+          <ToolButton
+            label="TAP"
+            spoken="Tap tempo"
+            hint="Tap along with the beat three times or more."
+            onPressIn={tapIn}
+          />
+        </View>
+      </View>
+    );
+  },
+);
+TransportTools.displayName = 'TransportTools';
+
+type ToolButtonProps = {
+  readonly label: string;
+  readonly spoken: string;
+  readonly hint?: string;
+  readonly onPress?: () => void;
+  readonly onPressIn?: (event: GestureResponderEvent) => void;
+};
+
+const ToolButton: FC<ToolButtonProps> = ({ label, spoken, hint, onPress, onPressIn }) => {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={spoken}
+      accessibilityHint={hint}
+      android_ripple={RIPPLE}
+      onPress={onPress}
+      onPressIn={onPressIn}
+      style={({ pressed }) => [styles.tool, IS_IOS && pressed && styles.pressed]}
+    >
+      <Text style={styles.label}>{label}</Text>
+    </Pressable>
+  );
+};
+
+type ToolToggleProps = {
+  readonly label: string;
+  readonly spoken: string;
+  /** The color it lights in while on: the accent, or red as a recording light. */
+  readonly tone: 'accent' | 'record';
+  readonly isOn: boolean;
+  readonly onPress: () => void;
+};
+
+const ToolToggle: FC<ToolToggleProps> = ({ label, spoken, tone, isOn, onPress }) => {
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={spoken}
+      accessibilityState={{ checked: isOn }}
+      android_ripple={RIPPLE}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.tool,
+        isOn && [styles.on, styles[tone]],
+        IS_IOS && pressed && styles.pressed,
+      ]}
+    >
+      <Text style={[styles.label, isOn && styles.labelOn]}>{label}</Text>
+    </Pressable>
+  );
+};
+
+const styles = StyleSheet.create({
+  tools: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+  },
+  group: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  tool: {
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.tab,
+    borderCurve: 'continuous',
+    backgroundColor: colors.cell,
+  },
+  // An outline as well as a color, so on and off differ by more than color.
+  on: {
+    borderWidth: ON_BORDER_WIDTH,
+    borderColor: colors.label,
+  },
+  accent: {
+    backgroundColor: colors.accent,
+  },
+  record: {
+    backgroundColor: colors.destructive,
+  },
+  pressed: {
+    transform: [{ scale: PRESSED_SCALE }],
+  },
+  label: {
+    ...typography.subhead,
+    fontWeight: fontWeight.semibold,
+    color: colors.label,
+  },
+  labelOn: {
+    color: colors.onAccent,
+  },
+});

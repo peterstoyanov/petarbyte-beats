@@ -5,16 +5,23 @@ import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
 import { fontWeight, typography } from '@/theme/typography';
 
-/** The studio's views: the channel rack, the piano roll, and the song's patterns and key. */
-export type StudioView = 'rack' | 'roll' | 'song';
+/**
+ * The studio's views: the channel rack, the piano roll, the song's patterns and key, the mixer,
+ * and the song as code.
+ */
+export type StudioView = 'rack' | 'roll' | 'song' | 'mixer' | 'code';
 
 const VIEW_LABELS = {
   rack: 'Rack',
   roll: 'Piano roll',
   song: 'Song',
+  mixer: 'Mixer',
+  code: 'Code',
 } as const satisfies Record<StudioView, string>;
-const VIEWS = ['rack', 'roll', 'song'] as const satisfies readonly StudioView[];
+const VIEWS = ['rack', 'roll', 'song', 'mixer', 'code'] as const satisfies readonly StudioView[];
 const PRESSED_SCALE = 0.96;
+/** On a narrow phone a long label shrinks this far before it is cut. */
+const MIN_LABEL_SCALE = 0.75;
 const IS_IOS = Platform.OS === 'ios';
 
 type StudioTabsProps = {
@@ -22,7 +29,7 @@ type StudioTabsProps = {
   readonly onChange: (view: StudioView) => void;
 };
 
-/** Switches between the channel rack, the piano roll and the song's settings. */
+/** Switches between the studio's views. */
 export const StudioTabs: FC<StudioTabsProps> = memo(({ view, onChange }) => {
   return (
     <View accessibilityRole="tablist" style={styles.tabs}>
@@ -40,7 +47,12 @@ export const StudioTabs: FC<StudioTabsProps> = memo(({ view, onChange }) => {
               IS_IOS && pressed && styles.pressed,
             ]}
           >
-            <Text style={[styles.label, isSelected && styles.selectedLabel]}>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={MIN_LABEL_SCALE}
+              style={[styles.label, isSelected && styles.selectedLabel]}
+            >
               {VIEW_LABELS[option]}
             </Text>
           </Pressable>

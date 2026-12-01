@@ -6,22 +6,24 @@ import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
 import { fontWeight, typography } from '@/theme/typography';
 
 /** Why a name was refused, said as the web studio says it. */
-const REFUSALS = {
+export const RENAME_REFUSALS = {
   invalid: 'A name is one word, of letters, digits and _, not starting with a digit.',
   taken: 'A pattern or a channel already has that name.',
 } as const;
 
-export type RenameRefusal = keyof typeof REFUSALS;
+export type RenameRefusal = keyof typeof RENAME_REFUSALS;
 
 type RenameDialogProps = {
   readonly current: string;
+  /** What screen readers call the field: a pattern's or a channel's name. */
+  readonly fieldLabel: string;
   /** Tries a name: undefined when it was taken up, or why it was refused. */
   readonly onRename: (name: string) => RenameRefusal | undefined;
   readonly onClose: () => void;
 };
 
-/** Asks for a pattern's new name, its name in the code. */
-export const RenameDialog: FC<RenameDialogProps> = ({ current, onRename, onClose }) => {
+/** Asks for a pattern's or a channel's new name, its name in the code. */
+export const RenameDialog: FC<RenameDialogProps> = ({ current, fieldLabel, onRename, onClose }) => {
   const [name, setName] = useState(current);
   const [refusal, setRefusal] = useState<RenameRefusal | undefined>(undefined);
 
@@ -39,7 +41,7 @@ export const RenameDialog: FC<RenameDialogProps> = ({ current, onRename, onClose
             Rename {current}
           </Text>
           <TextInput
-            accessibilityLabel="Pattern name"
+            accessibilityLabel={fieldLabel}
             value={name}
             onChangeText={(text) => {
               setName(text);
@@ -54,7 +56,7 @@ export const RenameDialog: FC<RenameDialogProps> = ({ current, onRename, onClose
           />
           {refusal !== undefined && (
             <Text accessibilityRole="alert" style={styles.refusal}>
-              {REFUSALS[refusal]}
+              {RENAME_REFUSALS[refusal]}
             </Text>
           )}
           <View style={styles.buttons}>

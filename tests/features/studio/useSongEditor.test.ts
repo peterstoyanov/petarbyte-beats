@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
 
 import { requireChannelId, requirePatternName } from '@/domain/song/ids';
+import type { Song } from '@/domain/song/types';
 import { useSongEditor } from '@/features/studio/useSongEditor';
 
 import { songFrom } from '../../domain/editing/songFrom';
@@ -195,5 +196,83 @@ describe('useSongEditor', () => {
     await act(() => result.current.deletePattern(requirePatternName('opening')));
     expect(result.current.song.patterns.map((pattern) => pattern.name)).toEqual(['verse']);
     expect(result.current.renamePattern(intro, 'again')).toBe('invalid');
+  });
+
+  it('adds, renames, mixes and deletes a channel', async () => {
+    const { result } = await renderEditor();
+    let added: ReturnType<typeof result.current.addChannel>;
+    await act(() => {
+      added = result.current.addChannel('clap');
+    });
+    expect(added).toMatchObject({ id: 'clap', kind: 'drum' });
+
+    const clap = requireChannelId('clap');
+    await act(() => {
+      expect(result.current.renameChannel(clap, 'kick')).toBe('taken');
+      expect(result.current.renameChannel(clap, 'snap')).toBe('renamed');
+    });
+    const snap = requireChannelId('snap');
+    expect(result.current.song.channels.map((channel) => channel.id)).toEqual(['kick', 'snap']);
+
+    const volume = { kind: 'mixer', setting: 'volume' } as const;
+    // One drag sets the volume three times and undoes as one.
+    await act(() => {
+      for (const value of [0.5, 0.4, 0.3]) {
+        result.current.setChannelSetting({ channelId: snap, setting: volume, value }, 1);
+      }
+    });
+    expect(result.current.song.channels[1]?.mixer.volume).toBe(0.3);
+    await act(() => result.current.undo());
+    expect(result.current.song.channels[1]?.mixer.volume).toBe(0.8);
+
+    await act(() => result.current.deleteChannel(snap));
+    expect(result.current.song.channels.map((channel) => channel.id)).toEqual(['kick']);
+  });
+
+  it('sets the master, a drag of one control undoing as one', async () => {
+    const { result } = await renderEditor();
+    await act(() => {
+      result.current.setMasterValue('reverb', 0.5, 7);
+      result.current.setMasterValue('reverb', 0.3, 7);
+    });
+    expect(result.current.song.master.reverb).toBe(0.3);
+    await act(() => result.current.undo());
+    expect(result.current.song.master.reverb).toBe(SONG.master.reverb);
+  });
+
+  it('puts in a song read from its code, keeping the pattern on screen, one session undoing as one', async () => {
+    const { result } = await renderEditor();
+    await act(() => result.current.showPattern(requirePatternName('verse')));
+    const [intro, verse] = SONG.patterns;
+    if (verse === undefined) throw new Error('The song has two patterns.');
+    const slower: Song = { ...SONG, bpm: 90, patterns: [verse, intro] };
+
+    await act(() => {
+      result.current.replaceSong({ ...SONG, bpm: 100 }, 'code:1');
+      result.current.replaceSong(slower, 'code:1');
+    });
+    expect(result.current.song).toBe(slower);
+    expect(result.current.pattern.name).toBe('verse');
+    await act(() => result.current.undo());
+    expect(result.current.song).toBe(SONG);
+  });
+
+  it('records hits and notes played now, and copies bar 1 into every bar', async () => {
+    const { result } = await renderEditor();
+    const intro = requirePatternName('intro');
+    await act(() => {
+      result.current.recordHit({ patternName: intro, step: 2, channelId: KICK }, 1);
+      result.current.recordHit({ patternName: intro, step: 6, channelId: KICK }, 1);
+    });
+    expect(result.current.song.patterns[0].hits[KICK]?.slice(0, 3)).toEqual([1, 0, 1]);
+    // One take undoes as one.
+    await act(() => result.current.undo());
+    expect(result.current.song.patterns[0].hits[KICK]?.slice(0, 7)).toEqual([1, 0, 0, 0, 0, 0, 0]);
+    await act(() => result.current.redo());
+
+    await act(() => result.current.setPatternBars(2));
+    await act(() => result.current.copyFirstBar(KICK));
+    const hits = result.current.song.patterns[0].hits[KICK];
+    expect(hits?.slice(16, 19)).toEqual([1, 0, 1]);
   });
 });

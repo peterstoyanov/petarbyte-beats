@@ -41,6 +41,7 @@ const renderPlayback = async (song: Song, outcome: PlayOutcome = 'playing') => {
     stop: jest.spyOn(SongPlayer.prototype, 'stop'),
     audition: jest.spyOn(SongPlayer.prototype, 'audition').mockResolvedValue(),
     auditionNote: jest.spyOn(SongPlayer.prototype, 'auditionNote').mockResolvedValue(),
+    playStep: jest.spyOn(SongPlayer.prototype, 'playStep').mockResolvedValue(),
     currentStep: jest
       .spyOn(SongPlayer.prototype, 'currentStep')
       .mockReturnValue(undefined as ScheduledStep | undefined),
@@ -177,6 +178,59 @@ describe('useStudioPlayback', () => {
     expect(result.current.notice).toBeUndefined();
   });
 
+  it('plays with the metronome once it is on', async () => {
+    const { result, player } = await renderPlayback(LOOP);
+    expect(result.current.isMetronomeOn).toBe(false);
+    await act(() => result.current.toggleMetronome());
+    await act(() => result.current.togglePlay());
+    await settle();
+    expect(player.play).toHaveBeenLastCalledWith(expect.objectContaining({ isMetronomeOn: true }));
+  });
+
+  it('steps through the pattern, playing and showing each step, and stops the song first', async () => {
+    const { result, player } = await renderPlayback(LOOP);
+    const main = LOOP.patterns[0].name;
+    await act(() => result.current.togglePlay());
+    await settle();
+
+    await act(() => result.current.stepBy(-1));
+    await settle();
+    expect(result.current.isPlaying).toBe(false);
+    expect(player.stop).toHaveBeenCalled();
+    expect(result.current.playhead).toEqual({ patternName: main, step: 15 });
+    await act(() => result.current.stepBy(1));
+    await settle();
+    expect(result.current.playhead).toEqual({ patternName: main, step: 0 });
+    expect(player.playStep).toHaveBeenLastCalledWith(
+      expect.objectContaining({ step: 0, isMetronomeOn: false }),
+    );
+
+    // Playing again leaves step by step.
+    await act(() => result.current.togglePlay());
+    await settle();
+    expect(result.current.playhead).toBeUndefined();
+  });
+
+  it('forgets a step stepped to once the pattern is made shorter than it', async () => {
+    const twoBars = songFrom(
+      'var song = new Song(bars: 2);',
+      'var kick = song.Drum(Drums.Kick808, "x...............|x...............");',
+    );
+    const { result, rerender } = await renderPlayback(twoBars);
+    await act(() => result.current.stepBy(-1));
+    expect(result.current.playhead?.step).toBe(31);
+
+    await rerender({ current: LOOP, mode: 'pattern' });
+    expect(result.current.playhead).toBeUndefined();
+    await act(() => result.current.stepBy(1));
+    expect(result.current.playhead?.step).toBe(0);
+  });
+
+  it('records nowhere while the song is stopped', async () => {
+    const { result } = await renderPlayback(LOOP);
+    expect(result.current.recordingStep()).toBeUndefined();
+  });
+
   it('says when the piano is silent', async () => {
     const { result } = await renderPlayback(LOOP, 'playing-without-piano');
     await act(() => result.current.togglePlay());
@@ -208,6 +262,46 @@ describe('useStudioPlayback', () => {
       [{ song: LOOP, channel: kick, velocity: 1 }],
       [{ song: LOOP, channel: kick, velocity: 0.75 }],
     ]);
+  });
+
+  it("plays a channel's sound as Hear does, even for a channel the song has not drawn yet", async () => {
+    const { result, player } = await renderPlayback(LOOP);
+    const kick = kickOf(LOOP);
+    const withBass = songFrom(
+      'var song = new Song();',
+      'var bass = song.Instrument(Instruments.SubBass);',
+      'var lead = song.Instrument(Instruments.Pluck);',
+    );
+    const [bass, lead] = withBass.channels;
+    if (bass === undefined || lead === undefined) throw new Error('The song has no instruments.');
+
+    await act(() => result.current.hear(kick));
+    await act(() => result.current.hear(bass));
+    await act(() => result.current.hear(lead));
+    await settle();
+
+    expect(player.audition).toHaveBeenCalledWith({ song: LOOP, channel: kick, velocity: 0.8 });
+    expect(player.auditionNote.mock.calls.map(([call]) => [call.midi, call.velocity])).toEqual([
+      [36, 0.75],
+      [60, 0.75],
+    ]);
+    // The bass is not in the song playing, so it goes in for the desk to set it up.
+    expect(player.auditionNote.mock.calls[0]?.[0].song.channels).toContain(bass);
+  });
+
+  it('reads the levels for the meters, and starts no player for them before a play', async () => {
+    const { result } = await renderPlayback(LOOP);
+    const levelOf = jest.spyOn(SongPlayer.prototype, 'levelOf').mockReturnValue(0.5);
+    const masterLevel = jest.spyOn(SongPlayer.prototype, 'masterLevel').mockReturnValue(0.25);
+    const kick = kickOf(LOOP);
+    expect(result.current.levelOf(kick.id)).toBe(0);
+    expect(levelOf).not.toHaveBeenCalled();
+
+    await act(() => result.current.togglePlay());
+    await settle();
+    expect(result.current.levelOf(kick.id)).toBe(0.5);
+    expect(result.current.masterLevel()).toBe(0.25);
+    expect(masterLevel).toHaveBeenCalled();
   });
 
   it('plays a tapped note through its channel', async () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { parseSongCode } from '@/domain/csharp/parseSongCode';
 import {
+  eventsOfStep,
   scheduleSteps,
   startPlayhead,
   type Playhead,
@@ -122,5 +123,20 @@ describe('scheduleSteps', () => {
   it('refuses a tempo that would never move forward', () => {
     expect(() => schedule({ song: { ...SONG, bpm: -120 } })).toThrow(RangeError);
     expect(() => schedule({ song: { ...SONG, bpm: 0 } })).toThrow(RangeError);
+  });
+});
+
+describe('eventsOfStep', () => {
+  const intro = SONG.patterns[0];
+
+  it('plays one step on its own, with the click on a beat when the metronome is on', () => {
+    expect(eventsOfStep({ song: SONG, pattern: intro, step: 0, isMetronomeOn: true })).toEqual([
+      expect.objectContaining({ kind: 'hit' }),
+      { kind: 'click', isBarStart: true },
+    ]);
+    expect(eventsOfStep({ song: SONG, pattern: intro, step: 4, isMetronomeOn: true })).toEqual([
+      { kind: 'click', isBarStart: false },
+    ]);
+    expect(eventsOfStep({ song: SONG, pattern: intro, step: 4, isMetronomeOn: false })).toEqual([]);
   });
 });

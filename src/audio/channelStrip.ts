@@ -18,7 +18,11 @@ const FULLY_OPEN_CUTOFF = 0.999;
 const CUTOFF_RANGE_HZ = { min: 120, max: 18000 } as const;
 const RESONANCE_Q = 12;
 
-const METER_FFT_SIZE = 256;
+/**
+ * How many samples a level meter looks at: about 21 ms at 48 kHz, longer than a frame of the
+ * screen, so a meter read once a frame misses no peak in between.
+ */
+export const METER_FFT_SIZE = 1024;
 
 /** A sidechain duck never quite silences the channel. */
 const DUCK_DEPTH_SCALE = 0.9;
@@ -99,9 +103,12 @@ export const duckStrip = (strip: ChannelStrip, { time, depth, seconds }: DuckSpe
 };
 
 /** The loudest sample the strip played in its last few milliseconds, for the level meter. */
-export const peakLevel = (strip: ChannelStrip): number => {
-  strip.meter.getFloatTimeDomainData(strip.meterSamples);
-  return strip.meterSamples.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0);
+export const peakLevel = (strip: ChannelStrip): number => peakOf(strip.meter, strip.meterSamples);
+
+/** The loudest sample an analyser heard in its last few milliseconds, read into the samples. */
+export const peakOf = (meter: AnalyserNode, samples: Float32Array): number => {
+  meter.getFloatTimeDomainData(samples);
+  return samples.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0);
 };
 
 /** Takes the strip off the desk, so a deleted channel stops costing processing time. */

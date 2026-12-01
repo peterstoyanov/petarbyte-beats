@@ -10,6 +10,7 @@ import {
   disconnectStrip,
   duckStrip,
   peakLevel,
+  peakOf,
   type ChannelStrip,
 } from './channelStrip';
 import { applyMasterSettings, createMasterBus, type MasterBus } from './masterBus';
@@ -57,6 +58,11 @@ export class MixingDesk {
   levelOf(channelId: ChannelId): number {
     const strip = this.strips.get(channelId);
     return strip === undefined ? 0 : peakLevel(strip);
+  }
+
+  /** How loud the whole song is playing, from 0, as it goes to the speakers. */
+  masterLevel(): number {
+    return peakOf(this.master.meter, this.master.meterSamples);
   }
 
   /** Takes the whole desk off the speakers, for when the player is closed. */

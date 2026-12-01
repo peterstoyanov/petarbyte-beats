@@ -1,0 +1,68 @@
+import { memo, type FC } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import type { MasterSetting } from '@/domain/editing/channelSettingsEdits';
+import type { Song } from '@/domain/song/types';
+import { colors } from '@/theme/colors';
+import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
+
+import { PanelSection } from '../PanelSection';
+import { MasterStrip } from './MasterStrip';
+import { MixerRow, type MixerRowActions } from './MixerRow';
+
+type MixerProps = MixerRowActions & {
+  readonly song: Song;
+  readonly isPlaying: boolean;
+  readonly masterLevel: () => number;
+  readonly onMasterValue: (setting: MasterSetting, value: number, gesture: number) => void;
+};
+
+/**
+ * The mixer, as the web studio's: a strip for each channel and the master. A channel's name opens
+ * all its settings.
+ */
+export const Mixer: FC<MixerProps> = memo(
+  ({ song, isPlaying, masterLevel, onMasterValue, ...actions }) => {
+    return (
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.mixer}>
+        <PanelSection title="Channels">
+          <View style={styles.rows}>
+            {song.channels.length === 0 && (
+              <Text style={styles.hint}>No channels yet. Add one in the rack.</Text>
+            )}
+            {song.channels.map((channel) => (
+              <MixerRow key={channel.id} channel={channel} isPlaying={isPlaying} {...actions} />
+            ))}
+          </View>
+        </PanelSection>
+        <PanelSection title="Master">
+          <View style={styles.rows}>
+            <MasterStrip
+              master={song.master}
+              isPlaying={isPlaying}
+              masterLevel={masterLevel}
+              onMasterValue={onMasterValue}
+            />
+          </View>
+        </PanelSection>
+      </ScrollView>
+    );
+  },
+);
+Mixer.displayName = 'Mixer';
+
+const styles = StyleSheet.create({
+  mixer: {
+    gap: spacing.xl,
+    paddingVertical: spacing.lg,
+  },
+  rows: {
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+  },
+  hint: {
+    ...typography.subhead,
+    color: colors.secondaryLabel,
+  },
+});
