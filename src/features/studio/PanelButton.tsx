@@ -4,7 +4,7 @@ import { Platform, Pressable, StyleSheet, Text } from 'react-native';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { surfaces } from '@/theme/surfaces';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
@@ -59,7 +59,6 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.subhead,
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   destructive: {

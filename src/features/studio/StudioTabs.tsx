@@ -5,7 +5,7 @@ import type { StudioPlace } from '@/domain/coach/coachCommands';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { surfaces } from '@/theme/surfaces';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 /**
  * The studio's views: the channel rack, the piano roll, the song's patterns and key, the mixer,
@@ -108,7 +108,6 @@ const styles = StyleSheet.create({
     color: colors.secondaryLabel,
   },
   selectedLabel: {
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
 });

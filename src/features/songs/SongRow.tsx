@@ -5,7 +5,7 @@ import type { Preset } from '@/presets/catalog';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { surfaces } from '@/theme/surfaces';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 /** iOS shows a press by shrinking what is pressed a little; Android uses its ripple instead. */
 const PRESSED_SCALE = 0.96;
@@ -79,7 +79,6 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.body,
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   note: {
@@ -88,7 +87,6 @@ const styles = StyleSheet.create({
   },
   action: {
     ...typography.subhead,
-    fontWeight: fontWeight.semibold,
     color: colors.accent,
   },
 });

@@ -5,7 +5,7 @@ import type { PlayMode } from '@/domain/playback/scheduleSteps';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
 import { surfaces } from '@/theme/surfaces';
-import { fontWeight, LABEL_LETTER_SPACING, typography } from '@/theme/typography';
+import { LABEL_LETTER_SPACING, typography } from '@/theme/typography';
 
 import { SwingControl } from './SwingControl';
 import { TempoControl } from './TempoControl';
@@ -19,7 +19,8 @@ const AS_TEXT = '\uFE0E';
 /** The web studio's Stop: a pink gradient with a pink glow. */
 const STOP_GRADIENT = 'linear-gradient(135deg, #fb7185, #f472b6)';
 const STOP_GLOW = '0 0 14px rgba(244, 114, 182, 0.45)';
-const STOP_LABEL_COLOR = '#ffffff';
+/** The gradient's end, under it where gradients are not drawn; dark text reads on both. */
+const STOP_COLOR = '#f472b6';
 /** The web studio's two modes: loop the pattern on screen, or play the arrangement. */
 const MODE_LABELS = {
   pattern: 'PAT',
@@ -81,7 +82,7 @@ export const TransportBar: FC<TransportBarProps> = memo(
               IS_IOS && pressed && styles.pressed,
             ]}
           >
-            <Text style={[styles.playLabel, isPlaying && styles.stopLabel]}>
+            <Text style={styles.playLabel}>
               {isPlaying ? `■${AS_TEXT} Stop` : `▶${AS_TEXT} Play`}
             </Text>
           </Pressable>
@@ -164,6 +165,7 @@ const styles = StyleSheet.create({
   },
   // Playing, it turns pink to stop, as the web studio's Play does.
   stop: {
+    backgroundColor: STOP_COLOR,
     experimental_backgroundImage: STOP_GRADIENT,
     boxShadow: STOP_GLOW,
   },
@@ -172,12 +174,9 @@ const styles = StyleSheet.create({
   },
   playLabel: {
     ...typography.body,
-    fontWeight: fontWeight.semibold,
     color: colors.onAccent,
   },
-  stopLabel: {
-    color: STOP_LABEL_COLOR,
-  },
+
   modes: {
     flex: 1,
     flexDirection: 'row',
@@ -198,7 +197,6 @@ const styles = StyleSheet.create({
   },
   modeLabel: {
     ...typography.footnote,
-    fontWeight: fontWeight.semibold,
     letterSpacing: LABEL_LETTER_SPACING,
     color: colors.secondaryLabel,
   },
@@ -215,7 +213,6 @@ const styles = StyleSheet.create({
   },
   historyLabel: {
     ...typography.footnote,
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   disabled: {

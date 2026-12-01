@@ -4,7 +4,7 @@ import { SectionList, StyleSheet, Text, type SectionListRenderItem } from 'react
 import { PRESET_GROUPS, presetsIn, type Preset } from '@/presets/catalog';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 import { useDraftState } from '@/features/draft/DraftProvider';
 
@@ -136,7 +136,6 @@ const styles = StyleSheet.create({
     ...typography.footnote,
     paddingTop: spacing.lg,
     paddingBottom: spacing.xs,
-    fontWeight: fontWeight.semibold,
     textTransform: 'uppercase',
     color: colors.secondaryLabel,
   },

@@ -15,7 +15,7 @@ import { colors } from '@/theme/colors';
 import { SOLO_COLOR, soundColor } from '@/theme/soundColors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
 import { surfaces } from '@/theme/surfaces';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 import { LABEL_WIDTH, ROW_HEIGHT } from './rackLayout';
 
@@ -145,7 +145,6 @@ const styles = StyleSheet.create({
   },
   id: {
     ...typography.footnote,
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   sound: {

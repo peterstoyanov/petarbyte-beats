@@ -3,7 +3,7 @@ import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-nativ
 
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 /** Why a name was refused, said as the web studio says it. */
 export const RENAME_REFUSALS = {
@@ -91,7 +91,6 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.body,
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   field: {
@@ -125,7 +124,6 @@ const styles = StyleSheet.create({
   },
   confirm: {
     ...typography.body,
-    fontWeight: fontWeight.semibold,
     color: colors.accent,
   },
 });

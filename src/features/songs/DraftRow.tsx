@@ -3,7 +3,7 @@ import { Platform, Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
@@ -48,7 +48,6 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.body,
-    fontWeight: fontWeight.semibold,
     color: colors.onAccent,
   },
   note: {

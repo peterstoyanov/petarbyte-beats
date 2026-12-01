@@ -1,5 +1,12 @@
 import { memo, type FC } from 'react';
-import { Platform, Pressable, StyleSheet, View, type AccessibilityActionEvent } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+  type AccessibilityActionEvent,
+  type ViewStyle,
+} from 'react-native';
 
 import type { Steps } from '@/domain/song/limits';
 import { colors } from '@/theme/colors';
@@ -80,22 +87,35 @@ NoteStepCell.displayName = 'NoteStepCell';
 type StepMarkProps = Omit<StepCellProps, 'width'>;
 
 const StepMark: FC<StepMarkProps> = ({ step, look, color }) => {
-  const empty = isShadedBeat(step) ? styles.shaded : styles.empty;
+  const restBackground = isShadedBeat(step) ? styles.shaded : styles.empty;
   return (
-    <View style={[styles.mark, empty]}>
-      {look !== 'rest' && (
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            styles.fill,
-            look === 'held' && styles.held,
-            look !== 'held' && { boxShadow: glowOf(color, HIT_GLOW_RADIUS, HIT_GLOW_ALPHA) },
-            { backgroundColor: look === 'loud' ? LOUD_COLOR : color },
-          ]}
-        />
-      )}
+    <View style={[styles.mark, restBackground]}>
+      {look !== 'rest' && <View style={fillStyleOf(look, color)} />}
     </View>
   );
+};
+
+/**
+ * The fill of each look in each channel color, made once: the rack draws hundreds of steps and
+ * redraws them as the song plays, so no step builds its styles again.
+ */
+const fillStyles = new Map<string, ViewStyle>();
+const FILL_SHAPE: ViewStyle = { borderRadius: radius.step, borderCurve: 'continuous' };
+
+const fillStyleOf = (look: Exclude<StepLook, 'rest'>, color: string): ViewStyle => {
+  const key = `${look}${color}`;
+  const cached = fillStyles.get(key);
+  if (cached !== undefined) return cached;
+  const lit: ViewStyle =
+    look === 'held'
+      ? { backgroundColor: color, opacity: HELD_OPACITY }
+      : {
+          backgroundColor: look === 'loud' ? LOUD_COLOR : color,
+          boxShadow: glowOf(color, HIT_GLOW_RADIUS, HIT_GLOW_ALPHA),
+        };
+  const style: ViewStyle = { ...StyleSheet.absoluteFill, ...FILL_SHAPE, ...lit };
+  fillStyles.set(key, style);
+  return style;
 };
 
 const styles = StyleSheet.create({
@@ -120,12 +140,5 @@ const styles = StyleSheet.create({
   },
   shaded: {
     backgroundColor: colors.cellAlternate,
-  },
-  fill: {
-    borderRadius: radius.step,
-    borderCurve: 'continuous',
-  },
-  held: {
-    opacity: HELD_OPACITY,
   },
 });

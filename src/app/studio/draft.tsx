@@ -8,7 +8,7 @@ import { useOpenSong } from '@/features/songs/useOpenSong';
 import { Studio } from '@/features/studio/Studio';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 const TITLE = 'Your song';
 
@@ -95,7 +95,6 @@ const styles = StyleSheet.create({
   },
   discardLabel: {
     ...typography.body,
-    fontWeight: fontWeight.semibold,
     color: colors.accent,
   },
 });

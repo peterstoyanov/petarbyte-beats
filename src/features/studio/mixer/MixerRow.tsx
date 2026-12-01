@@ -8,7 +8,7 @@ import { colors } from '@/theme/colors';
 import { MUTE_COLOR, ON_SOUND_COLOR, SOLO_COLOR, soundColor } from '@/theme/soundColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { surfaces } from '@/theme/surfaces';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 import { PAN_CONTROL, VOLUME_CONTROL } from '../channel/channelControls';
 import { SettingSlider } from '../channel/SettingSlider';
@@ -152,7 +152,6 @@ const styles = StyleSheet.create({
   },
   id: {
     ...typography.subhead,
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   sound: {
@@ -173,7 +172,6 @@ const styles = StyleSheet.create({
   },
   toggleLabel: {
     ...typography.subhead,
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   toggleLabelOn: {

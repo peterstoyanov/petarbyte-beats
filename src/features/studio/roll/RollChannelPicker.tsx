@@ -8,7 +8,7 @@ import { colors } from '@/theme/colors';
 import { soundColor } from '@/theme/soundColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { surfaces } from '@/theme/surfaces';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 const CHIP_STRIPE_WIDTH = 3;
 const PRESSED_SCALE = 0.96;
@@ -82,7 +82,6 @@ const styles = StyleSheet.create({
     color: colors.secondaryLabel,
   },
   selectedLabel: {
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
 });

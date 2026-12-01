@@ -18,7 +18,7 @@ import { plainTextOf } from '@/domain/coach/coachText';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
 import { surfaces } from '@/theme/surfaces';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 import { ChoiceChips, type Choice } from '../ChoiceChips';
 import { PanelButton } from '../PanelButton';
@@ -158,7 +158,6 @@ const styles = StyleSheet.create({
   },
   heading: {
     ...typography.body,
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   body: {

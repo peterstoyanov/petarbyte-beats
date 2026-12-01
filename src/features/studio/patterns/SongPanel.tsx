@@ -10,7 +10,7 @@ import type { Pattern, Song } from '@/domain/song/types';
 import { colors } from '@/theme/colors';
 import { patternColor } from '@/theme/patternColors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 import { ChoiceChips, type Choice } from '../ChoiceChips';
 import { PanelButton } from '../PanelButton';
@@ -215,7 +215,6 @@ const styles = StyleSheet.create({
   },
   entryName: {
     ...typography.body,
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   summary: {

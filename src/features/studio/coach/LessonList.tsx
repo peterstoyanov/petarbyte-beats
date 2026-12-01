@@ -5,7 +5,7 @@ import { LESSONS, type Lesson } from '@/domain/coach/lessons';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { surfaces } from '@/theme/surfaces';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 const PRESSED_OPACITY = 0.6;
 const IS_IOS = Platform.OS === 'ios';
@@ -86,7 +86,6 @@ const styles = StyleSheet.create({
     minWidth: spacing.xl,
     textAlign: 'center',
     fontVariant: ['tabular-nums'],
-    fontWeight: fontWeight.semibold,
     color: colors.secondaryLabel,
   },
   done: {
@@ -98,7 +97,6 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.body,
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   about: {

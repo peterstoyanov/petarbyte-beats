@@ -6,7 +6,7 @@ import type { Steps } from '@/domain/song/limits';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { surfaces } from '@/theme/surfaces';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 import { ChoiceChips, type Choice } from '../ChoiceChips';
 
@@ -154,7 +154,6 @@ const styles = StyleSheet.create({
   },
   buttonLabel: {
     ...typography.subhead,
-    fontWeight: fontWeight.semibold,
     fontVariant: ['tabular-nums'],
     color: colors.label,
   },

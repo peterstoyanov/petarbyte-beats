@@ -7,7 +7,7 @@ import type { CoachContext } from '@/domain/coach/topics';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { surfaces } from '@/theme/surfaces';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 import { PanelButton } from '../PanelButton';
 import { CoachWords } from './CoachWords';
@@ -109,7 +109,6 @@ const styles = StyleSheet.create({
   heading: {
     ...typography.footnote,
     flex: 1,
-    fontWeight: fontWeight.semibold,
     color: colors.secondaryLabel,
   },
   words: {

@@ -7,8 +7,11 @@ import { OS_THEME } from './osTheme';
 export const colors = {
   label: OS_THEME.text,
   secondaryLabel: OS_THEME.muted,
-  /** Hints and captions, quieter than secondary text. */
-  tertiaryLabel: OS_THEME.dim,
+  /**
+   * Hints and captions, quieter than secondary text: a little lighter than the web's dim green,
+   * which small text needs to be read on this background (5.8:1 against the web's 4.0:1).
+   */
+  tertiaryLabel: '#3f9a6c',
   background: OS_THEME.bg,
   /** The transport and the header, a shade apart from the page. */
   bar: OS_THEME.top,

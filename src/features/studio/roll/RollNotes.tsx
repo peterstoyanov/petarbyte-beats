@@ -9,7 +9,7 @@ import { colors } from '@/theme/colors';
 import { glowOf } from '@/theme/glow';
 import { ON_SOUND_COLOR } from '@/theme/soundColors';
 import { radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 import { NOTE_ACTIONS, type NoteAction } from './rollDrag';
 import { ROLL_ROW_HEIGHT, rowTop } from './rollLayout';
@@ -173,7 +173,6 @@ const styles = StyleSheet.create({
   },
   name: {
     ...typography.caption,
-    fontWeight: fontWeight.semibold,
     color: ON_SOUND_COLOR,
   },
 });

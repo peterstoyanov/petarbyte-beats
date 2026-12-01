@@ -4,7 +4,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { CoachAction } from '@/domain/coach/coachCommands';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 import { CoachWords } from './CoachWords';
 import type { ChatMessage } from './useCoachChat';
@@ -93,7 +93,6 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.callout,
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   actions: {

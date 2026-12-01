@@ -13,7 +13,7 @@ import {
 import { colors } from '@/theme/colors';
 import { SOUND_GROUP_COLORS } from '@/theme/soundColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 import { PanelButton } from '../PanelButton';
 import { PanelSection } from '../PanelSection';
@@ -132,7 +132,6 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.body,
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   groups: {
@@ -159,9 +158,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: colors.label,
   },
-  selected: {
-    fontWeight: fontWeight.semibold,
-  },
+  selected: {},
   check: {
     ...typography.body,
     color: colors.accent,

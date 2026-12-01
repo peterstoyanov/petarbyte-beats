@@ -1,7 +1,7 @@
 const FULL_ALPHA = 255;
 const HEX_DIGITS = 2;
 
-/** A color written as #rrggbb, see through by the amount given, from 0 to 1. */
+/** A color written as #rrggbb, and only so, see through by the amount given, from 0 to 1. */
 export const withAlpha = (color: string, alpha: number): string =>
   `${color}${Math.round(alpha * FULL_ALPHA)
     .toString(16)
