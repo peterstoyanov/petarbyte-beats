@@ -4,7 +4,8 @@ import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-nativ
 import type { ChordShape } from '@/domain/music/chords';
 import type { Steps } from '@/domain/song/limits';
 import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { surfaces } from '@/theme/surfaces';
 import { fontWeight, typography } from '@/theme/typography';
 
 import { ChoiceChips, type Choice } from '../ChoiceChips';
@@ -146,9 +147,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
-    borderRadius: radius.tab,
-    borderCurve: 'continuous',
-    backgroundColor: colors.cell,
+    ...surfaces.button,
   },
   pressed: {
     transform: [{ scale: PRESSED_SCALE }],
@@ -157,9 +156,9 @@ const styles = StyleSheet.create({
     ...typography.subhead,
     fontWeight: fontWeight.semibold,
     fontVariant: ['tabular-nums'],
-    color: colors.accent,
+    color: colors.label,
   },
   disabled: {
-    color: colors.secondaryLabel,
+    color: colors.tertiaryLabel,
   },
 });

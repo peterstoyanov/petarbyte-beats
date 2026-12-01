@@ -37,6 +37,9 @@ export const colors = {
   /** The tempo's display, a green LCD. */
   lcdBackground: OS_THEME.lcdBg,
   lcdText: OS_THEME.lcdFg,
+  /** The piano roll's rows for white keys and for black keys. */
+  rollWhiteRow: OS_THEME.rollA,
+  rollBlackRow: OS_THEME.rollB,
   /** The track of a knob or a meter. */
   track: OS_THEME.knobTrack,
 } as const;

@@ -78,10 +78,10 @@ const styles = StyleSheet.create({
     height: ROLL_ROW_HEIGHT,
   },
   white: {
-    backgroundColor: colors.row,
+    backgroundColor: colors.rollWhiteRow,
   },
   black: {
-    backgroundColor: colors.cell,
+    backgroundColor: colors.rollBlackRow,
   },
   tint: {
     backgroundColor: colors.accent,
