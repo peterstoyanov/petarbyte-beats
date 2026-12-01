@@ -51,15 +51,23 @@ const CHOICES = [
 }[];
 
 type WelcomeSheetProps = {
+  /** Kept mounted and shown or hidden, so it slides away as it closes. */
+  readonly isVisible: boolean;
   readonly onChoose: (choice: WelcomeChoice) => void;
   readonly onOpenBook: () => void;
   readonly onClose: () => void;
 };
 
 /** The web studio's welcome: what the studio is, and four ways to start. */
-export const WelcomeSheet: FC<WelcomeSheetProps> = ({ onChoose, onOpenBook, onClose }) => {
+export const WelcomeSheet: FC<WelcomeSheetProps> = ({
+  isVisible,
+  onChoose,
+  onOpenBook,
+  onClose,
+}) => {
   return (
     <Modal
+      visible={isVisible}
       animationType="slide"
       presentationStyle="pageSheet"
       onRequestClose={onClose}

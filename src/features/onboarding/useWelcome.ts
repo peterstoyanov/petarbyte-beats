@@ -41,13 +41,15 @@ export const useWelcome = ({ openSong }: WelcomeSpec): Welcome => {
     setIsAsked(false);
     if (!isWelcomed) markWelcomed();
   }, [isWelcomed, markWelcomed]);
+  // A quick second tap on the closing welcome opens nothing more.
   const choose = useCallback(
     (choice: WelcomeChoice) => {
+      if (!isShown) return;
       close();
       const { presetId, start } = STARTS[choice];
       openSong(presetId, start);
     },
-    [close, openSong],
+    [isShown, close, openSong],
   );
   const show = useCallback(() => setIsAsked(true), []);
   const openBook = useCallback(() => {

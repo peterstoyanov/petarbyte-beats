@@ -26,13 +26,12 @@ const SongsScreen: FC = () => {
         options={{ title: 'PetarByte Beats', headerLargeTitle: true, headerRight: learnButton }}
       />
       <SongList onOpen={openSong} onOpenDraft={openDraft} />
-      {welcome.isShown && (
-        <WelcomeSheet
-          onChoose={welcome.choose}
-          onOpenBook={welcome.openBook}
-          onClose={welcome.close}
-        />
-      )}
+      <WelcomeSheet
+        isVisible={welcome.isShown}
+        onChoose={welcome.choose}
+        onOpenBook={welcome.openBook}
+        onClose={welcome.close}
+      />
     </>
   );
 };
