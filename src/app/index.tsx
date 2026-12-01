@@ -13,7 +13,7 @@ const SongsScreen: FC = () => {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Songs', headerLargeTitle: true }} />
+      <Stack.Screen options={{ title: 'PetarByte Beats', headerLargeTitle: true }} />
       <SongList onOpen={openSong} onOpenDraft={openDraft} />
     </>
   );

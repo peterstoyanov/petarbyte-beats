@@ -1,14 +1,17 @@
 import { memo, type FC } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, type ViewStyle } from 'react-native';
 
 import type { PatternName } from '@/domain/song/ids';
 import type { Pattern } from '@/domain/song/types';
 import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { patternColor } from '@/theme/patternColors';
+import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 
-const CHIP_RADIUS = MIN_TOUCH_TARGET / 2;
+const COLOR_STRIPE_WIDTH = 4;
 const PLAYING_BORDER_WIDTH = 2;
+const SHOWN_TINT = 0.28;
+const SHOWN_GLOW = 0.4;
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
 
@@ -44,12 +47,13 @@ export const PatternStrip: FC<PatternStripProps> = memo(
               onPress={() => onShow(pattern.name)}
               style={({ pressed }) => [
                 styles.chip,
-                isShown && styles.shown,
+                patternStylesOf(index).stripe,
+                isShown && patternStylesOf(index).shown,
                 pattern.name === playingName && styles.playing,
                 IS_IOS && pressed && styles.pressed,
               ]}
             >
-              <Text style={[styles.label, isShown && styles.shownLabel]}>{pattern.name}</Text>
+              <Text style={styles.label}>{pattern.name}</Text>
             </Pressable>
           );
         })}
@@ -57,15 +61,36 @@ export const PatternStrip: FC<PatternStripProps> = memo(
           accessibilityRole="button"
           accessibilityLabel="Add a pattern"
           onPress={onAdd}
-          style={({ pressed }) => [styles.chip, IS_IOS && pressed && styles.pressed]}
+          style={({ pressed }) => [styles.chip, styles.add, IS_IOS && pressed && styles.pressed]}
         >
-          <Text style={styles.add}>+</Text>
+          <Text style={styles.label}>+ New</Text>
         </Pressable>
       </ScrollView>
     );
   },
 );
 PatternStrip.displayName = 'PatternStrip';
+
+type PatternStyles = { readonly stripe: ViewStyle; readonly shown: ViewStyle };
+
+/** Each pattern's styles, made once for its place in the song. */
+const patternStyles = new Map<number, PatternStyles>();
+
+/** A pattern's color down its side, and lit in it and glowing when shown, as the web's. */
+const patternStylesOf = (index: number): PatternStyles => {
+  const cached = patternStyles.get(index);
+  if (cached !== undefined) return cached;
+  const made = {
+    stripe: { borderLeftColor: patternColor(index) },
+    shown: {
+      borderColor: patternColor(index),
+      backgroundColor: patternColor(index, SHOWN_TINT),
+      boxShadow: `0 0 10px ${patternColor(index, SHOWN_GLOW)}`,
+    },
+  };
+  patternStyles.set(index, made);
+  return made;
+};
 
 const styles = StyleSheet.create({
   strip: {
@@ -79,17 +104,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
-    borderRadius: CHIP_RADIUS,
-    borderCurve: 'continuous',
-    borderWidth: PLAYING_BORDER_WIDTH,
-    borderColor: 'transparent',
-    backgroundColor: colors.cell,
+    borderWidth: 1,
+    borderLeftWidth: COLOR_STRIPE_WIDTH,
+    borderColor: colors.outline,
+    borderRadius: radius.tab,
+    backgroundColor: colors.button,
   },
-  shown: {
-    backgroundColor: colors.accent,
-  },
+  // The pattern playing in song mode is underlined in amber, apart from the one on screen.
   playing: {
-    borderColor: colors.label,
+    borderBottomWidth: PLAYING_BORDER_WIDTH,
+    borderBottomColor: colors.accentAlt,
   },
   pressed: {
     transform: [{ scale: PRESSED_SCALE }],
@@ -98,13 +122,8 @@ const styles = StyleSheet.create({
     ...typography.subhead,
     color: colors.label,
   },
-  shownLabel: {
-    fontWeight: fontWeight.semibold,
-    color: colors.onAccent,
-  },
   add: {
-    ...typography.body,
-    fontWeight: fontWeight.semibold,
-    color: colors.accent,
+    borderLeftWidth: 1,
+    borderStyle: 'dashed',
   },
 });

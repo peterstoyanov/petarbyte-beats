@@ -7,9 +7,9 @@ import type { InstrumentChannel } from '@/domain/song/types';
 import { colors } from '@/theme/colors';
 import { soundColor } from '@/theme/soundColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { surfaces } from '@/theme/surfaces';
+import { typography } from '@/theme/typography';
 
-const CHIP_RADIUS = MIN_TOUCH_TARGET / 2;
 const CHIP_STRIPE_WIDTH = 3;
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
@@ -66,13 +66,13 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH_TARGET,
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
-    borderRadius: CHIP_RADIUS,
-    borderCurve: 'continuous',
+    ...surfaces.button,
+    borderStyle: 'solid',
     borderLeftWidth: CHIP_STRIPE_WIDTH,
-    backgroundColor: colors.cell,
   },
   selected: {
-    backgroundColor: colors.row,
+    borderColor: colors.accent,
+    backgroundColor: colors.raised,
   },
   pressed: {
     transform: [{ scale: PRESSED_SCALE }],
@@ -82,7 +82,6 @@ const styles = StyleSheet.create({
     color: colors.secondaryLabel,
   },
   selectedLabel: {
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
 });

@@ -5,8 +5,9 @@ import { plainTextOf, type CoachText } from '@/domain/coach/coachText';
 import { LESSONS } from '@/domain/coach/lessons';
 import type { CoachContext } from '@/domain/coach/topics';
 import { colors } from '@/theme/colors';
-import { radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { spacing } from '@/theme/spacing';
+import { surfaces } from '@/theme/surfaces';
+import { typography } from '@/theme/typography';
 
 import { PanelButton } from '../PanelButton';
 import { CoachWords } from './CoachWords';
@@ -97,9 +98,7 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.lg,
     marginTop: spacing.sm,
     padding: spacing.md,
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: colors.row,
+    ...surfaces.panel,
   },
   header: {
     flexDirection: 'row',
@@ -110,7 +109,6 @@ const styles = StyleSheet.create({
   heading: {
     ...typography.footnote,
     flex: 1,
-    fontWeight: fontWeight.semibold,
     color: colors.secondaryLabel,
   },
   words: {

@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { LABEL_LETTER_SPACING, typography } from '@/theme/typography';
 
 type PanelSectionProps = {
   readonly title: string;
@@ -29,8 +29,8 @@ const styles = StyleSheet.create({
   title: {
     ...typography.footnote,
     paddingHorizontal: spacing.lg,
-    fontWeight: fontWeight.semibold,
     textTransform: 'uppercase',
-    color: colors.secondaryLabel,
+    letterSpacing: LABEL_LETTER_SPACING,
+    color: colors.tertiaryLabel,
   },
 });

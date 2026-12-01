@@ -3,8 +3,9 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { StudioPlace } from '@/domain/coach/coachCommands';
 import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { surfaces } from '@/theme/surfaces';
+import { typography } from '@/theme/typography';
 
 /**
  * The studio's views: the channel rack, the piano roll, the song's patterns and key, the mixer,
@@ -21,6 +22,7 @@ const VIEW_LABELS = {
 } as const satisfies Record<StudioView, string>;
 const VIEWS = ['rack', 'roll', 'song', 'mixer', 'code'] as const satisfies readonly StudioView[];
 const PRESSED_SCALE = 0.96;
+const LED_SIZE = 8;
 /** On a narrow phone a long label shrinks this far before it is cut. */
 const MIN_LABEL_SCALE = 0.75;
 const IS_IOS = Platform.OS === 'ios';
@@ -48,6 +50,7 @@ export const StudioTabs: FC<StudioTabsProps> = memo(({ view, onChange }) => {
               IS_IOS && pressed && styles.pressed,
             ]}
           >
+            <View style={[styles.led, isSelected && styles.ledOn]} />
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -70,21 +73,32 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     marginHorizontal: spacing.lg,
     marginTop: spacing.sm,
-    padding: spacing.xs / 2,
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: colors.cell,
   },
+  // The web studio's View buttons: a light that is lit for the view on screen.
   tab: {
     flex: 1,
+    flexDirection: 'row',
+    gap: spacing.xs,
     minHeight: MIN_TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.tab,
-    borderCurve: 'continuous',
+    paddingHorizontal: spacing.xs,
+    ...surfaces.button,
   },
   selected: {
-    backgroundColor: colors.row,
+    borderStyle: 'solid',
+    borderColor: colors.accent,
+    backgroundColor: colors.raised,
+  },
+  led: {
+    width: LED_SIZE,
+    height: LED_SIZE,
+    borderRadius: LED_SIZE / 2,
+    backgroundColor: colors.track,
+  },
+  ledOn: {
+    backgroundColor: colors.accent,
+    ...surfaces.glow,
   },
   pressed: {
     transform: [{ scale: PRESSED_SCALE }],
@@ -94,7 +108,6 @@ const styles = StyleSheet.create({
     color: colors.secondaryLabel,
   },
   selectedLabel: {
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
 });

@@ -3,7 +3,8 @@ import { Platform, Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { surfaces } from '@/theme/surfaces';
+import { typography } from '@/theme/typography';
 
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
@@ -44,16 +45,16 @@ const styles = StyleSheet.create({
     height: MIN_TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
+    ...surfaces.button,
   },
   pressed: {
     transform: [{ scale: PRESSED_SCALE }],
   },
   symbol: {
     ...typography.body,
-    fontWeight: fontWeight.semibold,
-    color: colors.accent,
+    color: colors.label,
   },
   disabled: {
-    color: colors.secondaryLabel,
+    color: colors.tertiaryLabel,
   },
 });

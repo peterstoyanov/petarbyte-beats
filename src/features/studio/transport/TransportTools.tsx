@@ -10,15 +10,17 @@ import {
 
 import type { StepMove } from '@/domain/playback/stepping';
 import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { surfaces } from '@/theme/surfaces';
+import { typography } from '@/theme/typography';
 
 import { useTapTempo } from './useTapTempo';
 
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
 const RIPPLE = { color: colors.ripple, foreground: true } as const;
-const ON_BORDER_WIDTH = 2;
+/** A lit record button glows red, as the web studio's. */
+const RECORD_GLOW = '0 0 14px rgba(255, 122, 122, 0.45)';
 /** Asks for a symbol drawn as text, so iOS never turns these into color emoji. */
 const AS_TEXT = '︎';
 
@@ -165,28 +167,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
-    borderRadius: radius.tab,
-    borderCurve: 'continuous',
-    backgroundColor: colors.cell,
+    ...surfaces.button,
   },
-  // An outline as well as a color, so on and off differ by more than color.
-  on: {
-    borderWidth: ON_BORDER_WIDTH,
-    borderColor: colors.label,
-  },
+  // A solid outline and a glow as well as a color, so on and off differ by more than color.
+  on: surfaces.buttonOn,
   accent: {
     backgroundColor: colors.accent,
   },
   record: {
+    borderColor: colors.destructive,
     backgroundColor: colors.destructive,
+    boxShadow: RECORD_GLOW,
   },
   pressed: {
     transform: [{ scale: PRESSED_SCALE }],
   },
   label: {
     ...typography.subhead,
-    fontWeight: fontWeight.semibold,
-    color: colors.label,
+    color: colors.secondaryLabel,
   },
   labelOn: {
     color: colors.onAccent,

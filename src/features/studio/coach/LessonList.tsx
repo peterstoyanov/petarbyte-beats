@@ -3,8 +3,9 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 
 import { LESSONS, type Lesson } from '@/domain/coach/lessons';
 import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { surfaces } from '@/theme/surfaces';
+import { typography } from '@/theme/typography';
 
 const PRESSED_OPACITY = 0.6;
 const IS_IOS = Platform.OS === 'ios';
@@ -75,9 +76,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     minHeight: MIN_TOUCH_TARGET,
     padding: spacing.md,
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: colors.row,
+    ...surfaces.panel,
   },
   pressed: {
     opacity: PRESSED_OPACITY,
@@ -87,7 +86,6 @@ const styles = StyleSheet.create({
     minWidth: spacing.xl,
     textAlign: 'center',
     fontVariant: ['tabular-nums'],
-    fontWeight: fontWeight.semibold,
     color: colors.secondaryLabel,
   },
   done: {
@@ -99,7 +97,6 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.body,
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   about: {

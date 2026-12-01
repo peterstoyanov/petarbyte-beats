@@ -10,7 +10,7 @@ import { channelSettingValue } from '@/domain/editing/channelSettingsEdits';
 import { colors } from '@/theme/colors';
 import { soundColor } from '@/theme/soundColors';
 import { spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 import type { ChannelSettingChange } from '../useChannelEdits';
 import { PanelButton } from '../PanelButton';
@@ -148,7 +148,6 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.body,
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   subtitle: {

@@ -1,13 +1,24 @@
 import { memo, type FC } from 'react';
-import { Platform, Pressable, StyleSheet, View, type AccessibilityActionEvent } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+  type AccessibilityActionEvent,
+  type ViewStyle,
+} from 'react-native';
 
 import type { Steps } from '@/domain/song/limits';
 import { colors } from '@/theme/colors';
+import { glowOf } from '@/theme/glow';
 import { radius, spacing } from '@/theme/spacing';
 
 import { isShadedBeat, type StepLook } from './stepLooks';
 
-const LOUD_BORDER_WIDTH = 2;
+/** A hit glows in its channel's color, a loud hit white, as the web studio draws them. */
+const HIT_GLOW_RADIUS = 10;
+const HIT_GLOW_ALPHA = 0.6;
+const LOUD_COLOR = '#ffffff';
 /** iOS shows a press by shrinking the step a little; Android uses its ripple instead. */
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
@@ -76,22 +87,35 @@ NoteStepCell.displayName = 'NoteStepCell';
 type StepMarkProps = Omit<StepCellProps, 'width'>;
 
 const StepMark: FC<StepMarkProps> = ({ step, look, color }) => {
-  const empty = isShadedBeat(step) ? styles.shaded : styles.empty;
+  const restBackground = isShadedBeat(step) ? styles.shaded : styles.empty;
   return (
-    <View style={[styles.mark, empty]}>
-      {look !== 'rest' && (
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            styles.fill,
-            { backgroundColor: color },
-            look === 'held' && styles.held,
-            look === 'loud' && styles.loud,
-          ]}
-        />
-      )}
+    <View style={[styles.mark, restBackground]}>
+      {look !== 'rest' && <View style={fillStyleOf(look, color)} />}
     </View>
   );
+};
+
+/**
+ * The fill of each look in each channel color, made once: the rack draws hundreds of steps and
+ * redraws them as the song plays, so no step builds its styles again.
+ */
+const fillStyles = new Map<string, ViewStyle>();
+const FILL_SHAPE: ViewStyle = { borderRadius: radius.step, borderCurve: 'continuous' };
+
+const fillStyleOf = (look: Exclude<StepLook, 'rest'>, color: string): ViewStyle => {
+  const key = `${look}${color}`;
+  const cached = fillStyles.get(key);
+  if (cached !== undefined) return cached;
+  const lit: ViewStyle =
+    look === 'held'
+      ? { backgroundColor: color, opacity: HELD_OPACITY }
+      : {
+          backgroundColor: look === 'loud' ? LOUD_COLOR : color,
+          boxShadow: glowOf(color, HIT_GLOW_RADIUS, HIT_GLOW_ALPHA),
+        };
+  const style: ViewStyle = { ...StyleSheet.absoluteFill, ...FILL_SHAPE, ...lit };
+  fillStyles.set(key, style);
+  return style;
 };
 
 const styles = StyleSheet.create({
@@ -107,25 +131,14 @@ const styles = StyleSheet.create({
   },
   mark: {
     flex: 1,
+    borderWidth: 1,
+    borderColor: colors.separator,
     borderRadius: radius.step,
-    borderCurve: 'continuous',
-    overflow: 'hidden',
   },
   empty: {
     backgroundColor: colors.cell,
   },
   shaded: {
     backgroundColor: colors.cellAlternate,
-  },
-  fill: {
-    borderRadius: radius.step,
-    borderCurve: 'continuous',
-  },
-  held: {
-    opacity: HELD_OPACITY,
-  },
-  loud: {
-    borderWidth: LOUD_BORDER_WIDTH,
-    borderColor: colors.label,
   },
 });

@@ -3,9 +3,9 @@ import { StyleSheet, View } from 'react-native';
 
 import type { MasterSetting } from '@/domain/editing/channelSettingsEdits';
 import type { Master } from '@/domain/song/types';
-import { colors } from '@/theme/colors';
 import { MASTER_COLOR } from '@/theme/soundColors';
-import { radius, spacing } from '@/theme/spacing';
+import { spacing } from '@/theme/spacing';
+import { surfaces } from '@/theme/surfaces';
 
 import { MASTER_CONTROLS, type MasterControl } from '../channel/channelControls';
 import { ValueSlider } from '../channel/ValueSlider';
@@ -58,8 +58,6 @@ const styles = StyleSheet.create({
   strip: {
     gap: spacing.sm,
     padding: spacing.md,
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: colors.row,
+    ...surfaces.panel,
   },
 });

@@ -4,7 +4,8 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { surfaces } from '@/theme/surfaces';
+import { LABEL_LETTER_SPACING, typography } from '@/theme/typography';
 
 import { SwingControl } from './SwingControl';
 import { TempoControl } from './TempoControl';
@@ -13,8 +14,20 @@ const PLAY_BUTTON_WIDTH = 88;
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
 const RIPPLE = { color: colors.ripple, foreground: true } as const;
+/** Keeps ▶ and ■ as text, not as emoji. */
+const AS_TEXT = '\uFE0E';
+/** The web studio's Stop: a pink gradient with a pink glow. */
+const STOP_GRADIENT = 'linear-gradient(135deg, #fb7185, #f472b6)';
+const STOP_GLOW = '0 0 14px rgba(244, 114, 182, 0.45)';
+/** The gradient's end, under it where gradients are not drawn; dark text reads on both. */
+const STOP_COLOR = '#f472b6';
 /** The web studio's two modes: loop the pattern on screen, or play the arrangement. */
 const MODE_LABELS = {
+  pattern: 'PAT',
+  song: 'SONG',
+} as const satisfies Record<PlayMode, string>;
+/** What screen readers say for each mode, in full words. */
+const MODE_NAMES = {
   pattern: 'Pattern',
   song: 'Song',
 } as const satisfies Record<PlayMode, string>;
@@ -63,15 +76,22 @@ export const TransportBar: FC<TransportBarProps> = memo(
             accessibilityLabel={isPlaying ? 'Stop' : 'Play'}
             android_ripple={RIPPLE}
             onPress={onTogglePlay}
-            style={({ pressed }) => [styles.play, IS_IOS && pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.play,
+              isPlaying && styles.stop,
+              IS_IOS && pressed && styles.pressed,
+            ]}
           >
-            <Text style={styles.playLabel}>{isPlaying ? 'Stop' : 'Play'}</Text>
+            <Text style={styles.playLabel}>
+              {isPlaying ? `■${AS_TEXT} Stop` : `▶${AS_TEXT} Play`}
+            </Text>
           </Pressable>
           <View accessibilityRole="radiogroup" accessibilityLabel="Play mode" style={styles.modes}>
             {MODES.map((option) => (
               <Pressable
                 key={option}
                 accessibilityRole="radio"
+                accessibilityLabel={MODE_NAMES[option]}
                 accessibilityState={{ checked: option === mode }}
                 onPress={() => onModeChange(option)}
                 style={({ pressed }) => [
@@ -126,7 +146,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.separator,
-    backgroundColor: colors.background,
+    backgroundColor: colors.bar,
   },
   top: {
     flexDirection: 'row',
@@ -140,58 +160,63 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
     borderRadius: radius.card,
-    borderCurve: 'continuous',
-    overflow: 'hidden',
     backgroundColor: colors.accent,
+    ...surfaces.glow,
+  },
+  // Playing, it turns pink to stop, as the web studio's Play does.
+  stop: {
+    backgroundColor: STOP_COLOR,
+    experimental_backgroundImage: STOP_GRADIENT,
+    boxShadow: STOP_GLOW,
   },
   pressed: {
     transform: [{ scale: PRESSED_SCALE }],
   },
   playLabel: {
     ...typography.body,
-    fontWeight: fontWeight.semibold,
     color: colors.onAccent,
   },
+
   modes: {
     flex: 1,
     flexDirection: 'row',
-    padding: spacing.xs / 2,
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: colors.cell,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: colors.outline,
+    borderRadius: radius.tab,
   },
   mode: {
     flex: 1,
-    minHeight: MIN_TOUCH_TARGET - spacing.xs,
+    minHeight: MIN_TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.tab,
-    borderCurve: 'continuous',
+    backgroundColor: colors.button,
   },
   modeSelected: {
-    backgroundColor: colors.row,
+    backgroundColor: colors.accent,
   },
   modeLabel: {
-    ...typography.subhead,
+    ...typography.footnote,
+    letterSpacing: LABEL_LETTER_SPACING,
     color: colors.secondaryLabel,
   },
   modeLabelSelected: {
-    fontWeight: fontWeight.semibold,
-    color: colors.label,
+    color: colors.onAccent,
   },
   history: {
     minWidth: MIN_TOUCH_TARGET,
     minHeight: MIN_TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
+    ...surfaces.button,
   },
   historyLabel: {
-    ...typography.subhead,
-    fontWeight: fontWeight.semibold,
-    color: colors.accent,
+    ...typography.footnote,
+    color: colors.label,
   },
   disabled: {
-    color: colors.secondaryLabel,
+    color: colors.tertiaryLabel,
   },
   settings: {
     flexDirection: 'row',

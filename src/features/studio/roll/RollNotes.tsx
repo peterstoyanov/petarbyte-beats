@@ -6,9 +6,10 @@ import { noteName } from '@/domain/music/notes';
 import type { Steps } from '@/domain/song/limits';
 import type { Note } from '@/domain/song/types';
 import { colors } from '@/theme/colors';
+import { glowOf } from '@/theme/glow';
 import { ON_SOUND_COLOR } from '@/theme/soundColors';
 import { radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 import { NOTE_ACTIONS, type NoteAction } from './rollDrag';
 import { ROLL_ROW_HEIGHT, rowTop } from './rollLayout';
@@ -20,6 +21,8 @@ const NAMED_NOTE_WIDTH = 26;
 const NOTE_INSET = 1;
 const GHOST_OPACITY = 0.12;
 const SOUNDING_BORDER_WIDTH = 2;
+const SOUNDING_GLOW_RADIUS = 12;
+const SOUNDING_COLOR = '#ffffff';
 const ACTION_LABELS = {
   delete: 'Delete',
   higher: 'A semitone higher',
@@ -128,7 +131,7 @@ const RollNote: FC<RollNoteProps> = memo(
             backgroundColor: color,
             opacity: SOFTEST_OPACITY + note.velocity * (1 - SOFTEST_OPACITY),
           },
-          isSounding && styles.sounding,
+          isSounding && [styles.sounding, { boxShadow: glowOf(color, SOUNDING_GLOW_RADIUS, 1) }],
         ]}
       >
         {box.width >= NAMED_NOTE_WIDTH && (
@@ -157,9 +160,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.note,
     borderCurve: 'continuous',
   },
+  // A note sounding now is outlined in white and glows in its color, as on the web.
   sounding: {
     borderWidth: SOUNDING_BORDER_WIDTH,
-    borderColor: colors.label,
+    borderColor: SOUNDING_COLOR,
   },
   ghost: {
     position: 'absolute',
@@ -169,7 +173,6 @@ const styles = StyleSheet.create({
   },
   name: {
     ...typography.caption,
-    fontWeight: fontWeight.semibold,
     color: ON_SOUND_COLOR,
   },
 });

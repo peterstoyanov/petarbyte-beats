@@ -17,7 +17,8 @@ import type { CoachAction } from '@/domain/coach/coachCommands';
 import { plainTextOf } from '@/domain/coach/coachText';
 import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { surfaces } from '@/theme/surfaces';
+import { typography } from '@/theme/typography';
 
 import { ChoiceChips, type Choice } from '../ChoiceChips';
 import { PanelButton } from '../PanelButton';
@@ -157,7 +158,6 @@ const styles = StyleSheet.create({
   },
   heading: {
     ...typography.body,
-    fontWeight: fontWeight.semibold,
     color: colors.label,
   },
   body: {
@@ -176,9 +176,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: MIN_TOUCH_TARGET,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: colors.row,
+    ...surfaces.panel,
   },
   chipLabel: {
     ...typography.subhead,

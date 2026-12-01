@@ -5,7 +5,7 @@ import { spansOf, type CoachText, type SpanStyle } from '@/domain/coach/coachTex
 import { CODE_COLORS } from '@/theme/codeColors';
 import { colors } from '@/theme/colors';
 import { radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { typography } from '@/theme/typography';
 
 import { CODE_FONT } from '../code/codeText';
 
@@ -52,9 +52,7 @@ const styles = StyleSheet.create({
     ...typography.callout,
     color: colors.label,
   },
-  bold: {
-    fontWeight: fontWeight.semibold,
-  },
+  bold: {},
   code: {
     fontFamily: CODE_FONT,
   },
