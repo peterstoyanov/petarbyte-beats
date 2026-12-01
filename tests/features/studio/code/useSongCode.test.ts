@@ -1,0 +1,37 @@
+import { describe, expect, it } from '@jest/globals';
+import { act, renderHook } from '@testing-library/react-native';
+
+import { writeSongCode } from '@/domain/csharp/writeSongCode';
+import type { Song } from '@/domain/song/types';
+import { useSongCode } from '@/features/studio/code/useSongCode';
+
+import { songFrom } from '../../../domain/editing/songFrom';
+
+const SONG = songFrom(
+  'var song = new Song();',
+  'var kick = song.Drum(Drums.Kick808, "x...............");',
+);
+const FASTER: Song = { ...SONG, bpm: 140 };
+const TYPED = { text: '// mine\n' + writeSongCode(FASTER), lines: [] };
+
+describe('useSongCode', () => {
+  it("shows the song's code as the studio writes it, with what each line plays", async () => {
+    const { result } = await renderHook(() => useSongCode(SONG));
+    expect(result.current.code.text).toBe(writeSongCode(SONG));
+    expect(result.current.code.lines[5]).toMatchObject({ kind: 'hits', channel: 'kick' });
+  });
+
+  it('keeps the code as typed while the song is the one read from it, and writes it again after', async () => {
+    const { result, rerender } = await renderHook(({ song }: { song: Song }) => useSongCode(song), {
+      initialProps: { song: SONG },
+    });
+    await act(() => result.current.keepTyped(FASTER, TYPED));
+    await rerender({ song: FASTER });
+    expect(result.current.code).toBe(TYPED);
+
+    // An edit on the grid gives a new song, whose code the studio writes.
+    const slower = { ...FASTER, bpm: 80 };
+    await rerender({ song: slower });
+    expect(result.current.code.text).toBe(writeSongCode(slower));
+  });
+});
