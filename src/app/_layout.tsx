@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { LessonsProvider } from '@/features/lessons/LessonsProvider';
+import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
 import { colors } from '@/theme/colors';
 import { FONTS } from '@/theme/fonts';
 import { FONT_FAMILY } from '@/theme/typography';
@@ -48,7 +49,9 @@ const RootLayout: FC = () => {
         <PlayerProvider>
           <DraftProvider>
             <LessonsProvider>
-              <Stack screenOptions={SCREEN_OPTIONS} />
+              <OnboardingProvider>
+                <Stack screenOptions={SCREEN_OPTIONS} />
+              </OnboardingProvider>
             </LessonsProvider>
           </DraftProvider>
         </PlayerProvider>
