@@ -10,7 +10,7 @@ import { radius, spacing } from '@/theme/spacing';
 import type { PlayingStep } from '../useStudioPlayback';
 import { CodeLine } from './CodeLine';
 import { lineLight } from './lineLight';
-import type { SongCode } from './useSongCode';
+import type { SongCode } from '@/domain/csharp/parseSongCode';
 
 type CodeViewProps = {
   readonly code: SongCode;
@@ -30,12 +30,7 @@ export const CodeView: FC<CodeViewProps> = memo(({ code, channels, playhead }) =
   const textLines = useMemo(() => code.text.split('\n'), [code.text]);
 
   return (
-    <ScrollView
-      testID="code-view"
-      style={styles.surface}
-      contentContainerStyle={styles.content}
-      accessibilityLabel="The song as C# code"
-    >
+    <ScrollView testID="code-view" style={styles.surface} contentContainerStyle={styles.content}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View>
           {textLines.map((text, index) => {

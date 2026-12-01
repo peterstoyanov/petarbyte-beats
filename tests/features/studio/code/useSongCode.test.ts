@@ -34,4 +34,9 @@ describe('useSongCode', () => {
     await rerender({ song: slower });
     expect(result.current.code.text).toBe(writeSongCode(slower));
   });
+
+  it('gives each session of editing a merging kind of its own', async () => {
+    const { result } = await renderHook(() => useSongCode(SONG));
+    expect(result.current.nextSessionKind()).not.toBe(result.current.nextSessionKind());
+  });
 });

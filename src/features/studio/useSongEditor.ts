@@ -136,7 +136,7 @@ export const useSongEditor = (initialSong: Song): SongEditor => {
     (next: Song, mergingKind: string) => {
       const shownName = editedPattern(shownSong.current, shownPatternIndex.current).name;
       setSong(() => next, mergingKind);
-      setEditedPatternIndex(Math.max(0, indexOfPattern(next, shownName) ?? 0));
+      setEditedPatternIndex(indexOfPattern(next, shownName) ?? 0);
     },
     [setSong],
   );

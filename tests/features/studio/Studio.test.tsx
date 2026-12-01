@@ -289,7 +289,7 @@ describe('Studio', () => {
     expect(screen.getByText(/song\.Drum\(/)).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Edit the code' }));
-    const editor = screen.getByLabelText('The song as C# code. Edit it and the beat changes.');
+    const editor = screen.getByLabelText('Song code');
 
     await fireEvent.changeText(editor, writeSongCode(SONG).replace('Kick808', 'Kik808'));
     await fireEvent.press(screen.getByRole('button', { name: 'Done editing the code' }));
@@ -307,5 +307,32 @@ describe('Studio', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
     expect(screen.getByLabelText('kick, step 5')).toHaveAccessibilityValue({ text: 'rest' });
+  });
+
+  it('gives the open code editor the song anew after an undo made outside it', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByLabelText('kick, step 5'));
+    await settle();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Code' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit the code' }));
+    expect(screen.getAllByText(/"x\.\.\.x\.{11}"/).length).toBeGreaterThan(0);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.queryAllByText(/"x\.\.\.x\.{11}"/)).toHaveLength(0);
+    expect(screen.getAllByText(/"x\.{15}"/).length).toBeGreaterThan(0);
+  });
+
+  it('keeps a change to the comments only, without an undo step that changes nothing', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Code' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit the code' }));
+    await fireEvent.changeText(
+      screen.getByLabelText('Song code'),
+      `// mine\n${writeSongCode(SONG)}`,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Done editing the code' }));
+
+    expect(screen.getByText('// mine')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
   });
 });

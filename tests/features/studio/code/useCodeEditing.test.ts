@@ -48,20 +48,20 @@ describe('useCodeEditing', () => {
     expect(result.current.problem).toMatchObject({ line: 6 });
   });
 
-  it('reads at once when editing finishes, and straightens curly quotes', async () => {
+  it('reads at once when editing finishes, reading curly quotes as straight ones', async () => {
     const { result, onRead } = await renderEditing();
-    await act(() =>
-      result.current.change(CODE.replace('"x..............."', '“x...x...........”')),
-    );
-    expect(result.current.text).toContain('"x...x..........."');
+    const curly = CODE.replace('"x..............."', '“x...x...........”');
+    await act(() => result.current.change(curly));
+    // The text stays as typed, so the cursor never jumps.
+    expect(result.current.text).toBe(curly);
     await act(() => {
-      expect(result.current.finish()).toBe(true);
+      expect(result.current.tryFinish()).toBe('finished');
     });
     expect(onRead).toHaveBeenCalledTimes(1);
 
     // Nothing was typed since, so there is nothing more to read.
     await act(() => {
-      expect(result.current.finish()).toBe(true);
+      expect(result.current.tryFinish()).toBe('finished');
     });
     expect(onRead).toHaveBeenCalledTimes(1);
   });
@@ -70,14 +70,22 @@ describe('useCodeEditing', () => {
     const { result } = await renderEditing();
     await act(() => result.current.change(CODE.replace('Kick808', 'Kik808')));
     await act(() => {
-      expect(result.current.finish()).toBe(false);
+      expect(result.current.tryFinish()).toBe('has-mistake');
     });
     await act(() => {
-      expect(result.current.finish()).toBe(false);
+      expect(result.current.tryFinish()).toBe('has-mistake');
     });
     await act(() => result.current.change(CODE));
     await act(() => {
-      expect(result.current.finish()).toBe(true);
+      expect(result.current.tryFinish()).toBe('finished');
     });
+  });
+
+  it('still reads code typed just before the editor closes', async () => {
+    const { result, onRead, unmount } = await renderEditing();
+    await act(() => result.current.change(CODE.replace('bpm: 120', 'bpm: 140')));
+    await unmount();
+    expect(onRead).toHaveBeenCalledTimes(1);
+    expect(onRead.mock.lastCall?.[0]).toMatchObject({ bpm: 140 });
   });
 });
