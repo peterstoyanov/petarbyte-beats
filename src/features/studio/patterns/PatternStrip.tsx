@@ -112,7 +112,7 @@ const useStyles = themedStyles(({ colors, typography, radius }: Theme) =>
       borderRadius: radius.tab,
       backgroundColor: colors.button,
     },
-    // The pattern playing in song mode is underlined in amber, apart from the one on screen.
+    // The pattern playing in song mode is underlined in the second accent, apart from the one on screen.
     playing: {
       borderBottomWidth: PLAYING_BORDER_WIDTH,
       borderBottomColor: colors.accentAlt,

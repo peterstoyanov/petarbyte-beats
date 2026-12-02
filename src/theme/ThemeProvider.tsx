@@ -90,9 +90,8 @@ export const themedStyles = <Styles,>(stylesOf: (theme: Theme) => Styles): (() =
     made.set(theme.id, styles);
     return styles;
   };
-  return function useThemedStyles() {
-    return stylesIn(useTheme());
-  };
+  const useThemedStyles = (): Styles => stylesIn(useTheme());
+  return useThemedStyles;
 };
 
 /** Android's ripples in the theme's color: over a control, or round it for a borderless one. */

@@ -20,7 +20,7 @@ type ThemeSheetProps = {
   readonly onClose: () => void;
 };
 
-/** The web studio's seven looks, each shown in its own colors. */
+/** The web studio's seven looks, each with swatches of its own colors. */
 export const ThemeSheet: FC<ThemeSheetProps> = ({ isVisible, currentId, onPick, onClose }) => {
   const styles = useStyles();
   return (

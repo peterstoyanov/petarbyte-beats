@@ -57,7 +57,10 @@ const ThemedApp: FC = () => {
   );
 };
 
-/** The navigation's headers and screens in the theme, made once for each theme. */
+/**
+ * The navigation's headers and screens in the theme, made once for each theme; themedStyles
+ * keeps any value made from a theme, not styles only.
+ */
 const useNavigationLook = themedStyles(({ tokens, colors, typography }: Theme) => {
   const base = tokens.isLight ? DefaultTheme : DarkTheme;
   const navigation: NavigationTheme = {

@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { usePickTheme, useTheme } from '@/theme/ThemeProvider';
 import type { ThemeId } from '@/theme/themeIds';
 
-export type ThemeSheet = {
+export type ThemeSheetState = {
   readonly isShown: boolean;
   readonly currentId: ThemeId;
   readonly show: () => void;
@@ -15,7 +15,7 @@ export type ThemeSheet = {
  * The web studio's "Change the look": a theme picked is drawn at once, behind the sheet too,
  * so the person sees it before closing.
  */
-export const useThemeSheet = (): ThemeSheet => {
+export const useThemeSheet = (): ThemeSheetState => {
   const [isShown, setIsShown] = useState(false);
   const currentId = useTheme().id;
   const pick = usePickTheme();
