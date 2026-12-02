@@ -133,6 +133,7 @@ describe('Studio', () => {
   it('transposes the roll until a note would leave the instrument, and says so', async () => {
     await renderStudio();
     await fireEvent.press(screen.getByRole('tab', { name: 'Piano roll' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Tools/ }));
     // C4 up three octaves is C7, the pluck's top note; a fourth would be past it.
     for (let octave = 0; octave < 4; octave++) {
       await fireEvent.press(screen.getByLabelText('An octave up'));
@@ -145,6 +146,7 @@ describe('Studio', () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await renderStudio();
     await fireEvent.press(screen.getByRole('tab', { name: 'Piano roll' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Tools/ }));
     await fireEvent.press(screen.getByLabelText('Clear'));
 
     const buttons = alert.mock.calls[0]?.[2] ?? [];
