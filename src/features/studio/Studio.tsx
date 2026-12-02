@@ -359,7 +359,7 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
   StyleSheet.create({
     studio: {
       flex: 1,
-      backgroundColor: colors.background,
+      backgroundColor: colors.screen,
     },
     notice: {
       ...typography.subhead,

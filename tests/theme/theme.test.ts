@@ -62,6 +62,11 @@ describe('the themes', () => {
     expect(themeWithId('dos').surfaces.glow).toEqual({});
   });
 
+  it('lets the sky show behind the screens only in the themes that have one', () => {
+    expect(themeWithId('synth').colors.screen).toBe('transparent');
+    expect(themeWithId('os').colors.screen).toBe(themeWithId('os').colors.background);
+  });
+
   it('is made once for each theme', () => {
     expect(themeWithId('synth')).toBe(themeWithId('synth'));
   });

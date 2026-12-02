@@ -130,7 +130,7 @@ const Notice: FC<NoticeProps> = ({ text }) => {
 const useStyles = themedStyles(({ colors, typography }: Theme) =>
   StyleSheet.create({
     list: {
-      backgroundColor: colors.background,
+      backgroundColor: colors.screen,
     },
     content: {
       padding: spacing.lg,

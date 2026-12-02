@@ -51,7 +51,7 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
     missing: {
       flex: 1,
       padding: spacing.lg,
-      backgroundColor: colors.background,
+      backgroundColor: colors.screen,
     },
     message: {
       ...typography.body,

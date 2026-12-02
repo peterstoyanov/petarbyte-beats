@@ -86,7 +86,7 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
       flex: 1,
       gap: spacing.lg,
       padding: spacing.lg,
-      backgroundColor: colors.background,
+      backgroundColor: colors.screen,
     },
     text: {
       ...typography.body,

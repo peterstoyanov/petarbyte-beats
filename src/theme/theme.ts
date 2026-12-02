@@ -68,6 +68,8 @@ const colorsOf = (tokens: ThemeTokens) => ({
   secondaryLabel: tokens.muted,
   tertiaryLabel: mixColors(tokens.dim, tokens.muted, TERTIARY_SHARE),
   background: tokens.bg,
+  /** A screen's own background: none where the theme's sky shows behind every screen. */
+  screen: tokens.backdrop === undefined ? tokens.bg : 'transparent',
   /** The transport and the header, a shade apart from the page. */
   bar: tokens.top,
   row: tokens.panel2,
