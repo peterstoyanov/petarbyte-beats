@@ -2,7 +2,6 @@ import { type FC } from 'react';
 import { StyleSheet, Text, View, type AccessibilityActionEvent } from 'react-native';
 
 import { SONG_LIMITS } from '@/domain/song/limits';
-import { MIN_TOUCH_TARGET } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -11,6 +10,8 @@ import { StepperButton } from './StepperButton';
 
 /** The swing moves in steps of 5%, as the web studio's knob does. */
 const SWING_STEP = 5;
+/** As wide as the widest swing, 75%, so the buttons stay put as the number changes. */
+const SWING_VALUE_MIN_WIDTH = 44;
 const ADJUST_ACTIONS = [{ name: 'increment' }, { name: 'decrement' }] as const;
 
 type SwingControlProps = {
@@ -61,10 +62,9 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
       flexDirection: 'row',
       alignItems: 'center',
     },
-    // As wide as 100%, so the steppers stay put as the number grows.
     value: {
       alignItems: 'center',
-      minWidth: MIN_TOUCH_TARGET,
+      minWidth: SWING_VALUE_MIN_WIDTH,
     },
     caption: {
       ...typography.caption,

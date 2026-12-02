@@ -15,6 +15,8 @@ const TEMPO_FIELD_WIDTH = 60;
 const LCD_FONT_SIZE = 30;
 const LCD_GLOW_RADIUS = 10;
 const MAX_DIGITS = 3;
+/** The display's digits are drawn at its own size, as a hardware display's are; they already read large. */
+const LCD_MAX_FONT_SCALE = 1;
 
 type TempoControlProps = {
   readonly bpm: number;
@@ -56,6 +58,7 @@ export const TempoControl: FC<TempoControlProps> = ({ bpm, onChange }) => {
           keyboardType="number-pad"
           returnKeyType="done"
           maxLength={MAX_DIGITS}
+          maxFontSizeMultiplier={LCD_MAX_FONT_SCALE}
           selectTextOnFocus
           style={styles.field}
         />
