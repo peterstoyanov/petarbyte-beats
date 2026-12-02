@@ -45,9 +45,17 @@ describe('RollToolbar', () => {
     expect(screen.queryByRole('radio', { name: 'Chord in key' })).not.toBeOnTheScreen();
 
     await fireEvent.press(fold);
+    expect(fold).toBeExpanded();
     expect(screen.getByRole('radio', { name: 'Chord in key' })).toBeChecked();
     await fireEvent.press(fold);
     expect(screen.queryByRole('radio', { name: 'Chord in key' })).not.toBeOnTheScreen();
+  });
+
+  it('says the last length is drawn when no length is fixed', async () => {
+    await renderToolbar();
+    expect(
+      screen.getByRole('button', { name: 'Tools: Single note · Last length' }),
+    ).toBeOnTheScreen();
   });
 
   it('picks what a tap draws and how long, as the web menus do', async () => {

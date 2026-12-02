@@ -1,5 +1,5 @@
 import { memo, useCallback, useState, type FC } from 'react';
-import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import type { ChordShape } from '@/domain/music/chords';
 import type { Steps } from '@/domain/song/limits';
@@ -84,7 +84,12 @@ export const RollToolbar: FC<RollToolbarProps> = memo((tools) => {
           {summary}
         </Text>
       </Pressable>
-      {isOpen && <OpenTools {...tools} />}
+      {isOpen && (
+        // On a short screen the open tools scroll rather than push the roll off it.
+        <ScrollView style={styles.openTools} contentContainerStyle={styles.toolbar}>
+          <OpenTools {...tools} />
+        </ScrollView>
+      )}
     </View>
   );
 });
@@ -92,10 +97,15 @@ RollToolbar.displayName = 'RollToolbar';
 
 /** What a tap draws, in the words of the menus. */
 const summaryOf = ({ shape, length, snapsToKey }: RollToolbarProps): string => {
-  const shapeLabel = SHAPE_CHOICES.find((choice) => choice.value === shape)?.label ?? shape;
-  const lengthLabel = LENGTH_CHOICES.find((choice) => choice.value === length)?.label ?? '';
-  const parts = snapsToKey ? [shapeLabel, lengthLabel, 'Snap to scale'] : [shapeLabel, lengthLabel];
-  return parts.join(' · ');
+  const shapeLabel = SHAPE_CHOICES.find((choice) => choice.value === shape)?.label;
+  // The menu's "Last used" says which length on its own only beside the other lengths.
+  const lengthLabel =
+    length === undefined
+      ? 'Last length'
+      : LENGTH_CHOICES.find((choice) => choice.value === length)?.label;
+  return [shapeLabel, lengthLabel, snapsToKey ? 'Snap to scale' : undefined]
+    .filter((part) => part !== undefined)
+    .join(' · ');
 };
 
 const OpenTools: FC<RollToolbarProps> = ({
@@ -162,8 +172,13 @@ const ToolButton: FC<ToolButtonProps> = ({ label, spoken, isDisabled, onPress })
 const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
   StyleSheet.create({
     toolbar: {
+      flexShrink: 1,
       gap: spacing.sm,
       paddingBottom: spacing.sm,
+    },
+    openTools: {
+      flexGrow: 0,
+      flexShrink: 1,
     },
     fold: {
       flexDirection: 'row',
