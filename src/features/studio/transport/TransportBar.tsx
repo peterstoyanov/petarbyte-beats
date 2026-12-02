@@ -18,8 +18,10 @@ const AS_TEXT = '\uFE0E';
 /** The web studio's Stop: a pink gradient with a pink glow. */
 const STOP_GRADIENT = 'linear-gradient(135deg, #fb7185, #f472b6)';
 const STOP_GLOW = '0 0 14px rgba(244, 114, 182, 0.45)';
-/** The gradient's end, under it where gradients are not drawn; dark text reads on both. */
+/** The gradient's end, under it where gradients are not drawn. */
 const STOP_COLOR = '#f472b6';
+/** Stop's label in every theme: dark text reads on both pinks, a light theme's ink does not. */
+const STOP_INK = '#1a0716';
 /** The web studio's two modes: loop the pattern on screen, or play the arrangement. */
 const MODE_LABELS = {
   pattern: 'PAT',
@@ -83,7 +85,7 @@ export const TransportBar: FC<TransportBarProps> = memo(
               IS_IOS && pressed && styles.pressed,
             ]}
           >
-            <Text style={styles.playLabel}>
+            <Text style={[styles.playLabel, isPlaying && styles.stopLabel]}>
               {isPlaying ? `■${AS_TEXT} Stop` : `▶${AS_TEXT} Play`}
             </Text>
           </Pressable>
@@ -178,6 +180,9 @@ const useStyles = themedStyles(({ colors, surfaces, typography, radius }: Theme)
     playLabel: {
       ...typography.body,
       color: colors.onAccent,
+    },
+    stopLabel: {
+      color: STOP_INK,
     },
 
     modes: {
