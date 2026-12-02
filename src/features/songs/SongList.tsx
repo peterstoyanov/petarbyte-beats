@@ -8,6 +8,7 @@ import { useDraftState } from '@/features/draft/DraftProvider';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
+import { AboutRow } from './AboutRow';
 import { DraftRow } from './DraftRow';
 import { SongRow } from './SongRow';
 import { useSongPlayback } from './useSongPlayback';
@@ -28,13 +29,15 @@ type SongListProps = {
   readonly onOpen: (preset: Preset) => void;
   /** Opens the song being worked on, shown first when there is one. */
   readonly onOpenDraft: () => void;
+  /** Opens what the app is and the credits for its sounds. */
+  readonly onOpenAbout: () => void;
 };
 
 /**
  * The built-in songs in the sections of the web studio's menu: open one in the studio, or play it
  * here first. Opening a song stops the one playing here.
  */
-export const SongList: FC<SongListProps> = ({ onOpen, onOpenDraft }) => {
+export const SongList: FC<SongListProps> = ({ onOpen, onOpenDraft, onOpenAbout }) => {
   const styles = useStyles();
   const { playingId, notice, play, stop } = useSongPlayback();
   const draft = useDraftState();
@@ -81,6 +84,7 @@ export const SongList: FC<SongListProps> = ({ onOpen, onOpenDraft }) => {
           {hasDraft && <DraftRow onOpen={openDraft} />}
         </>
       }
+      ListFooterComponent={<AboutRow onOpen={onOpenAbout} />}
       stickySectionHeadersEnabled={false}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.content}

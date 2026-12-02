@@ -67,4 +67,10 @@ describe('the song list', () => {
       params: { id: 'neon-rooftop', start: 'listen' },
     });
   });
+
+  it('opens the credits from the end of the list', async () => {
+    await openSongs({ isWelcomed: true, helperAnswer: undefined });
+    await fireEvent.press(screen.getByRole('button', { name: 'About and credits' }));
+    expect(mockPush).toHaveBeenCalledWith('/about');
+  });
 });

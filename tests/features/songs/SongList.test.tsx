@@ -18,7 +18,7 @@ const renderSongList = async (outcome: PlayOutcome = 'playing') => {
   const view = await render(
     <PlayerProvider>
       <DraftProvider store={memoryDraftStore().store}>
-        <SongList onOpen={onOpen} onOpenDraft={() => {}} />
+        <SongList onOpen={onOpen} onOpenDraft={() => {}} onOpenAbout={() => {}} />
       </DraftProvider>
     </PlayerProvider>,
   );
@@ -142,7 +142,7 @@ describe('SongList with the real player', () => {
     await render(
       <PlayerProvider>
         <DraftProvider store={memoryDraftStore().store}>
-          <SongList onOpen={() => {}} onOpenDraft={() => {}} />
+          <SongList onOpen={() => {}} onOpenDraft={() => {}} onOpenAbout={() => {}} />
         </DraftProvider>
       </PlayerProvider>,
     );
@@ -159,7 +159,7 @@ describe('SongList with the real player', () => {
     const view = await render(
       <PlayerProvider>
         <DraftProvider store={memoryDraftStore().store}>
-          <SongList onOpen={() => {}} onOpenDraft={() => {}} />
+          <SongList onOpen={() => {}} onOpenDraft={() => {}} onOpenAbout={() => {}} />
         </DraftProvider>
       </PlayerProvider>,
     );
@@ -178,7 +178,7 @@ describe('SongList and the song being worked on', () => {
     await render(
       <PlayerProvider>
         <DraftProvider store={memoryDraftStore('var song = new Song();').store}>
-          <SongList onOpen={() => {}} onOpenDraft={onOpenDraft} />
+          <SongList onOpen={() => {}} onOpenDraft={onOpenDraft} onOpenAbout={() => {}} />
         </DraftProvider>
       </PlayerProvider>,
     );
