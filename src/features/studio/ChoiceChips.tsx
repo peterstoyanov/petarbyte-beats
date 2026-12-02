@@ -35,6 +35,7 @@ export const ChoiceChips = <Value extends string | number | undefined>({
       showsHorizontalScrollIndicator={false}
       accessibilityRole="radiogroup"
       accessibilityLabel={name}
+      style={styles.row}
       contentContainerStyle={styles.chips}
     >
       {choices.map((choice) => {
@@ -61,6 +62,10 @@ export const ChoiceChips = <Value extends string | number | undefined>({
 
 const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
   StyleSheet.create({
+    // A sideways scroll view in a column would grow to fill its height; the row stays its chips' height.
+    row: {
+      flexGrow: 0,
+    },
     chips: {
       gap: spacing.sm,
       paddingHorizontal: spacing.lg,
