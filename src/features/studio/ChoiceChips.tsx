@@ -1,6 +1,7 @@
 import { type ReactElement } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
+import { SIDEWAYS_ROW } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -35,6 +36,7 @@ export const ChoiceChips = <Value extends string | number | undefined>({
       showsHorizontalScrollIndicator={false}
       accessibilityRole="radiogroup"
       accessibilityLabel={name}
+      style={SIDEWAYS_ROW}
       contentContainerStyle={styles.chips}
     >
       {choices.map((choice) => {

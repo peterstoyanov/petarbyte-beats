@@ -8,7 +8,7 @@ import {
 } from 'expo-router/react-navigation';
 import { StatusBar } from 'expo-status-bar';
 import type { FC } from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
@@ -47,7 +47,10 @@ const ThemedApp: FC = () => {
           <DraftProvider>
             <LessonsProvider>
               <OnboardingProvider>
-                <Stack screenOptions={screenOptions} />
+                <Stack screenOptions={screenOptions}>
+                  <Stack.Screen name="studio/[id]" options={STUDIO_SCREEN} />
+                  <Stack.Screen name="studio/draft" options={STUDIO_SCREEN} />
+                </Stack>
               </OnboardingProvider>
             </LessonsProvider>
           </DraftProvider>
@@ -75,9 +78,12 @@ const useNavigationLook = themedStyles(({ tokens, colors, typography }: Theme) =
       notification: colors.accentAlt,
     },
   };
-  // The system's font where the theme has no font of its own.
+  // The system's font where the theme has no font of its own. iOS keeps a header's last font until
+  // it is given another, so it is named there, or the font of the theme before stays.
   const font =
-    typography.body.fontFamily === undefined ? {} : { fontFamily: typography.body.fontFamily };
+    typography.body.fontFamily === undefined
+      ? SYSTEM_HEADER_FONT
+      : { fontFamily: typography.body.fontFamily };
   const screenOptions: NativeStackNavigationOptions = {
     headerTitleStyle: { ...font, color: colors.label },
     headerLargeTitleStyle: { ...font, color: colors.accent },
@@ -89,6 +95,15 @@ const useNavigationLook = themedStyles(({ tokens, colors, typography }: Theme) =
   };
   return { navigation, screenOptions };
 });
+
+const SYSTEM_HEADER_FONT = Platform.select({ ios: { fontFamily: 'System' }, default: {} });
+
+/**
+ * On iOS 26+ a header is see-through glass by default, with the screen drawn under it. The lists
+ * scroll under it as they should, but the studio's transport does not scroll, so its header is
+ * solid and the studio starts below it.
+ */
+const STUDIO_SCREEN: NativeStackNavigationOptions = { headerTransparent: false };
 
 const useStyles = themedStyles(({ colors, tokens }: Theme) =>
   StyleSheet.create({
