@@ -19,7 +19,7 @@ describe('ChoiceChips', () => {
     expect(onSelect).toHaveBeenCalledWith('lessons');
   });
 
-  it('stays the height of its chips in a column, however tall the rest is', async () => {
+  it('is styled to keep the height of its chips in a column', async () => {
     await render(<ChoiceChips name="Coach" choices={TABS} selected="chat" onSelect={() => {}} />);
     const row = StyleSheet.flatten(screen.getByLabelText('Coach').props.style);
     expect(row).toMatchObject({ flexGrow: 0, flexShrink: 0 });
