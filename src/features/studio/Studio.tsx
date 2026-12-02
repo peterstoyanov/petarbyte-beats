@@ -239,13 +239,16 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
         </Text>
       )}
       <StudioTabs view={studioView.view} onChange={studioView.showView} />
-      <PatternStrip
-        patterns={editor.song.patterns}
-        shownIndex={editor.editedPatternIndex}
-        playingName={playback.isPlaying ? playback.playhead?.patternName : undefined}
-        onShow={editor.showPattern}
-        onAdd={add}
-      />
+      {/* The mixer sets whole channels, in every pattern, so it leaves the patterns' room to them. */}
+      {studioView.view !== 'mixer' && (
+        <PatternStrip
+          patterns={editor.song.patterns}
+          shownIndex={editor.editedPatternIndex}
+          playingName={playback.isPlaying ? playback.playhead?.patternName : undefined}
+          onShow={editor.showPattern}
+          onAdd={add}
+        />
+      )}
       {studioView.view === 'rack' && (
         <ChannelRack
           channels={editor.song.channels}
