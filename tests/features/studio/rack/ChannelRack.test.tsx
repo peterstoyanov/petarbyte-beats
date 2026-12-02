@@ -45,8 +45,8 @@ describe('ChannelRack', () => {
   it('says what holding a step, a name or a light does, since a phone has no hover titles', async () => {
     await renderRack();
     expect(screen.getByText(/hold it for a loud one/)).toBeOnTheScreen();
-    expect(screen.getByText(/hold it for its settings/)).toBeOnTheScreen();
-    expect(screen.getByText(/Hold a light to solo it/)).toBeOnTheScreen();
+    expect(screen.getByText(/hold a name for its settings/)).toBeOnTheScreen();
+    expect(screen.getByText(/Hold a mute light to solo/)).toBeOnTheScreen();
   });
 
   it('names each channel and the sound it plays', async () => {

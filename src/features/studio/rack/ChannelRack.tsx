@@ -123,12 +123,9 @@ export const ChannelRack: FC<ChannelRackProps> = ({
   );
 };
 
-/**
- * A phone has no hover titles or right-click, so the presses that hold more than a tap are said
- * once, under the rack, as the web says them in its titles.
- */
+/** A phone has no hover titles, where the web tells of its long presses, so they are told here. */
 const RACK_HINT =
-  'Tap a step to add a hit; hold it for a loud one. Tap a name to hear it or draw its notes; hold it for its settings. Hold a light to solo it.';
+  "Tap a step to add a hit; hold it for a loud one. Tap a drum's name to hear it, an instrument's to draw its notes; hold a name for its settings. Hold a mute light to solo.";
 
 const useStyles = themedStyles(({ colors, radius, typography }: Theme) =>
   StyleSheet.create({

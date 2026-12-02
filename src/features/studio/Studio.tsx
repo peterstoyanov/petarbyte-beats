@@ -202,6 +202,9 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
     [recordKey],
   );
 
+  // The mixer's settings hold in every pattern, so it has no use for the pattern strip.
+  const isPatternStripShown = studioView.view !== 'mixer';
+
   return (
     <View style={styles.studio}>
       <TransportBar
@@ -239,8 +242,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
         </Text>
       )}
       <StudioTabs view={studioView.view} onChange={studioView.showView} />
-      {/* The mixer sets whole channels, in every pattern, so it leaves the patterns' room to them. */}
-      {studioView.view !== 'mixer' && (
+      {isPatternStripShown && (
         <PatternStrip
           patterns={editor.song.patterns}
           shownIndex={editor.editedPatternIndex}
