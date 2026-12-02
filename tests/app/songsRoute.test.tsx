@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import type { ReactNode } from 'react';
+import type { NativeStackNavigationOptions } from 'expo-router';
 
 import SongsScreen from '@/app/index';
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
@@ -18,8 +18,17 @@ jest.mock('expo-router', () => ({
   ...jest.requireActual<typeof import('expo-router')>('expo-router'),
   useRouter: () => ({ push: mockPush }),
   Stack: {
-    Screen: ({ options }: { options: { headerRight?: () => ReactNode } }) =>
-      options.headerRight?.() ?? null,
+    // The header is drawn as iOS 26+ draws it: its items.
+    Screen: ({ options }: { options: NativeStackNavigationOptions }) => {
+      const { Fragment: MockFragment } = jest.requireActual<typeof import('react')>('react');
+      const items = [
+        ...(options.unstable_headerLeftItems?.({ canGoBack: false }) ?? []),
+        ...(options.unstable_headerRightItems?.({ canGoBack: false }) ?? []),
+      ];
+      return items.map((item, index) =>
+        item.type === 'custom' ? <MockFragment key={index}>{item.element}</MockFragment> : null,
+      );
+    },
   },
 }));
 
@@ -72,5 +81,11 @@ describe('the song list', () => {
     await openSongs({ isWelcomed: true, helperAnswer: undefined });
     await fireEvent.press(screen.getByRole('button', { name: 'About and credits' }));
     expect(mockPush).toHaveBeenCalledWith('/about');
+  });
+
+  it('changes the look from the header', async () => {
+    await openSongs({ isWelcomed: true, helperAnswer: undefined });
+    await fireEvent.press(screen.getByRole('button', { name: 'Change the look' }));
+    expect(screen.getByTestId('themes')).toBeOnTheScreen();
   });
 });
