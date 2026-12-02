@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { CoachAction } from '@/domain/coach/coachCommands';
 import { plainTextOf } from '@/domain/coach/coachText';
+import { SIDEWAYS_ROW } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
@@ -81,6 +82,7 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, lessonsDone, onAction, o
           <KeyboardAvoidingView behavior="padding" style={styles.body}>
             <ScrollView
               ref={log}
+              style={styles.logArea}
               contentContainerStyle={styles.log}
               keyboardDismissMode="interactive"
               onContentSizeChange={showLatest}
@@ -93,6 +95,7 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, lessonsDone, onAction, o
               horizontal
               keyboardShouldPersistTaps="handled"
               showsHorizontalScrollIndicator={false}
+              style={styles.suggestionRow}
               contentContainerStyle={styles.suggestions}
             >
               {chat.suggestions.map((suggestion) => (
@@ -166,6 +169,11 @@ const useStyles = themedStyles(({ colors, surfaces, typography, radius }: Theme)
     body: {
       flex: 1,
     },
+    // The chat takes the room left above the suggestions.
+    logArea: {
+      flex: 1,
+    },
+    suggestionRow: SIDEWAYS_ROW,
     log: {
       gap: spacing.md,
       padding: spacing.lg,

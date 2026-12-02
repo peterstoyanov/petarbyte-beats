@@ -4,6 +4,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native'
 import type { ChannelId } from '@/domain/song/ids';
 import { soundLabel } from '@/domain/sounds/catalog';
 import type { InstrumentChannel } from '@/domain/song/types';
+import { SIDEWAYS_ROW } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
@@ -28,6 +29,7 @@ export const RollChannelPicker: FC<RollChannelPickerProps> = memo(
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        style={SIDEWAYS_ROW}
         contentContainerStyle={styles.chips}
         accessibilityRole="tablist"
       >

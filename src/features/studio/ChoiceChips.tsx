@@ -1,6 +1,7 @@
 import { type ReactElement } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
+import { SIDEWAYS_ROW } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -62,10 +63,7 @@ export const ChoiceChips = <Value extends string | number | undefined>({
 
 const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
   StyleSheet.create({
-    // A sideways scroll view in a column would grow to fill its height; the row stays its chips' height.
-    row: {
-      flexGrow: 0,
-    },
+    row: SIDEWAYS_ROW,
     chips: {
       gap: spacing.sm,
       paddingHorizontal: spacing.lg,
