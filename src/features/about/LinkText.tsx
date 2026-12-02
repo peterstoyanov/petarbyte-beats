@@ -4,7 +4,7 @@ import { StyleSheet, Text } from 'react-native';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
-import { useOpenLink } from './useOpenLink';
+import { useOpenLink } from '@/features/links/useOpenLink';
 
 type LinkTextProps = {
   readonly label: string;

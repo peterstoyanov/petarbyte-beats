@@ -1,7 +1,7 @@
-import { openURL } from 'expo-linking';
 import { useCallback, useMemo, useState } from 'react';
 
 import { BOOK_URL } from '@/domain/coach/bookLink';
+import { useOpenLink } from '@/features/links/useOpenLink';
 import { CODE_LESSON, FIRST_LESSON } from '@/domain/coach/lessons';
 import type { StudioStart } from '@/features/studio/studioStart';
 
@@ -52,11 +52,8 @@ export const useWelcome = ({ openSong }: WelcomeSpec): Welcome => {
     [isShown, close, openSong],
   );
   const show = useCallback(() => setIsAsked(true), []);
-  const openBook = useCallback(() => {
-    openURL(BOOK_URL).catch((error: unknown) => {
-      if (__DEV__) console.warn('The book could not be opened.', error);
-    });
-  }, []);
+  const openLink = useOpenLink();
+  const openBook = useCallback(() => openLink(BOOK_URL), [openLink]);
 
   return useMemo(
     () => ({ isShown, show, choose, openBook, close }),

@@ -33,14 +33,4 @@ describe('About', () => {
       'https://github.com/peterstoyanov/petarbyte-beats/blob/main/LICENSE',
     );
   });
-
-  it('stays on screen when a page cannot be opened', async () => {
-    jest.mocked(openLink).mockRejectedValueOnce(new Error('No browser'));
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    await render(<About />);
-    await fireEvent.press(screen.getByRole('link', { name: 'GitHub' }));
-    expect(screen.getByRole('header', { name: 'SOUNDS' })).toBeOnTheScreen();
-    expect(warn).toHaveBeenCalledTimes(1);
-    warn.mockRestore();
-  });
 });

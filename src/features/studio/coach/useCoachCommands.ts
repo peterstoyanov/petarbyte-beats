@@ -1,4 +1,3 @@
-import { openURL } from 'expo-linking';
 import { useCallback } from 'react';
 
 import type { CoachCommand } from '@/domain/coach/coachCommands';
@@ -6,6 +5,7 @@ import type { MidiNote } from '@/domain/music/notes';
 import type { StepMove } from '@/domain/playback/stepping';
 import type { SoundId } from '@/domain/sounds/catalog';
 
+import { useOpenLink } from '@/features/links/useOpenLink';
 import type { StudioView } from '../StudioTabs';
 
 /** What the coach can reach in the studio to carry out its commands. */
@@ -24,6 +24,7 @@ export type CoachReach = {
 
 /** Carries out the coach's commands with the studio's own actions. */
 export const useCoachCommands = (reach: CoachReach): ((command: CoachCommand) => void) => {
+  const openLink = useOpenLink();
   const {
     play,
     stop,
@@ -67,9 +68,7 @@ export const useCoachCommands = (reach: CoachReach): ((command: CoachCommand) =>
           hearChords(command.chords, command.gapSeconds);
           return;
         case 'openLink':
-          openURL(command.url).catch((error: unknown) => {
-            if (__DEV__) console.warn('The coach could not open a link.', error);
-          });
+          openLink(command.url);
           return;
         case 'startLesson':
           startLesson(command.lesson);
@@ -87,6 +86,7 @@ export const useCoachCommands = (reach: CoachReach): ((command: CoachCommand) =>
       showView,
       hearChords,
       startLesson,
+      openLink,
     ],
   );
 };
