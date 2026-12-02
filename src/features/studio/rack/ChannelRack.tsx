@@ -1,5 +1,5 @@
 import { type FC } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type { ChannelId } from '@/domain/song/ids';
 import { stepCount } from '@/domain/song/limits';
@@ -118,11 +118,16 @@ export const ChannelRack: FC<ChannelRackProps> = ({
       <View style={styles.footer}>
         <PanelButton label="Add channel" onPress={onAddChannel} />
       </View>
+      <Text style={styles.hint}>{RACK_HINT}</Text>
     </ScrollView>
   );
 };
 
-const useStyles = themedStyles(({ colors, radius }: Theme) =>
+/** A phone has no hover titles, where the web tells of its long presses, so they are told here. */
+const RACK_HINT =
+  "Tap a step to add a hit; hold it for a loud one. Tap a drum's name to hear it, an instrument's to draw its notes; hold a name for its settings. Hold a mute light to solo.";
+
+const useStyles = themedStyles(({ colors, radius, typography }: Theme) =>
   StyleSheet.create({
     content: {
       padding: spacing.lg,
@@ -133,6 +138,11 @@ const useStyles = themedStyles(({ colors, radius }: Theme) =>
     footer: {
       flexDirection: 'row',
       paddingTop: spacing.md,
+    },
+    hint: {
+      ...typography.footnote,
+      paddingTop: spacing.md,
+      color: colors.secondaryLabel,
     },
     playhead: {
       position: 'absolute',

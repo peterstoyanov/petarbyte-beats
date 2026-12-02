@@ -142,6 +142,13 @@ describe('Studio', () => {
     expect(screen.getByLabelText('C7, step 1, 2 steps long')).toBeOnTheScreen();
   });
 
+  it('leaves the patterns out of the mixer, which sets whole channels', async () => {
+    await renderStudio();
+    expect(screen.getByLabelText('Patterns')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Mixer' }));
+    expect(screen.queryByLabelText('Patterns')).not.toBeOnTheScreen();
+  });
+
   it('clears the roll once asked to', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await renderStudio();
