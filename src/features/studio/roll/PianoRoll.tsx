@@ -9,9 +9,9 @@ import { parseKey } from '@/domain/music/scales';
 import { INSTRUMENTS, soundGroup } from '@/domain/sounds/catalog';
 import { stepCount, type Steps } from '@/domain/song/limits';
 import type { InstrumentChannel, Note, Pattern, Song } from '@/domain/song/types';
-import { colors } from '@/theme/colors';
-import { soundColor } from '@/theme/soundColors';
-import { radius } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles, useTheme } from '@/theme/ThemeProvider';
+import { soundColorIn } from '@/theme/theme';
 
 import { stepWidth as stepWidthFor } from '../rack/rackLayout';
 import type { PlayingStep } from '../useStudioPlayback';
@@ -78,6 +78,8 @@ export const PianoRoll: FC<PianoRollProps> = memo(
     onPressKey,
     onVelocity,
   }) => {
+    const styles = useStyles();
+    const theme = useTheme();
     const { width: windowWidth } = useWindowDimensions();
     const [lastLength, setLastLength] = useState<Steps>(FIRST_DRAW_LENGTH);
     const drawLength = fixedLength ?? lastLength;
@@ -187,7 +189,7 @@ export const PianoRoll: FC<PianoRollProps> = memo(
                     notes={shownNotes}
                     range={range}
                     stepWidth={stepWidth}
-                    color={soundColor(channel.sound)}
+                    color={soundColorIn(theme, channel.sound)}
                     playingStep={playingStep}
                     onNoteAction={onNoteAction}
                   />
@@ -200,7 +202,7 @@ export const PianoRoll: FC<PianoRollProps> = memo(
           notes={shownNotes}
           steps={steps}
           stepWidth={stepWidth}
-          color={soundColor(channel.sound)}
+          color={soundColorIn(theme, channel.sound)}
           scrollRef={synced.secondRef}
           onScroll={synced.onSecondScroll}
           onScrollBeginDrag={synced.onSecondDragBegin}
@@ -218,26 +220,28 @@ const otherNotes = (song: Song, pattern: Pattern, channel: InstrumentChannel): N
     .filter((other) => other.kind === 'instrument' && other.id !== channel.id)
     .flatMap((other) => pattern.notes[other.id] ?? []);
 
-const styles = StyleSheet.create({
-  roll: {
-    flex: 1,
-  },
-  rows: {
-    flexDirection: 'row',
-  },
-  screenReaderOnly: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    width: SCREEN_READER_ONLY_SIZE,
-    height: SCREEN_READER_ONLY_SIZE,
-  },
-  playhead: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    borderRadius: radius.step,
-    backgroundColor: colors.accent,
-    opacity: PLAYHEAD_OPACITY,
-  },
-});
+const useStyles = themedStyles(({ colors, radius }: Theme) =>
+  StyleSheet.create({
+    roll: {
+      flex: 1,
+    },
+    rows: {
+      flexDirection: 'row',
+    },
+    screenReaderOnly: {
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      width: SCREEN_READER_ONLY_SIZE,
+      height: SCREEN_READER_ONLY_SIZE,
+    },
+    playhead: {
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      borderRadius: radius.step,
+      backgroundColor: colors.accent,
+      opacity: PLAYHEAD_OPACITY,
+    },
+  }),
+);

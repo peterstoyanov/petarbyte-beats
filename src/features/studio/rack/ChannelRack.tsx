@@ -6,8 +6,9 @@ import { stepCount } from '@/domain/song/limits';
 import type { Channel, Pattern } from '@/domain/song/types';
 import type { StepTap } from '@/features/studio/useSongEditor';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
-import { colors } from '@/theme/colors';
-import { radius, spacing } from '@/theme/spacing';
+import { spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { PanelButton } from '../PanelButton';
 import { ChannelLabel } from './ChannelLabel';
@@ -46,6 +47,7 @@ export const ChannelRack: FC<ChannelRackProps> = ({
   onOpenSettings,
   onAddChannel,
 }) => {
+  const styles = useStyles();
   const { width: windowWidth } = useWindowDimensions();
   const steps = stepCount(pattern.bars);
   const stepWidth = stepWidthFor(windowWidth, steps);
@@ -120,29 +122,31 @@ export const ChannelRack: FC<ChannelRackProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  content: {
-    padding: spacing.lg,
-  },
-  rack: {
-    flexDirection: 'row',
-  },
-  footer: {
-    flexDirection: 'row',
-    paddingTop: spacing.md,
-  },
-  playhead: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    borderRadius: radius.step,
-    borderCurve: 'continuous',
-    borderWidth: PLAYHEAD_BORDER_WIDTH,
-    borderColor: colors.accent,
-    overflow: 'hidden',
-  },
-  playheadTint: {
-    backgroundColor: colors.accent,
-    opacity: PLAYHEAD_OPACITY,
-  },
-});
+const useStyles = themedStyles(({ colors, radius }: Theme) =>
+  StyleSheet.create({
+    content: {
+      padding: spacing.lg,
+    },
+    rack: {
+      flexDirection: 'row',
+    },
+    footer: {
+      flexDirection: 'row',
+      paddingTop: spacing.md,
+    },
+    playhead: {
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      borderRadius: radius.step,
+      borderCurve: 'continuous',
+      borderWidth: PLAYHEAD_BORDER_WIDTH,
+      borderColor: colors.accent,
+      overflow: 'hidden',
+    },
+    playheadTint: {
+      backgroundColor: colors.accent,
+      opacity: PLAYHEAD_OPACITY,
+    },
+  }),
+);

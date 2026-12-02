@@ -3,10 +3,9 @@ import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-nativ
 
 import type { ChordShape } from '@/domain/music/chords';
 import type { Steps } from '@/domain/song/limits';
-import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
-import { surfaces } from '@/theme/surfaces';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { ChoiceChips, type Choice } from '../ChoiceChips';
 
@@ -65,6 +64,7 @@ type RollToolbarProps = {
  */
 export const RollToolbar: FC<RollToolbarProps> = memo(
   ({ shape, onShape, length, onLength, snapsToKey, onSnap, onTranspose, onClear, hasNotes }) => {
+    const styles = useStyles();
     return (
       <View style={styles.toolbar}>
         <ChoiceChips name="Draw" choices={SHAPE_CHOICES} selected={shape} onSelect={onShape} />
@@ -101,6 +101,7 @@ type ToolButtonProps = {
 };
 
 const ToolButton: FC<ToolButtonProps> = ({ label, spoken, isDisabled, onPress }) => {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -115,49 +116,51 @@ const ToolButton: FC<ToolButtonProps> = ({ label, spoken, isDisabled, onPress })
   );
 };
 
-const styles = StyleSheet.create({
-  toolbar: {
-    gap: spacing.sm,
-    paddingBottom: spacing.sm,
-  },
-  row: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-  },
-  snap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  snapLabel: {
-    ...typography.subhead,
-    color: colors.label,
-  },
-  buttons: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-  },
-  button: {
-    minWidth: MIN_TOUCH_TARGET,
-    minHeight: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.sm,
-    ...surfaces.button,
-  },
-  pressed: {
-    transform: [{ scale: PRESSED_SCALE }],
-  },
-  buttonLabel: {
-    ...typography.subhead,
-    fontVariant: ['tabular-nums'],
-    color: colors.label,
-  },
-  disabled: {
-    color: colors.tertiaryLabel,
-  },
-});
+const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
+  StyleSheet.create({
+    toolbar: {
+      gap: spacing.sm,
+      paddingBottom: spacing.sm,
+    },
+    row: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+    },
+    snap: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    snapLabel: {
+      ...typography.subhead,
+      color: colors.label,
+    },
+    buttons: {
+      flexDirection: 'row',
+      gap: spacing.xs,
+    },
+    button: {
+      minWidth: MIN_TOUCH_TARGET,
+      minHeight: MIN_TOUCH_TARGET,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.sm,
+      ...surfaces.button,
+    },
+    pressed: {
+      transform: [{ scale: PRESSED_SCALE }],
+    },
+    buttonLabel: {
+      ...typography.subhead,
+      fontVariant: ['tabular-nums'],
+      color: colors.label,
+    },
+    disabled: {
+      color: colors.tertiaryLabel,
+    },
+  }),
+);

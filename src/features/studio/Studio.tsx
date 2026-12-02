@@ -11,9 +11,9 @@ import { FloppyHelper } from '@/features/helper/FloppyHelper';
 import { useStudioHelper } from '@/features/helper/useStudioHelper';
 import { useLessonsDone } from '@/features/lessons/LessonsProvider';
 import { useNotice } from '@/features/notice/useNotice';
-import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { ChannelPanel } from './channel/ChannelPanel';
 import { SoundPicker } from './channel/SoundPicker';
@@ -56,6 +56,7 @@ type StudioProps = {
  * rack, the piano roll, the song's settings, the mixer or the code.
  */
 export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
+  const styles = useStyles();
   const editor = useSongEditor(initialSong);
   // A song opens in song mode when it has an arrangement, as in the web studio.
   const [chosenMode, setChosenMode] = useState<PlayMode>(
@@ -354,15 +355,17 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  studio: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  notice: {
-    ...typography.subhead,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    color: colors.label,
-  },
-});
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
+  StyleSheet.create({
+    studio: {
+      flex: 1,
+      backgroundColor: colors.screen,
+    },
+    notice: {
+      ...typography.subhead,
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.sm,
+      color: colors.label,
+    },
+  }),
+);

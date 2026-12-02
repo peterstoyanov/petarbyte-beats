@@ -2,9 +2,9 @@ import { memo, type FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { CoachAction } from '@/domain/coach/coachCommands';
-import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { CoachWords } from './CoachWords';
 import type { ChatMessage } from './useCoachChat';
@@ -19,6 +19,7 @@ type CoachMessageProps = {
 
 /** One message of the chat: the person's question on the right, the coach's answer on the left. */
 export const CoachMessage: FC<CoachMessageProps> = memo(({ message, onAction }) => {
+  const styles = useStyles();
   if (message.from === 'person') {
     return (
       <View style={[styles.bubble, styles.person]}>
@@ -54,6 +55,7 @@ type ActionButtonProps = {
 };
 
 const ActionButton: FC<ActionButtonProps> = ({ action, onAction }) => {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -71,55 +73,57 @@ const ActionButton: FC<ActionButtonProps> = ({ action, onAction }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  bubble: {
-    gap: spacing.sm,
-    maxWidth: '90%',
-    padding: spacing.md,
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-  },
-  person: {
-    alignSelf: 'flex-end',
-    backgroundColor: colors.accent,
-  },
-  personText: {
-    ...typography.callout,
-    color: colors.onAccent,
-  },
-  coach: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.row,
-  },
-  title: {
-    ...typography.callout,
-    color: colors.label,
-  },
-  actions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  action: {
-    justifyContent: 'center',
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.tab,
-    borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.accent,
-  },
-  primary: {
-    backgroundColor: colors.accent,
-  },
-  pressed: {
-    transform: [{ scale: PRESSED_SCALE }],
-  },
-  actionLabel: {
-    ...typography.subhead,
-    color: colors.accent,
-  },
-  primaryLabel: {
-    color: colors.onAccent,
-  },
-});
+const useStyles = themedStyles(({ colors, typography, radius }: Theme) =>
+  StyleSheet.create({
+    bubble: {
+      gap: spacing.sm,
+      maxWidth: '90%',
+      padding: spacing.md,
+      borderRadius: radius.card,
+      borderCurve: 'continuous',
+    },
+    person: {
+      alignSelf: 'flex-end',
+      backgroundColor: colors.accent,
+    },
+    personText: {
+      ...typography.callout,
+      color: colors.onAccent,
+    },
+    coach: {
+      alignSelf: 'flex-start',
+      backgroundColor: colors.row,
+    },
+    title: {
+      ...typography.callout,
+      color: colors.label,
+    },
+    actions: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+    },
+    action: {
+      justifyContent: 'center',
+      minHeight: MIN_TOUCH_TARGET,
+      paddingHorizontal: spacing.md,
+      borderRadius: radius.tab,
+      borderCurve: 'continuous',
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.accent,
+    },
+    primary: {
+      backgroundColor: colors.accent,
+    },
+    pressed: {
+      transform: [{ scale: PRESSED_SCALE }],
+    },
+    actionLabel: {
+      ...typography.subhead,
+      color: colors.accent,
+    },
+    primaryLabel: {
+      color: colors.onAccent,
+    },
+  }),
+);

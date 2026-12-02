@@ -2,10 +2,9 @@ import { memo, type FC } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { LESSONS, type Lesson } from '@/domain/coach/lessons';
-import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
-import { surfaces } from '@/theme/surfaces';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 const PRESSED_OPACITY = 0.6;
 const IS_IOS = Platform.OS === 'ios';
@@ -17,6 +16,7 @@ type LessonListProps = {
 
 /** Every lesson, with those done ticked, as the web coach's list of lessons. */
 export const LessonList: FC<LessonListProps> = memo(({ done, onStart }) => {
+  const styles = useStyles();
   return (
     <ScrollView contentContainerStyle={styles.list}>
       <Text style={styles.progress}>
@@ -44,6 +44,7 @@ type LessonRowProps = {
 };
 
 const LessonRow: FC<LessonRowProps> = ({ lesson, number, isDone, onStart }) => {
+  const styles = useStyles();
   const about = `Music: ${lesson.music}. Code: ${lesson.code}.`;
   return (
     <Pressable
@@ -61,46 +62,48 @@ const LessonRow: FC<LessonRowProps> = ({ lesson, number, isDone, onStart }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  list: {
-    gap: spacing.sm,
-    padding: spacing.lg,
-  },
-  progress: {
-    ...typography.footnote,
-    color: colors.secondaryLabel,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: MIN_TOUCH_TARGET,
-    padding: spacing.md,
-    ...surfaces.panel,
-  },
-  pressed: {
-    opacity: PRESSED_OPACITY,
-  },
-  badge: {
-    ...typography.body,
-    minWidth: spacing.xl,
-    textAlign: 'center',
-    fontVariant: ['tabular-nums'],
-    color: colors.secondaryLabel,
-  },
-  done: {
-    color: colors.accent,
-  },
-  texts: {
-    flex: 1,
-    gap: spacing.xs,
-  },
-  title: {
-    ...typography.body,
-    color: colors.label,
-  },
-  about: {
-    ...typography.footnote,
-    color: colors.secondaryLabel,
-  },
-});
+const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
+  StyleSheet.create({
+    list: {
+      gap: spacing.sm,
+      padding: spacing.lg,
+    },
+    progress: {
+      ...typography.footnote,
+      color: colors.secondaryLabel,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      minHeight: MIN_TOUCH_TARGET,
+      padding: spacing.md,
+      ...surfaces.panel,
+    },
+    pressed: {
+      opacity: PRESSED_OPACITY,
+    },
+    badge: {
+      ...typography.body,
+      minWidth: spacing.xl,
+      textAlign: 'center',
+      fontVariant: ['tabular-nums'],
+      color: colors.secondaryLabel,
+    },
+    done: {
+      color: colors.accent,
+    },
+    texts: {
+      flex: 1,
+      gap: spacing.xs,
+    },
+    title: {
+      ...typography.body,
+      color: colors.label,
+    },
+    about: {
+      ...typography.footnote,
+      color: colors.secondaryLabel,
+    },
+  }),
+);

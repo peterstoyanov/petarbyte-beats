@@ -2,10 +2,9 @@ import { memo, type FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { StudioPlace } from '@/domain/coach/coachCommands';
-import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
-import { surfaces } from '@/theme/surfaces';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 /**
  * The studio's views: the channel rack, the piano roll, the song's patterns and key, the mixer,
@@ -34,6 +33,7 @@ type StudioTabsProps = {
 
 /** Switches between the studio's views. */
 export const StudioTabs: FC<StudioTabsProps> = memo(({ view, onChange }) => {
+  const styles = useStyles();
   return (
     <View accessibilityRole="tablist" style={styles.tabs}>
       {VIEWS.map((option) => {
@@ -67,47 +67,49 @@ export const StudioTabs: FC<StudioTabsProps> = memo(({ view, onChange }) => {
 });
 StudioTabs.displayName = 'StudioTabs';
 
-const styles = StyleSheet.create({
-  tabs: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-    marginHorizontal: spacing.lg,
-    marginTop: spacing.sm,
-  },
-  // The web studio's View buttons: a light that is lit for the view on screen.
-  tab: {
-    flex: 1,
-    flexDirection: 'row',
-    gap: spacing.xs,
-    minHeight: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xs,
-    ...surfaces.button,
-  },
-  selected: {
-    borderStyle: 'solid',
-    borderColor: colors.accent,
-    backgroundColor: colors.raised,
-  },
-  led: {
-    width: LED_SIZE,
-    height: LED_SIZE,
-    borderRadius: LED_SIZE / 2,
-    backgroundColor: colors.track,
-  },
-  ledOn: {
-    backgroundColor: colors.accent,
-    ...surfaces.glow,
-  },
-  pressed: {
-    transform: [{ scale: PRESSED_SCALE }],
-  },
-  label: {
-    ...typography.subhead,
-    color: colors.secondaryLabel,
-  },
-  selectedLabel: {
-    color: colors.label,
-  },
-});
+const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
+  StyleSheet.create({
+    tabs: {
+      flexDirection: 'row',
+      gap: spacing.xs,
+      marginHorizontal: spacing.lg,
+      marginTop: spacing.sm,
+    },
+    // The web studio's View buttons: a light that is lit for the view on screen.
+    tab: {
+      flex: 1,
+      flexDirection: 'row',
+      gap: spacing.xs,
+      minHeight: MIN_TOUCH_TARGET,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.xs,
+      ...surfaces.button,
+    },
+    selected: {
+      borderStyle: 'solid',
+      borderColor: colors.accent,
+      backgroundColor: colors.raised,
+    },
+    led: {
+      width: LED_SIZE,
+      height: LED_SIZE,
+      borderRadius: LED_SIZE / 2,
+      backgroundColor: colors.track,
+    },
+    ledOn: {
+      backgroundColor: colors.accent,
+      ...surfaces.glow,
+    },
+    pressed: {
+      transform: [{ scale: PRESSED_SCALE }],
+    },
+    label: {
+      ...typography.subhead,
+      color: colors.secondaryLabel,
+    },
+    selectedLabel: {
+      color: colors.label,
+    },
+  }),
+);

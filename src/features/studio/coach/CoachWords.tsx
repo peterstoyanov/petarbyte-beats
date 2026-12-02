@@ -1,13 +1,10 @@
 import { memo, type FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { spansOf, type CoachText, type SpanStyle } from '@/domain/coach/coachText';
-import { CODE_COLORS } from '@/theme/codeColors';
-import { colors } from '@/theme/colors';
-import { radius, spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
-
-import { CODE_FONT } from '../code/codeText';
+import { spansOf, type CoachText } from '@/domain/coach/coachText';
+import { spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 type CoachWordsProps = {
   readonly text: CoachText;
@@ -15,6 +12,7 @@ type CoachWordsProps = {
 
 /** The coach's words: paragraphs with bold terms and code in them, and blocks of code. */
 export const CoachWords: FC<CoachWordsProps> = memo(({ text }) => {
+  const styles = useStyles();
   return (
     <View style={styles.words}>
       {text.map((paragraph, index) =>
@@ -33,10 +31,11 @@ export const CoachWords: FC<CoachWordsProps> = memo(({ text }) => {
 CoachWords.displayName = 'CoachWords';
 
 const Paragraph: FC<{ readonly paragraph: string }> = ({ paragraph }) => {
+  const styles = useStyles();
   return (
     <Text selectable style={styles.paragraph}>
       {spansOf(paragraph).map((span, index) => (
-        <Text key={index} style={SPAN_STYLES[span.style]}>
+        <Text key={index} style={span.style === 'plain' ? undefined : styles[span.style]}>
           {span.text}
         </Text>
       ))}
@@ -44,32 +43,28 @@ const Paragraph: FC<{ readonly paragraph: string }> = ({ paragraph }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  words: {
-    gap: spacing.sm,
-  },
-  paragraph: {
-    ...typography.callout,
-    color: colors.label,
-  },
-  bold: {},
-  code: {
-    fontFamily: CODE_FONT,
-  },
-  codeBlock: {
-    ...typography.footnote,
-    fontFamily: CODE_FONT,
-    padding: spacing.sm,
-    borderRadius: radius.tab,
-    borderCurve: 'continuous',
-    overflow: 'hidden',
-    color: CODE_COLORS.text,
-    backgroundColor: CODE_COLORS.background,
-  },
-});
-
-const SPAN_STYLES = {
-  plain: undefined,
-  bold: styles.bold,
-  code: styles.code,
-} as const satisfies Record<SpanStyle, object | undefined>;
+const useStyles = themedStyles(({ colors, typography, emphasis, radius, codeFont }: Theme) =>
+  StyleSheet.create({
+    words: {
+      gap: spacing.sm,
+    },
+    paragraph: {
+      ...typography.callout,
+      color: colors.label,
+    },
+    bold: emphasis,
+    code: {
+      fontFamily: codeFont,
+    },
+    codeBlock: {
+      ...typography.footnote,
+      fontFamily: codeFont,
+      padding: spacing.sm,
+      borderRadius: radius.tab,
+      borderCurve: 'continuous',
+      overflow: 'hidden',
+      color: colors.codeText,
+      backgroundColor: colors.codeBackground,
+    },
+  }),
+);

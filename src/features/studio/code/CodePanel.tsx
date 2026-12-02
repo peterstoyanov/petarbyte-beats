@@ -4,9 +4,9 @@ import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-na
 import type { SongCode } from '@/domain/csharp/parseSongCode';
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import type { Song } from '@/domain/song/types';
-import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { PanelButton } from '../PanelButton';
 import type { PlayingStep } from '../useStudioPlayback';
@@ -50,6 +50,7 @@ export const CodePanel: FC<CodePanelProps> = ({
   onCopyCode,
   onExplainLine,
 }) => {
+  const styles = useStyles();
   const [session, setSession] = useState<Session | undefined>(undefined);
   if (session !== undefined && session.song !== song) {
     setSession({ ...session, song, restarts: session.restarts + 1 });
@@ -112,6 +113,7 @@ type EditingSessionProps = {
 
 /** The editor and its bar, kept clear of the keyboard. */
 const EditingSession: FC<EditingSessionProps> = ({ initialText, onRead, onDone }) => {
+  const styles = useStyles();
   const editing = useCodeEditing({ initialText, onRead });
   const { tryFinish } = editing;
   const { setNode, keyboardOffset, measure } = useKeyboardOffset();
@@ -165,19 +167,21 @@ const useKeyboardOffset = () => {
   return { setNode, keyboardOffset, measure };
 };
 
-const styles = StyleSheet.create({
-  panel: {
-    flex: 1,
-  },
-  bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.lg,
-  },
-  hint: {
-    ...typography.footnote,
-    flex: 1,
-    color: colors.secondaryLabel,
-  },
-});
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
+  StyleSheet.create({
+    panel: {
+      flex: 1,
+    },
+    bar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      padding: spacing.lg,
+    },
+    hint: {
+      ...typography.footnote,
+      flex: 1,
+      color: colors.secondaryLabel,
+    },
+  }),
+);

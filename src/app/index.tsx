@@ -1,6 +1,8 @@
 import { Stack, useRouter } from 'expo-router';
 import { useCallback, type FC } from 'react';
 
+import { ThemeSheet } from '@/features/look/ThemeSheet';
+import { useThemeSheet } from '@/features/look/useThemeSheet';
 import { useWelcome } from '@/features/onboarding/useWelcome';
 import { WelcomeSheet } from '@/features/onboarding/WelcomeSheet';
 import { SongList } from '@/features/songs/SongList';
@@ -19,11 +21,22 @@ const SongsScreen: FC = () => {
     () => <HeaderButton label="Learn" spoken="Learn: ways to start" onPress={show} />,
     [show],
   );
+  const looks = useThemeSheet();
+  const showLooks = looks.show;
+  const lookButton = useCallback(
+    () => <HeaderButton label="Look" spoken="Change the look" onPress={showLooks} />,
+    [showLooks],
+  );
 
   return (
     <>
       <Stack.Screen
-        options={{ title: 'PetarByte Beats', headerLargeTitle: true, headerRight: learnButton }}
+        options={{
+          title: 'PetarByte Beats',
+          headerLargeTitle: true,
+          headerLeft: lookButton,
+          headerRight: learnButton,
+        }}
       />
       <SongList onOpen={openSong} onOpenDraft={openDraft} />
       <WelcomeSheet
@@ -31,6 +44,12 @@ const SongsScreen: FC = () => {
         onChoose={welcome.choose}
         onOpenBook={welcome.openBook}
         onClose={welcome.close}
+      />
+      <ThemeSheet
+        isVisible={looks.isShown}
+        currentId={looks.currentId}
+        onPick={looks.pick}
+        onClose={looks.close}
       />
     </>
   );

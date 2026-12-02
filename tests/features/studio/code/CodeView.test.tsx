@@ -4,7 +4,8 @@ import { StyleSheet } from 'react-native';
 
 import { parseSongCode } from '@/domain/csharp/parseSongCode';
 import { CodeView } from '@/features/studio/code/CodeView';
-import { CODE_COLORS, TOKEN_COLORS } from '@/theme/codeColors';
+import { CODE_COLORS } from '@/theme/codeColors';
+import { themeWithId } from '@/theme/theme';
 
 const TEXT = [
   'var song = new Song(bpm: 120);',
@@ -69,7 +70,7 @@ describe('CodeView', () => {
     );
     // The steps after the one playing are still part of the string.
     expect(StyleSheet.flatten(screen.getByText('..........."').props.style).color).toBe(
-      TOKEN_COLORS.string,
+      themeWithId('os').tokenColors.string,
     );
   });
 

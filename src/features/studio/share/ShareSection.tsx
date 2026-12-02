@@ -1,9 +1,9 @@
 import { memo, type FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { PanelButton } from '../PanelButton';
 import { PanelSection } from '../PanelSection';
@@ -15,6 +15,7 @@ type ShareSectionProps = {
 
 /** Taking the beat out of the app, as the web studio's Share, Copy, MIDI and WAV buttons. */
 export const ShareSection: FC<ShareSectionProps> = memo(({ exporting }) => {
+  const styles = useStyles();
   return (
     <PanelSection title="Share">
       <Text style={styles.hint}>
@@ -40,16 +41,18 @@ export const ShareSection: FC<ShareSectionProps> = memo(({ exporting }) => {
 });
 ShareSection.displayName = 'ShareSection';
 
-const styles = StyleSheet.create({
-  hint: {
-    ...typography.footnote,
-    paddingHorizontal: spacing.lg,
-    color: colors.secondaryLabel,
-  },
-  buttons: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-  },
-});
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
+  StyleSheet.create({
+    hint: {
+      ...typography.footnote,
+      paddingHorizontal: spacing.lg,
+      color: colors.secondaryLabel,
+    },
+    buttons: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+    },
+  }),
+);

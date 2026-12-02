@@ -7,10 +7,10 @@ import type { PatternName } from '@/domain/song/ids';
 import { BAR_COUNTS, type BarCount } from '@/domain/song/limits';
 import { formatDuration, songSeconds } from '@/domain/song/timing';
 import type { Pattern, Song } from '@/domain/song/types';
-import { colors } from '@/theme/colors';
 import { patternColor } from '@/theme/patternColors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { ChoiceChips, type Choice } from '../ChoiceChips';
 import { PanelButton } from '../PanelButton';
@@ -55,6 +55,7 @@ type SongPanelProps = SongPanelActions & {
  * song mode plays them.
  */
 export const SongPanel: FC<SongPanelProps> = memo(({ song, pattern, exporting, ...actions }) => {
+  const styles = useStyles();
   // The pattern being renamed, held so a song playing on to another pattern does not change it.
   const [renaming, setRenaming] = useState<PatternName | undefined>(undefined);
   const key = parseKey(song.key) ?? { root: 0, scale: 'major' as const };
@@ -126,6 +127,7 @@ type ArrangementProps = Pick<SongPanelActions, 'onRemove' | 'onMove'> & {
 
 /** The patterns in play order, each to move earlier or later or take out. */
 const Arrangement: FC<ArrangementProps> = ({ song, onRemove, onMove }) => {
+  const styles = useStyles();
   const { arrangement } = song;
   if (arrangement.length === 0) {
     return (
@@ -185,45 +187,47 @@ const entryColors = (index: number) => ({
 const ENTRY_TINT = 0.22;
 const ENTRY_OUTLINE = 0.6;
 
-const styles = StyleSheet.create({
-  panel: {
-    gap: spacing.xl,
-    paddingVertical: spacing.lg,
-  },
-  buttons: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-  },
-  arrangement: {
-    gap: spacing.xs,
-    paddingHorizontal: spacing.lg,
-  },
-  entry: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  entryChip: {
-    flex: 1,
-    justifyContent: 'center',
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: spacing.md,
-    borderWidth: 1,
-    borderRadius: radius.card,
-  },
-  entryName: {
-    ...typography.body,
-    color: colors.label,
-  },
-  summary: {
-    ...typography.subhead,
-    color: colors.secondaryLabel,
-  },
-  hint: {
-    ...typography.subhead,
-    paddingHorizontal: spacing.lg,
-    color: colors.secondaryLabel,
-  },
-});
+const useStyles = themedStyles(({ colors, typography, radius }: Theme) =>
+  StyleSheet.create({
+    panel: {
+      gap: spacing.xl,
+      paddingVertical: spacing.lg,
+    },
+    buttons: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+    },
+    arrangement: {
+      gap: spacing.xs,
+      paddingHorizontal: spacing.lg,
+    },
+    entry: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+    },
+    entryChip: {
+      flex: 1,
+      justifyContent: 'center',
+      minHeight: MIN_TOUCH_TARGET,
+      paddingHorizontal: spacing.md,
+      borderWidth: 1,
+      borderRadius: radius.card,
+    },
+    entryName: {
+      ...typography.body,
+      color: colors.label,
+    },
+    summary: {
+      ...typography.subhead,
+      color: colors.secondaryLabel,
+    },
+    hint: {
+      ...typography.subhead,
+      paddingHorizontal: spacing.lg,
+      color: colors.secondaryLabel,
+    },
+  }),
+);

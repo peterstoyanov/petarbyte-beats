@@ -2,11 +2,11 @@ import { useCallback, type FC } from 'react';
 import { SectionList, StyleSheet, Text, type SectionListRenderItem } from 'react-native';
 
 import { PRESET_GROUPS, presetsIn, type Preset } from '@/presets/catalog';
-import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
 
 import { useDraftState } from '@/features/draft/DraftProvider';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { DraftRow } from './DraftRow';
 import { SongRow } from './SongRow';
@@ -35,6 +35,7 @@ type SongListProps = {
  * here first. Opening a song stops the one playing here.
  */
 export const SongList: FC<SongListProps> = ({ onOpen, onOpenDraft }) => {
+  const styles = useStyles();
   const { playingId, notice, play, stop } = useSongPlayback();
   const draft = useDraftState();
   const hasDraft = draft.status === 'ready' && draft.code !== undefined;
@@ -99,6 +100,7 @@ type SectionTitleProps = {
 };
 
 const SectionTitle: FC<SectionTitleProps> = ({ title }) => {
+  const styles = useStyles();
   return (
     <Text accessibilityRole="header" style={styles.sectionTitle}>
       {title}
@@ -112,6 +114,7 @@ type NoticeProps = {
 
 /** A message about playback, read out by screen readers as soon as it appears. */
 const Notice: FC<NoticeProps> = ({ text }) => {
+  const styles = useStyles();
   return (
     <Text
       selectable
@@ -124,23 +127,25 @@ const Notice: FC<NoticeProps> = ({ text }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  list: {
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  sectionTitle: {
-    ...typography.footnote,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xs,
-    textTransform: 'uppercase',
-    color: colors.secondaryLabel,
-  },
-  notice: {
-    ...typography.subhead,
-    color: colors.label,
-  },
-});
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
+  StyleSheet.create({
+    list: {
+      backgroundColor: colors.screen,
+    },
+    content: {
+      padding: spacing.lg,
+      gap: spacing.sm,
+    },
+    sectionTitle: {
+      ...typography.footnote,
+      paddingTop: spacing.lg,
+      paddingBottom: spacing.xs,
+      textTransform: 'uppercase',
+      color: colors.secondaryLabel,
+    },
+    notice: {
+      ...typography.subhead,
+      color: colors.label,
+    },
+  }),
+);
