@@ -35,7 +35,7 @@ describe('screens sharing the player', () => {
         <DraftProvider store={memoryDraftStore().store}>
           <LessonsProvider store={memoryLessonsStore().store}>
             <OnboardingProvider store={memoryOnboardingStore().store}>
-              <SongList onOpen={() => {}} onOpenDraft={() => {}} />
+              <SongList onOpen={() => {}} onOpenDraft={() => {}} onOpenAbout={() => {}} />
               <Studio initialSong={SONG} onOpenSong={jest.fn()} />
             </OnboardingProvider>
           </LessonsProvider>

@@ -15,6 +15,7 @@ const SongsScreen: FC = () => {
   const openSongWithId = useOpenSong();
   const openSong = useCallback((preset: Preset) => openSongWithId(preset.id), [openSongWithId]);
   const openDraft = useCallback(() => router.push('/studio/draft'), [router]);
+  const openAbout = useCallback(() => router.push('/about'), [router]);
   const welcome = useWelcome({ openSong: openSongWithId });
   const { show } = welcome;
   const learnButton = useCallback(
@@ -38,7 +39,7 @@ const SongsScreen: FC = () => {
           headerRight: learnButton,
         }}
       />
-      <SongList onOpen={openSong} onOpenDraft={openDraft} />
+      <SongList onOpen={openSong} onOpenDraft={openDraft} onOpenAbout={openAbout} />
       <WelcomeSheet
         isVisible={welcome.isShown}
         onChoose={welcome.choose}
