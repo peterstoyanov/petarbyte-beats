@@ -47,7 +47,10 @@ const ThemedApp: FC = () => {
           <DraftProvider>
             <LessonsProvider>
               <OnboardingProvider>
-                <Stack screenOptions={screenOptions} />
+                <Stack screenOptions={screenOptions}>
+                  <Stack.Screen name="studio/[id]" options={STUDIO_SCREEN} />
+                  <Stack.Screen name="studio/draft" options={STUDIO_SCREEN} />
+                </Stack>
               </OnboardingProvider>
             </LessonsProvider>
           </DraftProvider>
@@ -89,6 +92,13 @@ const useNavigationLook = themedStyles(({ tokens, colors, typography }: Theme) =
   };
   return { navigation, screenOptions };
 });
+
+/**
+ * On iOS 26+ a header is see-through glass by default, with the screen drawn under it. The lists
+ * scroll under it as they should, but the studio's transport does not scroll, so its header is
+ * solid and the studio starts below it.
+ */
+const STUDIO_SCREEN: NativeStackNavigationOptions = { headerTransparent: false };
 
 const useStyles = themedStyles(({ colors, tokens }: Theme) =>
   StyleSheet.create({
