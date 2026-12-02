@@ -1,5 +1,5 @@
 import { Stack, useRouter } from 'expo-router';
-import { useCallback, type FC } from 'react';
+import { useCallback, useMemo, type FC } from 'react';
 
 import { ThemeSheet } from '@/features/look/ThemeSheet';
 import { useThemeSheet } from '@/features/look/useThemeSheet';
@@ -8,6 +8,7 @@ import { WelcomeSheet } from '@/features/onboarding/WelcomeSheet';
 import { SongList } from '@/features/songs/SongList';
 import { useOpenSong } from '@/features/songs/useOpenSong';
 import { HeaderButton } from '@/features/songs/HeaderButton';
+import { ownHeaderItems } from '@/features/songs/headerItems';
 import type { Preset } from '@/presets/catalog';
 
 const SongsScreen: FC = () => {
@@ -18,16 +19,21 @@ const SongsScreen: FC = () => {
   const openAbout = useCallback(() => router.push('/about'), [router]);
   const welcome = useWelcome({ openSong: openSongWithId });
   const { show } = welcome;
-  const learnButton = useCallback(
+  const learnButton = useMemo(
     () => <HeaderButton label="Learn" spoken="Learn: ways to start" onPress={show} />,
     [show],
   );
   const looks = useThemeSheet();
   const showLooks = looks.show;
-  const lookButton = useCallback(
+  const lookButton = useMemo(
     () => <HeaderButton label="Look" spoken="Change the look" onPress={showLooks} />,
     [showLooks],
   );
+  // iOS draws header items, the others the header's left and right.
+  const renderLook = useCallback(() => lookButton, [lookButton]);
+  const renderLearn = useCallback(() => learnButton, [learnButton]);
+  const lookItems = useCallback(() => ownHeaderItems(lookButton), [lookButton]);
+  const learnItems = useCallback(() => ownHeaderItems(learnButton), [learnButton]);
 
   return (
     <>
@@ -35,8 +41,10 @@ const SongsScreen: FC = () => {
         options={{
           title: 'PetarByte Beats',
           headerLargeTitle: true,
-          headerLeft: lookButton,
-          headerRight: learnButton,
+          headerLeft: renderLook,
+          headerRight: renderLearn,
+          unstable_headerLeftItems: lookItems,
+          unstable_headerRightItems: learnItems,
         }}
       />
       <SongList onOpen={openSong} onOpenDraft={openDraft} onOpenAbout={openAbout} />
