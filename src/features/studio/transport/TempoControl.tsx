@@ -9,11 +9,14 @@ import { themedStyles } from '@/theme/ThemeProvider';
 
 import { StepperButton } from './StepperButton';
 
-const TEMPO_FIELD_WIDTH = 64;
+/** Room for three digits, and no more, so tempo and swing share one line on a phone. */
+const TEMPO_FIELD_WIDTH = 60;
 /** The digits are as large as the web's display's. */
 const LCD_FONT_SIZE = 30;
 const LCD_GLOW_RADIUS = 10;
 const MAX_DIGITS = 3;
+/** The display's digits are drawn at its own size, as a hardware display's are; they already read large. */
+const LCD_MAX_FONT_SCALE = 1;
 
 type TempoControlProps = {
   readonly bpm: number;
@@ -55,6 +58,7 @@ export const TempoControl: FC<TempoControlProps> = ({ bpm, onChange }) => {
           keyboardType="number-pad"
           returnKeyType="done"
           maxLength={MAX_DIGITS}
+          maxFontSizeMultiplier={LCD_MAX_FONT_SCALE}
           selectTextOnFocus
           style={styles.field}
         />
@@ -80,7 +84,7 @@ const useStyles = themedStyles(({ colors, typography, radius }: Theme) =>
     lcd: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: spacing.sm,
+      gap: spacing.xs,
       minHeight: MIN_TOUCH_TARGET,
       paddingHorizontal: spacing.sm,
       borderWidth: 1,

@@ -1,5 +1,5 @@
-import { memo, type FC } from 'react';
-import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { memo, useCallback, useState, type FC } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import type { ChordShape } from '@/domain/music/chords';
 import type { Steps } from '@/domain/song/limits';
@@ -61,37 +61,90 @@ type RollToolbarProps = {
 /**
  * The piano roll's tools, as the web studio's bar above its roll: what a tap draws, how long,
  * whether notes snap to the key, transposing, and clearing the channel.
+ *
+ * On a phone the tools would leave the roll a sliver of the screen, so they fold into one line
+ * that says what a tap draws, and open when asked.
  */
-export const RollToolbar: FC<RollToolbarProps> = memo(
-  ({ shape, onShape, length, onLength, snapsToKey, onSnap, onTranspose, onClear, hasNotes }) => {
-    const styles = useStyles();
-    return (
-      <View style={styles.toolbar}>
-        <ChoiceChips name="Draw" choices={SHAPE_CHOICES} selected={shape} onSelect={onShape} />
-        <ChoiceChips name="Length" choices={LENGTH_CHOICES} selected={length} onSelect={onLength} />
-        <View style={styles.row}>
-          <View style={styles.snap}>
-            <Text style={styles.snapLabel}>Snap to scale</Text>
-            <Switch accessibilityLabel="Snap to scale" value={snapsToKey} onValueChange={onSnap} />
-          </View>
-          <View accessibilityRole="toolbar" accessibilityLabel="Transpose" style={styles.buttons}>
-            {TRANSPOSITIONS.map(({ semitones, label, spoken }) => (
-              <ToolButton
-                key={semitones}
-                label={label}
-                spoken={spoken}
-                isDisabled={!hasNotes}
-                onPress={() => onTranspose(semitones)}
-              />
-            ))}
-            <ToolButton label="Clear" spoken="Clear" isDisabled={!hasNotes} onPress={onClear} />
-          </View>
+export const RollToolbar: FC<RollToolbarProps> = memo((tools) => {
+  const styles = useStyles();
+  const [isOpen, setIsOpen] = useState(false);
+  const toggle = useCallback(() => setIsOpen((wasOpen) => !wasOpen), []);
+  const summary = summaryOf(tools);
+  return (
+    <View style={styles.toolbar}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Tools: ${summary}`}
+        accessibilityState={{ expanded: isOpen }}
+        onPress={toggle}
+        style={({ pressed }) => [styles.fold, IS_IOS && pressed && styles.pressed]}
+      >
+        <Text style={styles.foldLabel}>{isOpen ? 'Tools ▴' : 'Tools ▾'}</Text>
+        <Text numberOfLines={1} style={styles.summary}>
+          {summary}
+        </Text>
+      </Pressable>
+      {isOpen && (
+        // On a short screen the open tools scroll rather than push the roll off it.
+        <ScrollView style={styles.openTools} contentContainerStyle={styles.toolbar}>
+          <OpenTools {...tools} />
+        </ScrollView>
+      )}
+    </View>
+  );
+});
+RollToolbar.displayName = 'RollToolbar';
+
+/** What a tap draws, in the words of the menus. */
+const summaryOf = ({ shape, length, snapsToKey }: RollToolbarProps): string => {
+  const shapeLabel = SHAPE_CHOICES.find((choice) => choice.value === shape)?.label;
+  // The menu's "Last used" says which length on its own only beside the other lengths.
+  const lengthLabel =
+    length === undefined
+      ? 'Last length'
+      : LENGTH_CHOICES.find((choice) => choice.value === length)?.label;
+  return [shapeLabel, lengthLabel, snapsToKey ? 'Snap to scale' : undefined]
+    .filter((part) => part !== undefined)
+    .join(' · ');
+};
+
+const OpenTools: FC<RollToolbarProps> = ({
+  shape,
+  onShape,
+  length,
+  onLength,
+  snapsToKey,
+  onSnap,
+  onTranspose,
+  onClear,
+  hasNotes,
+}) => {
+  const styles = useStyles();
+  return (
+    <>
+      <ChoiceChips name="Draw" choices={SHAPE_CHOICES} selected={shape} onSelect={onShape} />
+      <ChoiceChips name="Length" choices={LENGTH_CHOICES} selected={length} onSelect={onLength} />
+      <View style={styles.row}>
+        <View style={styles.snap}>
+          <Text style={styles.snapLabel}>Snap to scale</Text>
+          <Switch accessibilityLabel="Snap to scale" value={snapsToKey} onValueChange={onSnap} />
+        </View>
+        <View accessibilityRole="toolbar" accessibilityLabel="Transpose" style={styles.buttons}>
+          {TRANSPOSITIONS.map(({ semitones, label, spoken }) => (
+            <ToolButton
+              key={semitones}
+              label={label}
+              spoken={spoken}
+              isDisabled={!hasNotes}
+              onPress={() => onTranspose(semitones)}
+            />
+          ))}
+          <ToolButton label="Clear" spoken="Clear" isDisabled={!hasNotes} onPress={onClear} />
         </View>
       </View>
-    );
-  },
-);
-RollToolbar.displayName = 'RollToolbar';
+    </>
+  );
+};
 
 type ToolButtonProps = {
   readonly label: string;
@@ -119,8 +172,31 @@ const ToolButton: FC<ToolButtonProps> = ({ label, spoken, isDisabled, onPress })
 const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
   StyleSheet.create({
     toolbar: {
+      flexShrink: 1,
       gap: spacing.sm,
       paddingBottom: spacing.sm,
+    },
+    openTools: {
+      flexGrow: 0,
+      flexShrink: 1,
+    },
+    fold: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      minHeight: MIN_TOUCH_TARGET,
+      marginHorizontal: spacing.lg,
+      paddingHorizontal: spacing.md,
+      ...surfaces.button,
+    },
+    foldLabel: {
+      ...typography.subhead,
+      color: colors.label,
+    },
+    summary: {
+      ...typography.footnote,
+      flex: 1,
+      color: colors.secondaryLabel,
     },
     row: {
       flexDirection: 'row',

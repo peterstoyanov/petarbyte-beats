@@ -10,6 +10,8 @@ import { StepperButton } from './StepperButton';
 
 /** The swing moves in steps of 5%, as the web studio's knob does. */
 const SWING_STEP = 5;
+/** As wide as the widest swing, 75%, so the buttons stay put as the number changes. */
+const SWING_VALUE_MIN_WIDTH = 44;
 const ADJUST_ACTIONS = [{ name: 'increment' }, { name: 'decrement' }] as const;
 
 type SwingControlProps = {
@@ -62,6 +64,7 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
     },
     value: {
       alignItems: 'center',
+      minWidth: SWING_VALUE_MIN_WIDTH,
     },
     caption: {
       ...typography.caption,
