@@ -19,7 +19,6 @@ import { isShadedBeat, type StepLook } from './stepLooks';
 /** A hit glows in its channel's color, a loud hit white, as the web studio draws them. */
 const HIT_GLOW_RADIUS = 10;
 const HIT_GLOW_ALPHA = 0.6;
-const LOUD_COLOR = '#ffffff';
 /** iOS shows a press by shrinking the step a little; Android uses its ripple instead. */
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
@@ -91,11 +90,20 @@ type StepMarkProps = Omit<StepCellProps, 'width'>;
 
 const StepMark: FC<StepMarkProps> = ({ step, look, color }) => {
   const styles = useStyles();
-  const { radius } = useTheme();
+  const { colors, radius } = useTheme();
   const restBackground = isShadedBeat(step) ? styles.shaded : styles.empty;
   return (
     <View style={[styles.mark, restBackground]}>
-      {look !== 'rest' && <View style={fillStyleOf(look, color, radius.step)} />}
+      {look !== 'rest' && (
+        <View
+          style={fillStyleOf({
+            look,
+            color,
+            loudColor: colors.loudStep,
+            cornerRadius: radius.step,
+          })}
+        />
+      )}
     </View>
   );
 };
@@ -106,19 +114,22 @@ const StepMark: FC<StepMarkProps> = ({ step, look, color }) => {
  */
 const fillStyles = new Map<string, ViewStyle>();
 
-const fillStyleOf = (
-  look: Exclude<StepLook, 'rest'>,
-  color: string,
-  cornerRadius: number,
-): ViewStyle => {
-  const key = `${look}${color}${cornerRadius}`;
+type StepFill = {
+  readonly look: Exclude<StepLook, 'rest'>;
+  readonly color: string;
+  readonly loudColor: string;
+  readonly cornerRadius: number;
+};
+
+const fillStyleOf = ({ look, color, loudColor, cornerRadius }: StepFill): ViewStyle => {
+  const key = `${look}${color}${loudColor}${cornerRadius}`;
   const cached = fillStyles.get(key);
   if (cached !== undefined) return cached;
   const lit: ViewStyle =
     look === 'held'
       ? { backgroundColor: color, opacity: HELD_OPACITY }
       : {
-          backgroundColor: look === 'loud' ? LOUD_COLOR : color,
+          backgroundColor: look === 'loud' ? loudColor : color,
           boxShadow: glowOf(color, HIT_GLOW_RADIUS, HIT_GLOW_ALPHA),
         };
   const style: ViewStyle = {

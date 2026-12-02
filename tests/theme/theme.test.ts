@@ -67,6 +67,13 @@ describe('the themes', () => {
     expect(themeWithId('os').colors.screen).toBe(themeWithId('os').colors.background);
   });
 
+  it.each(THEME_IDS)('%s tells a loud step from an empty one', (id) => {
+    const { colors, tokens } = themeWithId(id);
+    // A see-through cell shows the theme's background.
+    const cell = tokens.cell.startsWith('#') ? tokens.cell : colors.background;
+    expect(contrastOf(colors.loudStep, cell)).toBeGreaterThanOrEqual(3);
+  });
+
   it('is made once for each theme', () => {
     expect(themeWithId('synth')).toBe(themeWithId('synth'));
   });

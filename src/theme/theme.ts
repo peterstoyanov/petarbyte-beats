@@ -63,6 +63,9 @@ export type Theme = {
   readonly codeFont: string;
 };
 
+/** A loud step on a dark rack, as the web lights it. */
+const LOUD_ON_DARK = '#ffffff';
+
 const colorsOf = (tokens: ThemeTokens) => ({
   label: tokens.text,
   secondaryLabel: tokens.muted,
@@ -70,6 +73,8 @@ const colorsOf = (tokens: ThemeTokens) => ({
   background: tokens.bg,
   /** A screen's own background: none where the theme's sky shows behind every screen. */
   screen: tokens.backdrop === undefined ? tokens.bg : 'transparent',
+  /** A loud step: white, or the text color where the steps are white already. */
+  loudStep: tokens.isLight ? tokens.text : LOUD_ON_DARK,
   /** The transport and the header, a shade apart from the page. */
   bar: tokens.top,
   row: tokens.panel2,
