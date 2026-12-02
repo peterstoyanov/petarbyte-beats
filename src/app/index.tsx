@@ -29,7 +29,8 @@ const SongsScreen: FC = () => {
     () => <HeaderButton label="Look" spoken="Change the look" onPress={showLooks} />,
     [showLooks],
   );
-  // iOS draws header items, the others the header's left and right.
+  // iOS 26+ draws the header items, without the glass capsule; Android draws headerLeft and
+  // headerRight.
   const renderLook = useCallback(() => lookButton, [lookButton]);
   const renderLearn = useCallback(() => learnButton, [learnButton]);
   const lookItems = useCallback(() => ownHeaderItems(lookButton), [lookButton]);

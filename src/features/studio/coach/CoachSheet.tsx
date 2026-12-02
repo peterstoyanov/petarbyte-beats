@@ -95,7 +95,7 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, lessonsDone, onAction, o
               horizontal
               keyboardShouldPersistTaps="handled"
               showsHorizontalScrollIndicator={false}
-              style={styles.suggestionRow}
+              style={SIDEWAYS_ROW}
               contentContainerStyle={styles.suggestions}
             >
               {chat.suggestions.map((suggestion) => (
@@ -173,7 +173,6 @@ const useStyles = themedStyles(({ colors, surfaces, typography, radius }: Theme)
     logArea: {
       flex: 1,
     },
-    suggestionRow: SIDEWAYS_ROW,
     log: {
       gap: spacing.md,
       padding: spacing.lg,

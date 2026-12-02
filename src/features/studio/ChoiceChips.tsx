@@ -36,7 +36,7 @@ export const ChoiceChips = <Value extends string | number | undefined>({
       showsHorizontalScrollIndicator={false}
       accessibilityRole="radiogroup"
       accessibilityLabel={name}
-      style={styles.row}
+      style={SIDEWAYS_ROW}
       contentContainerStyle={styles.chips}
     >
       {choices.map((choice) => {
@@ -63,7 +63,6 @@ export const ChoiceChips = <Value extends string | number | undefined>({
 
 const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
   StyleSheet.create({
-    row: SIDEWAYS_ROW,
     chips: {
       gap: spacing.sm,
       paddingHorizontal: spacing.lg,
