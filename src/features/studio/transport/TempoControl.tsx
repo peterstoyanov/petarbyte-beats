@@ -9,7 +9,8 @@ import { themedStyles } from '@/theme/ThemeProvider';
 
 import { StepperButton } from './StepperButton';
 
-const TEMPO_FIELD_WIDTH = 64;
+/** Room for three digits, and no more, so tempo and swing share one line on a phone. */
+const TEMPO_FIELD_WIDTH = 60;
 /** The digits are as large as the web's display's. */
 const LCD_FONT_SIZE = 30;
 const LCD_GLOW_RADIUS = 10;
@@ -80,7 +81,7 @@ const useStyles = themedStyles(({ colors, typography, radius }: Theme) =>
     lcd: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: spacing.sm,
+      gap: spacing.xs,
       minHeight: MIN_TOUCH_TARGET,
       paddingHorizontal: spacing.sm,
       borderWidth: 1,

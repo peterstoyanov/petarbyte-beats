@@ -2,6 +2,7 @@ import { type FC } from 'react';
 import { StyleSheet, Text, View, type AccessibilityActionEvent } from 'react-native';
 
 import { SONG_LIMITS } from '@/domain/song/limits';
+import { MIN_TOUCH_TARGET } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -60,8 +61,10 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
       flexDirection: 'row',
       alignItems: 'center',
     },
+    // As wide as 100%, so the steppers stay put as the number grows.
     value: {
       alignItems: 'center',
+      minWidth: MIN_TOUCH_TARGET,
     },
     caption: {
       ...typography.caption,
