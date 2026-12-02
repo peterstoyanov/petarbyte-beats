@@ -42,6 +42,13 @@ const renderRack = async ({
 };
 
 describe('ChannelRack', () => {
+  it('says what holding a step, a name or a light does, since a phone has no hover titles', async () => {
+    await renderRack();
+    expect(screen.getByText(/hold it for a loud one/)).toBeOnTheScreen();
+    expect(screen.getByText(/hold it for its settings/)).toBeOnTheScreen();
+    expect(screen.getByText(/Hold a light to solo it/)).toBeOnTheScreen();
+  });
+
   it('names each channel and the sound it plays', async () => {
     await renderRack();
     expect(screen.getByLabelText('kick, 808 Kick')).toBeOnTheScreen();
