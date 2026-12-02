@@ -3,10 +3,10 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, type ViewStyle } fro
 
 import type { PatternName } from '@/domain/song/ids';
 import type { Pattern } from '@/domain/song/types';
-import { colors } from '@/theme/colors';
 import { patternColor } from '@/theme/patternColors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 const COLOR_STRIPE_WIDTH = 4;
 const PLAYING_BORDER_WIDTH = 2;
@@ -27,6 +27,7 @@ type PatternStripProps = {
 /** The song's patterns, as the web studio's pattern buttons: tap one to edit it, + to add one. */
 export const PatternStrip: FC<PatternStripProps> = memo(
   ({ patterns, shownIndex, playingName, onShow, onAdd }) => {
+    const styles = useStyles();
     return (
       <ScrollView
         horizontal
@@ -92,38 +93,40 @@ const patternStylesOf = (index: number): PatternStyles => {
   return made;
 };
 
-const styles = StyleSheet.create({
-  strip: {
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-  },
-  chip: {
-    minWidth: MIN_TOUCH_TARGET,
-    minHeight: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-    borderWidth: 1,
-    borderLeftWidth: COLOR_STRIPE_WIDTH,
-    borderColor: colors.outline,
-    borderRadius: radius.tab,
-    backgroundColor: colors.button,
-  },
-  // The pattern playing in song mode is underlined in amber, apart from the one on screen.
-  playing: {
-    borderBottomWidth: PLAYING_BORDER_WIDTH,
-    borderBottomColor: colors.accentAlt,
-  },
-  pressed: {
-    transform: [{ scale: PRESSED_SCALE }],
-  },
-  label: {
-    ...typography.subhead,
-    color: colors.label,
-  },
-  add: {
-    borderLeftWidth: 1,
-    borderStyle: 'dashed',
-  },
-});
+const useStyles = themedStyles(({ colors, typography, radius }: Theme) =>
+  StyleSheet.create({
+    strip: {
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.sm,
+    },
+    chip: {
+      minWidth: MIN_TOUCH_TARGET,
+      minHeight: MIN_TOUCH_TARGET,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.md,
+      borderWidth: 1,
+      borderLeftWidth: COLOR_STRIPE_WIDTH,
+      borderColor: colors.outline,
+      borderRadius: radius.tab,
+      backgroundColor: colors.button,
+    },
+    // The pattern playing in song mode is underlined in amber, apart from the one on screen.
+    playing: {
+      borderBottomWidth: PLAYING_BORDER_WIDTH,
+      borderBottomColor: colors.accentAlt,
+    },
+    pressed: {
+      transform: [{ scale: PRESSED_SCALE }],
+    },
+    label: {
+      ...typography.subhead,
+      color: colors.label,
+    },
+    add: {
+      borderLeftWidth: 1,
+      borderStyle: 'dashed',
+    },
+  }),
+);

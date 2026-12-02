@@ -9,16 +9,14 @@ import {
 } from 'react-native';
 
 import type { StepMove } from '@/domain/playback/stepping';
-import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
-import { surfaces } from '@/theme/surfaces';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles, useRipples } from '@/theme/ThemeProvider';
 
 import { useTapTempo } from './useTapTempo';
 
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
-const RIPPLE = { color: colors.ripple, foreground: true } as const;
 /** A lit record button glows red, as the web studio's. */
 const RECORD_GLOW = '0 0 14px rgba(255, 122, 122, 0.45)';
 /** Asks for a symbol drawn as text, so iOS never turns these into color emoji. */
@@ -49,6 +47,7 @@ export const TransportTools: FC<TransportToolsProps> = memo(
     onTempoChange,
     onOpenCoach,
   }) => {
+    const styles = useStyles();
     const tap = useTapTempo(onTempoChange);
     const stepBack = useCallback(() => onStep(-1), [onStep]);
     const stepForward = useCallback(() => onStep(1), [onStep]);
@@ -107,12 +106,14 @@ type ToolButtonProps = {
 };
 
 const ToolButton: FC<ToolButtonProps> = ({ label, spoken, hint, onPress, onPressIn }) => {
+  const styles = useStyles();
+  const ripples = useRipples();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={spoken}
       accessibilityHint={hint}
-      android_ripple={RIPPLE}
+      android_ripple={ripples.over}
       onPress={onPress}
       onPressIn={onPressIn}
       style={({ pressed }) => [styles.tool, IS_IOS && pressed && styles.pressed]}
@@ -132,12 +133,14 @@ type ToolToggleProps = {
 };
 
 const ToolToggle: FC<ToolToggleProps> = ({ label, spoken, tone, isOn, onPress }) => {
+  const styles = useStyles();
+  const ripples = useRipples();
   return (
     <Pressable
       accessibilityRole="switch"
       accessibilityLabel={spoken}
       accessibilityState={{ checked: isOn }}
-      android_ripple={RIPPLE}
+      android_ripple={ripples.over}
       onPress={onPress}
       style={({ pressed }) => [
         styles.tool,
@@ -150,43 +153,45 @@ const ToolToggle: FC<ToolToggleProps> = ({ label, spoken, tone, isOn, onPress })
   );
 };
 
-const styles = StyleSheet.create({
-  tools: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-  },
-  group: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-  },
-  tool: {
-    minWidth: MIN_TOUCH_TARGET,
-    minHeight: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.sm,
-    ...surfaces.button,
-  },
-  // A solid outline and a glow as well as a color, so on and off differ by more than color.
-  on: surfaces.buttonOn,
-  accent: {
-    backgroundColor: colors.accent,
-  },
-  record: {
-    borderColor: colors.destructive,
-    backgroundColor: colors.destructive,
-    boxShadow: RECORD_GLOW,
-  },
-  pressed: {
-    transform: [{ scale: PRESSED_SCALE }],
-  },
-  label: {
-    ...typography.subhead,
-    color: colors.secondaryLabel,
-  },
-  labelOn: {
-    color: colors.onAccent,
-  },
-});
+const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
+  StyleSheet.create({
+    tools: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.sm,
+    },
+    group: {
+      flexDirection: 'row',
+      gap: spacing.xs,
+    },
+    tool: {
+      minWidth: MIN_TOUCH_TARGET,
+      minHeight: MIN_TOUCH_TARGET,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.sm,
+      ...surfaces.button,
+    },
+    // A solid outline and a glow as well as a color, so on and off differ by more than color.
+    on: surfaces.buttonOn,
+    accent: {
+      backgroundColor: colors.accent,
+    },
+    record: {
+      borderColor: colors.destructive,
+      backgroundColor: colors.destructive,
+      boxShadow: RECORD_GLOW,
+    },
+    pressed: {
+      transform: [{ scale: PRESSED_SCALE }],
+    },
+    label: {
+      ...typography.subhead,
+      color: colors.secondaryLabel,
+    },
+    labelOn: {
+      color: colors.onAccent,
+    },
+  }),
+);

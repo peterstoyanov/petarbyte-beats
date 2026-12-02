@@ -2,8 +2,9 @@ import { type FC } from 'react';
 import { StyleSheet, Text, View, type AccessibilityActionEvent } from 'react-native';
 
 import { SONG_LIMITS } from '@/domain/song/limits';
-import { colors } from '@/theme/colors';
-import { LABEL_LETTER_SPACING, typography } from '@/theme/typography';
+import { LABEL_LETTER_SPACING } from '@/theme/theme';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { StepperButton } from './StepperButton';
 
@@ -18,6 +19,7 @@ type SwingControlProps = {
 
 /** How late every second step plays, in percent. */
 export const SwingControl: FC<SwingControlProps> = ({ swing, onChange }) => {
+  const styles = useStyles();
   const { min, max } = SONG_LIMITS.swing;
   const onAction = (event: AccessibilityActionEvent) =>
     onChange(swing + (event.nativeEvent.actionName === 'increment' ? SWING_STEP : -SWING_STEP));
@@ -52,22 +54,24 @@ export const SwingControl: FC<SwingControlProps> = ({ swing, onChange }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  control: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  value: {
-    alignItems: 'center',
-  },
-  caption: {
-    ...typography.caption,
-    letterSpacing: LABEL_LETTER_SPACING,
-    color: colors.tertiaryLabel,
-  },
-  number: {
-    ...typography.body,
-    fontVariant: ['tabular-nums'],
-    color: colors.secondaryLabel,
-  },
-});
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
+  StyleSheet.create({
+    control: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    value: {
+      alignItems: 'center',
+    },
+    caption: {
+      ...typography.caption,
+      letterSpacing: LABEL_LETTER_SPACING,
+      color: colors.tertiaryLabel,
+    },
+    number: {
+      ...typography.body,
+      fontVariant: ['tabular-nums'],
+      color: colors.secondaryLabel,
+    },
+  }),
+);

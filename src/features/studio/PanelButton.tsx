@@ -1,10 +1,9 @@
 import type { FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
-import { surfaces } from '@/theme/surfaces';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
@@ -27,6 +26,7 @@ export const PanelButton: FC<PanelButtonProps> = ({
   isDestructive = false,
   onPress,
 }) => {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -45,26 +45,28 @@ export const PanelButton: FC<PanelButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  button: {
-    minWidth: MIN_TOUCH_TARGET,
-    minHeight: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-    ...surfaces.button,
-  },
-  pressed: {
-    transform: [{ scale: PRESSED_SCALE }],
-  },
-  label: {
-    ...typography.subhead,
-    color: colors.label,
-  },
-  destructive: {
-    color: colors.destructive,
-  },
-  disabled: {
-    color: colors.secondaryLabel,
-  },
-});
+const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
+  StyleSheet.create({
+    button: {
+      minWidth: MIN_TOUCH_TARGET,
+      minHeight: MIN_TOUCH_TARGET,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.md,
+      ...surfaces.button,
+    },
+    pressed: {
+      transform: [{ scale: PRESSED_SCALE }],
+    },
+    label: {
+      ...typography.subhead,
+      color: colors.label,
+    },
+    destructive: {
+      color: colors.destructive,
+    },
+    disabled: {
+      color: colors.secondaryLabel,
+    },
+  }),
+);

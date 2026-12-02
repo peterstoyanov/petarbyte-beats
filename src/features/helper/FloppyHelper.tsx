@@ -2,10 +2,10 @@ import { useEffect, type FC } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { plainTextOf, type CoachText } from '@/domain/coach/coachText';
-import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { surfaces } from '@/theme/surfaces';
-import { LABEL_LETTER_SPACING, typography } from '@/theme/typography';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { LABEL_LETTER_SPACING } from '@/theme/theme';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { CoachWords } from '../studio/coach/CoachWords';
 import { PanelButton } from '../studio/PanelButton';
@@ -39,6 +39,7 @@ export const FloppyHelper: FC<FloppyHelperProps> = ({
   onWriteCode,
   onOpenBook,
 }) => {
+  const styles = useStyles();
   const { speech } = floppy;
   useEffect(() => {
     if (speech !== undefined) {
@@ -97,50 +98,52 @@ export const FloppyHelper: FC<FloppyHelperProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  corner: {
-    position: 'absolute',
-    right: spacing.sm,
-    bottom: spacing.lg,
-    alignItems: 'flex-end',
-    gap: spacing.sm,
-  },
-  bubble: {
-    width: BUBBLE_WIDTH,
-    gap: spacing.sm,
-    padding: spacing.md,
-    ...surfaces.panel,
-    borderColor: colors.outline,
-    borderRadius: radius.card,
-    boxShadow: '0 18px 50px rgba(0, 0, 0, 0.55)',
-  },
-  bubbleHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  name: {
-    ...typography.caption,
-    letterSpacing: LABEL_LETTER_SPACING,
-    color: colors.secondaryLabel,
-  },
-  closeTarget: {
-    minWidth: MIN_TOUCH_TARGET,
-    minHeight: MIN_TOUCH_TARGET,
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-  },
-  close: {
-    ...typography.body,
-    color: colors.secondaryLabel,
-  },
-  buttons: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  floppy: {
-    minWidth: MIN_TOUCH_TARGET,
-    minHeight: MIN_TOUCH_TARGET,
-  },
-});
+const useStyles = themedStyles(({ colors, surfaces, typography, radius }: Theme) =>
+  StyleSheet.create({
+    corner: {
+      position: 'absolute',
+      right: spacing.sm,
+      bottom: spacing.lg,
+      alignItems: 'flex-end',
+      gap: spacing.sm,
+    },
+    bubble: {
+      width: BUBBLE_WIDTH,
+      gap: spacing.sm,
+      padding: spacing.md,
+      ...surfaces.panel,
+      borderColor: colors.outline,
+      borderRadius: radius.card,
+      boxShadow: '0 18px 50px rgba(0, 0, 0, 0.55)',
+    },
+    bubbleHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    name: {
+      ...typography.caption,
+      letterSpacing: LABEL_LETTER_SPACING,
+      color: colors.secondaryLabel,
+    },
+    closeTarget: {
+      minWidth: MIN_TOUCH_TARGET,
+      minHeight: MIN_TOUCH_TARGET,
+      alignItems: 'flex-end',
+      justifyContent: 'center',
+    },
+    close: {
+      ...typography.body,
+      color: colors.secondaryLabel,
+    },
+    buttons: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+    },
+    floppy: {
+      minWidth: MIN_TOUCH_TARGET,
+      minHeight: MIN_TOUCH_TARGET,
+    },
+  }),
+);

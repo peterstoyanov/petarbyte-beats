@@ -15,10 +15,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { CoachAction } from '@/domain/coach/coachCommands';
 import { plainTextOf } from '@/domain/coach/coachText';
-import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { surfaces } from '@/theme/surfaces';
-import { typography } from '@/theme/typography';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 
 import { ChoiceChips, type Choice } from '../ChoiceChips';
 import { PanelButton } from '../PanelButton';
@@ -44,6 +43,8 @@ type CoachSheetProps = {
  * the list of lessons.
  */
 export const CoachSheet: FC<CoachSheetProps> = ({ chat, lessonsDone, onAction, onClose }) => {
+  const styles = useStyles();
+  const theme = useTheme();
   const [tab, setTab] = useState<CoachTab>('chat');
   const [question, setQuestion] = useState('');
   const log = useRef<ScrollViewInstance>(null);
@@ -104,7 +105,7 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, lessonsDone, onAction, o
                 onChangeText={setQuestion}
                 onSubmitEditing={send}
                 placeholder="Ask about the beat or the code"
-                placeholderTextColor={colors.secondaryLabel}
+                placeholderTextColor={theme.colors.secondaryLabel}
                 returnKeyType="send"
                 accessibilityLabel="Your question"
                 style={styles.field}
@@ -134,6 +135,7 @@ type SuggestionChipProps = {
 };
 
 const SuggestionChip: FC<SuggestionChipProps> = ({ suggestion, onAsk }) => {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -145,58 +147,60 @@ const SuggestionChip: FC<SuggestionChipProps> = ({ suggestion, onAsk }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  sheet: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: spacing.lg,
-  },
-  heading: {
-    ...typography.body,
-    color: colors.label,
-  },
-  body: {
-    flex: 1,
-  },
-  log: {
-    gap: spacing.md,
-    padding: spacing.lg,
-  },
-  suggestions: {
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  chip: {
-    justifyContent: 'center',
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: spacing.md,
-    ...surfaces.panel,
-  },
-  chipLabel: {
-    ...typography.subhead,
-    color: colors.label,
-  },
-  askRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.sm,
-  },
-  field: {
-    ...typography.body,
-    flex: 1,
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.tab,
-    borderCurve: 'continuous',
-    color: colors.label,
-    backgroundColor: colors.row,
-  },
-});
+const useStyles = themedStyles(({ colors, surfaces, typography, radius }: Theme) =>
+  StyleSheet.create({
+    sheet: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: spacing.lg,
+    },
+    heading: {
+      ...typography.body,
+      color: colors.label,
+    },
+    body: {
+      flex: 1,
+    },
+    log: {
+      gap: spacing.md,
+      padding: spacing.lg,
+    },
+    suggestions: {
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.sm,
+    },
+    chip: {
+      justifyContent: 'center',
+      minHeight: MIN_TOUCH_TARGET,
+      paddingHorizontal: spacing.md,
+      ...surfaces.panel,
+    },
+    chipLabel: {
+      ...typography.subhead,
+      color: colors.label,
+    },
+    askRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+      paddingBottom: spacing.sm,
+    },
+    field: {
+      ...typography.body,
+      flex: 1,
+      minHeight: MIN_TOUCH_TARGET,
+      paddingHorizontal: spacing.md,
+      borderRadius: radius.tab,
+      borderCurve: 'continuous',
+      color: colors.label,
+      backgroundColor: colors.row,
+    },
+  }),
+);

@@ -3,9 +3,9 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { MasterSetting } from '@/domain/editing/channelSettingsEdits';
 import type { Song } from '@/domain/song/types';
-import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { PanelSection } from '../PanelSection';
 import { MasterStrip } from './MasterStrip';
@@ -24,6 +24,7 @@ type MixerProps = MixerRowActions & {
  */
 export const Mixer: FC<MixerProps> = memo(
   ({ song, isPlaying, masterLevel, onMasterValue, ...actions }) => {
+    const styles = useStyles();
     return (
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.mixer}>
         <PanelSection title="Channels">
@@ -52,17 +53,19 @@ export const Mixer: FC<MixerProps> = memo(
 );
 Mixer.displayName = 'Mixer';
 
-const styles = StyleSheet.create({
-  mixer: {
-    gap: spacing.xl,
-    paddingVertical: spacing.lg,
-  },
-  rows: {
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-  },
-  hint: {
-    ...typography.subhead,
-    color: colors.secondaryLabel,
-  },
-});
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
+  StyleSheet.create({
+    mixer: {
+      gap: spacing.xl,
+      paddingVertical: spacing.lg,
+    },
+    rows: {
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+    },
+    hint: {
+      ...typography.subhead,
+      color: colors.secondaryLabel,
+    },
+  }),
+);

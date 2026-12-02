@@ -2,10 +2,10 @@ import { memo, type FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
-import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { surfaces } from '@/theme/surfaces';
-import { LABEL_LETTER_SPACING, typography } from '@/theme/typography';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { LABEL_LETTER_SPACING } from '@/theme/theme';
+import type { Theme } from '@/theme/theme';
+import { themedStyles, useRipples } from '@/theme/ThemeProvider';
 
 import { SwingControl } from './SwingControl';
 import { TempoControl } from './TempoControl';
@@ -13,7 +13,6 @@ import { TempoControl } from './TempoControl';
 const PLAY_BUTTON_WIDTH = 88;
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
-const RIPPLE = { color: colors.ripple, foreground: true } as const;
 /** Keeps ▶ and ■ as text, not as emoji. */
 const AS_TEXT = '\uFE0E';
 /** The web studio's Stop: a pink gradient with a pink glow. */
@@ -68,13 +67,15 @@ export const TransportBar: FC<TransportBarProps> = memo(
     onUndo,
     onRedo,
   }) => {
+    const styles = useStyles();
+    const ripples = useRipples();
     return (
       <View style={styles.bar}>
         <View style={styles.top}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={isPlaying ? 'Stop' : 'Play'}
-            android_ripple={RIPPLE}
+            android_ripple={ripples.over}
             onPress={onTogglePlay}
             style={({ pressed }) => [
               styles.play,
@@ -126,6 +127,7 @@ type HistoryButtonProps = {
 };
 
 const HistoryButton: FC<HistoryButtonProps> = ({ label, isDisabled, onPress }) => {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -139,89 +141,91 @@ const HistoryButton: FC<HistoryButtonProps> = ({ label, isDisabled, onPress }) =
   );
 };
 
-const styles = StyleSheet.create({
-  bar: {
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.separator,
-    backgroundColor: colors.bar,
-  },
-  top: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  play: {
-    minWidth: PLAY_BUTTON_WIDTH,
-    minHeight: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.card,
-    backgroundColor: colors.accent,
-    ...surfaces.glow,
-  },
-  // Playing, it turns pink to stop, as the web studio's Play does.
-  stop: {
-    backgroundColor: STOP_COLOR,
-    experimental_backgroundImage: STOP_GRADIENT,
-    boxShadow: STOP_GLOW,
-  },
-  pressed: {
-    transform: [{ scale: PRESSED_SCALE }],
-  },
-  playLabel: {
-    ...typography.body,
-    color: colors.onAccent,
-  },
+const useStyles = themedStyles(({ colors, surfaces, typography, radius }: Theme) =>
+  StyleSheet.create({
+    bar: {
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.sm,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
+      backgroundColor: colors.bar,
+    },
+    top: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    play: {
+      minWidth: PLAY_BUTTON_WIDTH,
+      minHeight: MIN_TOUCH_TARGET,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.lg,
+      borderRadius: radius.card,
+      backgroundColor: colors.accent,
+      ...surfaces.glow,
+    },
+    // Playing, it turns pink to stop, as the web studio's Play does.
+    stop: {
+      backgroundColor: STOP_COLOR,
+      experimental_backgroundImage: STOP_GRADIENT,
+      boxShadow: STOP_GLOW,
+    },
+    pressed: {
+      transform: [{ scale: PRESSED_SCALE }],
+    },
+    playLabel: {
+      ...typography.body,
+      color: colors.onAccent,
+    },
 
-  modes: {
-    flex: 1,
-    flexDirection: 'row',
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: colors.outline,
-    borderRadius: radius.tab,
-  },
-  mode: {
-    flex: 1,
-    minHeight: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.button,
-  },
-  modeSelected: {
-    backgroundColor: colors.accent,
-  },
-  modeLabel: {
-    ...typography.footnote,
-    letterSpacing: LABEL_LETTER_SPACING,
-    color: colors.secondaryLabel,
-  },
-  modeLabelSelected: {
-    color: colors.onAccent,
-  },
-  history: {
-    minWidth: MIN_TOUCH_TARGET,
-    minHeight: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.sm,
-    ...surfaces.button,
-  },
-  historyLabel: {
-    ...typography.footnote,
-    color: colors.label,
-  },
-  disabled: {
-    color: colors.tertiaryLabel,
-  },
-  settings: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-});
+    modes: {
+      flex: 1,
+      flexDirection: 'row',
+      overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: colors.outline,
+      borderRadius: radius.tab,
+    },
+    mode: {
+      flex: 1,
+      minHeight: MIN_TOUCH_TARGET,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.button,
+    },
+    modeSelected: {
+      backgroundColor: colors.accent,
+    },
+    modeLabel: {
+      ...typography.footnote,
+      letterSpacing: LABEL_LETTER_SPACING,
+      color: colors.secondaryLabel,
+    },
+    modeLabelSelected: {
+      color: colors.onAccent,
+    },
+    history: {
+      minWidth: MIN_TOUCH_TARGET,
+      minHeight: MIN_TOUCH_TARGET,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.sm,
+      ...surfaces.button,
+    },
+    historyLabel: {
+      ...typography.footnote,
+      color: colors.label,
+    },
+    disabled: {
+      color: colors.tertiaryLabel,
+    },
+    settings: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+  }),
+);

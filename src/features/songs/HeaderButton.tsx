@@ -1,10 +1,9 @@
 import type { FC } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
-import { surfaces } from '@/theme/surfaces';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 type HeaderButtonProps = {
   readonly label: string;
@@ -14,6 +13,7 @@ type HeaderButtonProps = {
 
 /** A button in a screen's header, as the web studio's Learn button at the top. */
 export const HeaderButton: FC<HeaderButtonProps> = ({ label, spoken, onPress }) => {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -29,15 +29,17 @@ export const HeaderButton: FC<HeaderButtonProps> = ({ label, spoken, onPress }) 
 
 const HEADER_BUTTON_HEIGHT = MIN_TOUCH_TARGET - spacing.md;
 
-const styles = StyleSheet.create({
-  button: {
-    justifyContent: 'center',
-    minHeight: HEADER_BUTTON_HEIGHT,
-    paddingHorizontal: spacing.md,
-    ...surfaces.button,
-  },
-  label: {
-    ...typography.subhead,
-    color: colors.label,
-  },
-});
+const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
+  StyleSheet.create({
+    button: {
+      justifyContent: 'center',
+      minHeight: HEADER_BUTTON_HEIGHT,
+      paddingHorizontal: spacing.md,
+      ...surfaces.button,
+    },
+    label: {
+      ...typography.subhead,
+      color: colors.label,
+    },
+  }),
+);

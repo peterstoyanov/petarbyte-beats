@@ -1,10 +1,9 @@
 import { type ReactElement } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
-import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
-import { surfaces } from '@/theme/surfaces';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
@@ -29,6 +28,7 @@ export const ChoiceChips = <Value extends string | number | undefined>({
   selected,
   onSelect,
 }: ChoiceChipsProps<Value>): ReactElement => {
+  const styles = useStyles();
   return (
     <ScrollView
       horizontal
@@ -59,26 +59,28 @@ export const ChoiceChips = <Value extends string | number | undefined>({
   );
 };
 
-const styles = StyleSheet.create({
-  chips: {
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-  },
-  chip: {
-    minHeight: MIN_TOUCH_TARGET,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-    ...surfaces.button,
-  },
-  selected: surfaces.buttonOn,
-  pressed: {
-    transform: [{ scale: PRESSED_SCALE }],
-  },
-  label: {
-    ...typography.subhead,
-    color: colors.label,
-  },
-  selectedLabel: {
-    color: colors.onAccent,
-  },
-});
+const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
+  StyleSheet.create({
+    chips: {
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+    },
+    chip: {
+      minHeight: MIN_TOUCH_TARGET,
+      justifyContent: 'center',
+      paddingHorizontal: spacing.md,
+      ...surfaces.button,
+    },
+    selected: surfaces.buttonOn,
+    pressed: {
+      transform: [{ scale: PRESSED_SCALE }],
+    },
+    label: {
+      ...typography.subhead,
+      color: colors.label,
+    },
+    selectedLabel: {
+      color: colors.onAccent,
+    },
+  }),
+);

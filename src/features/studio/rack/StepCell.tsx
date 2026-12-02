@@ -9,9 +9,10 @@ import {
 } from 'react-native';
 
 import type { Steps } from '@/domain/song/limits';
-import { colors } from '@/theme/colors';
 import { glowOf } from '@/theme/glow';
-import { radius, spacing } from '@/theme/spacing';
+import { spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
 
 import { isShadedBeat, type StepLook } from './stepLooks';
 
@@ -22,7 +23,6 @@ const LOUD_COLOR = '#ffffff';
 /** iOS shows a press by shrinking the step a little; Android uses its ripple instead. */
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
-const RIPPLE = { color: colors.ripple, foreground: true } as const;
 /** How strongly a held note tints its steps, as the web studio's 30% mix. */
 const HELD_OPACITY = 0.3;
 const ACCESSIBILITY_ACTIONS = [
@@ -52,6 +52,8 @@ type DrumStepCellProps = StepCellProps & {
 /** One step of a drum channel: tap to set or clear a hit, long press for a loud hit. */
 export const DrumStepCell: FC<DrumStepCellProps> = memo(
   ({ step, look, width, color, channelName, onTap }) => {
+    const styles = useStyles();
+    const ripples = useRipples();
     const onAccessibilityAction = (event: AccessibilityActionEvent) => {
       onTap(step, event.nativeEvent.actionName === 'longpress');
     };
@@ -64,7 +66,7 @@ export const DrumStepCell: FC<DrumStepCellProps> = memo(
         onAccessibilityAction={onAccessibilityAction}
         onPress={() => onTap(step, false)}
         onLongPress={() => onTap(step, true)}
-        android_ripple={RIPPLE}
+        android_ripple={ripples.over}
         style={({ pressed }) => [styles.cell, { width }, IS_IOS && pressed && styles.pressed]}
       >
         <StepMark step={step} look={look} color={color} />
@@ -76,6 +78,7 @@ DrumStepCell.displayName = 'DrumStepCell';
 
 /** One step of an instrument channel; its notes are drawn in the piano roll. */
 export const NoteStepCell: FC<StepCellProps> = memo(({ step, look, width, color }) => {
+  const styles = useStyles();
   return (
     <View style={[styles.cell, styles.noteCell, { width }]}>
       <StepMark step={step} look={look} color={color} />
@@ -87,10 +90,12 @@ NoteStepCell.displayName = 'NoteStepCell';
 type StepMarkProps = Omit<StepCellProps, 'width'>;
 
 const StepMark: FC<StepMarkProps> = ({ step, look, color }) => {
+  const styles = useStyles();
+  const { radius } = useTheme();
   const restBackground = isShadedBeat(step) ? styles.shaded : styles.empty;
   return (
     <View style={[styles.mark, restBackground]}>
-      {look !== 'rest' && <View style={fillStyleOf(look, color)} />}
+      {look !== 'rest' && <View style={fillStyleOf(look, color, radius.step)} />}
     </View>
   );
 };
@@ -100,10 +105,13 @@ const StepMark: FC<StepMarkProps> = ({ step, look, color }) => {
  * redraws them as the song plays, so no step builds its styles again.
  */
 const fillStyles = new Map<string, ViewStyle>();
-const FILL_SHAPE: ViewStyle = { borderRadius: radius.step, borderCurve: 'continuous' };
 
-const fillStyleOf = (look: Exclude<StepLook, 'rest'>, color: string): ViewStyle => {
-  const key = `${look}${color}`;
+const fillStyleOf = (
+  look: Exclude<StepLook, 'rest'>,
+  color: string,
+  cornerRadius: number,
+): ViewStyle => {
+  const key = `${look}${color}${cornerRadius}`;
   const cached = fillStyles.get(key);
   if (cached !== undefined) return cached;
   const lit: ViewStyle =
@@ -113,32 +121,39 @@ const fillStyleOf = (look: Exclude<StepLook, 'rest'>, color: string): ViewStyle 
           backgroundColor: look === 'loud' ? LOUD_COLOR : color,
           boxShadow: glowOf(color, HIT_GLOW_RADIUS, HIT_GLOW_ALPHA),
         };
-  const style: ViewStyle = { ...StyleSheet.absoluteFill, ...FILL_SHAPE, ...lit };
+  const style: ViewStyle = {
+    ...StyleSheet.absoluteFill,
+    borderRadius: cornerRadius,
+    borderCurve: 'continuous',
+    ...lit,
+  };
   fillStyles.set(key, style);
   return style;
 };
 
-const styles = StyleSheet.create({
-  cell: {
-    height: '100%',
-    padding: spacing.xs / 2,
-  },
-  pressed: {
-    transform: [{ scale: PRESSED_SCALE }],
-  },
-  noteCell: {
-    paddingVertical: spacing.sm,
-  },
-  mark: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: colors.separator,
-    borderRadius: radius.step,
-  },
-  empty: {
-    backgroundColor: colors.cell,
-  },
-  shaded: {
-    backgroundColor: colors.cellAlternate,
-  },
-});
+const useStyles = themedStyles(({ colors, radius }: Theme) =>
+  StyleSheet.create({
+    cell: {
+      height: '100%',
+      padding: spacing.xs / 2,
+    },
+    pressed: {
+      transform: [{ scale: PRESSED_SCALE }],
+    },
+    noteCell: {
+      paddingVertical: spacing.sm,
+    },
+    mark: {
+      flex: 1,
+      borderWidth: 1,
+      borderColor: colors.separator,
+      borderRadius: radius.step,
+    },
+    empty: {
+      backgroundColor: colors.cell,
+    },
+    shaded: {
+      backgroundColor: colors.cellAlternate,
+    },
+  }),
+);

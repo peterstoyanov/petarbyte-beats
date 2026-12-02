@@ -7,10 +7,10 @@ import type { ChannelId } from '@/domain/song/ids';
 import { soundLabel, type SoundId } from '@/domain/sounds/catalog';
 import type { Channel } from '@/domain/song/types';
 import { channelSettingValue } from '@/domain/editing/channelSettingsEdits';
-import { colors } from '@/theme/colors';
-import { soundColor } from '@/theme/soundColors';
 import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles, useTheme } from '@/theme/ThemeProvider';
+import { soundColorIn } from '@/theme/theme';
 
 import type { ChannelSettingChange } from '../useChannelEdits';
 import { PanelButton } from '../PanelButton';
@@ -46,9 +46,11 @@ type Dialog = 'rename' | 'sound' | undefined;
  */
 export const ChannelPanel: FC<ChannelPanelProps> = memo(
   ({ channel, hasSeveralBars, ...actions }) => {
+    const styles = useStyles();
+    const theme = useTheme();
     const [dialog, setDialog] = useState<Dialog>(undefined);
     const { id, sound, kind } = channel;
-    const color = soundColor(sound);
+    const color = soundColorIn(theme, sound);
 
     return (
       <Modal animationType="slide" presentationStyle="pageSheet" onRequestClose={actions.onClose}>
@@ -132,40 +134,42 @@ export const ChannelPanel: FC<ChannelPanelProps> = memo(
 );
 ChannelPanel.displayName = 'ChannelPanel';
 
-const styles = StyleSheet.create({
-  sheet: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: spacing.lg,
-  },
-  heading: {
-    gap: spacing.xs,
-  },
-  title: {
-    ...typography.body,
-    color: colors.label,
-  },
-  subtitle: {
-    ...typography.subhead,
-    color: colors.secondaryLabel,
-  },
-  content: {
-    gap: spacing.xl,
-    paddingBottom: spacing.xxl,
-  },
-  buttons: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-  },
-  sliders: {
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-  },
-});
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
+  StyleSheet.create({
+    sheet: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: spacing.lg,
+    },
+    heading: {
+      gap: spacing.xs,
+    },
+    title: {
+      ...typography.body,
+      color: colors.label,
+    },
+    subtitle: {
+      ...typography.subhead,
+      color: colors.secondaryLabel,
+    },
+    content: {
+      gap: spacing.xl,
+      paddingBottom: spacing.xxl,
+    },
+    buttons: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+    },
+    sliders: {
+      gap: spacing.md,
+      paddingHorizontal: spacing.lg,
+    },
+  }),
+);

@@ -17,9 +17,9 @@ import {
 
 import type { Steps } from '@/domain/song/limits';
 import type { Note } from '@/domain/song/types';
-import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { KEYS_WIDTH } from './rollLayout';
 import {
@@ -59,6 +59,7 @@ type VelocityLaneProps = {
  */
 export const VelocityLane: FC<VelocityLaneProps> = memo(
   ({ notes, steps, stepWidth, color, scrollRef, onScroll, onScrollBeginDrag, onVelocity }) => {
+    const styles = useStyles();
     const latest = useRef({ steps, stepWidth, onVelocity });
     useLayoutEffect(() => {
       latest.current = { steps, stepWidth, onVelocity };
@@ -160,34 +161,36 @@ export const VelocityLane: FC<VelocityLaneProps> = memo(
 );
 VelocityLane.displayName = 'VelocityLane';
 
-const styles = StyleSheet.create({
-  lane: {
-    flexDirection: 'row',
-    height: VELOCITY_LANE_HEIGHT,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.separator,
-    backgroundColor: colors.cell,
-  },
-  label: {
-    width: KEYS_WIDTH,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xs,
-  },
-  labelText: {
-    ...typography.caption,
-    color: colors.secondaryLabel,
-  },
-  stalk: {
-    position: 'absolute',
-    bottom: VELOCITY_LANE_TOP,
-    width: STALK_WIDTH,
-    opacity: STALK_OPACITY,
-  },
-  dot: {
-    position: 'absolute',
-    width: DOT_SIZE,
-    height: DOT_SIZE,
-    borderRadius: DOT_SIZE / 2,
-    opacity: STALK_OPACITY,
-  },
-});
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
+  StyleSheet.create({
+    lane: {
+      flexDirection: 'row',
+      height: VELOCITY_LANE_HEIGHT,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.separator,
+      backgroundColor: colors.cell,
+    },
+    label: {
+      width: KEYS_WIDTH,
+      justifyContent: 'center',
+      paddingHorizontal: spacing.xs,
+    },
+    labelText: {
+      ...typography.caption,
+      color: colors.secondaryLabel,
+    },
+    stalk: {
+      position: 'absolute',
+      bottom: VELOCITY_LANE_TOP,
+      width: STALK_WIDTH,
+      opacity: STALK_OPACITY,
+    },
+    dot: {
+      position: 'absolute',
+      width: DOT_SIZE,
+      height: DOT_SIZE,
+      borderRadius: DOT_SIZE / 2,
+      opacity: STALK_OPACITY,
+    },
+  }),
+);

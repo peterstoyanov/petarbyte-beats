@@ -11,11 +11,11 @@ import {
 import type { ChannelId } from '@/domain/song/ids';
 import { soundLabel } from '@/domain/sounds/catalog';
 import type { Channel } from '@/domain/song/types';
-import { colors } from '@/theme/colors';
-import { SOLO_COLOR, soundColor } from '@/theme/soundColors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { surfaces } from '@/theme/surfaces';
-import { typography } from '@/theme/typography';
+import { SOLO_COLOR } from '@/theme/soundColors';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
+import { soundColorIn } from '@/theme/theme';
 
 import { LABEL_WIDTH, ROW_HEIGHT } from './rackLayout';
 
@@ -24,7 +24,6 @@ const SOLO_RING_WIDTH = 2;
 const NAME_STRIPE_WIDTH = 3;
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
-const RIPPLE = { color: colors.ripple, foreground: true } as const;
 const LIGHT_ACTIONS = [{ name: 'activate' }, { name: 'longpress', label: 'Solo' }] as const;
 const NAME_ACTIONS = [{ name: 'activate' }, { name: 'longpress', label: 'Settings' }] as const;
 
@@ -44,8 +43,11 @@ type ChannelLabelProps = {
  */
 export const ChannelLabel: FC<ChannelLabelProps> = memo(
   ({ channel, onToggleMute, onToggleSolo, onTapName, onOpenSettings }) => {
+    const styles = useStyles();
+    const theme = useTheme();
+    const ripples = useRipples();
     const { id, mixer, sound } = channel;
-    const color = soundColor(sound);
+    const color = soundColorIn(theme, sound);
     const onLightAction = (event: AccessibilityActionEvent) =>
       event.nativeEvent.actionName === 'longpress' ? onToggleSolo(id) : onToggleMute(id);
     const onNameAction = (event: AccessibilityActionEvent) =>
@@ -77,7 +79,7 @@ export const ChannelLabel: FC<ChannelLabelProps> = memo(
           accessibilityLabel={`${id}, ${soundLabel(sound)}`}
           accessibilityActions={NAME_ACTIONS}
           onAccessibilityAction={onNameAction}
-          android_ripple={RIPPLE}
+          android_ripple={ripples.over}
           onPress={() => onTapName(channel)}
           onLongPress={() => onOpenSettings(id)}
           style={({ pressed }) => [
@@ -99,56 +101,58 @@ export const ChannelLabel: FC<ChannelLabelProps> = memo(
 );
 ChannelLabel.displayName = 'ChannelLabel';
 
-const styles = StyleSheet.create({
-  label: {
-    width: LABEL_WIDTH,
-    height: ROW_HEIGHT,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  lightTarget: {
-    width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  light: {
-    width: LIGHT_SIZE,
-    height: LIGHT_SIZE,
-    borderRadius: LIGHT_SIZE / 2,
-    backgroundColor: colors.track,
-  },
-  // Lit in the accent and glowing while the channel can be heard, as the web studio's light.
-  lightOn: {
-    backgroundColor: colors.accent,
-    ...surfaces.glow,
-  },
-  soloed: {
-    outlineColor: SOLO_COLOR,
-    outlineWidth: SOLO_RING_WIDTH,
-    outlineOffset: 1,
-    outlineStyle: 'solid',
-  },
-  name: {
-    flex: 1,
-    height: ROW_HEIGHT - spacing.sm,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.separator,
-    borderRadius: radius.tab,
-    borderLeftWidth: NAME_STRIPE_WIDTH,
-    backgroundColor: colors.row,
-  },
-  pressed: {
-    transform: [{ scale: PRESSED_SCALE }],
-  },
-  id: {
-    ...typography.footnote,
-    color: colors.label,
-  },
-  sound: {
-    ...typography.caption,
-    color: colors.tertiaryLabel,
-  },
-});
+const useStyles = themedStyles(({ colors, surfaces, typography, radius }: Theme) =>
+  StyleSheet.create({
+    label: {
+      width: LABEL_WIDTH,
+      height: ROW_HEIGHT,
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    lightTarget: {
+      width: MIN_TOUCH_TARGET,
+      height: MIN_TOUCH_TARGET,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    light: {
+      width: LIGHT_SIZE,
+      height: LIGHT_SIZE,
+      borderRadius: LIGHT_SIZE / 2,
+      backgroundColor: colors.track,
+    },
+    // Lit in the accent and glowing while the channel can be heard, as the web studio's light.
+    lightOn: {
+      backgroundColor: colors.accent,
+      ...surfaces.glow,
+    },
+    soloed: {
+      outlineColor: SOLO_COLOR,
+      outlineWidth: SOLO_RING_WIDTH,
+      outlineOffset: 1,
+      outlineStyle: 'solid',
+    },
+    name: {
+      flex: 1,
+      height: ROW_HEIGHT - spacing.sm,
+      justifyContent: 'center',
+      paddingHorizontal: spacing.sm,
+      borderWidth: 1,
+      borderColor: colors.separator,
+      borderRadius: radius.tab,
+      borderLeftWidth: NAME_STRIPE_WIDTH,
+      backgroundColor: colors.row,
+    },
+    pressed: {
+      transform: [{ scale: PRESSED_SCALE }],
+    },
+    id: {
+      ...typography.footnote,
+      color: colors.label,
+    },
+    sound: {
+      ...typography.caption,
+      color: colors.tertiaryLabel,
+    },
+  }),
+);

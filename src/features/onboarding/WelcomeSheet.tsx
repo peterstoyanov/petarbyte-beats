@@ -2,10 +2,10 @@ import type { FC } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { surfaces } from '@/theme/surfaces';
-import { LABEL_LETTER_SPACING, typography } from '@/theme/typography';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { LABEL_LETTER_SPACING } from '@/theme/theme';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { PanelButton } from '../studio/PanelButton';
 
@@ -65,6 +65,7 @@ export const WelcomeSheet: FC<WelcomeSheetProps> = ({
   onOpenBook,
   onClose,
 }) => {
+  const styles = useStyles();
   return (
     <Modal
       visible={isVisible}
@@ -115,81 +116,83 @@ export const WelcomeSheet: FC<WelcomeSheetProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  sheet: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    padding: spacing.lg,
-  },
-  content: {
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.xxl,
-  },
-  kicker: {
-    ...typography.footnote,
-    letterSpacing: LABEL_LETTER_SPACING,
-    color: colors.secondaryLabel,
-  },
-  title: {
-    ...typography.body,
-    fontSize: 28,
-    color: colors.accent,
-    textShadowColor: colors.glow,
-    textShadowRadius: 10,
-  },
-  lead: {
-    ...typography.callout,
-    color: colors.label,
-  },
-  choices: {
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-  },
-  choice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: MIN_TOUCH_TARGET,
-    padding: spacing.md,
-    ...surfaces.panel,
-  },
-  pressed: {
-    transform: [{ scale: PRESSED_SCALE }],
-  },
-  mark: {
-    ...typography.body,
-    width: MARK_SIZE,
-    height: MARK_SIZE,
-    lineHeight: MARK_SIZE,
-    textAlign: 'center',
-    borderRadius: radius.tab,
-    overflow: 'hidden',
-    color: colors.onAccent,
-    backgroundColor: colors.accent,
-  },
-  texts: {
-    flex: 1,
-    gap: spacing.xs,
-  },
-  choiceTitle: {
-    ...typography.body,
-    color: colors.label,
-  },
-  about: {
-    ...typography.footnote,
-    color: colors.secondaryLabel,
-  },
-  small: {
-    ...typography.footnote,
-    color: colors.secondaryLabel,
-  },
-  link: {
-    color: colors.accent,
-    textDecorationLine: 'underline',
-  },
-});
+const useStyles = themedStyles(({ colors, surfaces, typography, radius }: Theme) =>
+  StyleSheet.create({
+    sheet: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+      padding: spacing.lg,
+    },
+    content: {
+      gap: spacing.md,
+      paddingHorizontal: spacing.lg,
+      paddingBottom: spacing.xxl,
+    },
+    kicker: {
+      ...typography.footnote,
+      letterSpacing: LABEL_LETTER_SPACING,
+      color: colors.secondaryLabel,
+    },
+    title: {
+      ...typography.body,
+      fontSize: 28,
+      color: colors.accent,
+      textShadowColor: colors.glow,
+      textShadowRadius: 10,
+    },
+    lead: {
+      ...typography.callout,
+      color: colors.label,
+    },
+    choices: {
+      gap: spacing.sm,
+      paddingVertical: spacing.sm,
+    },
+    choice: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      minHeight: MIN_TOUCH_TARGET,
+      padding: spacing.md,
+      ...surfaces.panel,
+    },
+    pressed: {
+      transform: [{ scale: PRESSED_SCALE }],
+    },
+    mark: {
+      ...typography.body,
+      width: MARK_SIZE,
+      height: MARK_SIZE,
+      lineHeight: MARK_SIZE,
+      textAlign: 'center',
+      borderRadius: radius.tab,
+      overflow: 'hidden',
+      color: colors.onAccent,
+      backgroundColor: colors.accent,
+    },
+    texts: {
+      flex: 1,
+      gap: spacing.xs,
+    },
+    choiceTitle: {
+      ...typography.body,
+      color: colors.label,
+    },
+    about: {
+      ...typography.footnote,
+      color: colors.secondaryLabel,
+    },
+    small: {
+      ...typography.footnote,
+      color: colors.secondaryLabel,
+    },
+    link: {
+      color: colors.accent,
+      textDecorationLine: 'underline',
+    },
+  }),
+);

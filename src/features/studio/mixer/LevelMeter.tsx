@@ -6,8 +6,9 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 
-import { colors } from '@/theme/colors';
 import { HOT_METER_COLOR } from '@/theme/soundColors';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { isHotAt, meterReading, SILENT_READING, type MeterReading } from './meterReading';
 
@@ -26,6 +27,7 @@ type LevelMeterProps = {
  * is written, and the UI thread draws it, so React does no work for it. Screen readers skip it.
  */
 export const LevelMeter: FC<LevelMeterProps> = memo(({ readLevel, isActive, color }) => {
+  const styles = useStyles();
   const fraction = useSharedValue(0);
   const hot = useSharedValue(0);
 
@@ -72,15 +74,17 @@ export const LevelMeter: FC<LevelMeterProps> = memo(({ readLevel, isActive, colo
 });
 LevelMeter.displayName = 'LevelMeter';
 
-const styles = StyleSheet.create({
-  track: {
-    height: METER_HEIGHT,
-    borderRadius: METER_HEIGHT / 2,
-    overflow: 'hidden',
-    backgroundColor: colors.track,
-  },
-  level: {
-    height: '100%',
-    transformOrigin: 'left',
-  },
-});
+const useStyles = themedStyles(({ colors }: Theme) =>
+  StyleSheet.create({
+    track: {
+      height: METER_HEIGHT,
+      borderRadius: METER_HEIGHT / 2,
+      overflow: 'hidden',
+      backgroundColor: colors.track,
+    },
+    level: {
+      height: '100%',
+      transformOrigin: 'left',
+    },
+  }),
+);

@@ -2,9 +2,10 @@ import { useState, type FC } from 'react';
 import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { SONG_LIMITS } from '@/domain/song/limits';
-import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { LABEL_LETTER_SPACING, typography } from '@/theme/typography';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { LABEL_LETTER_SPACING } from '@/theme/theme';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { StepperButton } from './StepperButton';
 
@@ -24,6 +25,7 @@ type TempoControlProps = {
  * typed counts once the field is left; the song keeps the tempo within its limits.
  */
 export const TempoControl: FC<TempoControlProps> = ({ bpm, onChange }) => {
+  const styles = useStyles();
   const { min, max } = SONG_LIMITS.bpm;
   /** What is being typed; the song's tempo shows when nothing is. */
   const [draft, setDraft] = useState<string | undefined>(undefined);
@@ -67,38 +69,40 @@ export const TempoControl: FC<TempoControlProps> = ({ bpm, onChange }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  control: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  // The web studio's tempo display: a green LCD with glowing digits.
-  lcd: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.outline,
-    borderRadius: radius.tab,
-    backgroundColor: colors.lcdBackground,
-  },
-  caption: {
-    ...typography.caption,
-    letterSpacing: LABEL_LETTER_SPACING,
-    color: colors.tertiaryLabel,
-  },
-  field: {
-    ...typography.body,
-    fontSize: LCD_FONT_SIZE,
-    width: TEMPO_FIELD_WIDTH,
-    paddingVertical: Platform.select({ android: 0, default: spacing.xs }),
-    textAlign: 'right',
-    fontVariant: ['tabular-nums'],
-    color: colors.lcdText,
-    textShadowColor: colors.glow,
-    textShadowRadius: LCD_GLOW_RADIUS,
-  },
-});
+const useStyles = themedStyles(({ colors, typography, radius }: Theme) =>
+  StyleSheet.create({
+    control: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+    },
+    // The web studio's tempo display: a green LCD with glowing digits.
+    lcd: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      minHeight: MIN_TOUCH_TARGET,
+      paddingHorizontal: spacing.sm,
+      borderWidth: 1,
+      borderColor: colors.outline,
+      borderRadius: radius.tab,
+      backgroundColor: colors.lcdBackground,
+    },
+    caption: {
+      ...typography.caption,
+      letterSpacing: LABEL_LETTER_SPACING,
+      color: colors.tertiaryLabel,
+    },
+    field: {
+      ...typography.body,
+      fontSize: LCD_FONT_SIZE,
+      width: TEMPO_FIELD_WIDTH,
+      paddingVertical: Platform.select({ android: 0, default: spacing.xs }),
+      textAlign: 'right',
+      fontVariant: ['tabular-nums'],
+      color: colors.lcdText,
+      textShadowColor: colors.glow,
+      textShadowRadius: LCD_GLOW_RADIUS,
+    },
+  }),
+);

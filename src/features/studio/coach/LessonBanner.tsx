@@ -4,10 +4,9 @@ import { AccessibilityInfo, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { plainTextOf, type CoachText } from '@/domain/coach/coachText';
 import { LESSONS } from '@/domain/coach/lessons';
 import type { CoachContext } from '@/domain/coach/topics';
-import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
-import { surfaces } from '@/theme/surfaces';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { PanelButton } from '../PanelButton';
 import { CoachWords } from './CoachWords';
@@ -23,6 +22,7 @@ type LessonBannerProps = {
  * lesson taught once it is done. Each new step is read to a screen reader.
  */
 export const LessonBanner: FC<LessonBannerProps> = ({ lesson, context }) => {
+  const styles = useStyles();
   const { state } = lesson;
   const text = textOf(lesson, context);
   const spoken = text === undefined ? undefined : `${headingOf(lesson)} ${plainTextOf(text)}`;
@@ -50,6 +50,7 @@ export const LessonBanner: FC<LessonBannerProps> = ({ lesson, context }) => {
 };
 
 const LessonButtons: FC<{ readonly lesson: LessonRun }> = ({ lesson }) => {
+  const styles = useStyles();
   const { state } = lesson;
   if (state.kind === 'finished') {
     const next = state.lesson + 1;
@@ -92,31 +93,33 @@ const textOf = ({ state }: LessonRun, context: CoachContext): CoachText | undefi
 /** The banner leaves the studio room for its views, and scrolls a long step. */
 const MAX_WORDS_HEIGHT = 160;
 
-const styles = StyleSheet.create({
-  banner: {
-    gap: spacing.sm,
-    marginHorizontal: spacing.lg,
-    marginTop: spacing.sm,
-    padding: spacing.md,
-    ...surfaces.panel,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  heading: {
-    ...typography.footnote,
-    flex: 1,
-    color: colors.secondaryLabel,
-  },
-  words: {
-    maxHeight: MAX_WORDS_HEIGHT,
-  },
-  buttons: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-});
+const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
+  StyleSheet.create({
+    banner: {
+      gap: spacing.sm,
+      marginHorizontal: spacing.lg,
+      marginTop: spacing.sm,
+      padding: spacing.md,
+      ...surfaces.panel,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    heading: {
+      ...typography.footnote,
+      flex: 1,
+      color: colors.secondaryLabel,
+    },
+    words: {
+      maxHeight: MAX_WORDS_HEIGHT,
+    },
+    buttons: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+    },
+  }),
+);

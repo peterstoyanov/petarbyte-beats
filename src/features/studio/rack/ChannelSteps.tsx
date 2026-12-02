@@ -5,7 +5,8 @@ import type { StepTap } from '@/features/studio/useSongEditor';
 import type { Steps } from '@/domain/song/limits';
 import { stepCount } from '@/domain/song/limits';
 import type { Channel, Pattern } from '@/domain/song/types';
-import { soundColor } from '@/theme/soundColors';
+import { soundColorIn } from '@/theme/theme';
+import { useTheme } from '@/theme/ThemeProvider';
 
 import { ROW_HEIGHT } from './rackLayout';
 import { DrumStepCell, NoteStepCell } from './StepCell';
@@ -29,7 +30,7 @@ export const ChannelSteps: FC<ChannelStepsProps> = memo(
       () => (hits !== undefined ? drumStepLooks(hits) : noteStepLooks(notes ?? [], steps)),
       [hits, notes, steps],
     );
-    const color = soundColor(channel.sound);
+    const color = soundColorIn(useTheme(), channel.sound);
     const { id } = channel;
     const onTap = useCallback(
       (step: Steps, isLoud: boolean) => onTapStep({ channelId: channel.id, step, isLoud }, channel),
