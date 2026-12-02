@@ -6,26 +6,28 @@ import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
-import { LinkText } from './LinkText';
+import { LinkRow } from './LinkRow';
 
 type CreditCardProps = {
   readonly credit: Credit;
 };
 
-/** One credited work: what it is, who made it, its license and what was changed. */
+/**
+ * One credited work as CC BY asks: its title and author, where it comes from, its license and
+ * what was changed. The links have lines of their own, since they are the credit itself.
+ */
 export const CreditCard: FC<CreditCardProps> = ({ credit }) => {
   const styles = useStyles();
   const { work, author, role, sourceUrl, license, changes } = credit;
   return (
     <View style={styles.card}>
       <Text style={styles.work}>
-        <LinkText label={work} url={sourceUrl} /> by {author}
+        {work} by {author}
       </Text>
       <Text style={styles.text}>{role}</Text>
-      <Text style={styles.text}>
-        Licensed under <LinkText label={license.name} url={license.url} />.
-      </Text>
       <Text style={styles.changes}>Changes: {changes}</Text>
+      <LinkRow label={`Licensed under ${license.name}`} url={license.url} />
+      <LinkRow label={`Get the ${work}`} url={sourceUrl} />
     </View>
   );
 };

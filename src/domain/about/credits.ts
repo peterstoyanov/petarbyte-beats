@@ -19,10 +19,19 @@ export type Credit = {
 export const REPOSITORY_URL = 'https://github.com/peterstoyanov/petarbyte-beats';
 export const WEB_STUDIO_URL = 'https://pstoyanov.net/studio/beats/';
 
-/** The app's own code; the credited works keep their own licenses. */
+/** The app's own code, and the classical pieces, which are in the public domain as music. */
 export const APP_LICENSE: License = {
   name: 'MIT License',
   url: `${REPOSITORY_URL}/blob/main/LICENSE`,
+};
+
+/**
+ * The original songs, loops and sound designs: music, not code, so they are not under the MIT
+ * License. src/presets/songs/LICENSE.md and src/audio/sounds/LICENSE.md say the same.
+ */
+export const CONTENT_LICENSE: License = {
+  name: 'CC BY-NC 4.0',
+  url: 'https://creativecommons.org/licenses/by-nc/4.0/',
 };
 
 /** Every work by someone else in the app. The same words are in assets/audio/piano/LICENSE.md. */
