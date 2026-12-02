@@ -13,7 +13,13 @@ type AboutRowProps = {
 export const AboutRow: FC<AboutRowProps> = memo(({ onOpen }) => {
   const styles = useStyles();
   return (
-    <Pressable accessibilityRole="link" hitSlop={spacing.sm} onPress={onOpen} style={styles.row}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint="Opens what the app is, and the credits for its sounds."
+      hitSlop={spacing.sm}
+      onPress={onOpen}
+      style={styles.row}
+    >
       <Text style={styles.label}>About and credits</Text>
     </Pressable>
   );

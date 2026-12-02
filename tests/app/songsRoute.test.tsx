@@ -70,7 +70,7 @@ describe('the song list', () => {
 
   it('opens the credits from the end of the list', async () => {
     await openSongs({ isWelcomed: true, helperAnswer: undefined });
-    await fireEvent.press(screen.getByRole('link', { name: 'About and credits' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'About and credits' }));
     expect(mockPush).toHaveBeenCalledWith('/about');
   });
 });

@@ -11,7 +11,9 @@ describe('the credits', () => {
       'utf8',
     ).replace(/\s+/g, ' ');
     for (const credit of CREDITS) {
+      expect(licenseFile).toContain(credit.work);
       expect(licenseFile).toContain(credit.author);
+      expect(licenseFile).toContain(credit.sourceUrl);
       expect(licenseFile).toContain(credit.license.url);
       expect(licenseFile.toLowerCase()).toContain(credit.changes.toLowerCase());
     }
