@@ -3,7 +3,15 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, Mask, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { PALM_ASPECT, PALM_COLOR, PALM_OPACITY, PALM_PATHS, PALM_VIEW_BOX } from './palm';
+import {
+  PALM_ASPECT,
+  PALM_COLOR,
+  PALM_MIRRORED,
+  PALM_OPACITY,
+  PALM_PATHS,
+  PALM_VIEW_BOX,
+} from './palm';
+import type { SceneProps } from './types';
 import { useLoop } from './useLoop';
 
 /** theme.css's neon coast: the sun half set on the sea's horizon, glowing orange. */
@@ -70,11 +78,6 @@ type PalmSize = {
 
 const palmHeight = ({ heightShare, widthShare }: PalmSize, width: number, height: number) => {
   return Math.min(height * heightShare, (width * widthShare) / PALM_ASPECT);
-};
-
-type SceneProps = {
-  readonly width: number;
-  readonly height: number;
 };
 
 const Sun: FC<SceneProps> = ({ width, height }) => {
@@ -164,7 +167,7 @@ const Palm: FC<PalmProps> = ({ height, side, overhang }) => {
   const width = height * PALM_ASPECT;
   const placement = side === 'left' ? { left: -overhang } : { right: -overhang };
   // The right palm is the left one turned around, as on the web.
-  const mirror = side === 'right' ? 'translate(200 0) scale(-1 1)' : undefined;
+  const mirror = side === 'right' ? PALM_MIRRORED : undefined;
   return (
     <Svg
       width={width}

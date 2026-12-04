@@ -18,7 +18,7 @@ type Loop = {
 
 /**
  * A value that runs from 0 to 1 for good, as a CSS animation with infinite iterations does.
- * It stays at 0 when the system reduces motion.
+ * When the system reduces motion it runs once and stays, so a scene holds still.
  */
 export const useLoop = ({ durationMs, isAlternate, easing }: Loop): SharedValue<number> => {
   const progress = useSharedValue(0);

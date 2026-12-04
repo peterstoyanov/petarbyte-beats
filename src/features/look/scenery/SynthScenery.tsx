@@ -13,6 +13,7 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 
+import type { SceneProps } from './types';
 import { useLoop } from './useLoop';
 
 /** theme.css's synthwave sun: below the middle, cut by bands, glowing pink. */
@@ -35,10 +36,20 @@ const SUN_GLOW_REACH = 80;
 const GRID_SPACING = 70;
 const GRID_LINE = 2;
 const GRID_COLOR = 'rgba(255, 43, 214, 0.75)';
-const GRID_HEIGHT_SHARE = 0.7;
 const GRID_OVERHANG = 0.6;
 const GRID_PERSPECTIVE = 260;
-const GRID_TILT = '62deg';
+const GRID_TILT_DEGREES = 62;
+/** How close to the camera the grid's near edge comes, as a share of the camera's distance. */
+const GRID_CAMERA_MARGIN = 0.8;
+/**
+ * How deep the grid runs. Tilted back, its near edge comes toward the viewer; past the camera, at
+ * the perspective's distance, a browser clips it but a phone may draw it torn. So the grid stops
+ * short of the camera, which on a phone still reaches the bottom of the screen.
+ */
+const GRID_DEPTH =
+  (GRID_PERSPECTIVE * GRID_CAMERA_MARGIN) / Math.sin((GRID_TILT_DEGREES * Math.PI) / 180);
+/** One row out of sight above the grid rolls into view, and one more line closes the last. */
+const GRID_HIDDEN_ROWS = 2;
 const GRID_ROLL_MS = 1400;
 /** The grid fades in from the horizon, over its first 22%, into the sky's colour there. */
 const GRID_FADE = 0.22;
@@ -61,11 +72,6 @@ export const SynthScenery: FC = memo(() => {
   );
 });
 SynthScenery.displayName = 'SynthScenery';
-
-type SceneProps = {
-  readonly width: number;
-  readonly height: number;
-};
 
 const Sun: FC<SceneProps> = ({ width, height }) => {
   const size = Math.min(SUN_SHARE_OF_SHORT_SIDE * Math.min(width, height), SUN_MAX);
@@ -111,9 +117,9 @@ const Grid: FC<SceneProps> = ({ width, height }) => {
     transform: [{ translateY: roll.value * GRID_SPACING }],
   }));
   const gridWidth = width * (1 + GRID_OVERHANG * 2);
-  const gridHeight = height * GRID_HEIGHT_SHARE;
+  const gridHeight = GRID_DEPTH;
   const columns = Math.ceil(gridWidth / GRID_SPACING) + 1;
-  const rows = Math.ceil(gridHeight / GRID_SPACING) + 2;
+  const rows = Math.ceil(gridHeight / GRID_SPACING) + GRID_HIDDEN_ROWS;
   return (
     <View
       style={[
@@ -123,7 +129,7 @@ const Grid: FC<SceneProps> = ({ width, height }) => {
           left: -width * GRID_OVERHANG,
           width: gridWidth,
           height: gridHeight,
-          transform: [{ perspective: GRID_PERSPECTIVE }, { rotateX: GRID_TILT }],
+          transform: [{ perspective: GRID_PERSPECTIVE }, { rotateX: `${GRID_TILT_DEGREES}deg` }],
         },
       ]}
     >

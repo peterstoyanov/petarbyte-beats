@@ -1,8 +1,12 @@
 /**
  * The web's palm silhouette from theme.css, in a 200 × 400 box: a trunk and six fronds.
  */
-export const PALM_VIEW_BOX = '0 0 200 400';
-export const PALM_ASPECT = 200 / 400;
+const PALM_BOX_WIDTH = 200;
+const PALM_BOX_HEIGHT = 400;
+export const PALM_VIEW_BOX = `0 0 ${PALM_BOX_WIDTH} ${PALM_BOX_HEIGHT}`;
+export const PALM_ASPECT = PALM_BOX_WIDTH / PALM_BOX_HEIGHT;
+/** The palm turned around within its box, for the right side. */
+export const PALM_MIRRORED = `translate(${PALM_BOX_WIDTH} 0) scale(-1 1)`;
 export const PALM_PATHS = [
   'M92 400 C96 300 104 220 120 140 L126 142 C112 220 106 300 104 400Z',
   'M122 140 C100 110 60 104 20 124 C62 116 96 124 118 146Z',
