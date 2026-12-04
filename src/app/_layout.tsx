@@ -6,8 +6,9 @@ import {
   ThemeProvider as NavigationThemeProvider,
   type Theme as NavigationTheme,
 } from 'expo-router/react-navigation';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import type { FC } from 'react';
+import { useEffect, type FC } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -15,9 +16,21 @@ import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
+import { RootError } from '@/features/errors/RootError';
 import { FONTS } from '@/theme/fonts';
 import type { Theme } from '@/theme/theme';
-import { themedStyles, ThemeProvider, useTheme } from '@/theme/ThemeProvider';
+import { themedStyles, ThemeProvider, useIsThemeRead, useTheme } from '@/theme/ThemeProvider';
+
+/** The launch screen fades into the app rather than cutting to it. */
+const SPLASH_FADE_MS = 200;
+
+// The launch screen stays up until the font and the saved theme are ready, so the app never
+// shows a blank screen or one theme before another.
+SplashScreen.preventAutoHideAsync().catch((error: unknown) => {
+  // It fails when the launch screen is already gone, as after a reload in development.
+  if (__DEV__) console.warn('The launch screen could not be kept up.', error);
+});
+SplashScreen.setOptions({ fade: true, duration: SPLASH_FADE_MS });
 
 const RootLayout: FC = () => {
   // Until the bundled font is loaded nothing is drawn, so no text flashes in another font. A font
@@ -35,8 +48,13 @@ const RootLayout: FC = () => {
 /** The app in the theme picked: its screens, headers and status bar. */
 const ThemedApp: FC = () => {
   const theme = useTheme();
+  const isThemeRead = useIsThemeRead();
   const styles = useStyles();
   const { navigation, screenOptions } = useNavigationLook();
+
+  useEffect(() => {
+    if (isThemeRead) SplashScreen.hide();
+  }, [isThemeRead]);
 
   return (
     // The piano roll's drags are gestures, which need a root view to be recognized.
@@ -114,6 +132,9 @@ const useStyles = themedStyles(({ colors, tokens }: Theme) =>
     },
   }),
 );
+
+// Expo Router shows this when a screen fails to draw, in place of the screen.
+export const ErrorBoundary = RootError;
 
 // Expo Router finds each route by its file's default export.
 export default RootLayout;

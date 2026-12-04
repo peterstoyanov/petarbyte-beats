@@ -17,14 +17,20 @@ import { DEFAULT_THEME_ID, type ThemeId } from './themeIds';
 
 type ThemeChoice = {
   readonly theme: Theme;
+  /** Whether the theme picked before has been read, so the app is drawn in it. */
+  readonly isRead: boolean;
   readonly pickTheme: (id: ThemeId) => void;
 };
 
 /** PetarByte OS until a provider says otherwise, so a part drawn on its own still has a theme. */
 const ThemeContext = createContext<ThemeChoice>({
   theme: themeWithId(DEFAULT_THEME_ID),
+  isRead: true,
   pickTheme: () => {},
 });
+
+/** How long the app waits for the saved theme before it is drawn in PetarByte OS. */
+const THEME_READ_TIMEOUT_MS = 1500;
 
 type ThemeProviderProps = PropsWithChildren<{
   /** Where the theme picked is kept; the app's documents unless a test gives another. */
@@ -37,10 +43,13 @@ type ThemeProviderProps = PropsWithChildren<{
  */
 export const ThemeProvider: FC<ThemeProviderProps> = ({ store = fileThemeStore, children }) => {
   const [id, setId] = useState<ThemeId>(DEFAULT_THEME_ID);
+  const [isRead, setIsRead] = useState(false);
   const isPicked = useRef(false);
 
   useEffect(() => {
     let isCurrent = true;
+    // The launch screen waits for the saved theme; a read that hangs must not keep it up.
+    const stopWaiting = setTimeout(() => setIsRead(true), THEME_READ_TIMEOUT_MS);
     store
       .load()
       .then((saved) => {
@@ -48,9 +57,13 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ store = fileThemeStore, 
       })
       .catch((error: unknown) => {
         console.warn('The theme picked could not be read.', error);
+      })
+      .finally(() => {
+        if (isCurrent) setIsRead(true);
       });
     return () => {
       isCurrent = false;
+      clearTimeout(stopWaiting);
     };
   }, [store]);
 
@@ -65,12 +78,18 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ store = fileThemeStore, 
     [store],
   );
 
-  const value = useMemo(() => ({ theme: themeWithId(id), pickTheme }), [id, pickTheme]);
+  const value = useMemo(
+    () => ({ theme: themeWithId(id), isRead, pickTheme }),
+    [id, isRead, pickTheme],
+  );
   return <ThemeContext value={value}>{children}</ThemeContext>;
 };
 
 /** The theme the app is drawn in. */
 export const useTheme = (): Theme => use(ThemeContext).theme;
+
+/** Whether the theme picked before has been read; until then the app is drawn in PetarByte OS. */
+export const useIsThemeRead = (): boolean => use(ThemeContext).isRead;
 
 export const usePickTheme = (): ((id: ThemeId) => void) => use(ThemeContext).pickTheme;
 
