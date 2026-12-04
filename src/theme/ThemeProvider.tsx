@@ -29,6 +29,9 @@ const ThemeContext = createContext<ThemeChoice>({
   pickTheme: () => {},
 });
 
+/** How long the app waits for the saved theme before it is drawn in PetarByte OS. */
+const THEME_READ_TIMEOUT_MS = 1500;
+
 type ThemeProviderProps = PropsWithChildren<{
   /** Where the theme picked is kept; the app's documents unless a test gives another. */
   readonly store?: ThemeStore;
@@ -45,6 +48,8 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ store = fileThemeStore, 
 
   useEffect(() => {
     let isCurrent = true;
+    // The launch screen waits for the saved theme; a read that hangs must not keep it up.
+    const stopWaiting = setTimeout(() => setIsRead(true), THEME_READ_TIMEOUT_MS);
     store
       .load()
       .then((saved) => {
@@ -58,6 +63,7 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ store = fileThemeStore, 
       });
     return () => {
       isCurrent = false;
+      clearTimeout(stopWaiting);
     };
   }, [store]);
 

@@ -78,6 +78,18 @@ describe('useIsThemeRead', () => {
     expect(result.current.isRead).toBe(true);
   });
 
+  it('stops waiting for a theme that is never read', async () => {
+    jest.useFakeTimers();
+    const { result } = await renderTheme({
+      load: () => new Promise(() => {}),
+      save: async () => {},
+    });
+    expect(result.current.isRead).toBe(false);
+    await act(async () => jest.advanceTimersByTime(1500));
+    expect(result.current).toMatchObject({ isRead: true, theme: { id: 'os' } });
+    jest.useRealTimers();
+  });
+
   it('lets the app show when the theme cannot be read', async () => {
     jest.spyOn(console, 'warn').mockImplementation(() => {});
     const { result } = await renderTheme({
