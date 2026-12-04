@@ -20,6 +20,8 @@ export type ThemeTokens = {
   readonly radius: { readonly button: number; readonly panel: number };
   /** The glow of lit things, the web's --glow, if the theme has one. */
   readonly glow: string | undefined;
+  /** Whether the screen is an old monitor's: scanlines, a dark rim and a faint flicker. */
+  readonly isCrt: boolean;
   /** A sky behind everything, for the themes the web paints one. */
   readonly backdrop: string | undefined;
   readonly bg: string;
@@ -72,6 +74,7 @@ const OS: ThemeTokens = {
   buttonLook: 'dashed',
   radius: { button: 3, panel: 4 },
   glow: 'rgba(98, 255, 168, 0.45)',
+  isCrt: true,
   backdrop: undefined,
   bg: '#020a06',
   bg2: '#04110b',
@@ -123,6 +126,7 @@ const AMBER: ThemeTokens = {
   buttonLook: 'dashed',
   radius: { button: 3, panel: 4 },
   glow: 'rgba(255, 176, 0, 0.45)',
+  isCrt: true,
   backdrop: undefined,
   bg: '#0b0600',
   bg2: '#120a00',
@@ -174,6 +178,7 @@ const DOS: ThemeTokens = {
   buttonLook: 'hard',
   radius: { button: 0, panel: 0 },
   glow: undefined,
+  isCrt: false,
   backdrop: undefined,
   bg: '#0000aa',
   bg2: '#0000aa',
@@ -225,6 +230,7 @@ const BEIGE: ThemeTokens = {
   buttonLook: 'bevel',
   radius: { button: 0, panel: 0 },
   glow: undefined,
+  isCrt: false,
   backdrop: undefined,
   // The web's teal desk sits behind its grey windows; the app's screens are those windows.
   bg: '#c0c0c0',
@@ -277,6 +283,7 @@ const SYNTH: ThemeTokens = {
   buttonLook: 'solid',
   radius: { button: 10, panel: 12 },
   glow: 'rgba(255, 43, 214, 0.55)',
+  isCrt: false,
   backdrop:
     'linear-gradient(180deg, #0d0221 0%, #1d0a3f 38%, #4a1260 60%, #120225 60.2%, #0d0221 100%)',
   bg: '#0d0221',
@@ -329,6 +336,7 @@ const COAST: ThemeTokens = {
   buttonLook: 'solid',
   radius: { button: 10, panel: 12 },
   glow: 'rgba(255, 94, 168, 0.55)',
+  isCrt: false,
   backdrop:
     'linear-gradient(180deg, #1a0b3a 0%, #4b1468 26%, #b8326e 46%, #ff7a4f 58%, #ffb35c 62%, #0e4a63 62.2%, #0a2f47 78%, #081a2c 100%)',
   bg: '#1a0b2e',
@@ -381,6 +389,7 @@ const MODERN: ThemeTokens = {
   buttonLook: 'solid',
   radius: { button: 9, panel: 12 },
   glow: undefined,
+  isCrt: false,
   backdrop: undefined,
   bg: '#07090e',
   bg2: '#0a0d14',

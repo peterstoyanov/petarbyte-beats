@@ -2,6 +2,7 @@ import { useState, type FC } from 'react';
 import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { SONG_LIMITS } from '@/domain/song/limits';
+import { Scanlines } from '@/features/look/Scanlines';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
@@ -14,6 +15,8 @@ const TEMPO_FIELD_WIDTH = 60;
 /** The digits are as large as the web's display's. */
 const LCD_FONT_SIZE = 30;
 const LCD_GLOW_RADIUS = 10;
+/** The web's LCD has its own scanlines, a little darker than the screen's. */
+const LCD_SCANLINE_DARKNESS = 0.3;
 const MAX_DIGITS = 3;
 /** The display's digits are drawn at its own size, as a hardware display's are; they already read large. */
 const LCD_MAX_FONT_SCALE = 1;
@@ -62,6 +65,7 @@ export const TempoControl: FC<TempoControlProps> = ({ bpm, onChange }) => {
           selectTextOnFocus
           style={styles.field}
         />
+        <Scanlines darkness={LCD_SCANLINE_DARKNESS} />
       </View>
       <StepperButton
         symbol="+"
@@ -90,6 +94,7 @@ const useStyles = themedStyles(({ colors, typography, radius }: Theme) =>
       borderWidth: 1,
       borderColor: colors.outline,
       borderRadius: radius.tab,
+      overflow: 'hidden',
       backgroundColor: colors.lcdBackground,
     },
     caption: {

@@ -17,6 +17,7 @@ import { DraftProvider } from '@/features/draft/DraftProvider';
 import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
 import { RootError } from '@/features/errors/RootError';
+import { CrtGlass } from '@/features/look/CrtGlass';
 import { FONTS } from '@/theme/fonts';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, ThemeProvider, useIsThemeRead, useTheme } from '@/theme/ThemeProvider';
@@ -74,6 +75,7 @@ const ThemedApp: FC = () => {
           </DraftProvider>
         </PlayerProvider>
       </NavigationThemeProvider>
+      <CrtGlass />
     </GestureHandlerRootView>
   );
 };
