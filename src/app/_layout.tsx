@@ -18,6 +18,7 @@ import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
 import { RootError } from '@/features/errors/RootError';
 import { CrtGlass } from '@/features/look/CrtGlass';
+import { Scenery } from '@/features/look/scenery/Scenery';
 import { FONTS } from '@/theme/fonts';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, ThemeProvider, useIsThemeRead, useTheme } from '@/theme/ThemeProvider';
@@ -60,6 +61,7 @@ const ThemedApp: FC = () => {
   return (
     // The piano roll's drags are gestures, which need a root view to be recognized.
     <GestureHandlerRootView style={styles.root}>
+      <Scenery />
       <NavigationThemeProvider value={navigation}>
         <StatusBar style={theme.tokens.isLight ? 'dark' : 'light'} />
         <PlayerProvider>
