@@ -6,15 +6,27 @@ import { createGestureController } from 'react-native-gesture-handler/jest-utils
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
+import { LessonsProvider } from '@/features/lessons/LessonsProvider';
+import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
 
 import { memoryDraftStore } from '../../support/memoryDraftStore';
+import { memoryLessonsStore } from '../../support/memoryLessonsStore';
+import { memoryOnboardingStore } from '../../support/memoryOnboardingStore';
 import { SongPlayer } from '@/audio/player/songPlayer';
 import { stepWidth } from '@/features/studio/rack/rackLayout';
 import { ROLL_ROW_HEIGHT } from '@/features/studio/roll/rollLayout';
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import { Studio } from '@/features/studio/Studio';
+import { copyText } from '@/platform/clipboard';
+import { shareFile } from '@/platform/shareFile';
 
 import { songFrom } from '../../domain/editing/songFrom';
+
+jest.mock('@/platform/clipboard', () => ({ copyText: jest.fn(() => Promise.resolve()) }));
+jest.mock('@/platform/shareFile', () => ({
+  ...jest.requireActual<object>('@/platform/shareFile'),
+  shareFile: jest.fn(() => Promise.resolve()),
+}));
 
 const SONG = songFrom(
   'var song = new Song(bpm: 120);',
@@ -22,6 +34,8 @@ const SONG = songFrom(
   'var lead = song.Instrument(Instruments.Pluck);',
   'lead.Play(0, 2, "C4");',
 );
+
+const onOpenSong = jest.fn<(presetId: string) => void>();
 
 const renderStudio = async () => {
   const player = {
@@ -36,7 +50,11 @@ const renderStudio = async () => {
     <GestureHandlerRootView>
       <PlayerProvider>
         <DraftProvider store={memoryDraftStore().store}>
-          <Studio initialSong={SONG} />
+          <LessonsProvider store={memoryLessonsStore().store}>
+            <OnboardingProvider store={memoryOnboardingStore().store}>
+              <Studio initialSong={SONG} onOpenSong={onOpenSong} />
+            </OnboardingProvider>
+          </LessonsProvider>
         </DraftProvider>
       </PlayerProvider>
     </GestureHandlerRootView>,
@@ -48,6 +66,7 @@ const settle = () => act(async () => {});
 
 afterEach(() => {
   jest.restoreAllMocks();
+  onOpenSong.mockClear();
 });
 
 describe('Studio', () => {
@@ -114,6 +133,7 @@ describe('Studio', () => {
   it('transposes the roll until a note would leave the instrument, and says so', async () => {
     await renderStudio();
     await fireEvent.press(screen.getByRole('tab', { name: 'Piano roll' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Tools/ }));
     // C4 up three octaves is C7, the pluck's top note; a fourth would be past it.
     for (let octave = 0; octave < 4; octave++) {
       await fireEvent.press(screen.getByLabelText('An octave up'));
@@ -122,10 +142,18 @@ describe('Studio', () => {
     expect(screen.getByLabelText('C7, step 1, 2 steps long')).toBeOnTheScreen();
   });
 
+  it('leaves the patterns out of the mixer, which sets whole channels', async () => {
+    await renderStudio();
+    expect(screen.getByLabelText('Patterns')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Mixer' }));
+    expect(screen.queryByLabelText('Patterns')).not.toBeOnTheScreen();
+  });
+
   it('clears the roll once asked to', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await renderStudio();
     await fireEvent.press(screen.getByRole('tab', { name: 'Piano roll' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Tools/ }));
     await fireEvent.press(screen.getByLabelText('Clear'));
 
     const buttons = alert.mock.calls[0]?.[2] ?? [];
@@ -171,9 +199,9 @@ describe('Studio', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Add main' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Add main' }));
     expect(screen.getByText('4 bars, 0:08')).toBeOnTheScreen();
-    await fireEvent.press(
-      screen.getAllByRole('button', { name: 'Take main out of the arrangement' })[0]!,
-    );
+    const [firstSlot] = screen.getAllByRole('button', { name: 'Take main out of the arrangement' });
+    if (firstSlot === undefined) throw new Error('The arrangement should list main twice.');
+    await fireEvent.press(firstSlot);
     expect(screen.getByText('2 bars, 0:04')).toBeOnTheScreen();
   });
 
@@ -371,5 +399,107 @@ describe('Studio', () => {
     );
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
     expect(screen.getByLabelText('kick, step 21')).toHaveAccessibilityValue({ text: 'hit' });
+  });
+
+  it('copies a link and the code, and shares the beat as MIDI, from the Song tab', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Song' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Copy a link to the beat' }));
+    await settle();
+    expect(jest.mocked(copyText).mock.lastCall?.[0]).toMatch(
+      /^https:\/\/pstoyanov\.net\/studio\/beats\/#b=u/,
+    );
+    expect(screen.getByText('Link copied. The whole beat is inside the link.')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Share as MIDI' }));
+    await settle();
+    expect(jest.mocked(shareFile).mock.lastCall?.[0]).toMatchObject({ name: 'petarbyte-beat.mid' });
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Code' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Copy the code' }));
+    await settle();
+    expect(copyText).toHaveBeenLastCalledWith(writeSongCode(SONG));
+  });
+
+  it('asks the coach, which answers and carries out its buttons', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
+    expect(screen.getByText('Hi, I am the coach.')).toBeOnTheScreen();
+
+    await fireEvent.changeText(screen.getByLabelText('Your question'), 'What is BPM?');
+    await fireEvent.press(screen.getByRole('button', { name: 'Ask' }));
+    expect(screen.getByText('Tempo (BPM)')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Set 90 BPM' }));
+    expect(screen.getByLabelText('Tempo in beats per minute')).toHaveDisplayValue('90');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'What is sidechain?' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Show me the mixer' }));
+    expect(screen.queryByTestId('coach')).not.toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: 'Mixer' })).toBeSelected();
+  });
+
+  it('opens a song the coach is asked for, stepping aside, and keeps its chat', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
+    await fireEvent.changeText(screen.getByLabelText('Your question'), 'open warehouse');
+    await fireEvent(screen.getByLabelText('Your question'), 'submitEditing');
+    expect(onOpenSong).toHaveBeenCalledWith('warehouse');
+    expect(screen.queryByTestId('coach')).not.toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
+    expect(screen.getByText('open warehouse')).toBeOnTheScreen();
+    expect(screen.getAllByText('Hi, I am the coach.')).toHaveLength(1);
+  });
+
+  it('takes a lesson from the coach, step by step, until it is done', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Lessons' }));
+    expect(screen.getByText('0 of 9 done')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: /^Lesson 1: The pulse/ }));
+
+    expect(screen.queryByTestId('coach')).not.toBeOnTheScreen();
+    expect(screen.getByText('Lesson 1 of 9, step 1 of 3')).toBeOnTheScreen();
+    expect(screen.getByLabelText('kick, step 1')).toHaveAccessibilityValue({ text: 'rest' });
+
+    await fireEvent.press(screen.getByLabelText('kick, step 1'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Do it for me' }));
+    expect(screen.getByText('✓ Nice. Lesson 1 of 9, step 2 of 3')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Play' }));
+    await settle();
+    expect(screen.getByText('✓ Nice. Lesson 1 of 9, step 3 of 3')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Do it for me' }));
+    expect(screen.getByText('✓ Lesson 1 done: The pulse.')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Next lesson' }));
+    expect(screen.getByText('Lesson 2 of 9, step 1 of 3')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Stop the lesson' }));
+    expect(screen.queryByText(/^Lesson 2 of 9/)).not.toBeOnTheScreen();
+  });
+
+  it('asks Floppy, who opens the coach or starts a lesson', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('button', { name: 'Floppy, the helper: ask for help' }));
+    expect(screen.getByText('What shall we do?', { exact: false })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ask a question' }));
+    expect(screen.getByTestId('coach')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Close the coach' }));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Floppy, the helper: ask for help' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Write it in code' }));
+    expect(screen.getByText('Lesson 8 of 9, step 1 of 2')).toBeOnTheScreen();
+    expect(
+      screen.queryByRole('button', { name: 'Floppy, the helper: ask for help' }),
+    ).not.toBeOnTheScreen();
+  });
+
+  it('has the coach explain a line of the code on a long press', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Code' }));
+    await fireEvent(screen.getByLabelText(/^Line 1: /), 'longPress');
+    expect(screen.getByTestId('coach')).toBeOnTheScreen();
+    expect(screen.getByText('Line 1')).toBeOnTheScreen();
   });
 });

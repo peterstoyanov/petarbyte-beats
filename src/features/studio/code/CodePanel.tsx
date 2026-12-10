@@ -4,11 +4,11 @@ import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-na
 import type { SongCode } from '@/domain/csharp/parseSongCode';
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import type { Song } from '@/domain/song/types';
-import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
+import { Button } from '@/ui/Button';
 
-import { PanelButton } from '../PanelButton';
 import type { PlayingStep } from '../useStudioPlayback';
 import { CodeEditor } from './CodeEditor';
 import { CodeView } from './CodeView';
@@ -30,6 +30,9 @@ type CodePanelProps = SongCodeState & {
   readonly playhead: PlayingStep | undefined;
   /** Puts in a song read from the code; songs with one merging kind undo as one. */
   readonly onSongFromCode: (song: Song, mergingKind: string) => void;
+  readonly onCopyCode: () => void;
+  /** Asks the coach what a line does, as the web studio's "?" beside a line. */
+  readonly onExplainLine: (line: string, lineNumber: number) => void;
 };
 
 /**
@@ -44,7 +47,10 @@ export const CodePanel: FC<CodePanelProps> = ({
   nextSessionKind,
   playhead,
   onSongFromCode,
+  onCopyCode,
+  onExplainLine,
 }) => {
+  const styles = useStyles();
   const [session, setSession] = useState<Session | undefined>(undefined);
   if (session !== undefined && session.song !== song) {
     setSession({ ...session, song, restarts: session.restarts + 1 });
@@ -77,9 +83,15 @@ export const CodePanel: FC<CodePanelProps> = ({
         <>
           <View style={styles.bar}>
             <Text style={styles.hint}>Draw on the grid or edit the code: they stay in sync.</Text>
-            <PanelButton label="Edit" spoken="Edit the code" onPress={startEditing} />
+            <Button label="Copy" spoken="Copy the code" onPress={onCopyCode} />
+            <Button label="Edit" spoken="Edit the code" onPress={startEditing} />
           </View>
-          <CodeView code={code} channels={song.channels} playhead={playhead} />
+          <CodeView
+            code={code}
+            channels={song.channels}
+            playhead={playhead}
+            onExplainLine={onExplainLine}
+          />
         </>
       ) : (
         <EditingSession
@@ -101,6 +113,7 @@ type EditingSessionProps = {
 
 /** The editor and its bar, kept clear of the keyboard. */
 const EditingSession: FC<EditingSessionProps> = ({ initialText, onRead, onDone }) => {
+  const styles = useStyles();
   const editing = useCodeEditing({ initialText, onRead });
   const { tryFinish } = editing;
   const { setNode, keyboardOffset, measure } = useKeyboardOffset();
@@ -120,14 +133,14 @@ const EditingSession: FC<EditingSessionProps> = ({ initialText, onRead, onDone }
         <View style={styles.bar}>
           <Text style={styles.hint}>Change the code and the beat changes.</Text>
           {editing.problem !== undefined && (
-            <PanelButton
+            <Button
               label="Discard"
               spoken="Discard the code with the mistake"
               isDestructive
               onPress={onDone}
             />
           )}
-          <PanelButton label="Done" spoken="Done editing the code" onPress={done} />
+          <Button label="Done" spoken="Done editing the code" onPress={done} />
         </View>
         <CodeEditor text={editing.text} problem={editing.problem} onChange={editing.change} />
       </KeyboardAvoidingView>
@@ -154,19 +167,21 @@ const useKeyboardOffset = () => {
   return { setNode, keyboardOffset, measure };
 };
 
-const styles = StyleSheet.create({
-  panel: {
-    flex: 1,
-  },
-  bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.lg,
-  },
-  hint: {
-    ...typography.footnote,
-    flex: 1,
-    color: colors.secondaryLabel,
-  },
-});
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
+  StyleSheet.create({
+    panel: {
+      flex: 1,
+    },
+    bar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      padding: spacing.lg,
+    },
+    hint: {
+      ...typography.footnote,
+      flex: 1,
+      color: colors.secondaryLabel,
+    },
+  }),
+);

@@ -19,6 +19,7 @@ import type {
 } from '@/domain/song/types';
 import { soundGroup } from '@/domain/sounds/catalog';
 import { useNotice } from '@/features/notice/useNotice';
+import { reportProblem } from '@/platform/reportProblem';
 
 const PIANO_MISSING = 'The piano recordings did not load, so the piano is silent.';
 const PLAYBACK_FAILED = 'Playback stopped because of an error. Try again.';
@@ -50,6 +51,9 @@ export type StudioPlayback = {
   readonly playhead: PlayingStep | undefined;
   readonly notice: string | undefined;
   readonly togglePlay: () => void;
+  /** Plays the song from the start, as Play does. */
+  readonly play: () => void;
+  readonly stop: () => void;
   /** Plays a drum once, as a tapped step does; a rest makes no sound. */
   readonly audition: (channel: DrumChannel, value: DrumStep) => void;
   /** Plays a note once, as a tapped key or note of the piano roll does. */
@@ -201,11 +205,7 @@ export const useStudioPlayback = ({
       AccessibilityInfo.announceForAccessibility(`Step ${step + 1} of ${steps}`);
       hasPlayed.current = true;
       const single = { song: latest.song, pattern, step, isMetronomeOn: latest.isMetronomeOn };
-      Promise.resolve()
-        .then(() => getPlayer().playStep(single))
-        .catch((error: unknown) => {
-          if (__DEV__) console.warn('A step could not be played.', error);
-        });
+      playQuietly(() => getPlayer().playStep(single), 'A step could not be played.');
     },
     [stop, getPlayer],
   );
@@ -220,12 +220,10 @@ export const useStudioPlayback = ({
   const playDrum = useCallback(
     (channel: DrumChannel, velocity: number) => {
       const song = withChannel(latestSettings.current.song, channel);
-      // A drum that cannot sound is not worth stopping the studio over, but a developer should know.
-      Promise.resolve()
-        .then(() => getPlayer().audition({ song, channel, velocity }))
-        .catch((error: unknown) => {
-          if (__DEV__) console.warn('A tapped drum could not be played.', error);
-        });
+      playQuietly(
+        () => getPlayer().audition({ song, channel, velocity }),
+        'A tapped drum could not be played.',
+      );
     },
     [getPlayer],
   );
@@ -240,11 +238,10 @@ export const useStudioPlayback = ({
   const auditionNote = useCallback(
     (channel: InstrumentChannel, midi: MidiNote, velocity: number) => {
       const song = withChannel(latestSettings.current.song, channel);
-      Promise.resolve()
-        .then(() => getPlayer().auditionNote({ song, channel, midi, velocity }))
-        .catch((error: unknown) => {
-          if (__DEV__) console.warn('A tapped note could not be played.', error);
-        });
+      playQuietly(
+        () => getPlayer().auditionNote({ song, channel, midi, velocity }),
+        'A tapped note could not be played.',
+      );
     },
     [getPlayer],
   );
@@ -278,6 +275,8 @@ export const useStudioPlayback = ({
     recordingStep,
     notice,
     togglePlay,
+    play,
+    stop,
     audition,
     auditionNote,
     hear,
@@ -322,6 +321,17 @@ const usePlayhead = ({ isPlaying, onPatternPlaying }: PlayheadSpec): PlayingStep
   }, [isPlaying, getPlayer, onPatternPlaying]);
 
   return playhead;
+};
+
+/**
+ * Plays a sound that is not worth stopping the studio over, as a tapped drum, though a developer
+ * should hear of it failing. Starting it inside a promise turns an error in making the player into
+ * a failure reported here, not a crash.
+ */
+const playQuietly = (play: () => Promise<void>, failure: string): void => {
+  Promise.resolve()
+    .then(play)
+    .catch((error: unknown) => reportProblem(failure, error));
 };
 
 /**

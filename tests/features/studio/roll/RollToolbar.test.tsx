@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { RollToolbar } from '@/features/studio/roll/RollToolbar';
 
+/** Draws the toolbar, its tools opened as a person would open them. */
 const renderToolbar = async (hasNotes = true) => {
   const handlers = {
     onShape: jest.fn(),
@@ -20,10 +21,43 @@ const renderToolbar = async (hasNotes = true) => {
       {...handlers}
     />,
   );
+  await fireEvent.press(screen.getByRole('button', { name: /^Tools/ }));
   return handlers;
 };
 
 describe('RollToolbar', () => {
+  it('folds into one line that says what a tap draws, and opens and closes', async () => {
+    await render(
+      <RollToolbar
+        shape="scale"
+        length={4}
+        snapsToKey
+        hasNotes
+        onShape={() => {}}
+        onLength={() => {}}
+        onSnap={() => {}}
+        onTranspose={() => {}}
+        onClear={() => {}}
+      />,
+    );
+    const fold = screen.getByRole('button', { name: 'Tools: Chord in key · 1/4 · Snap to scale' });
+    expect(fold).toBeCollapsed();
+    expect(screen.queryByRole('radio', { name: 'Chord in key' })).not.toBeOnTheScreen();
+
+    await fireEvent.press(fold);
+    expect(fold).toBeExpanded();
+    expect(screen.getByRole('radio', { name: 'Chord in key' })).toBeChecked();
+    await fireEvent.press(fold);
+    expect(screen.queryByRole('radio', { name: 'Chord in key' })).not.toBeOnTheScreen();
+  });
+
+  it('says the last length is drawn when no length is fixed', async () => {
+    await renderToolbar();
+    expect(
+      screen.getByRole('button', { name: 'Tools: Single note · Last length' }),
+    ).toBeOnTheScreen();
+  });
+
   it('picks what a tap draws and how long, as the web menus do', async () => {
     const { onShape, onLength } = await renderToolbar();
     expect(screen.getByRole('radio', { name: 'Single note' })).toBeChecked();

@@ -7,13 +7,13 @@ import type { ChannelId } from '@/domain/song/ids';
 import { soundLabel, type SoundId } from '@/domain/sounds/catalog';
 import type { Channel } from '@/domain/song/types';
 import { channelSettingValue } from '@/domain/editing/channelSettingsEdits';
-import { colors } from '@/theme/colors';
-import { soundColor } from '@/theme/soundColors';
 import { spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles, useTheme } from '@/theme/ThemeProvider';
+import { soundColorIn } from '@/theme/theme';
+import { Button } from '@/ui/Button';
 
 import type { ChannelSettingChange } from '../useChannelEdits';
-import { PanelButton } from '../PanelButton';
 import { PanelSection } from '../PanelSection';
 import { RenameDialog, type RenameRefusal } from '../patterns/RenameDialog';
 import { channelControls } from './channelControls';
@@ -46,9 +46,11 @@ type Dialog = 'rename' | 'sound' | undefined;
  */
 export const ChannelPanel: FC<ChannelPanelProps> = memo(
   ({ channel, hasSeveralBars, ...actions }) => {
+    const styles = useStyles();
+    const theme = useTheme();
     const [dialog, setDialog] = useState<Dialog>(undefined);
     const { id, sound, kind } = channel;
-    const color = soundColor(sound);
+    const color = soundColorIn(theme, sound);
 
     return (
       <Modal animationType="slide" presentationStyle="pageSheet" onRequestClose={actions.onClose}>
@@ -62,31 +64,31 @@ export const ChannelPanel: FC<ChannelPanelProps> = memo(
                 </Text>
                 <Text style={styles.subtitle}>{soundLabel(sound)}</Text>
               </View>
-              <PanelButton label="Done" onPress={actions.onClose} />
+              <Button label="Done" onPress={actions.onClose} />
             </View>
             <ScrollView
               contentInsetAdjustmentBehavior="automatic"
               contentContainerStyle={styles.content}
             >
               <View style={styles.buttons}>
-                <PanelButton label="Rename" onPress={() => setDialog('rename')} />
-                <PanelButton
+                <Button label="Rename" onPress={() => setDialog('rename')} />
+                <Button
                   label="Sound"
                   spoken={`Change the sound of ${id}`}
                   onPress={() => setDialog('sound')}
                 />
-                <PanelButton
+                <Button
                   label="Hear"
                   spoken={`Hear ${id}`}
                   onPress={() => actions.onHear(channel)}
                 />
-                <PanelButton
+                <Button
                   label="Bar 1 to all"
                   spoken={`Copy bar 1 of ${id} into every bar`}
                   isDisabled={!hasSeveralBars}
                   onPress={() => actions.onCopyFirstBar(id)}
                 />
-                <PanelButton label="Delete" isDestructive onPress={() => actions.onDelete(id)} />
+                <Button label="Delete" isDestructive onPress={() => actions.onDelete(id)} />
               </View>
               <PanelSection title="Settings">
                 <View style={styles.sliders}>
@@ -132,41 +134,42 @@ export const ChannelPanel: FC<ChannelPanelProps> = memo(
 );
 ChannelPanel.displayName = 'ChannelPanel';
 
-const styles = StyleSheet.create({
-  sheet: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: spacing.lg,
-  },
-  heading: {
-    gap: spacing.xs,
-  },
-  title: {
-    ...typography.body,
-    fontWeight: fontWeight.semibold,
-    color: colors.label,
-  },
-  subtitle: {
-    ...typography.subhead,
-    color: colors.secondaryLabel,
-  },
-  content: {
-    gap: spacing.xl,
-    paddingBottom: spacing.xxl,
-  },
-  buttons: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-  },
-  sliders: {
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-  },
-});
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
+  StyleSheet.create({
+    sheet: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: spacing.lg,
+    },
+    heading: {
+      gap: spacing.xs,
+    },
+    title: {
+      ...typography.body,
+      color: colors.label,
+    },
+    subtitle: {
+      ...typography.subhead,
+      color: colors.secondaryLabel,
+    },
+    content: {
+      gap: spacing.xl,
+      paddingBottom: spacing.xxl,
+    },
+    buttons: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+    },
+    sliders: {
+      gap: spacing.md,
+      paddingHorizontal: spacing.lg,
+    },
+  }),
+);

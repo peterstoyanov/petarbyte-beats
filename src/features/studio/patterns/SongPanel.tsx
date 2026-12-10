@@ -7,13 +7,16 @@ import type { PatternName } from '@/domain/song/ids';
 import { BAR_COUNTS, type BarCount } from '@/domain/song/limits';
 import { formatDuration, songSeconds } from '@/domain/song/timing';
 import type { Pattern, Song } from '@/domain/song/types';
-import { colors } from '@/theme/colors';
-import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import { patternColor } from '@/theme/patternColors';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
+import { Button } from '@/ui/Button';
 
 import { ChoiceChips, type Choice } from '../ChoiceChips';
-import { PanelButton } from '../PanelButton';
 import { PanelSection as Section } from '../PanelSection';
+import { ShareSection } from '../share/ShareSection';
+import type { Export } from '../share/useExport';
 import { RenameDialog, type RenameRefusal } from './RenameDialog';
 
 const BAR_CHOICES: readonly Choice<BarCount>[] = BAR_COUNTS.map((bars) => ({
@@ -41,6 +44,8 @@ export type SongPanelActions = {
 
 type SongPanelProps = SongPanelActions & {
   readonly song: Song;
+  /** Taking the beat out of the app: the link, the code, MIDI and WAV. */
+  readonly exporting: Export;
   readonly pattern: Pattern;
 };
 
@@ -49,7 +54,8 @@ type SongPanelProps = SongPanelActions & {
  * length, name, a copy, or deleting it), the key, and the arrangement, the patterns in the order
  * song mode plays them.
  */
-export const SongPanel: FC<SongPanelProps> = memo(({ song, pattern, ...actions }) => {
+export const SongPanel: FC<SongPanelProps> = memo(({ song, pattern, exporting, ...actions }) => {
+  const styles = useStyles();
   // The pattern being renamed, held so a song playing on to another pattern does not change it.
   const [renaming, setRenaming] = useState<PatternName | undefined>(undefined);
   const key = parseKey(song.key) ?? { root: 0, scale: 'major' as const };
@@ -64,9 +70,9 @@ export const SongPanel: FC<SongPanelProps> = memo(({ song, pattern, ...actions }
           onSelect={actions.onBars}
         />
         <View style={styles.buttons}>
-          <PanelButton label="Rename" onPress={() => setRenaming(pattern.name)} />
-          <PanelButton label="Duplicate" onPress={actions.onDuplicate} />
-          <PanelButton
+          <Button label="Rename" onPress={() => setRenaming(pattern.name)} />
+          <Button label="Duplicate" onPress={actions.onDuplicate} />
+          <Button
             label="Delete"
             isDestructive
             isDisabled={song.patterns.length < 2}
@@ -93,12 +99,11 @@ export const SongPanel: FC<SongPanelProps> = memo(({ song, pattern, ...actions }
       <Section title="Arrangement">
         <Arrangement song={song} {...actions} />
         <View style={styles.buttons}>
-          <PanelButton
-            label={`Add ${pattern.name}`}
-            onPress={() => actions.onAppend(pattern.name)}
-          />
+          <Button label={`Add ${pattern.name}`} onPress={() => actions.onAppend(pattern.name)} />
         </View>
       </Section>
+
+      <ShareSection exporting={exporting} />
 
       {renaming !== undefined && (
         <RenameDialog
@@ -119,6 +124,7 @@ type ArrangementProps = Pick<SongPanelActions, 'onRemove' | 'onMove'> & {
 
 /** The patterns in play order, each to move earlier or later or take out. */
 const Arrangement: FC<ArrangementProps> = ({ song, onRemove, onMove }) => {
+  const styles = useStyles();
   const { arrangement } = song;
   if (arrangement.length === 0) {
     return (
@@ -138,22 +144,24 @@ const Arrangement: FC<ArrangementProps> = ({ song, onRemove, onMove }) => {
       </Text>
       {arrangement.map((name, position) => (
         <View key={`${name}-${position}`} style={styles.entry}>
-          <Text style={styles.entryName}>
-            {position + 1}. {name}
-          </Text>
-          <PanelButton
+          <View style={[styles.entryChip, entryColors(indexOfName(song, name))]}>
+            <Text style={styles.entryName}>
+              {position + 1}. {name}
+            </Text>
+          </View>
+          <Button
             label="↑"
             spoken={`Play ${name} earlier`}
             isDisabled={position === 0}
             onPress={() => onMove(position, position - 1)}
           />
-          <PanelButton
+          <Button
             label="↓"
             spoken={`Play ${name} later`}
             isDisabled={position === arrangement.length - 1}
             onPress={() => onMove(position, position + 1)}
           />
-          <PanelButton
+          <Button
             label="×"
             spoken={`Take ${name} out of the arrangement`}
             onPress={() => onRemove(position)}
@@ -164,38 +172,59 @@ const Arrangement: FC<ArrangementProps> = ({ song, onRemove, onMove }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  panel: {
-    gap: spacing.xl,
-    paddingVertical: spacing.lg,
-  },
-  buttons: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-  },
-  arrangement: {
-    gap: spacing.xs,
-    paddingHorizontal: spacing.lg,
-  },
-  entry: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  entryName: {
-    ...typography.body,
-    flex: 1,
-    color: colors.label,
-  },
-  summary: {
-    ...typography.subhead,
-    color: colors.secondaryLabel,
-  },
-  hint: {
-    ...typography.subhead,
-    paddingHorizontal: spacing.lg,
-    color: colors.secondaryLabel,
-  },
+const indexOfName = (song: Song, name: PatternName): number =>
+  song.patterns.findIndex((pattern) => pattern.name === name);
+
+/** An entry of the arrangement in its pattern's color, as the web studio's song chips. */
+const entryColors = (index: number) => ({
+  borderColor: patternColor(index, ENTRY_OUTLINE),
+  backgroundColor: patternColor(index, ENTRY_TINT),
 });
+
+const ENTRY_TINT = 0.22;
+const ENTRY_OUTLINE = 0.6;
+
+const useStyles = themedStyles(({ colors, typography, radius }: Theme) =>
+  StyleSheet.create({
+    panel: {
+      gap: spacing.xl,
+      paddingVertical: spacing.lg,
+    },
+    buttons: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+    },
+    arrangement: {
+      gap: spacing.xs,
+      paddingHorizontal: spacing.lg,
+    },
+    entry: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+    },
+    entryChip: {
+      flex: 1,
+      justifyContent: 'center',
+      minHeight: MIN_TOUCH_TARGET,
+      paddingHorizontal: spacing.md,
+      borderWidth: 1,
+      borderRadius: radius.card,
+    },
+    entryName: {
+      ...typography.body,
+      color: colors.label,
+    },
+    summary: {
+      ...typography.subhead,
+      color: colors.secondaryLabel,
+    },
+    hint: {
+      ...typography.subhead,
+      paddingHorizontal: spacing.lg,
+      color: colors.secondaryLabel,
+    },
+  }),
+);

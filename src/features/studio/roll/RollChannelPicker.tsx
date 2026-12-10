@@ -4,12 +4,12 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native'
 import type { ChannelId } from '@/domain/song/ids';
 import { soundLabel } from '@/domain/sounds/catalog';
 import type { InstrumentChannel } from '@/domain/song/types';
-import { colors } from '@/theme/colors';
-import { soundColor } from '@/theme/soundColors';
+import { SIDEWAYS_ROW } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles, useTheme } from '@/theme/ThemeProvider';
+import { soundColorIn } from '@/theme/theme';
 
-const CHIP_RADIUS = MIN_TOUCH_TARGET / 2;
 const CHIP_STRIPE_WIDTH = 3;
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
@@ -23,10 +23,13 @@ type RollChannelPickerProps = {
 /** Picks whose notes the piano roll shows, as the web studio's channel menu above its roll. */
 export const RollChannelPicker: FC<RollChannelPickerProps> = memo(
   ({ channels, selectedId, onSelect }) => {
+    const styles = useStyles();
+    const theme = useTheme();
     return (
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        style={SIDEWAYS_ROW}
         contentContainerStyle={styles.chips}
         accessibilityRole="tablist"
       >
@@ -41,7 +44,7 @@ export const RollChannelPicker: FC<RollChannelPickerProps> = memo(
               onPress={() => onSelect(channel.id)}
               style={({ pressed }) => [
                 styles.chip,
-                { borderLeftColor: soundColor(channel.sound) },
+                { borderLeftColor: soundColorIn(theme, channel.sound) },
                 isSelected && styles.selected,
                 IS_IOS && pressed && styles.pressed,
               ]}
@@ -56,33 +59,34 @@ export const RollChannelPicker: FC<RollChannelPickerProps> = memo(
 );
 RollChannelPicker.displayName = 'RollChannelPicker';
 
-const styles = StyleSheet.create({
-  chips: {
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  chip: {
-    minHeight: MIN_TOUCH_TARGET,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-    borderRadius: CHIP_RADIUS,
-    borderCurve: 'continuous',
-    borderLeftWidth: CHIP_STRIPE_WIDTH,
-    backgroundColor: colors.cell,
-  },
-  selected: {
-    backgroundColor: colors.row,
-  },
-  pressed: {
-    transform: [{ scale: PRESSED_SCALE }],
-  },
-  label: {
-    ...typography.subhead,
-    color: colors.secondaryLabel,
-  },
-  selectedLabel: {
-    fontWeight: fontWeight.semibold,
-    color: colors.label,
-  },
-});
+const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
+  StyleSheet.create({
+    chips: {
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.sm,
+    },
+    chip: {
+      minHeight: MIN_TOUCH_TARGET,
+      justifyContent: 'center',
+      paddingHorizontal: spacing.md,
+      ...surfaces.button,
+      borderStyle: 'solid',
+      borderLeftWidth: CHIP_STRIPE_WIDTH,
+    },
+    selected: {
+      borderColor: colors.accent,
+      backgroundColor: colors.raised,
+    },
+    pressed: {
+      transform: [{ scale: PRESSED_SCALE }],
+    },
+    label: {
+      ...typography.subhead,
+      color: colors.secondaryLabel,
+    },
+    selectedLabel: {
+      color: colors.label,
+    },
+  }),
+);

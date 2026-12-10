@@ -21,14 +21,22 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/):
 <optional body: why the change was made>
 ```
 
-Common types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`.
+Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`, `build`, `perf`, `style` and
+`revert`, with an optional scope, as in `fix(audio): …`. The subject is at most 100 characters.
 
 Each commit should do one thing and leave the project in a working state.
 
+The commit-msg hook rejects a message that does not follow this, and CI checks every commit of a
+pull request the same way, with [`config/commitMessage.js`](./config/commitMessage.js).
+
 ## Code
 
-- TypeScript in strict mode. Avoid `any` and type assertions.
+- TypeScript in strict mode. `npm run lint` rejects `any`, non-null assertions, `enum`,
+  `interface`, default exports outside the routes, unhandled promises and `console`.
+- Report a failure the user can carry on past with `reportProblem`, not `console`.
 - Install packages with `npx expo install <package>` so their versions match the Expo SDK.
+- Keep imports inside the layers described in [ARCHITECTURE.md](./ARCHITECTURE.md). `npm run lint`
+  fails on an import that crosses them the wrong way.
 - Never commit secrets. Configuration comes from environment variables; see `.env.example`.
 
 ## Tests
@@ -44,7 +52,7 @@ Before opening a pull request, run:
 npm run typecheck
 npm run lint
 npm run format:check
-npm test
+npm run test:coverage
 ```
 
 The pre-commit hook scans staged files for secrets and lints and formats them automatically.

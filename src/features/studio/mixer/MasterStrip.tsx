@@ -3,9 +3,9 @@ import { StyleSheet, View } from 'react-native';
 
 import type { MasterSetting } from '@/domain/editing/channelSettingsEdits';
 import type { Master } from '@/domain/song/types';
-import { colors } from '@/theme/colors';
-import { MASTER_COLOR } from '@/theme/soundColors';
-import { radius, spacing } from '@/theme/spacing';
+import { spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 
 import { MASTER_CONTROLS, type MasterControl } from '../channel/channelControls';
 import { ValueSlider } from '../channel/ValueSlider';
@@ -21,9 +21,11 @@ type MasterStripProps = {
 /** The end of the mixer: the whole song's level, its volume, and the reverb and delay returns. */
 export const MasterStrip: FC<MasterStripProps> = memo(
   ({ master, isPlaying, masterLevel, onMasterValue }) => {
+    const styles = useStyles();
+    const { colors } = useTheme();
     return (
       <View style={styles.strip}>
-        <LevelMeter readLevel={masterLevel} isActive={isPlaying} color={MASTER_COLOR} />
+        <LevelMeter readLevel={masterLevel} isActive={isPlaying} color={colors.accentThird} />
         {MASTER_CONTROLS.map((control) => (
           <MasterSlider
             key={control.setting}
@@ -50,16 +52,19 @@ const MasterSlider: FC<MasterSliderProps> = memo(({ control, value, onMasterValu
     (next: number, gesture: number) => onMasterValue(setting, next, gesture),
     [setting, onMasterValue],
   );
-  return <ValueSlider control={control} value={value} color={MASTER_COLOR} onChange={onChange} />;
+  const { colors } = useTheme();
+  return (
+    <ValueSlider control={control} value={value} color={colors.accentThird} onChange={onChange} />
+  );
 });
 MasterSlider.displayName = 'MasterSlider';
 
-const styles = StyleSheet.create({
-  strip: {
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: colors.row,
-  },
-});
+const useStyles = themedStyles(({ surfaces }: Theme) =>
+  StyleSheet.create({
+    strip: {
+      gap: spacing.sm,
+      padding: spacing.md,
+      ...surfaces.panel,
+    },
+  }),
+);

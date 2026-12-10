@@ -1,9 +1,9 @@
 import { useState, type FC } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 /** Why a name was refused, said as the web studio says it. */
 export const RENAME_REFUSALS = {
@@ -24,6 +24,7 @@ type RenameDialogProps = {
 
 /** Asks for a pattern's or a channel's new name, its name in the code. */
 export const RenameDialog: FC<RenameDialogProps> = ({ current, fieldLabel, onRename, onClose }) => {
+  const styles = useStyles();
   const [name, setName] = useState(current);
   const [refusal, setRefusal] = useState<RenameRefusal | undefined>(undefined);
 
@@ -75,57 +76,57 @@ export const RenameDialog: FC<RenameDialogProps> = ({ current, fieldLabel, onRen
 
 const BACKDROP = 'rgba(0, 0, 0, 0.4)';
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: spacing.xl,
-    backgroundColor: BACKDROP,
-  },
-  dialog: {
-    gap: spacing.md,
-    padding: spacing.lg,
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: colors.row,
-  },
-  title: {
-    ...typography.body,
-    fontWeight: fontWeight.semibold,
-    color: colors.label,
-  },
-  field: {
-    ...typography.body,
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.tab,
-    borderCurve: 'continuous',
-    color: colors.label,
-    backgroundColor: colors.cell,
-  },
-  refusal: {
-    ...typography.subhead,
-    color: colors.label,
-  },
-  buttons: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: spacing.sm,
-  },
-  button: {
-    minWidth: MIN_TOUCH_TARGET,
-    minHeight: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-  },
-  cancel: {
-    ...typography.body,
-    color: colors.accent,
-  },
-  confirm: {
-    ...typography.body,
-    fontWeight: fontWeight.semibold,
-    color: colors.accent,
-  },
-});
+const useStyles = themedStyles(({ colors, typography, radius }: Theme) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      justifyContent: 'center',
+      padding: spacing.xl,
+      backgroundColor: BACKDROP,
+    },
+    dialog: {
+      gap: spacing.md,
+      padding: spacing.lg,
+      borderRadius: radius.card,
+      borderCurve: 'continuous',
+      backgroundColor: colors.row,
+    },
+    title: {
+      ...typography.body,
+      color: colors.label,
+    },
+    field: {
+      ...typography.body,
+      minHeight: MIN_TOUCH_TARGET,
+      paddingHorizontal: spacing.md,
+      borderRadius: radius.tab,
+      borderCurve: 'continuous',
+      color: colors.label,
+      backgroundColor: colors.cell,
+    },
+    refusal: {
+      ...typography.subhead,
+      color: colors.label,
+    },
+    buttons: {
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+      gap: spacing.sm,
+    },
+    button: {
+      minWidth: MIN_TOUCH_TARGET,
+      minHeight: MIN_TOUCH_TARGET,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.md,
+    },
+    cancel: {
+      ...typography.body,
+      color: colors.accent,
+    },
+    confirm: {
+      ...typography.body,
+      color: colors.accent,
+    },
+  }),
+);

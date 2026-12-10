@@ -1,15 +1,16 @@
 import { type FC } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type { ChannelId } from '@/domain/song/ids';
 import { stepCount } from '@/domain/song/limits';
 import type { Channel, Pattern } from '@/domain/song/types';
 import type { StepTap } from '@/features/studio/useSongEditor';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
-import { colors } from '@/theme/colors';
-import { radius, spacing } from '@/theme/spacing';
+import { spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
+import { Button } from '@/ui/Button';
 
-import { PanelButton } from '../PanelButton';
 import { ChannelLabel } from './ChannelLabel';
 import { ChannelSteps } from './ChannelSteps';
 import { stepWidth as stepWidthFor } from './rackLayout';
@@ -46,6 +47,7 @@ export const ChannelRack: FC<ChannelRackProps> = ({
   onOpenSettings,
   onAddChannel,
 }) => {
+  const styles = useStyles();
   const { width: windowWidth } = useWindowDimensions();
   const steps = stepCount(pattern.bars);
   const stepWidth = stepWidthFor(windowWidth, steps);
@@ -114,35 +116,47 @@ export const ChannelRack: FC<ChannelRackProps> = ({
         </ScrollView>
       </View>
       <View style={styles.footer}>
-        <PanelButton label="Add channel" onPress={onAddChannel} />
+        <Button label="Add channel" onPress={onAddChannel} />
       </View>
+      <Text style={styles.hint}>{RACK_HINT}</Text>
     </ScrollView>
   );
 };
 
-const styles = StyleSheet.create({
-  content: {
-    padding: spacing.lg,
-  },
-  rack: {
-    flexDirection: 'row',
-  },
-  footer: {
-    flexDirection: 'row',
-    paddingTop: spacing.md,
-  },
-  playhead: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    borderRadius: radius.step,
-    borderCurve: 'continuous',
-    borderWidth: PLAYHEAD_BORDER_WIDTH,
-    borderColor: colors.accent,
-    overflow: 'hidden',
-  },
-  playheadTint: {
-    backgroundColor: colors.accent,
-    opacity: PLAYHEAD_OPACITY,
-  },
-});
+/** A phone has no hover titles, where the web tells of its long presses, so they are told here. */
+const RACK_HINT =
+  "Tap a step to add a hit; hold it for a loud one. Tap a drum's name to hear it, an instrument's to draw its notes; hold a name for its settings. Hold a mute light to solo.";
+
+const useStyles = themedStyles(({ colors, radius, typography }: Theme) =>
+  StyleSheet.create({
+    content: {
+      padding: spacing.lg,
+    },
+    rack: {
+      flexDirection: 'row',
+    },
+    footer: {
+      flexDirection: 'row',
+      paddingTop: spacing.md,
+    },
+    hint: {
+      ...typography.footnote,
+      paddingTop: spacing.md,
+      color: colors.secondaryLabel,
+    },
+    playhead: {
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      borderRadius: radius.step,
+      borderCurve: 'continuous',
+      borderWidth: PLAYHEAD_BORDER_WIDTH,
+      borderColor: colors.accent,
+      overflow: 'hidden',
+    },
+    playheadTint: {
+      backgroundColor: colors.accent,
+      opacity: PLAYHEAD_OPACITY,
+    },
+  }),
+);

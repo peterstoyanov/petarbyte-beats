@@ -1,9 +1,5 @@
-import { Platform } from 'react-native';
-
 /** The smallest height of a line of code, so lines never jump as they light up. */
 export const CODE_LINE_HEIGHT = 20;
-
-export const CODE_FONT = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
 /**
  * How far the code follows a larger text size. Code lines are long and scroll sideways, so they

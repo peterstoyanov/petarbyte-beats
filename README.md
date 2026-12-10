@@ -1,35 +1,136 @@
 # PetarByte Beats
 
+[![CI](https://github.com/peterstoyanov/petarbyte-beats/actions/workflows/ci.yml/badge.svg)](https://github.com/peterstoyanov/petarbyte-beats/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/peterstoyanov/petarbyte-beats/actions/workflows/codeql.yml/badge.svg)](https://github.com/peterstoyanov/petarbyte-beats/actions/workflows/codeql.yml)
+[![Secret scan](https://github.com/peterstoyanov/petarbyte-beats/actions/workflows/secret-scan.yml/badge.svg)](https://github.com/peterstoyanov/petarbyte-beats/actions/workflows/secret-scan.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/peterstoyanov/petarbyte-beats/badge)](https://scorecard.dev/viewer/?uri=github.com/peterstoyanov/petarbyte-beats)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-000020?logo=expo)
+![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-61dafb?logo=react&logoColor=white)
+![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android-lightgrey)
+
 A music studio for Android and iOS where the beat is also code. Build a pattern on the grid and
-the song is written as C# right next to it; edit the code and the grid follows.
+the song is written as C# right next to it. Edit the code and the grid follows.
 
 This is the mobile version of [PetarByte Beats](https://pstoyanov.net/studio/beats/), the
-in-browser studio on pstoyanov.net.
+in-browser studio on pstoyanov.net. Songs move between the two without conversion: the app reads
+and writes the same C# code, character for character.
 
-> **Status: early development.** The project foundation is in place (tooling, tests, CI). The
-> studio features below are being ported from the web version.
+```csharp
+// From boom-bap.cs, one of the built-in songs
+var song = new Song(bpm: 88, bars: 2, swing: 30, key: "A minor");
 
-## Roadmap
+// Drums: one character per step. x = hit, X = loud hit, . = rest, | = new bar
+var kick  = song.Drum(Drums.Kick808,  "x.......x.x.....|x.....x...x.....");
+var snare = song.Drum(Drums.Snare909, "....x.......x...|....x.......x..x");
 
-- [x] Song model, read from and written as C# code exactly as the web studio does
-- [ ] Two-way sync between the grid and the code
-- [x] Sound engine: synthesized drums and instruments, sampled grand piano, and the mixer
-- [ ] Channel rack and step sequencer with swing
-- [ ] Piano roll with scales, chords and velocity
-- [ ] Mixer: volume, pan, reverb, delay, filter and sidechain
-- [ ] Patterns and song arrangement
-- [x] Built-in example songs
-- [ ] Code view in other programming languages
-- [ ] Undo and redo
-- [ ] In-app coach
+// Instruments: Play(step, length in steps, notes). Notes in one string make a chord.
+var keys = song.Instrument(Instruments.ElectricPiano);
+keys.Reverb = 0.2;
+keys.Play(0, 12, "A3 C4 E4 G4", velocity: 0.7);
+```
+
+## What it does
+
+- **Channel rack and step sequencer** with swing, accents and 57 synthesized drums: 808 and 909
+  kits, lo-fi kits, cymbals and hand percussion.
+- **Piano roll** with scales, chords, note dragging and a velocity lane, for 30 instruments: a
+  sampled grand piano and synthesized keys, mallets, plucked strings, synths, basses and winds.
+- **Mixer** with volume, pan, filter, reverb and delay sends, sidechain ducking and level meters.
+- **Patterns and arrangement.** Up to 16 patterns, laid out into a song.
+- **Live code view.** Every edit on the grid rewrites the code, and every edit in the code redraws
+  the grid. A typo shows the line it is on and leaves the song as it was.
+- **Recording.** Tap drums or keys while the song plays and they land on the grid.
+- **Transport tools.** Tap tempo, metronome, step-by-step playback, undo and redo.
+- **Export** to MIDI and WAV, or share a link that opens the beat in the web studio.
+- **A coach** that answers questions about the code and teaches nine lessons, from the first kick
+  to a full arrangement.
+- **27 built-in songs**, original beats and public-domain classics.
+- **Seven themes.** Two look like an old CRT monitor, with scanlines and curved glass, and two
+  paint an animated scene behind the studio.
+
+Nothing leaves the device unless you share it. The app has no accounts, no analytics and no
+network calls.
+
+## How it works
+
+The `Song` value is the only source of truth. The grid draws it, the code is written from it, and
+typed code is parsed back into it. Undo is a history of `Song` values, and the draft on disk is
+the C# code itself.
+
+```mermaid
+flowchart LR
+    Grid["Grid, roll, mixer"] -- edit --> Song[("Song")]
+    Code["C# code"] -- parseSongCode --> Song
+    Song -- writeSongCode --> Code
+    Song --> Grid
+    Song --> Engine["Sound engine<br/>lookahead scheduler"]
+    Song --> Disk[("song.cs")]
+```
+
+`src/` is split into layers that only import downward. ESLint enforces the boundaries, so a
+violation fails the build, not a code review.
+
+```mermaid
+flowchart LR
+    app --> features --> audio & storage & ui & presets & platform
+    ui --> theme
+    audio & presets & storage & theme --> domain["domain<br/>pure TypeScript"]
+```
+
+[ARCHITECTURE.md](./ARCHITECTURE.md) covers the layers, state, the audio scheduler and signal
+path, error handling and the decisions behind them.
+
+## Engineering
+
+| Area         | What is in place                                                                                            |
+| ------------ | ----------------------------------------------------------------------------------------------------------- |
+| Types        | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`. No `any`, no `!`, branded ids           |
+| Tests        | 1,200+ tests, one file per module. Golden files prove the C# round trip for every built-in song             |
+| Coverage     | About 97% of statements in `src/`. CI fails below the thresholds in `package.json`                          |
+| Architecture | Layer boundaries enforced by ESLint. The domain imports no React, React Native or Expo                      |
+| Security     | CodeQL, Gitleaks over the full history, secretlint before commit, dependency review on every PR             |
+| Supply chain | Actions pinned to commit SHAs, updated weekly by Dependabot. Least-privilege workflow tokens                |
+| Privacy      | No network calls. Android storage, overlay and vibration permissions blocked                                |
+| Workflow     | [Conventional Commits](https://www.conventionalcommits.org/), one pull request per change, protected `main` |
+
+### Pipeline
+
+```mermaid
+flowchart LR
+    Commit --> Hook["Git hooks<br/>secretlint · ESLint · Prettier · commit message"]
+    Hook --> PR["Pull request"]
+    PR --> Static["Typecheck · lint · format"]
+    PR --> Tests["Tests · coverage gate"]
+    PR --> Bundle["Android and iOS bundles"]
+    PR --> Commits["Commit messages"]
+    PR --> Audit["npm audit"]
+    PR --> Review["Dependency review"]
+    PR --> CodeQL
+    PR --> Gitleaks
+    Static & Tests & Bundle & Commits & Audit & Review & CodeQL & Gitleaks --> Main["main"]
+    Main --> Scorecard["OpenSSF Scorecard"]
+```
+
+| Workflow                                           | Runs on                       | Checks                                                                                                                        |
+| -------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| [CI](./.github/workflows/ci.yml)                   | push to `main`, pull requests | Typecheck, lint, format, tests with a coverage gate, Android and iOS bundles, commit messages, `npm audit`, dependency review |
+| [CodeQL](./.github/workflows/codeql.yml)           | push, pull requests, weekly   | Security and quality queries over TypeScript and the workflows                                                                |
+| [Secret scan](./.github/workflows/secret-scan.yml) | push, pull requests, weekly   | Gitleaks over the full git history                                                                                            |
+| [Scorecard](./.github/workflows/scorecard.yml)     | push to `main`, weekly        | [OpenSSF Scorecard](https://scorecard.dev) of the repository's security practices                                             |
 
 ## Tech stack
 
-- [Expo](https://expo.dev) SDK 58 and React Native 0.88
-- TypeScript in strict mode
-- [React Native Audio API](https://docs.swmansion.com/react-native-audio-api/) for the sound engine
-- Jest with [React Native Testing Library](https://callstack.github.io/react-native-testing-library/)
-- ESLint and Prettier
+| Concern  | Choice                                                                                                                  |
+| -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| App      | [Expo](https://expo.dev) SDK 58, React Native 0.88, React 19, [Expo Router](https://docs.expo.dev/router/introduction/) |
+| Sound    | [React Native Audio API](https://docs.swmansion.com/react-native-audio-api/), a native Web Audio API                    |
+| Motion   | [Reanimated](https://docs.swmansion.com/react-native-reanimated/) 4 and Gesture Handler                                 |
+| Graphics | react-native-svg                                                                                                        |
+| Language | TypeScript 6 in strict mode                                                                                             |
+| Tests    | Jest 30 and [React Native Testing Library](https://callstack.github.io/react-native-testing-library/)                   |
+| Quality  | ESLint, Prettier, Husky and lint-staged                                                                                 |
 
 ## Getting started
 
@@ -48,17 +149,34 @@ After that, `npm start` is enough until a native dependency changes.
 
 ## Scripts
 
-| Command                | What it does                           |
-| ---------------------- | -------------------------------------- |
-| `npm start`            | Start the Expo dev server              |
-| `npm run android`      | Build and run the app on Android       |
-| `npm run ios`          | Build and run the app on iOS           |
-| `npm test`             | Run the test suite                     |
-| `npm run typecheck`    | Type-check the project with TypeScript |
-| `npm run lint`         | Lint with ESLint                       |
-| `npm run format`       | Format all files with Prettier         |
-| `npm run format:check` | Check formatting without changing it   |
-| `npm run lint:secrets` | Scan the whole project for secrets     |
+| Command                 | What it does                              |
+| ----------------------- | ----------------------------------------- |
+| `npm start`             | Start the Expo dev server                 |
+| `npm run android`       | Build and run the app on Android          |
+| `npm run ios`           | Build and run the app on iOS              |
+| `npm test`              | Run the test suite                        |
+| `npm run test:coverage` | Run the tests and check the coverage gate |
+| `npm run typecheck`     | Type-check the app and the tests          |
+| `npm run lint`          | Lint, including the layer boundaries      |
+| `npm run format`        | Format all files with Prettier            |
+| `npm run format:check`  | Check formatting without changing it      |
+| `npm run lint:secrets`  | Scan the whole project for secrets        |
+
+## Project structure
+
+```text
+src/
+  app/        routes (Expo Router)
+  features/   screens, components and hooks, one folder per feature
+  audio/      sound engine: drums, instruments, piano, mixer, player
+  domain/     song model, C# parser and writer, editing, music theory, export
+  presets/    the 27 built-in songs as .cs files
+  storage/    what the app keeps between launches
+  theme/      design tokens for seven themes
+  ui/         components more than one feature uses
+  platform/   thin wrappers over Expo modules
+tests/        mirrors src/, one test file per module
+```
 
 ## Differences from the web studio
 
@@ -79,16 +197,14 @@ The app mirrors the web studio. Where it differs, it is on purpose:
   which cuts off a bell with a long release while it can still be heard.
 - **Durations round before they are split**, so 59.6 seconds reads 1:00, not 0:60.
 
-## Quality and security
+## Roadmap
 
-- **Pre-commit hook:** every commit is scanned for secrets with
-  [secretlint](https://github.com/secretlint/secretlint), and staged files are linted and
-  formatted.
-- **CI:** type checking, linting, format check and tests run on every push and pull request.
-- **Secret scanning in CI:** [gitleaks](https://github.com/gitleaks/gitleaks) scans the full git
-  history on every push and once a week.
-- **No secrets in the repository.** Configuration comes from environment variables; see
-  `.env.example`.
+- [ ] Code view in other programming languages, as the web studio offers
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for the workflow, commit style and checks. Report security
+problems privately, as [SECURITY.md](./SECURITY.md) describes.
 
 ## License
 

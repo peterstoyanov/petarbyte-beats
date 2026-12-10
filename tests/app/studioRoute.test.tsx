@@ -4,8 +4,12 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
+import { LessonsProvider } from '@/features/lessons/LessonsProvider';
+import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
 
 import { memoryDraftStore } from '../support/memoryDraftStore';
+import { memoryLessonsStore } from '../support/memoryLessonsStore';
+import { memoryOnboardingStore } from '../support/memoryOnboardingStore';
 import StudioScreen from '@/app/studio/[id]';
 
 // The screen is rendered on its own: the test gives the id the URL would, and drops the header.
@@ -15,12 +19,16 @@ jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
 }));
 
-const openStudio = async (id: string) => {
-  jest.mocked(useLocalSearchParams).mockReturnValue({ id });
+const openStudio = async (id: string, start?: string) => {
+  jest.mocked(useLocalSearchParams).mockReturnValue(start === undefined ? { id } : { id, start });
   await render(
     <PlayerProvider>
       <DraftProvider store={memoryDraftStore().store}>
-        <StudioScreen />
+        <LessonsProvider store={memoryLessonsStore().store}>
+          <OnboardingProvider store={memoryOnboardingStore().store}>
+            <StudioScreen />
+          </OnboardingProvider>
+        </LessonsProvider>
       </DraftProvider>
     </PlayerProvider>,
   );
@@ -31,6 +39,11 @@ describe('the studio screen', () => {
     await openStudio('house');
     expect(screen.getByLabelText('Play')).toBeOnTheScreen();
     expect(screen.getByLabelText('kick, 909 Kick')).toBeOnTheScreen();
+  });
+
+  it('starts the lesson it is opened for', async () => {
+    await openStudio('empty', 'lesson-0');
+    expect(screen.getByText('Lesson 1 of 9, step 1 of 3')).toBeOnTheScreen();
   });
 
   it('says so when there is no such song', async () => {

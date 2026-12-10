@@ -5,10 +5,10 @@ import type { NoteRange } from '@/domain/editing/noteDrag';
 import { noteName } from '@/domain/music/notes';
 import type { Steps } from '@/domain/song/limits';
 import type { Note } from '@/domain/song/types';
-import { colors } from '@/theme/colors';
-import { ON_SOUND_COLOR } from '@/theme/soundColors';
-import { radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { glowOf } from '@/theme/glow';
+import { spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { NOTE_ACTIONS, type NoteAction } from './rollDrag';
 import { ROLL_ROW_HEIGHT, rowTop } from './rollLayout';
@@ -20,6 +20,8 @@ const NAMED_NOTE_WIDTH = 26;
 const NOTE_INSET = 1;
 const GHOST_OPACITY = 0.12;
 const SOUNDING_BORDER_WIDTH = 2;
+const SOUNDING_GLOW_RADIUS = 12;
+const SOUNDING_COLOR = '#ffffff';
 const ACTION_LABELS = {
   delete: 'Delete',
   higher: 'A semitone higher',
@@ -78,6 +80,7 @@ type RollGhostsProps = Placement & {
 
 /** The other instruments' notes, faint behind the channel's own; they do not follow the playhead. */
 export const RollGhosts: FC<RollGhostsProps> = memo(({ notes, range, stepWidth }) => {
+  const styles = useStyles();
   return (
     <View
       pointerEvents="none"
@@ -108,6 +111,7 @@ type RollNoteProps = Placement & {
 
 const RollNote: FC<RollNoteProps> = memo(
   ({ note, range, stepWidth, color, isSounding, onAction }) => {
+    const styles = useStyles();
     const box = placement(note, range, stepWidth);
     const onAccessibilityAction = (event: AccessibilityActionEvent) => {
       const action = NOTE_ACTIONS.find((name) => name === event.nativeEvent.actionName);
@@ -128,7 +132,7 @@ const RollNote: FC<RollNoteProps> = memo(
             backgroundColor: color,
             opacity: SOFTEST_OPACITY + note.velocity * (1 - SOFTEST_OPACITY),
           },
-          isSounding && styles.sounding,
+          isSounding && [styles.sounding, { boxShadow: glowOf(color, SOUNDING_GLOW_RADIUS, 1) }],
         ]}
       >
         {box.width >= NAMED_NOTE_WIDTH && (
@@ -149,27 +153,29 @@ const placement = (note: Note, range: NoteRange, stepWidth: number) => ({
   height: ROLL_ROW_HEIGHT - NOTE_INSET * 2,
 });
 
-const styles = StyleSheet.create({
-  note: {
-    position: 'absolute',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xs,
-    borderRadius: radius.note,
-    borderCurve: 'continuous',
-  },
-  sounding: {
-    borderWidth: SOUNDING_BORDER_WIDTH,
-    borderColor: colors.label,
-  },
-  ghost: {
-    position: 'absolute',
-    borderRadius: radius.note,
-    backgroundColor: colors.label,
-    opacity: GHOST_OPACITY,
-  },
-  name: {
-    ...typography.caption,
-    fontWeight: fontWeight.semibold,
-    color: ON_SOUND_COLOR,
-  },
-});
+const useStyles = themedStyles(({ colors, typography, radius }: Theme) =>
+  StyleSheet.create({
+    note: {
+      position: 'absolute',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.xs,
+      borderRadius: radius.note,
+      borderCurve: 'continuous',
+    },
+    // A note sounding now is outlined in white and glows in its color, as on the web.
+    sounding: {
+      borderWidth: SOUNDING_BORDER_WIDTH,
+      borderColor: SOUNDING_COLOR,
+    },
+    ghost: {
+      position: 'absolute',
+      borderRadius: radius.note,
+      backgroundColor: colors.label,
+      opacity: GHOST_OPACITY,
+    },
+    name: {
+      ...typography.caption,
+      color: colors.onSound,
+    },
+  }),
+);

@@ -14,9 +14,9 @@ import type { Steps } from '@/domain/song/limits';
 import { soundLabel } from '@/domain/sounds/catalog';
 import type { InstrumentChannel, Pattern, Song } from '@/domain/song/types';
 import { useNotice } from '@/features/notice/useNotice';
-import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import type { PlayingStep } from '../useStudioPlayback';
 import { PianoRoll } from './PianoRoll';
@@ -56,6 +56,7 @@ export const StudioRoll: FC<StudioRollProps> = ({
   onHearNote,
   onPressKey,
 }) => {
+  const styles = useStyles();
   const [shape, setShape] = useState<ChordShape>('note');
   const [snapsToKey, setSnapsToKey] = useState(false);
   const [fixedLength, setFixedLength] = useState<Steps | undefined>(undefined);
@@ -164,22 +165,24 @@ export const StudioRoll: FC<StudioRollProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  roll: {
-    flex: 1,
-  },
-  empty: {
-    flex: 1,
-    padding: spacing.lg,
-  },
-  message: {
-    ...typography.body,
-    color: colors.secondaryLabel,
-  },
-  notice: {
-    ...typography.subhead,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.sm,
-    color: colors.label,
-  },
-});
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
+  StyleSheet.create({
+    roll: {
+      flex: 1,
+    },
+    empty: {
+      flex: 1,
+      padding: spacing.lg,
+    },
+    message: {
+      ...typography.body,
+      color: colors.secondaryLabel,
+    },
+    notice: {
+      ...typography.subhead,
+      paddingHorizontal: spacing.lg,
+      paddingBottom: spacing.sm,
+      color: colors.label,
+    },
+  }),
+);

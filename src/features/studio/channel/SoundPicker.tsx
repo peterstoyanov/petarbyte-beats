@@ -10,16 +10,14 @@ import {
   type SoundGroup,
   type SoundId,
 } from '@/domain/sounds/catalog';
-import { colors } from '@/theme/colors';
-import { SOUND_GROUP_COLORS } from '@/theme/soundColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
+import { Button } from '@/ui/Button';
 
-import { PanelButton } from '../PanelButton';
 import { PanelSection } from '../PanelSection';
 
 const STRIPE_WIDTH = 4;
-const RIPPLE = { color: colors.ripple, foreground: true } as const;
 const IS_IOS = Platform.OS === 'ios';
 /** A list row dims while pressed on iOS, where it has no ripple. */
 const PRESSED_OPACITY = 0.6;
@@ -45,6 +43,8 @@ type SoundPickerProps = {
 
 /** The sound browser: every sound the studio has, by group, as the web studio's. */
 export const SoundPicker: FC<SoundPickerProps> = ({ title, choice, selected, onPick, onClose }) => {
+  const styles = useStyles();
+  const theme = useTheme();
   // A second row tapped before the browser closes would add a second channel.
   const hasPicked = useRef(false);
   const pickOnce = (sound: SoundId) => {
@@ -65,7 +65,7 @@ export const SoundPicker: FC<SoundPickerProps> = ({ title, choice, selected, onP
           <Text accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
-          <PanelButton label="Cancel" onPress={onClose} />
+          <Button label="Cancel" onPress={onClose} />
         </View>
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"
@@ -78,7 +78,7 @@ export const SoundPicker: FC<SoundPickerProps> = ({ title, choice, selected, onP
                   <SoundRow
                     key={sound}
                     sound={sound}
-                    color={SOUND_GROUP_COLORS[group]}
+                    color={theme.soundGroupColors[group]}
                     isSelected={sound === selected}
                     onPick={pickOnce}
                   />
@@ -100,11 +100,13 @@ type SoundRowProps = {
 };
 
 const SoundRow: FC<SoundRowProps> = ({ sound, color, isSelected, onPick }) => {
+  const styles = useStyles();
+  const ripples = useRipples();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: isSelected }}
-      android_ripple={RIPPLE}
+      android_ripple={ripples.over}
       onPress={() => onPick(sound)}
       style={({ pressed }) => [styles.row, IS_IOS && pressed && styles.pressed]}
     >
@@ -119,51 +121,50 @@ const SoundRow: FC<SoundRowProps> = ({ sound, color, isSelected, onPick }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  sheet: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: spacing.lg,
-  },
-  title: {
-    ...typography.body,
-    fontWeight: fontWeight.semibold,
-    color: colors.label,
-  },
-  groups: {
-    gap: spacing.xl,
-    paddingBottom: spacing.xxl,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: spacing.lg,
-    backgroundColor: colors.row,
-  },
-  pressed: {
-    opacity: PRESSED_OPACITY,
-  },
-  stripe: {
-    width: STRIPE_WIDTH,
-    alignSelf: 'stretch',
-  },
-  label: {
-    ...typography.body,
-    flex: 1,
-    color: colors.label,
-  },
-  selected: {
-    fontWeight: fontWeight.semibold,
-  },
-  check: {
-    ...typography.body,
-    color: colors.accent,
-  },
-});
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
+  StyleSheet.create({
+    sheet: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: spacing.lg,
+    },
+    title: {
+      ...typography.body,
+      color: colors.label,
+    },
+    groups: {
+      gap: spacing.xl,
+      paddingBottom: spacing.xxl,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      minHeight: MIN_TOUCH_TARGET,
+      paddingHorizontal: spacing.lg,
+      backgroundColor: colors.row,
+    },
+    pressed: {
+      opacity: PRESSED_OPACITY,
+    },
+    stripe: {
+      width: STRIPE_WIDTH,
+      alignSelf: 'stretch',
+    },
+    label: {
+      ...typography.body,
+      flex: 1,
+      color: colors.label,
+    },
+    selected: {},
+    check: {
+      ...typography.body,
+      color: colors.accent,
+    },
+  }),
+);

@@ -1,14 +1,14 @@
 import type { FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors } from '@/theme/colors';
-import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/spacing';
-import { fontWeight, typography } from '@/theme/typography';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
 
-type PanelButtonProps = {
+type ButtonProps = {
   readonly label: string;
   /** What screen readers say, when the label is a symbol. */
   readonly spoken?: string;
@@ -18,14 +18,15 @@ type PanelButtonProps = {
   readonly onPress: () => void;
 };
 
-/** A button of the studio's panels. */
-export const PanelButton: FC<PanelButtonProps> = ({
+/** The app's button: in the studio's panels, the sheets and the error screen. */
+export const Button: FC<ButtonProps> = ({
   label,
   spoken,
   isDisabled = false,
   isDestructive = false,
   onPress,
 }) => {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -44,29 +45,28 @@ export const PanelButton: FC<PanelButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  button: {
-    minWidth: MIN_TOUCH_TARGET,
-    minHeight: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.tab,
-    borderCurve: 'continuous',
-    backgroundColor: colors.cell,
-  },
-  pressed: {
-    transform: [{ scale: PRESSED_SCALE }],
-  },
-  label: {
-    ...typography.subhead,
-    fontWeight: fontWeight.semibold,
-    color: colors.accent,
-  },
-  destructive: {
-    color: colors.destructive,
-  },
-  disabled: {
-    color: colors.secondaryLabel,
-  },
-});
+const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
+  StyleSheet.create({
+    button: {
+      minWidth: MIN_TOUCH_TARGET,
+      minHeight: MIN_TOUCH_TARGET,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.md,
+      ...surfaces.button,
+    },
+    pressed: {
+      transform: [{ scale: PRESSED_SCALE }],
+    },
+    label: {
+      ...typography.subhead,
+      color: colors.label,
+    },
+    destructive: {
+      color: colors.destructive,
+    },
+    disabled: {
+      color: colors.secondaryLabel,
+    },
+  }),
+);

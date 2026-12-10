@@ -2,13 +2,16 @@ import { type FC } from 'react';
 import { StyleSheet, Text, View, type AccessibilityActionEvent } from 'react-native';
 
 import { SONG_LIMITS } from '@/domain/song/limits';
-import { colors } from '@/theme/colors';
-import { typography } from '@/theme/typography';
+import { LABEL_LETTER_SPACING } from '@/theme/theme';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { StepperButton } from './StepperButton';
 
 /** The swing moves in steps of 5%, as the web studio's knob does. */
 const SWING_STEP = 5;
+/** As wide as the widest swing, 75%, so the buttons stay put as the number changes. */
+const SWING_VALUE_MIN_WIDTH = 44;
 const ADJUST_ACTIONS = [{ name: 'increment' }, { name: 'decrement' }] as const;
 
 type SwingControlProps = {
@@ -18,6 +21,7 @@ type SwingControlProps = {
 
 /** How late every second step plays, in percent. */
 export const SwingControl: FC<SwingControlProps> = ({ swing, onChange }) => {
+  const styles = useStyles();
   const { min, max } = SONG_LIMITS.swing;
   const onAction = (event: AccessibilityActionEvent) =>
     onChange(swing + (event.nativeEvent.actionName === 'increment' ? SWING_STEP : -SWING_STEP));
@@ -39,7 +43,7 @@ export const SwingControl: FC<SwingControlProps> = ({ swing, onChange }) => {
         onAccessibilityAction={onAction}
         style={styles.value}
       >
-        <Text style={styles.caption}>Swing</Text>
+        <Text style={styles.caption}>SWING</Text>
         <Text style={styles.number}>{swing}%</Text>
       </View>
       <StepperButton
@@ -52,21 +56,25 @@ export const SwingControl: FC<SwingControlProps> = ({ swing, onChange }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  control: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  value: {
-    alignItems: 'center',
-  },
-  caption: {
-    ...typography.caption,
-    color: colors.secondaryLabel,
-  },
-  number: {
-    ...typography.body,
-    fontVariant: ['tabular-nums'],
-    color: colors.label,
-  },
-});
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
+  StyleSheet.create({
+    control: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    value: {
+      alignItems: 'center',
+      minWidth: SWING_VALUE_MIN_WIDTH,
+    },
+    caption: {
+      ...typography.caption,
+      letterSpacing: LABEL_LETTER_SPACING,
+      color: colors.tertiaryLabel,
+    },
+    number: {
+      ...typography.body,
+      fontVariant: ['tabular-nums'],
+      color: colors.secondaryLabel,
+    },
+  }),
+);

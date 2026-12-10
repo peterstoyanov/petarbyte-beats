@@ -1,4 +1,4 @@
-import { useCallback, useState, type FC } from 'react';
+import { useCallback, useMemo, useState, type FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { MidiNote } from '@/domain/music/notes';
@@ -7,21 +7,30 @@ import type { PatternName } from '@/domain/song/ids';
 import { SONG_LIMITS } from '@/domain/song/limits';
 import type { Channel, InstrumentChannel, Song } from '@/domain/song/types';
 import type { SoundId } from '@/domain/sounds/catalog';
+import { useLessonsDone } from '@/features/lessons/LessonsProvider';
 import { useNotice } from '@/features/notice/useNotice';
-import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { ChannelPanel } from './channel/ChannelPanel';
 import { SoundPicker } from './channel/SoundPicker';
 import { useChannelActions } from './channel/useChannelActions';
+import { CoachSheet } from './coach/CoachSheet';
+import { LessonBanner } from './coach/LessonBanner';
+import { useStudioCoach } from './coach/useStudioCoach';
 import { CodePanel } from './code/CodePanel';
 import { useSongCode } from './code/useSongCode';
+import { FloppyHelper } from './helper/FloppyHelper';
+import { useStudioHelper } from './helper/useStudioHelper';
 import { Mixer } from './mixer/Mixer';
 import { PatternStrip } from './patterns/PatternStrip';
 import { SongPanel } from './patterns/SongPanel';
 import { ChannelRack } from './rack/ChannelRack';
 import { StudioRoll } from './roll/StudioRoll';
+import { useExport } from './share/useExport';
+import type { StudioStart } from './studioStart';
+import { useStudioStart } from './useStudioStart';
 import { StudioTabs } from './StudioTabs';
 import { TransportBar } from './transport/TransportBar';
 import { TransportTools } from './transport/TransportTools';
@@ -36,20 +45,24 @@ const PATTERNS_FULL = `${SONG_LIMITS.maxPatterns} patterns at most.`;
 
 type StudioProps = {
   readonly initialSong: Song;
+  /** Opens a built-in song in a studio of its own, when the coach is asked to. */
+  readonly onOpenSong: (presetId: string) => void;
+  /** What to do as the studio opens, as the welcome asks. */
+  readonly start?: StudioStart | undefined;
 };
 
 /**
  * The studio: the transport on top, the patterns, and below them one of its views: the channel
  * rack, the piano roll, the song's settings, the mixer or the code.
  */
-export const Studio: FC<StudioProps> = ({ initialSong }) => {
+export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
+  const styles = useStyles();
   const editor = useSongEditor(initialSong);
-  // A song opens in song mode when it has an arrangement, as in the web studio.
-  const [chosenMode, setChosenMode] = useState<PlayMode>(
+  // A song opens in song mode when it has an arrangement, as in the web studio. The mode stays as
+  // chosen even when the arrangement is emptied: song mode then plays the pattern on screen.
+  const [mode, setMode] = useState<PlayMode>(
     initialSong.arrangement.length > 0 ? 'song' : 'pattern',
   );
-  // Song mode with an emptied arrangement plays the pattern on screen, so the mode stays as chosen.
-  const mode = chosenMode;
   const playback = useStudioPlayback({
     song: editor.song,
     editedPatternIndex: editor.editedPatternIndex,
@@ -61,14 +74,16 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
   const { tell, clear: clearEditNotice } = editNotice;
   const notice = playback.notice ?? editNotice.notice;
 
-  const add = useCallback(() => {
-    if (addPattern()) clearEditNotice();
-    else tell(PATTERNS_FULL);
-  }, [addPattern, tell, clearEditNotice]);
-  const duplicate = useCallback(() => {
-    if (duplicatePattern()) clearEditNotice();
-    else tell(PATTERNS_FULL);
-  }, [duplicatePattern, tell, clearEditNotice]);
+  /** A pattern made clears the last notice; one past the limit is refused, and says why. */
+  const tellIfFull = useCallback(
+    (isMade: boolean) => (isMade ? clearEditNotice() : tell(PATTERNS_FULL)),
+    [tell, clearEditNotice],
+  );
+  const add = useCallback(() => tellIfFull(addPattern()), [tellIfFull, addPattern]);
+  const duplicate = useCallback(
+    () => tellIfFull(duplicatePattern()),
+    [tellIfFull, duplicatePattern],
+  );
   const rename = useCallback(
     (patternName: PatternName, text: string) => {
       const status = renamePattern(patternName, text);
@@ -80,13 +95,19 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
   const chooseMode = useCallback(
     (next: PlayMode) => {
       if (next === 'song') fillArrangement();
-      setChosenMode(next);
+      setMode(next);
     },
     [fillArrangement],
   );
   useAutosave(editor.song);
   // The studio holds the code, so code as the user typed it outlives a switch of tabs.
   const songCode = useSongCode(editor.song);
+  const exporting = useExport({
+    song: editor.song,
+    editedPatternIndex: editor.editedPatternIndex,
+    code: songCode.code.text,
+    tell,
+  });
   const { tapStep } = editor;
   const { audition } = playback;
   const studioView = useStudioView(editor.song.channels);
@@ -131,6 +152,41 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
   });
   const { recordDrum, recordKey } = recording;
 
+  // Another song opens over this studio, which stays open beneath it, so its song stops first.
+  const { stop } = playback;
+  const openAnotherSong = useCallback(
+    (presetId: string) => {
+      stop();
+      onOpenSong(presetId);
+    },
+    [stop, onOpenSong],
+  );
+  const { done: lessonsDone } = useLessonsDone();
+  const coachContext = useMemo(
+    () => ({ song: editor.song, pattern: editor.pattern }),
+    [editor.song, editor.pattern],
+  );
+  const coach = useStudioCoach({
+    context: coachContext,
+    isPlaying: playback.isPlaying,
+    play: playback.play,
+    stop: playback.stop,
+    replaceSong: editor.replaceSong,
+    stepBy: playback.stepBy,
+    setTempo: editor.setTempo,
+    setSwing: editor.setSwing,
+    addChannel,
+    openSong: openAnotherSong,
+    showView: studioView.showView,
+    auditionNote: playback.auditionNote,
+  });
+  useStudioStart(start, { play: playback.play, startLesson: coach.lesson.start });
+  const helper = useStudioHelper({
+    coach,
+    isPlaying: playback.isPlaying,
+    lessonsDoneCount: lessonsDone.size,
+  });
+
   const onTapName = useCallback(
     (channel: Channel) => {
       if (channel.kind === 'drum') {
@@ -146,6 +202,9 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
     (channel: InstrumentChannel, midi: MidiNote) => recordKey(channel.id, midi),
     [recordKey],
   );
+
+  // The mixer's settings hold in every pattern, so it has no use for the pattern strip.
+  const isPatternStripShown = studioView.view !== 'mixer';
 
   return (
     <View style={styles.studio}>
@@ -168,9 +227,11 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
         isRecording={recording.isRecording}
         onToggleMetronome={playback.toggleMetronome}
         onToggleRecording={recording.toggleRecording}
-        onStep={playback.stepBy}
+        onStep={coach.stepBy}
         onTempoChange={editor.setTempo}
+        onOpenCoach={coach.open}
       />
+      <LessonBanner lesson={coach.lesson} context={coachContext} />
       {notice !== undefined && (
         <Text
           selectable
@@ -182,13 +243,15 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
         </Text>
       )}
       <StudioTabs view={studioView.view} onChange={studioView.showView} />
-      <PatternStrip
-        patterns={editor.song.patterns}
-        shownIndex={editor.editedPatternIndex}
-        playingName={playback.isPlaying ? playback.playhead?.patternName : undefined}
-        onShow={editor.showPattern}
-        onAdd={add}
-      />
+      {isPatternStripShown && (
+        <PatternStrip
+          patterns={editor.song.patterns}
+          shownIndex={editor.editedPatternIndex}
+          playingName={playback.isPlaying ? playback.playhead?.patternName : undefined}
+          onShow={editor.showPattern}
+          onAdd={add}
+        />
+      )}
       {studioView.view === 'rack' && (
         <ChannelRack
           channels={editor.song.channels}
@@ -230,6 +293,7 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           onAppend={editor.appendToArrangement}
           onRemove={editor.removeFromArrangement}
           onMove={editor.moveInArrangement}
+          exporting={exporting}
         />
       )}
       {studioView.view === 'mixer' && (
@@ -251,6 +315,8 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           song={editor.song}
           playhead={playback.playhead}
           onSongFromCode={editor.replaceSong}
+          onCopyCode={exporting.copyCode}
+          onExplainLine={coach.explainLine}
         />
       )}
       {isAddingChannel && (
@@ -259,6 +325,23 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
           choice="any"
           onPick={addChannelWith}
           onClose={stopAddingChannel}
+        />
+      )}
+      {helper.isShown && (
+        <FloppyHelper
+          floppy={helper.floppy}
+          onFirstBeat={helper.firstBeat}
+          onAsk={coach.open}
+          onWriteCode={helper.writeCode}
+          onOpenBook={helper.openBook}
+        />
+      )}
+      {coach.isOpen && (
+        <CoachSheet
+          chat={coach.chat}
+          lessonsDone={lessonsDone}
+          onAction={coach.act}
+          onClose={coach.close}
         />
       )}
       {studioView.panelChannel !== undefined && (
@@ -278,15 +361,17 @@ export const Studio: FC<StudioProps> = ({ initialSong }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  studio: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  notice: {
-    ...typography.subhead,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    color: colors.label,
-  },
-});
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
+  StyleSheet.create({
+    studio: {
+      flex: 1,
+      backgroundColor: colors.screen,
+    },
+    notice: {
+      ...typography.subhead,
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.sm,
+      color: colors.label,
+    },
+  }),
+);

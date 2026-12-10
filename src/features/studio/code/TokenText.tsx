@@ -2,7 +2,8 @@ import { memo, type FC } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import type { CodeToken, TokenKind } from '@/domain/csharp/codeTokens';
-import { TOKEN_COLORS } from '@/theme/codeColors';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 type TokenTextProps = {
   readonly tokens: readonly CodeToken[];
@@ -10,21 +11,24 @@ type TokenTextProps = {
 
 /** Pieces of a line of code, each in its token's color, to go inside a Text. */
 export const TokenText: FC<TokenTextProps> = memo(({ tokens }) => {
+  const tokenStyles = useTokenStyles();
   return tokens.map((token, index) => (
-    <Text key={index} style={TOKEN_STYLES[token.kind]}>
+    <Text key={index} style={tokenStyles[token.kind]}>
       {token.text}
     </Text>
   ));
 });
 TokenText.displayName = 'TokenText';
 
-/** A style for each kind of token, made once. */
-export const TOKEN_STYLES = StyleSheet.create({
-  comment: { color: TOKEN_COLORS.comment },
-  string: { color: TOKEN_COLORS.string },
-  number: { color: TOKEN_COLORS.number },
-  keyword: { color: TOKEN_COLORS.keyword },
-  type: { color: TOKEN_COLORS.type },
-  function: { color: TOKEN_COLORS.function },
-  plain: { color: TOKEN_COLORS.plain },
-} satisfies Record<TokenKind, { color: string }>);
+/** A style for each kind of token in the theme's colors, made once for each theme. */
+export const useTokenStyles = themedStyles(({ tokenColors }: Theme) =>
+  StyleSheet.create({
+    comment: { color: tokenColors.comment },
+    string: { color: tokenColors.string },
+    number: { color: tokenColors.number },
+    keyword: { color: tokenColors.keyword },
+    type: { color: tokenColors.type },
+    function: { color: tokenColors.function },
+    plain: { color: tokenColors.plain },
+  } satisfies Record<TokenKind, { color: string }>),
+);

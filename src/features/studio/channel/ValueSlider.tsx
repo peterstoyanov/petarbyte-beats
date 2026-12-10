@@ -14,9 +14,9 @@ import {
   useTapGesture,
 } from 'react-native-gesture-handler';
 
-import { colors } from '@/theme/colors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
 import { fractionOf, nudged, valueAlong, type SliderControl } from './channelControls';
 
@@ -55,6 +55,7 @@ type ValueSliderProps = {
  */
 export const ValueSlider: FC<ValueSliderProps> = memo(
   ({ control, spokenLabel, value, color, onChange }) => {
+    const styles = useStyles();
     const name = spokenLabel ?? control.label;
     const latest = useRef({ control, value, onChange });
     useLayoutEffect(() => {
@@ -163,43 +164,45 @@ export const ValueSlider: FC<ValueSliderProps> = memo(
 );
 ValueSlider.displayName = 'ValueSlider';
 
-const styles = StyleSheet.create({
-  slider: {
-    gap: spacing.xs,
-  },
-  heading: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  label: {
-    ...typography.subhead,
-    color: colors.label,
-  },
-  value: {
-    ...typography.subhead,
-    color: colors.secondaryLabel,
-    fontVariant: ['tabular-nums'],
-  },
-  touchArea: {
-    height: MIN_TOUCH_TARGET,
-    justifyContent: 'center',
-  },
-  track: {
-    height: TRACK_HEIGHT,
-    borderRadius: TRACK_HEIGHT / 2,
-    backgroundColor: colors.cell,
-    overflow: 'hidden',
-  },
-  fill: {
-    height: '100%',
-  },
-  thumb: {
-    position: 'absolute',
-    width: THUMB_SIZE,
-    height: THUMB_SIZE,
-    marginLeft: -THUMB_SIZE / 2,
-    borderRadius: THUMB_SIZE / 2,
-    borderWidth: 2,
-    backgroundColor: colors.row,
-  },
-});
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
+  StyleSheet.create({
+    slider: {
+      gap: spacing.xs,
+    },
+    heading: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+    },
+    label: {
+      ...typography.subhead,
+      color: colors.label,
+    },
+    value: {
+      ...typography.subhead,
+      color: colors.secondaryLabel,
+      fontVariant: ['tabular-nums'],
+    },
+    touchArea: {
+      height: MIN_TOUCH_TARGET,
+      justifyContent: 'center',
+    },
+    track: {
+      height: TRACK_HEIGHT,
+      borderRadius: TRACK_HEIGHT / 2,
+      backgroundColor: colors.track,
+      overflow: 'hidden',
+    },
+    fill: {
+      height: '100%',
+    },
+    thumb: {
+      position: 'absolute',
+      width: THUMB_SIZE,
+      height: THUMB_SIZE,
+      marginLeft: -THUMB_SIZE / 2,
+      borderRadius: THUMB_SIZE / 2,
+      borderWidth: 2,
+      backgroundColor: colors.row,
+    },
+  }),
+);

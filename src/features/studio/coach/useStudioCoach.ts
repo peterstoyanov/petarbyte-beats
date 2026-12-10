@@ -1,0 +1,105 @@
+import { useCallback, useMemo, useState } from 'react';
+
+import { leavesCoach, type CoachAction, type CoachCommand } from '@/domain/coach/coachCommands';
+import type { SongTitle } from '@/domain/coach/readCommand';
+import type { CoachContext } from '@/domain/coach/topics';
+import type { MidiNote } from '@/domain/music/notes';
+import type { StepMove } from '@/domain/playback/stepping';
+import type { InstrumentChannel, Song } from '@/domain/song/types';
+import { useLessonsDone } from '@/features/lessons/LessonsProvider';
+import { PRESETS } from '@/presets/catalog';
+
+import { useCoachChat, type CoachChat } from './useCoachChat';
+import { useCoachCommands, type CoachReach } from './useCoachCommands';
+import { useHearChords } from './useHearChords';
+import { useLesson, type LessonRun } from './useLesson';
+
+/** The built-in songs, which the coach opens by their titles. */
+const SONG_TITLES: readonly SongTitle[] = PRESETS.map(({ id, title }) => ({ id, title }));
+
+type StudioCoachSpec = Omit<CoachReach, 'hearChords' | 'startLesson'> & {
+  readonly context: CoachContext;
+  readonly isPlaying: boolean;
+  readonly auditionNote: (channel: InstrumentChannel, midi: MidiNote, velocity: number) => void;
+  /** Puts in a lesson's beat; a change of one kind undoes as one. */
+  readonly replaceSong: (song: Song, mergingKind: string) => void;
+};
+
+export type StudioCoach = {
+  readonly isOpen: boolean;
+  readonly open: () => void;
+  readonly close: () => void;
+  readonly chat: CoachChat;
+  readonly act: (action: CoachAction) => void;
+  /** Opens the coach on what a line of the code does. */
+  readonly explainLine: (line: string, lineNumber: number) => void;
+  readonly lesson: LessonRun;
+  /** Step by step, which a lesson may be waiting for. */
+  readonly stepBy: (move: StepMove) => void;
+};
+
+/**
+ * The studio's coach: its chat and its lessons, kept while the studio is open, and the studio's
+ * actions that carry out what it is asked. Opening it the first time says hello.
+ */
+export const useStudioCoach = ({
+  context,
+  isPlaying,
+  auditionNote,
+  replaceSong,
+  ...reach
+}: StudioCoachSpec): StudioCoach => {
+  const [isOpen, setIsOpen] = useState(false);
+  const { markDone } = useLessonsDone();
+  const lesson = useLesson({
+    context,
+    isPlaying,
+    play: reach.play,
+    stepBy: reach.stepBy,
+    showView: reach.showView,
+    replaceSong,
+    markDone,
+  });
+  const { noteStep, start: startLesson } = lesson;
+  const { stepBy: stepInStudio } = reach;
+  const stepBy = useCallback(
+    (move: StepMove) => {
+      stepInStudio(move);
+      // Lessons wait for steps forward.
+      if (move === 1) noteStep();
+    },
+    [stepInStudio, noteStep],
+  );
+  const hearChords = useHearChords(auditionNote);
+  const runInStudio = useCoachCommands({ ...reach, stepBy, hearChords, startLesson });
+  // The coach steps aside for a command whose result is to be seen, typed or tapped.
+  const run = useCallback(
+    (command: CoachCommand) => {
+      runInStudio(command);
+      if (leavesCoach(command)) setIsOpen(false);
+    },
+    [runInStudio],
+  );
+  const chat = useCoachChat({ context, songs: SONG_TITLES, run });
+  const { greet } = chat;
+
+  const open = useCallback(() => {
+    greet();
+    setIsOpen(true);
+  }, [greet]);
+  const close = useCallback(() => setIsOpen(false), []);
+  const act = useCallback((action: CoachAction) => run(action.command), [run]);
+  const { explain } = chat;
+  const explainLine = useCallback(
+    (line: string, lineNumber: number) => {
+      explain(line, lineNumber);
+      setIsOpen(true);
+    },
+    [explain],
+  );
+
+  return useMemo(
+    () => ({ isOpen, open, close, chat, act, explainLine, lesson, stepBy }),
+    [isOpen, open, close, chat, act, explainLine, lesson, stepBy],
+  );
+};

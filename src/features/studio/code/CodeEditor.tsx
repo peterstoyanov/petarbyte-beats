@@ -3,12 +3,11 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { tokenizeLine } from '@/domain/csharp/codeTokens';
 import type { CodeProblem } from '@/domain/csharp/parseSongCode';
-import { CODE_COLORS } from '@/theme/codeColors';
-import { colors } from '@/theme/colors';
-import { radius, spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import { spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { themedStyles } from '@/theme/ThemeProvider';
 
-import { CODE_FONT, CODE_LINE_HEIGHT, CODE_MAX_FONT_SCALE } from './codeText';
+import { CODE_LINE_HEIGHT, CODE_MAX_FONT_SCALE } from './codeText';
 import { TokenText } from './TokenText';
 
 const PROBLEM_BORDER_WIDTH = 1;
@@ -24,6 +23,7 @@ type CodeEditorProps = {
  * above it, as the web studio's "Line 3: ..." does.
  */
 export const CodeEditor: FC<CodeEditorProps> = memo(({ text, problem, onChange }) => {
+  const styles = useStyles();
   const lines = useMemo(() => text.split('\n'), [text]);
 
   return (
@@ -79,31 +79,33 @@ const ColoredLine: FC<ColoredLineProps> = memo(({ line }) => {
 });
 ColoredLine.displayName = 'ColoredLine';
 
-const styles = StyleSheet.create({
-  editor: {
-    flex: 1,
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.lg,
-  },
-  problem: {
-    ...typography.subhead,
-    color: colors.destructive,
-  },
-  field: {
-    ...typography.footnote,
-    flex: 1,
-    padding: spacing.md,
-    lineHeight: CODE_LINE_HEIGHT,
-    fontFamily: CODE_FONT,
-    color: CODE_COLORS.text,
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-    borderWidth: PROBLEM_BORDER_WIDTH,
-    borderColor: CODE_COLORS.background,
-    backgroundColor: CODE_COLORS.background,
-  },
-  wrong: {
-    borderColor: colors.destructive,
-  },
-});
+const useStyles = themedStyles(({ colors, typography, radius, codeFont }: Theme) =>
+  StyleSheet.create({
+    editor: {
+      flex: 1,
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+      paddingBottom: spacing.lg,
+    },
+    problem: {
+      ...typography.subhead,
+      color: colors.destructive,
+    },
+    field: {
+      ...typography.footnote,
+      flex: 1,
+      padding: spacing.md,
+      lineHeight: CODE_LINE_HEIGHT,
+      fontFamily: codeFont,
+      color: colors.codeText,
+      borderRadius: radius.card,
+      borderCurve: 'continuous',
+      borderWidth: PROBLEM_BORDER_WIDTH,
+      borderColor: colors.codeBackground,
+      backgroundColor: colors.codeBackground,
+    },
+    wrong: {
+      borderColor: colors.destructive,
+    },
+  }),
+);
