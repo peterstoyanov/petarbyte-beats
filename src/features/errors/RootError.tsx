@@ -4,11 +4,11 @@ import { useCallback, useEffect, type FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { reportProblem } from '@/platform/reportProblem';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
-
-import { PanelButton } from '../studio/PanelButton';
+import { Button } from '@/ui/Button';
 
 /**
  * What the app shows when a screen fails to draw. The launch screen waits for the app to be
@@ -23,7 +23,7 @@ export const RootError: FC<ErrorBoundaryProps> = ({ error, retry }) => {
 
   const tryAgain = useCallback(() => {
     retry().catch((retryError: unknown) => {
-      if (__DEV__) console.warn('Trying again failed.', retryError);
+      reportProblem('Trying again failed.', retryError);
     });
   }, [retry]);
 
@@ -36,7 +36,7 @@ export const RootError: FC<ErrorBoundaryProps> = ({ error, retry }) => {
         <Text selectable style={styles.message}>
           {error.message}
         </Text>
-        <PanelButton label="Try again" onPress={tryAgain} />
+        <Button label="Try again" onPress={tryAgain} />
       </View>
     </SafeAreaView>
   );

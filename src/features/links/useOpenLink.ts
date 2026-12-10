@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { Alert } from 'react-native';
 
 import { openLink } from '@/platform/openLink';
+import { reportProblem } from '@/platform/reportProblem';
 
 /**
  * Opens a page in the browser. A page that cannot be opened, as on a phone with no browser, is
@@ -10,7 +11,7 @@ import { openLink } from '@/platform/openLink';
 export const useOpenLink = (): ((url: string) => void) => {
   return useCallback((url: string) => {
     openLink(url).catch((error: unknown) => {
-      if (__DEV__) console.warn('The page could not be opened.', url, error);
+      reportProblem(`The page ${url} could not be opened.`, error);
       Alert.alert('The page could not be opened', url);
     });
   }, []);

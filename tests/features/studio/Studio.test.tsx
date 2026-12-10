@@ -199,9 +199,9 @@ describe('Studio', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Add main' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Add main' }));
     expect(screen.getByText('4 bars, 0:08')).toBeOnTheScreen();
-    await fireEvent.press(
-      screen.getAllByRole('button', { name: 'Take main out of the arrangement' })[0]!,
-    );
+    const [firstSlot] = screen.getAllByRole('button', { name: 'Take main out of the arrangement' });
+    if (firstSlot === undefined) throw new Error('The arrangement should list main twice.');
+    await fireEvent.press(firstSlot);
     expect(screen.getByText('2 bars, 0:04')).toBeOnTheScreen();
   });
 

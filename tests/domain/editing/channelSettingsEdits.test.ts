@@ -59,6 +59,21 @@ describe('channel settings', () => {
   it('sets the master volume, reverb and delay', () => {
     expect(setMasterValue(SONG, 'delay', 2).master.delay).toBe(1);
   });
+
+  it('gives back the very same song for an edit that changes nothing, so undo skips it', () => {
+    expect(setMasterValue(SONG, 'volume', SONG.master.volume)).toBe(SONG);
+    expect(setMasterValue(SONG, 'reverb', Number.NaN)).toBe(SONG);
+    expect(setRelease(SONG, LEAD, Number.NaN)).toBe(SONG);
+    expect(setDrumValue(SONG, KICK, 'decay', Number.NaN)).toBe(SONG);
+    expect(setMixerValue(SONG, requireChannelId('gone'), 'volume', 0.5)).toBe(SONG);
+  });
+
+  it('reads nothing for a setting the channel does not have', () => {
+    const lead = channel(SONG, 'lead');
+    if (lead?.kind !== 'instrument') throw new Error('The lead should be an instrument.');
+    expect(channelSettingValue(lead, { kind: 'drum', setting: 'pitch' })).toBeUndefined();
+    expect(channelSettingValue(lead, { kind: 'release' })).toBe(lead.releaseSeconds);
+  });
 });
 
 describe('renameChannel', () => {
@@ -69,6 +84,10 @@ describe('renameChannel', () => {
     expect(channel(result.song, 'boom')?.kind).toBe('drum');
     expect(result.song.patterns[0].hits[boom]).toEqual(SONG.patterns[0].hits[KICK]);
     expect(result.song.patterns[0].hits[KICK]).toBeUndefined();
+  });
+
+  it('keeps the song as it is for its own name, spaces around it aside', () => {
+    expect(renameChannel(SONG, KICK, '  kick ')).toEqual({ status: 'renamed', song: SONG });
   });
 
   it('refuses a name that is not one word or is taken', () => {
@@ -84,6 +103,28 @@ describe('changeSound', () => {
     const sub = changeSound(SONG, LEAD, 'sub');
     expect(sub.patterns[0].notes[LEAD]?.[0]?.midi).toBe(60);
     expect(channel(sub, 'lead')).toMatchObject({ sound: 'sub', releaseSeconds: 0.06 });
+  });
+
+  it("moves a note below the new sound's range up, and leaves notes in range alone", () => {
+    const low = songFrom(
+      'var song = new Song();',
+      'var keys = song.Instrument(Instruments.Pluck);',
+      'keys.Play(0, 2, "C2 C5");',
+      'var pad = song.Instrument(Instruments.Pluck);',
+    );
+    const keys = requireChannelId('keys');
+    // The bell starts at C3 (48), so C2 (36) goes up an octave and C5 stays.
+    const bell = changeSound(low, keys, 'bell');
+    const [moved, kept] = bell.patterns[0].notes[keys] ?? [];
+    expect(moved?.midi).toBe(48);
+    expect(kept).toBe(low.patterns[0].notes[keys]?.[1]);
+    // A channel with no notes in a pattern changes its sound all the same.
+    expect(channel(changeSound(low, requireChannelId('pad'), 'bell'), 'pad')?.sound).toBe('bell');
+  });
+
+  it('gives back the same song for the sound the channel has, or a channel that is gone', () => {
+    expect(changeSound(SONG, LEAD, 'pluck')).toBe(SONG);
+    expect(changeSound(SONG, requireChannelId('gone'), 'piano')).toBe(SONG);
   });
 
   it('gives a drum another drum, and refuses a sound of the other kind', () => {

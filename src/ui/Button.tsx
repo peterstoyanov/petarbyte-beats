@@ -8,7 +8,7 @@ import { themedStyles } from '@/theme/ThemeProvider';
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
 
-type PanelButtonProps = {
+type ButtonProps = {
   readonly label: string;
   /** What screen readers say, when the label is a symbol. */
   readonly spoken?: string;
@@ -18,8 +18,8 @@ type PanelButtonProps = {
   readonly onPress: () => void;
 };
 
-/** A button of the studio's panels. */
-export const PanelButton: FC<PanelButtonProps> = ({
+/** The app's button: in the studio's panels, the sheets and the error screen. */
+export const Button: FC<ButtonProps> = ({
   label,
   spoken,
   isDisabled = false,

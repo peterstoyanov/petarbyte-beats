@@ -7,8 +7,8 @@ import type { Song } from '@/domain/song/types';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
+import { Button } from '@/ui/Button';
 
-import { PanelButton } from '../PanelButton';
 import type { PlayingStep } from '../useStudioPlayback';
 import { CodeEditor } from './CodeEditor';
 import { CodeView } from './CodeView';
@@ -83,8 +83,8 @@ export const CodePanel: FC<CodePanelProps> = ({
         <>
           <View style={styles.bar}>
             <Text style={styles.hint}>Draw on the grid or edit the code: they stay in sync.</Text>
-            <PanelButton label="Copy" spoken="Copy the code" onPress={onCopyCode} />
-            <PanelButton label="Edit" spoken="Edit the code" onPress={startEditing} />
+            <Button label="Copy" spoken="Copy the code" onPress={onCopyCode} />
+            <Button label="Edit" spoken="Edit the code" onPress={startEditing} />
           </View>
           <CodeView
             code={code}
@@ -133,14 +133,14 @@ const EditingSession: FC<EditingSessionProps> = ({ initialText, onRead, onDone }
         <View style={styles.bar}>
           <Text style={styles.hint}>Change the code and the beat changes.</Text>
           {editing.problem !== undefined && (
-            <PanelButton
+            <Button
               label="Discard"
               spoken="Discard the code with the mistake"
               isDestructive
               onPress={onDone}
             />
           )}
-          <PanelButton label="Done" spoken="Done editing the code" onPress={done} />
+          <Button label="Done" spoken="Done editing the code" onPress={done} />
         </View>
         <CodeEditor text={editing.text} problem={editing.problem} onChange={editing.change} />
       </KeyboardAvoidingView>

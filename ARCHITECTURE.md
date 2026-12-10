@@ -39,11 +39,13 @@ enforces it: an import that breaks a rule fails `npm run lint` and CI. The rules
 ```mermaid
 flowchart TD
     app["app/<br/>routes"] --> features
-    features["features/<br/>screens, components, hooks"] --> audio & presets & storage & theme & platform
+    features["features/<br/>screens, components, hooks"] --> audio & presets & storage & ui & platform
+    ui["ui/<br/>shared components"] --> theme
     audio["audio/<br/>sound engine"] --> domain
     presets["presets/<br/>built-in songs"] --> domain
     theme["theme/<br/>tokens, provider"] --> domain
     theme --> storage
+    theme --> platform
     storage["storage/<br/>files on the device"] --> domain
     platform["platform/<br/>clipboard, links, sharing"]
     domain["domain/<br/>pure TypeScript"]
@@ -61,7 +63,8 @@ flowchart TD
 | `presets/`  | The 27 built-in songs as `.cs` files, and the catalog that lists them         | `domain`                                       |
 | `audio/`    | The sound engine: synthesized drums and instruments, the piano, the mixer     | `domain`                                       |
 | `storage/`  | What the app keeps between launches: the draft, theme, lessons, onboarding    | `domain`, `theme` (for theme ids)              |
-| `theme/`    | Seven themes as design tokens, the provider, spacing and fonts                | `domain`, `storage`                            |
+| `theme/`    | Seven themes as design tokens, the provider, spacing and fonts                | `domain`, `platform`, `storage`                |
+| `ui/`       | Components more than one feature uses, such as `Button`                       | `theme`                                        |
 | `features/` | Screens, components and their hooks, one folder per feature                   | everything above                               |
 | `app/`      | [Expo Router](https://docs.expo.dev/router/introduction/) routes, kept thin   | everything                                     |
 
@@ -70,8 +73,9 @@ lines, is plain functions over immutable values. It runs in Jest without a devic
 mock, and the same code could run in a browser or on a server unchanged.
 
 Inside `features/`, a feature may use another feature's public hooks and providers, such as
-`useDraftState` or `useNotice`. A feature does not reach into another feature's internal
-components.
+`useDraftState` or `useNotice`, always through `@/features/…`. Lint rejects a relative path out of
+a feature's folder, so every dependency between features shows in its imports. A component starts
+in the feature that needs it and moves to `ui/` once a second feature does, as `Button` did.
 
 ### Why folders and not a monorepo
 
@@ -148,13 +152,17 @@ The README lists where this differs from the web studio and why.
 - **Device I/O** (files, sharing, audio) is wrapped in `storage/` and `platform/`. A failure there
   shows a notice and leaves the song as it was. A broken saved file never blocks the app from
   starting.
+- **Every failure the user can carry on past** goes to `reportProblem` in `platform/`, the only
+  place the app writes to the console. Crash reporting, when it comes, is added there.
 - **A render crash** reaches Expo Router's `ErrorBoundary`, which offers to try again.
 
 ## Types
 
 TypeScript runs with `strict`, `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`. The
 codebase has no `any`, no non-null assertions, no `enum`, no `interface` and no default exports
-outside the routes Expo Router requires. Channel ids and pattern names are branded strings, so
+outside the routes Expo Router requires. ESLint checks each of these with type information, along
+with promises nobody handles and switches that miss a case of a union, so they hold without a
+reviewer having to spot them. Channel ids and pattern names are branded strings, so
 they cannot be swapped, and their only casts sit in the validating constructors in
 `domain/song/ids.ts`. Data read from disk arrives as `unknown` and is checked before use.
 

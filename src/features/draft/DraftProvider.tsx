@@ -9,6 +9,7 @@ import {
   type PropsWithChildren,
 } from 'react';
 
+import { reportProblem } from '@/platform/reportProblem';
 import { fileDraftStore, type DraftStore } from '@/storage/draftFile';
 
 export type DraftState =
@@ -42,18 +43,16 @@ export const DraftProvider: FC<DraftProviderProps> = ({ store = fileDraftStore, 
 
   useEffect(() => {
     let isCurrent = true;
-    store
-      .load()
-      .catch((error: unknown) => {
-        // An unreadable draft is as good as none: the app starts from the song list.
-        console.warn('The saved song could not be read.', error);
-        return undefined;
-      })
-      .then((code) => {
-        // A song saved while this loaded is newer than what was on disk.
-        if (isCurrent)
-          setDraft((shown) => (shown.status === 'loading' ? { status: 'ready', code } : shown));
-      });
+    const show = (code: string | undefined) => {
+      // A song saved while this loaded is newer than what was on disk.
+      if (isCurrent)
+        setDraft((shown) => (shown.status === 'loading' ? { status: 'ready', code } : shown));
+    };
+    store.load().then(show, (error: unknown) => {
+      // An unreadable draft is as good as none: the app starts from the song list.
+      reportProblem('The saved song could not be read.', error);
+      show(undefined);
+    });
     return () => {
       isCurrent = false;
     };
@@ -62,7 +61,7 @@ export const DraftProvider: FC<DraftProviderProps> = ({ store = fileDraftStore, 
   const actions = useMemo<DraftActions>(() => {
     const enqueue = (write: () => Promise<void>, failure: string) => {
       writes.current = writes.current.then(write).catch((error: unknown) => {
-        console.warn(failure, error);
+        reportProblem(failure, error);
       });
     };
     return {

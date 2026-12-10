@@ -52,6 +52,8 @@ describe('chordNotes', () => {
   it('builds a chord in key from the major or minor scale when the key has too few notes', () => {
     // A minor pentatonic has no thirds to stack, so A minor gives them.
     expect(chord('scale', 57, A_MINOR_PENTATONIC)).toEqual([57, 60, 64]);
+    // C major pentatonic falls back to C major, so the chord on C is C major.
+    expect(chord('scale', C4, parseKey('C pentatonic major'))).toEqual([60, 64, 67]);
   });
 
   it('uses C major for a chord in key when the song has no key', () => {

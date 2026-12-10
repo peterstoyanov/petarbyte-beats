@@ -8,8 +8,8 @@ import type { Theme } from '@/theme/theme';
 import type { ThemeId } from '@/theme/themeIds';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { THEMES } from '@/theme/themeTokens';
+import { Button } from '@/ui/Button';
 
-import { PanelButton } from '../studio/PanelButton';
 import { ThemeRow } from './ThemeRow';
 
 type ThemeSheetProps = {
@@ -36,7 +36,7 @@ export const ThemeSheet: FC<ThemeSheetProps> = ({ isVisible, currentId, onPick, 
           <Text accessibilityRole="header" style={styles.title}>
             CHANGE THE LOOK
           </Text>
-          <PanelButton label="Close" spoken="Close the looks" onPress={onClose} />
+          <Button label="Close" spoken="Close the looks" onPress={onClose} />
         </View>
         <ScrollView accessibilityRole="radiogroup" contentContainerStyle={styles.content}>
           {THEMES.map((tokens) => (

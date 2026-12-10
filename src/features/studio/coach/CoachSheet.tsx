@@ -19,9 +19,9 @@ import { SIDEWAYS_ROW } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
+import { Button } from '@/ui/Button';
 
 import { ChoiceChips, type Choice } from '../ChoiceChips';
-import { PanelButton } from '../PanelButton';
 import { LessonList } from './LessonList';
 import { CoachMessage } from './CoachMessage';
 import type { ChatMessage, CoachChat, Suggestion } from './useCoachChat';
@@ -74,7 +74,7 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, lessonsDone, onAction, o
           <Text accessibilityRole="header" style={styles.heading}>
             Coach
           </Text>
-          <PanelButton label="Done" spoken="Close the coach" onPress={onClose} />
+          <Button label="Done" spoken="Close the coach" onPress={onClose} />
         </View>
         <ChoiceChips name="Coach" choices={TABS} selected={tab} onSelect={setTab} />
         {tab === 'lessons' && <LessonList done={lessonsDone} onStart={startLesson} />}
@@ -113,7 +113,7 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, lessonsDone, onAction, o
                 accessibilityLabel="Your question"
                 style={styles.field}
               />
-              <PanelButton label="Ask" isDisabled={question.trim().length === 0} onPress={send} />
+              <Button label="Ask" isDisabled={question.trim().length === 0} onPress={send} />
             </View>
           </KeyboardAvoidingView>
         )}

@@ -10,6 +10,7 @@ import {
   type PropsWithChildren,
 } from 'react';
 
+import { reportProblem } from '@/platform/reportProblem';
 import {
   fileOnboardingStore,
   NEW_ONBOARDING,
@@ -49,17 +50,15 @@ export const OnboardingProvider: FC<OnboardingProviderProps> = ({
 
   useEffect(() => {
     let isCurrent = true;
-    store
-      .load()
-      .catch((error: unknown) => {
-        console.warn('What was shown before could not be read.', error);
-        return NEW_ONBOARDING;
-      })
-      .then((saved) => {
-        if (!isCurrent) return;
-        setOnboarding({ ...saved, ...changes.current });
-        setIsLoaded(true);
-      });
+    const show = (saved: Onboarding) => {
+      if (!isCurrent) return;
+      setOnboarding({ ...saved, ...changes.current });
+      setIsLoaded(true);
+    };
+    store.load().then(show, (error: unknown) => {
+      reportProblem('What was shown before could not be read.', error);
+      show(NEW_ONBOARDING);
+    });
     return () => {
       isCurrent = false;
     };
@@ -69,7 +68,7 @@ export const OnboardingProvider: FC<OnboardingProviderProps> = ({
     if (!isLoaded || !hasUnsavedChange.current) return;
     hasUnsavedChange.current = false;
     store.save(onboarding).catch((error: unknown) => {
-      console.warn('What was shown could not be saved.', error);
+      reportProblem('What was shown could not be saved.', error);
     });
   }, [isLoaded, onboarding, store]);
 

@@ -33,6 +33,11 @@ describe('explainLine', () => {
     expect(explained('kick.Volume == 1;')).toContain('A line I do not recognise');
   });
 
+  it('names no chord for one note, or for notes it cannot read', () => {
+    expect(explained('keys.Play(0, 4, "C4");')).toContain('plays C4, starting');
+    expect(explained('keys.Play(0, 4, "C4 H9");')).toContain('plays C4 H9, starting');
+  });
+
   it('names two notes an octave apart', () => {
     expect(explained('keys.Play(0, 4, "C4 C5");')).toContain('C4 C5 (an octave of C)');
   });
@@ -50,6 +55,16 @@ describe('explainLine', () => {
     ['song.Arrange(intro, hook);', 'The arrangement'],
     ['song.Play();', 'This starts the song'],
     ['banana();', 'A line I do not recognise'],
+    [
+      'var kick = song.Drum(Drums.Kick808);',
+      'playing 808 Kick. Its hits are written in the patterns below.',
+    ],
+    ['var odd = song.Drum(Drums.Theremin, "x...");', 'a new drum channel playing Theremin.'],
+    ['var intro = song.Pattern(1);', 'called intro, 1 bar long:'],
+    [
+      'bass.Play(0, 4, "A1");',
+      'A method call: bass plays A1, starting at step 0 (bar 1, beat 1) and held for 4 steps.',
+    ],
   ])('explains "%s"', (line, words) => {
     expect(explained(line)).toContain(words);
   });

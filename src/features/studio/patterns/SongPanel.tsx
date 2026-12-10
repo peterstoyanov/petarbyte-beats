@@ -11,9 +11,9 @@ import { patternColor } from '@/theme/patternColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
+import { Button } from '@/ui/Button';
 
 import { ChoiceChips, type Choice } from '../ChoiceChips';
-import { PanelButton } from '../PanelButton';
 import { PanelSection as Section } from '../PanelSection';
 import { ShareSection } from '../share/ShareSection';
 import type { Export } from '../share/useExport';
@@ -70,9 +70,9 @@ export const SongPanel: FC<SongPanelProps> = memo(({ song, pattern, exporting, .
           onSelect={actions.onBars}
         />
         <View style={styles.buttons}>
-          <PanelButton label="Rename" onPress={() => setRenaming(pattern.name)} />
-          <PanelButton label="Duplicate" onPress={actions.onDuplicate} />
-          <PanelButton
+          <Button label="Rename" onPress={() => setRenaming(pattern.name)} />
+          <Button label="Duplicate" onPress={actions.onDuplicate} />
+          <Button
             label="Delete"
             isDestructive
             isDisabled={song.patterns.length < 2}
@@ -99,10 +99,7 @@ export const SongPanel: FC<SongPanelProps> = memo(({ song, pattern, exporting, .
       <Section title="Arrangement">
         <Arrangement song={song} {...actions} />
         <View style={styles.buttons}>
-          <PanelButton
-            label={`Add ${pattern.name}`}
-            onPress={() => actions.onAppend(pattern.name)}
-          />
+          <Button label={`Add ${pattern.name}`} onPress={() => actions.onAppend(pattern.name)} />
         </View>
       </Section>
 
@@ -152,19 +149,19 @@ const Arrangement: FC<ArrangementProps> = ({ song, onRemove, onMove }) => {
               {position + 1}. {name}
             </Text>
           </View>
-          <PanelButton
+          <Button
             label="↑"
             spoken={`Play ${name} earlier`}
             isDisabled={position === 0}
             onPress={() => onMove(position, position - 1)}
           />
-          <PanelButton
+          <Button
             label="↓"
             spoken={`Play ${name} later`}
             isDisabled={position === arrangement.length - 1}
             onPress={() => onMove(position, position + 1)}
           />
-          <PanelButton
+          <Button
             label="×"
             spoken={`Take ${name} out of the arrangement`}
             onPress={() => onRemove(position)}

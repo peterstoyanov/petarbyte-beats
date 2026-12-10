@@ -6,8 +6,7 @@ import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
-
-import { PanelButton } from '../studio/PanelButton';
+import { Button } from '@/ui/Button';
 
 /** What the person can start with, as the web studio's welcome asks. */
 export type WelcomeChoice = 'listen' | 'first-beat' | 'code' | 'producer';
@@ -76,7 +75,7 @@ export const WelcomeSheet: FC<WelcomeSheetProps> = ({
     >
       <SafeAreaView edges={['top', 'bottom']} style={styles.sheet}>
         <View style={styles.header}>
-          <PanelButton label="Close" spoken="Close the welcome" onPress={onClose} />
+          <Button label="Close" spoken="Close the welcome" onPress={onClose} />
         </View>
         <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.kicker}>PETARBYTE BEATS</Text>

@@ -9,8 +9,8 @@ import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
+import { Button } from '@/ui/Button';
 
-import { PanelButton } from '../PanelButton';
 import { ChannelLabel } from './ChannelLabel';
 import { ChannelSteps } from './ChannelSteps';
 import { stepWidth as stepWidthFor } from './rackLayout';
@@ -116,7 +116,7 @@ export const ChannelRack: FC<ChannelRackProps> = ({
         </ScrollView>
       </View>
       <View style={styles.footer}>
-        <PanelButton label="Add channel" onPress={onAddChannel} />
+        <Button label="Add channel" onPress={onAddChannel} />
       </View>
       <Text style={styles.hint}>{RACK_HINT}</Text>
     </ScrollView>
