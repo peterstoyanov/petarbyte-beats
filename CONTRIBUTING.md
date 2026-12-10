@@ -21,9 +21,13 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/):
 <optional body: why the change was made>
 ```
 
-Common types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`.
+Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`, `build`, `perf`, `style` and
+`revert`, with an optional scope, as in `fix(audio): …`. The subject is at most 100 characters.
 
 Each commit should do one thing and leave the project in a working state.
+
+The commit-msg hook rejects a message that does not follow this, and CI checks every commit of a
+pull request the same way, with [`config/commitMessage.js`](./config/commitMessage.js).
 
 ## Code
 

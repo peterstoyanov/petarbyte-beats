@@ -84,6 +84,27 @@ build steps and versioning for zero reuse today. The layer rules above give the 
 discipline, and each top-level folder maps one to one onto a future package if a second app
 ever needs the domain.
 
+## Design principles
+
+The code is a functional core with an object-oriented shell. Songs, patterns and every edit are
+immutable values and pure functions, because a value that cannot change needs no defensive copies,
+makes undo a list, and tests without setup. Classes appear only where something has state and a
+lifetime the code must manage: the audio graph (`SongPlayer`, `MixingDesk`, `PianoSampler`,
+`HiHatChoke`) and the errors (`CodeError`, `SharingUnavailableError`).
+
+SOLID applies to both halves:
+
+| Principle             | Where it shows                                                                                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Single responsibility | One kind of edit per file in `domain/editing/`, one statement per reader in the parser, one concern per hook in the studio                                                                        |
+| Open/closed           | The parser loops over `STATEMENT_READERS`. A new kind of statement is a new reader in that list, and the loop does not change                                                                     |
+| Liskov substitution   | `DraftStore`, `ThemeStore` and the other stores have a file implementation for the app and an in-memory one for tests, and every provider works with either                                       |
+| Interface segregation | Providers expose state and actions as separate contexts, so a component that only saves never re-renders on a change. Functions take the slice they read, such as `Pick<Song, 'bpm' \| 'master'>` |
+| Dependency inversion  | Features depend on the store types, not on `expo-file-system`. `SongPlayer` is given its audio context, so tests hand it a fake whose clock they move                                             |
+
+The other rules the code keeps, and the lint rules that check them, are in
+[CONTRIBUTING.md](./CONTRIBUTING.md#code).
+
 ## State
 
 There is no state library. React state and context cover what the app needs:
@@ -182,22 +203,27 @@ CI fails if coverage of `src/` drops below the thresholds in `package.json`.
 
 ```mermaid
 flowchart LR
-    Dev["Commit"] --> Hook["Pre-commit<br/>secretlint, ESLint, Prettier"]
+    Dev["Commit"] --> Hook["Git hooks<br/>secretlint, ESLint, Prettier,<br/>commit message"]
     Hook --> PR["Pull request"]
     PR --> CI
     subgraph CI["GitHub Actions, in parallel"]
         direction TB
         S["Typecheck, lint, format"]
         T["Tests and coverage gate"]
+        B["Android and iOS bundles"]
+        M["Commit messages"]
         A["npm audit"]
         D["Dependency review"]
         Q["CodeQL"]
         G["Gitleaks, full history"]
     end
     CI --> Main["main<br/>protected"]
+    Main --> SC["OpenSSF Scorecard<br/>weekly"]
     Bot["Dependabot<br/>weekly"] -. action updates .-> PR
 ```
 
-Every third-party action is pinned to a commit SHA, and Dependabot keeps the pins current. npm
+Every third-party action is pinned to a commit SHA, and Dependabot keeps the pins current. Each
+workflow starts with a read-only token, a job asks only for the write access it needs, and no
+checkout keeps the token in `.git/config` for later steps to find. npm
 packages are not left to Dependabot: Expo SDK packages must move together, so they are upgraded
 with `npx expo install --fix` in one reviewed change.
