@@ -3,6 +3,6 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["./**/*", "../src/**/*", "../App.tsx"],
+  "include": ["./**/*", "../src/**/*", "../config/*.d.ts"],
   "exclude": []
 }
