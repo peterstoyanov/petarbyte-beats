@@ -67,4 +67,25 @@ describe('midiFile', () => {
     expect(lead.join()).toContain([0, 0xc0, 25].join());
     expect(lead.join()).toContain([0x83, 0x60, 0x90, 60, 102, 0x81, 0x70, 0x80, 60, 0].join());
   });
+
+  it("leaves General MIDI's drum channel to the drums, and shares channels past sixteen", () => {
+    const instruments = Array.from({ length: 17 }, (_, index) => `i${index}`);
+    const song = songFrom(
+      'var song = new Song();',
+      ...instruments.map((name) => `var ${name} = song.Instrument(Instruments.Pluck);`),
+    );
+    // Each instrument's track opens with its name, then a program change on its channel.
+    const channelOf = (track: number) => {
+      const data = chunksOf(midiFile(song))[2 + track]?.data ?? new Uint8Array();
+      const programChange = data.findIndex((byte) => (byte & 0xf0) === 0xc0);
+      return (data[programChange] ?? 0) & 0x0f;
+    };
+    expect(channelOf(8)).toBe(8);
+    // The tenth instrument would be on channel 9, the drums', so it moves to 10.
+    expect(channelOf(9)).toBe(10);
+    // Past the sixteenth channel they start over, never on the drums'.
+    expect(channelOf(15)).toBe(0);
+    expect(channelOf(16)).toBe(1);
+    expect(instruments.map((_, track) => channelOf(track))).not.toContain(9);
+  });
 });
