@@ -54,6 +54,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "jest",
+    "test:coverage": "jest --coverage",
     "prepare": "husky",
     "lint:secrets": "secretlint \"**/*\""
   },
@@ -82,7 +83,24 @@
       "<rootDir>/tests/setup/audioApiMock.ts",
       "<rootDir>/tests/setup/workletsMock.ts"
     ],
-    "resolver": "react-native-reanimated/jest/resolver.js"
+    "resolver": "react-native-reanimated/jest/resolver.js",
+    "collectCoverageFrom": [
+      "src/**/*.{ts,tsx}",
+      "!src/**/*.d.ts"
+    ],
+    "coverageReporters": [
+      "text-summary",
+      "lcov",
+      "json-summary"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 95,
+        "branches": 80,
+        "functions": 93,
+        "lines": 95
+      }
+    }
   },
   "lint-staged": {
     "*": [
