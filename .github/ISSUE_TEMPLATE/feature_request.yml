@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest something the studio should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you are trying to do
+      description: The music you are making and where the app gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+  - type: checkboxes
+    id: web
+    attributes:
+      label: Web studio
+      options:
+        - label: The web studio at pstoyanov.net already does this
