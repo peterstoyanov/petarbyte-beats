@@ -16,7 +16,8 @@ const LAYERS = {
   audio: ['domain'],
   storage: ['domain', 'theme'],
   theme: ['domain', 'platform', 'storage'],
-  features: ['domain', 'audio', 'platform', 'presets', 'storage', 'theme', 'features'],
+  ui: ['theme'],
+  features: ['domain', 'audio', 'platform', 'presets', 'storage', 'theme', 'ui'],
 };
 
 const ALL_LAYERS = [...Object.keys(LAYERS), 'app'];
@@ -24,7 +25,10 @@ const ALL_LAYERS = [...Object.keys(LAYERS), 'app'];
 /** React, React Native and Expo: what the domain must never reach for. */
 const RUNTIME_PACKAGES = ['react', 'react-*', 'react-native', 'react-native-*', 'expo', 'expo-*'];
 
-const layerBoundary = ([layer, allowed]) => {
+/** How deep a file sits in its feature's folder: features/look/X is 1, features/look/scenery/X is 2. */
+const FEATURE_DEPTHS = [1, 2, 3];
+
+const layerPatterns = (layer, allowed) => {
   const forbidden = ALL_LAYERS.filter((other) => other !== layer && !allowed.includes(other));
   const patterns = [
     {
@@ -39,11 +43,38 @@ const layerBoundary = ([layer, allowed]) => {
         'src/domain is plain TypeScript: no React, React Native or Expo. See ARCHITECTURE.md.',
     });
   }
-  return {
-    files: [`src/${layer}/**/*.{ts,tsx}`],
-    rules: { 'no-restricted-imports': ['error', { patterns }] },
-  };
+  return patterns;
 };
+
+const restrictImports = (files, patterns) => ({
+  files,
+  rules: { 'no-restricted-imports': ['error', { patterns }] },
+});
+
+/**
+ * A feature reaches another through '@/features/…', never a relative path out of its own folder,
+ * so a dependency between features is as visible as one between layers.
+ */
+const featureBoundaries = (patterns) =>
+  FEATURE_DEPTHS.map((depth) =>
+    restrictImports(
+      [`src/features/${'*/'.repeat(depth)}*.{ts,tsx}`],
+      [
+        ...patterns,
+        {
+          group: [`${'../'.repeat(depth)}*`],
+          message: "Import another feature through '@/features/…', not a path out of this one.",
+        },
+      ],
+    ),
+  );
+
+const layerBoundaries = Object.entries(LAYERS).flatMap(([layer, allowed]) => {
+  const patterns = layerPatterns(layer, allowed);
+  return layer === 'features'
+    ? featureBoundaries(patterns)
+    : [restrictImports([`src/${layer}/**/*.{ts,tsx}`], patterns)];
+});
 
 /**
  * The conventions the code already keeps, checked so they stay kept. The type-aware rules need the
@@ -103,5 +134,5 @@ module.exports = defineConfig([
   },
   conventions,
   defaultExportsAllowed,
-  ...Object.entries(LAYERS).map(layerBoundary),
+  ...layerBoundaries,
 ]);

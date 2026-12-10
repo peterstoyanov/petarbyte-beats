@@ -4,8 +4,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
+import { Button } from '@/ui/Button';
 
-import { PanelButton } from '../PanelButton';
 import { PanelSection } from '../PanelSection';
 import type { Export } from './useExport';
 
@@ -22,14 +22,10 @@ export const ShareSection: FC<ShareSectionProps> = memo(({ exporting }) => {
         A link opens the beat in the web studio; MIDI opens in any DAW, WAV in any player.
       </Text>
       <View style={styles.buttons}>
-        <PanelButton
-          label="Copy link"
-          spoken="Copy a link to the beat"
-          onPress={exporting.copyLink}
-        />
-        <PanelButton label="Copy code" spoken="Copy the code" onPress={exporting.copyCode} />
-        <PanelButton label="MIDI" spoken="Share as MIDI" onPress={exporting.shareMidi} />
-        <PanelButton
+        <Button label="Copy link" spoken="Copy a link to the beat" onPress={exporting.copyLink} />
+        <Button label="Copy code" spoken="Copy the code" onPress={exporting.copyCode} />
+        <Button label="MIDI" spoken="Share as MIDI" onPress={exporting.shareMidi} />
+        <Button
           label={exporting.isRendering ? 'Rendering…' : 'WAV'}
           spoken={exporting.isRendering ? 'Rendering the WAV' : 'Share as WAV'}
           isDisabled={exporting.isRendering}

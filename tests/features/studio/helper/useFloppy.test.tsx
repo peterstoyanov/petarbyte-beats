@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { act, renderHook } from '@testing-library/react-native';
 import type { FC, PropsWithChildren } from 'react';
 
-import { useFloppy } from '@/features/helper/useFloppy';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
+import { useFloppy } from '@/features/studio/helper/useFloppy';
 import type { Onboarding } from '@/storage/onboardingFile';
 
-import { memoryOnboardingStore } from '../../support/memoryOnboardingStore';
+import { memoryOnboardingStore } from '../../../support/memoryOnboardingStore';
 
 const renderFloppy = async (canOffer: boolean, onboarding?: Onboarding) => {
   const { store, saved } = memoryOnboardingStore(onboarding);

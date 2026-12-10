@@ -6,9 +6,9 @@ import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
+import { Button } from '@/ui/Button';
 
-import { CoachWords } from '../studio/coach/CoachWords';
-import { PanelButton } from '../studio/PanelButton';
+import { CoachWords } from '../coach/CoachWords';
 import { FloppyArt } from './FloppyArt';
 import type { Floppy, FloppySpeech } from './useFloppy';
 
@@ -72,15 +72,15 @@ export const FloppyHelper: FC<FloppyHelperProps> = ({
           <View style={styles.buttons}>
             {speech === 'offer' ? (
               <>
-                <PanelButton label="Show me" onPress={() => floppy.answer(true)} />
-                <PanelButton label="Not now" onPress={() => floppy.answer(false)} />
+                <Button label="Show me" onPress={() => floppy.answer(true)} />
+                <Button label="Not now" onPress={() => floppy.answer(false)} />
               </>
             ) : (
               <>
-                <PanelButton label="Make my first beat" onPress={andHush(onFirstBeat)} />
-                <PanelButton label="Ask a question" onPress={andHush(onAsk)} />
-                <PanelButton label="Write it in code" onPress={andHush(onWriteCode)} />
-                <PanelButton label="Read the book" onPress={andHush(onOpenBook)} />
+                <Button label="Make my first beat" onPress={andHush(onFirstBeat)} />
+                <Button label="Ask a question" onPress={andHush(onAsk)} />
+                <Button label="Write it in code" onPress={andHush(onWriteCode)} />
+                <Button label="Read the book" onPress={andHush(onOpenBook)} />
               </>
             )}
           </View>

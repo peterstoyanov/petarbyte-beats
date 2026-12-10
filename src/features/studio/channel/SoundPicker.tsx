@@ -13,8 +13,8 @@ import {
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
+import { Button } from '@/ui/Button';
 
-import { PanelButton } from '../PanelButton';
 import { PanelSection } from '../PanelSection';
 
 const STRIPE_WIDTH = 4;
@@ -65,7 +65,7 @@ export const SoundPicker: FC<SoundPickerProps> = ({ title, choice, selected, onP
           <Text accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
-          <PanelButton label="Cancel" onPress={onClose} />
+          <Button label="Cancel" onPress={onClose} />
         </View>
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"

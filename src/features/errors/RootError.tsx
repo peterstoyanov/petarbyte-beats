@@ -8,8 +8,7 @@ import { reportProblem } from '@/platform/reportProblem';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
-
-import { PanelButton } from '../studio/PanelButton';
+import { Button } from '@/ui/Button';
 
 /**
  * What the app shows when a screen fails to draw. The launch screen waits for the app to be
@@ -37,7 +36,7 @@ export const RootError: FC<ErrorBoundaryProps> = ({ error, retry }) => {
         <Text selectable style={styles.message}>
           {error.message}
         </Text>
-        <PanelButton label="Try again" onPress={tryAgain} />
+        <Button label="Try again" onPress={tryAgain} />
       </View>
     </SafeAreaView>
   );

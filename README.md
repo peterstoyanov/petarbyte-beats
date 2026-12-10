@@ -73,7 +73,8 @@ violation fails the build, not a code review.
 
 ```mermaid
 flowchart LR
-    app --> features --> audio & storage & theme & presets & platform
+    app --> features --> audio & storage & ui & presets & platform
+    ui --> theme
     audio & presets & storage & theme --> domain["domain<br/>pure TypeScript"]
 ```
 
@@ -167,6 +168,7 @@ src/
   presets/    the 27 built-in songs as .cs files
   storage/    what the app keeps between launches
   theme/      design tokens for seven themes
+  ui/         components more than one feature uses
   platform/   thin wrappers over Expo modules
 tests/        mirrors src/, one test file per module
 ```

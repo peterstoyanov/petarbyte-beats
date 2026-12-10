@@ -39,7 +39,8 @@ enforces it: an import that breaks a rule fails `npm run lint` and CI. The rules
 ```mermaid
 flowchart TD
     app["app/<br/>routes"] --> features
-    features["features/<br/>screens, components, hooks"] --> audio & presets & storage & theme & platform
+    features["features/<br/>screens, components, hooks"] --> audio & presets & storage & ui & platform
+    ui["ui/<br/>shared components"] --> theme
     audio["audio/<br/>sound engine"] --> domain
     presets["presets/<br/>built-in songs"] --> domain
     theme["theme/<br/>tokens, provider"] --> domain
@@ -63,6 +64,7 @@ flowchart TD
 | `audio/`    | The sound engine: synthesized drums and instruments, the piano, the mixer     | `domain`                                       |
 | `storage/`  | What the app keeps between launches: the draft, theme, lessons, onboarding    | `domain`, `theme` (for theme ids)              |
 | `theme/`    | Seven themes as design tokens, the provider, spacing and fonts                | `domain`, `platform`, `storage`                |
+| `ui/`       | Components more than one feature uses, such as `Button`                       | `theme`                                        |
 | `features/` | Screens, components and their hooks, one folder per feature                   | everything above                               |
 | `app/`      | [Expo Router](https://docs.expo.dev/router/introduction/) routes, kept thin   | everything                                     |
 
@@ -71,8 +73,9 @@ lines, is plain functions over immutable values. It runs in Jest without a devic
 mock, and the same code could run in a browser or on a server unchanged.
 
 Inside `features/`, a feature may use another feature's public hooks and providers, such as
-`useDraftState` or `useNotice`. A feature does not reach into another feature's internal
-components.
+`useDraftState` or `useNotice`, always through `@/features/…`. Lint rejects a relative path out of
+a feature's folder, so every dependency between features shows in its imports. A component starts
+in the feature that needs it and moves to `ui/` once a second feature does, as `Button` did.
 
 ### Why folders and not a monorepo
 

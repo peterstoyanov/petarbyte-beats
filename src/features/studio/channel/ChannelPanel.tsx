@@ -11,9 +11,9 @@ import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { soundColorIn } from '@/theme/theme';
+import { Button } from '@/ui/Button';
 
 import type { ChannelSettingChange } from '../useChannelEdits';
-import { PanelButton } from '../PanelButton';
 import { PanelSection } from '../PanelSection';
 import { RenameDialog, type RenameRefusal } from '../patterns/RenameDialog';
 import { channelControls } from './channelControls';
@@ -64,31 +64,31 @@ export const ChannelPanel: FC<ChannelPanelProps> = memo(
                 </Text>
                 <Text style={styles.subtitle}>{soundLabel(sound)}</Text>
               </View>
-              <PanelButton label="Done" onPress={actions.onClose} />
+              <Button label="Done" onPress={actions.onClose} />
             </View>
             <ScrollView
               contentInsetAdjustmentBehavior="automatic"
               contentContainerStyle={styles.content}
             >
               <View style={styles.buttons}>
-                <PanelButton label="Rename" onPress={() => setDialog('rename')} />
-                <PanelButton
+                <Button label="Rename" onPress={() => setDialog('rename')} />
+                <Button
                   label="Sound"
                   spoken={`Change the sound of ${id}`}
                   onPress={() => setDialog('sound')}
                 />
-                <PanelButton
+                <Button
                   label="Hear"
                   spoken={`Hear ${id}`}
                   onPress={() => actions.onHear(channel)}
                 />
-                <PanelButton
+                <Button
                   label="Bar 1 to all"
                   spoken={`Copy bar 1 of ${id} into every bar`}
                   isDisabled={!hasSeveralBars}
                   onPress={() => actions.onCopyFirstBar(id)}
                 />
-                <PanelButton label="Delete" isDestructive onPress={() => actions.onDelete(id)} />
+                <Button label="Delete" isDestructive onPress={() => actions.onDelete(id)} />
               </View>
               <PanelSection title="Settings">
                 <View style={styles.sliders}>

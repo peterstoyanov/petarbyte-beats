@@ -2,8 +2,8 @@ import { useCallback, useMemo } from 'react';
 
 import { BOOK_URL } from '@/domain/coach/bookLink';
 import { CODE_LESSON, FIRST_LESSON } from '@/domain/coach/lessons';
-import type { StudioCoach } from '@/features/studio/coach/useStudioCoach';
 
+import type { StudioCoach } from '../coach/useStudioCoach';
 import { useFloppy, type Floppy } from './useFloppy';
 
 type StudioHelperSpec = {

@@ -7,8 +7,8 @@ import type { CoachContext } from '@/domain/coach/topics';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
+import { Button } from '@/ui/Button';
 
-import { PanelButton } from '../PanelButton';
 import { CoachWords } from './CoachWords';
 import type { LessonRun } from './useLesson';
 
@@ -39,7 +39,7 @@ export const LessonBanner: FC<LessonBannerProps> = ({ lesson, context }) => {
     <View accessibilityRole="summary" style={styles.banner}>
       <View style={styles.header}>
         <Text style={styles.heading}>{headingOf(lesson)}</Text>
-        <PanelButton label="✕" spoken="Stop the lesson" onPress={lesson.stop} />
+        <Button label="✕" spoken="Stop the lesson" onPress={lesson.stop} />
       </View>
       <ScrollView style={styles.words}>
         <CoachWords text={text} />
@@ -56,10 +56,8 @@ const LessonButtons: FC<{ readonly lesson: LessonRun }> = ({ lesson }) => {
     const next = state.lesson + 1;
     return (
       <View style={styles.buttons}>
-        {next < LESSONS.length && (
-          <PanelButton label="Next lesson" onPress={() => lesson.start(next)} />
-        )}
-        <PanelButton label="Close" onPress={lesson.stop} />
+        {next < LESSONS.length && <Button label="Next lesson" onPress={() => lesson.start(next)} />}
+        <Button label="Close" onPress={lesson.stop} />
       </View>
     );
   }
@@ -67,9 +65,9 @@ const LessonButtons: FC<{ readonly lesson: LessonRun }> = ({ lesson }) => {
   const { goal, help, show } = state.step;
   return (
     <View style={styles.buttons}>
-      {goal.kind === 'read' && <PanelButton label={goal.label} onPress={lesson.next} />}
-      {help !== undefined && <PanelButton label="Do it for me" onPress={lesson.help} />}
-      {show !== undefined && <PanelButton label="Show me" onPress={lesson.show} />}
+      {goal.kind === 'read' && <Button label={goal.label} onPress={lesson.next} />}
+      {help !== undefined && <Button label="Do it for me" onPress={lesson.help} />}
+      {show !== undefined && <Button label="Show me" onPress={lesson.show} />}
     </View>
   );
 };
