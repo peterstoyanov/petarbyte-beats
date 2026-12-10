@@ -58,12 +58,11 @@ type StudioProps = {
 export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
   const styles = useStyles();
   const editor = useSongEditor(initialSong);
-  // A song opens in song mode when it has an arrangement, as in the web studio.
-  const [chosenMode, setChosenMode] = useState<PlayMode>(
+  // A song opens in song mode when it has an arrangement, as in the web studio. The mode stays as
+  // chosen even when the arrangement is emptied: song mode then plays the pattern on screen.
+  const [mode, setMode] = useState<PlayMode>(
     initialSong.arrangement.length > 0 ? 'song' : 'pattern',
   );
-  // Song mode with an emptied arrangement plays the pattern on screen, so the mode stays as chosen.
-  const mode = chosenMode;
   const playback = useStudioPlayback({
     song: editor.song,
     editedPatternIndex: editor.editedPatternIndex,
@@ -75,14 +74,16 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
   const { tell, clear: clearEditNotice } = editNotice;
   const notice = playback.notice ?? editNotice.notice;
 
-  const add = useCallback(() => {
-    if (addPattern()) clearEditNotice();
-    else tell(PATTERNS_FULL);
-  }, [addPattern, tell, clearEditNotice]);
-  const duplicate = useCallback(() => {
-    if (duplicatePattern()) clearEditNotice();
-    else tell(PATTERNS_FULL);
-  }, [duplicatePattern, tell, clearEditNotice]);
+  /** A pattern made clears the last notice; one past the limit is refused, and says why. */
+  const tellIfFull = useCallback(
+    (isMade: boolean) => (isMade ? clearEditNotice() : tell(PATTERNS_FULL)),
+    [tell, clearEditNotice],
+  );
+  const add = useCallback(() => tellIfFull(addPattern()), [tellIfFull, addPattern]);
+  const duplicate = useCallback(
+    () => tellIfFull(duplicatePattern()),
+    [tellIfFull, duplicatePattern],
+  );
   const rename = useCallback(
     (patternName: PatternName, text: string) => {
       const status = renamePattern(patternName, text);
@@ -94,7 +95,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
   const chooseMode = useCallback(
     (next: PlayMode) => {
       if (next === 'song') fillArrangement();
-      setChosenMode(next);
+      setMode(next);
     },
     [fillArrangement],
   );
