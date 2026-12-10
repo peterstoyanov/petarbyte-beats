@@ -86,7 +86,7 @@ path, error handling and the decisions behind them.
 | Area         | What is in place                                                                                            |
 | ------------ | ----------------------------------------------------------------------------------------------------------- |
 | Types        | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`. No `any`, no `!`, branded ids           |
-| Tests        | 1,200+ tests in 133 suites. Golden files prove the C# round trip for every built-in song                    |
+| Tests        | 1,200+ tests, one file per module. Golden files prove the C# round trip for every built-in song             |
 | Coverage     | About 97% of statements in `src/`. CI fails below the thresholds in `package.json`                          |
 | Architecture | Layer boundaries enforced by ESLint. The domain imports no React, React Native or Expo                      |
 | Security     | CodeQL, Gitleaks over the full history, secretlint before commit, dependency review on every PR             |
