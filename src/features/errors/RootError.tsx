@@ -4,6 +4,7 @@ import { useCallback, useEffect, type FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { reportProblem } from '@/platform/reportProblem';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -23,7 +24,7 @@ export const RootError: FC<ErrorBoundaryProps> = ({ error, retry }) => {
 
   const tryAgain = useCallback(() => {
     retry().catch((retryError: unknown) => {
-      if (__DEV__) console.warn('Trying again failed.', retryError);
+      reportProblem('Trying again failed.', retryError);
     });
   }, [retry]);
 

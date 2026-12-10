@@ -10,6 +10,7 @@ import {
   type PropsWithChildren,
 } from 'react';
 
+import { reportProblem } from '@/platform/reportProblem';
 import { fileThemeStore, type ThemeStore } from '@/storage/themeFile';
 
 import { themeWithId, type Theme } from './theme';
@@ -56,7 +57,7 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ store = fileThemeStore, 
         if (isCurrent && saved !== undefined && !isPicked.current) setId(saved);
       })
       .catch((error: unknown) => {
-        console.warn('The theme picked could not be read.', error);
+        reportProblem('The theme picked could not be read.', error);
       })
       .finally(() => {
         if (isCurrent) setIsRead(true);
@@ -72,7 +73,7 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ store = fileThemeStore, 
       isPicked.current = true;
       setId(picked);
       store.save(picked).catch((error: unknown) => {
-        console.warn('The theme picked could not be saved.', error);
+        reportProblem('The theme picked could not be saved.', error);
       });
     },
     [store],

@@ -14,7 +14,7 @@ const LAYERS = {
   presets: ['domain'],
   audio: ['domain'],
   storage: ['domain', 'theme'],
-  theme: ['domain', 'storage'],
+  theme: ['domain', 'platform', 'storage'],
   features: ['domain', 'audio', 'platform', 'presets', 'storage', 'theme', 'features'],
 };
 

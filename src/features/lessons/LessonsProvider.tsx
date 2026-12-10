@@ -10,6 +10,7 @@ import {
   type PropsWithChildren,
 } from 'react';
 
+import { reportProblem } from '@/platform/reportProblem';
 import { fileLessonsStore, type LessonsStore } from '@/storage/lessonsFile';
 
 export type LessonsDone = {
@@ -43,7 +44,7 @@ export const LessonsProvider: FC<LessonsProviderProps> = ({
         if (isCurrent) setDone((shown) => new Set([...saved, ...shown]));
       })
       .catch((error: unknown) => {
-        console.warn('The lessons done could not be read.', error);
+        reportProblem('The lessons done could not be read.', error);
       })
       .finally(() => {
         if (isCurrent) setIsLoaded(true);
@@ -59,7 +60,7 @@ export const LessonsProvider: FC<LessonsProviderProps> = ({
     if (!isLoaded || !hasUnsavedLesson.current) return;
     hasUnsavedLesson.current = false;
     store.save([...done]).catch((error: unknown) => {
-      console.warn('The lessons done could not be saved.', error);
+      reportProblem('The lessons done could not be saved.', error);
     });
   }, [isLoaded, done, store]);
 

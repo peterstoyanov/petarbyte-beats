@@ -19,6 +19,7 @@ import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
 import { RootError } from '@/features/errors/RootError';
 import { CrtGlass } from '@/features/look/CrtGlass';
 import { Scenery } from '@/features/look/scenery/Scenery';
+import { reportProblem } from '@/platform/reportProblem';
 import { FONTS } from '@/theme/fonts';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, ThemeProvider, useIsThemeRead, useTheme } from '@/theme/ThemeProvider';
@@ -30,7 +31,7 @@ const SPLASH_FADE_MS = 200;
 // shows a blank screen or one theme before another.
 SplashScreen.preventAutoHideAsync().catch((error: unknown) => {
   // It fails when the launch screen is already gone, as after a reload in development.
-  if (__DEV__) console.warn('The launch screen could not be kept up.', error);
+  reportProblem('The launch screen could not be kept up.', error);
 });
 SplashScreen.setOptions({ fade: true, duration: SPLASH_FADE_MS });
 
