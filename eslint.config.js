@@ -1,4 +1,5 @@
 // https://docs.expo.dev/guides/using-eslint/
+/* global __dirname */
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 const prettierConfig = require('eslint-config-prettier/flat');
@@ -44,11 +45,63 @@ const layerBoundary = ([layer, allowed]) => {
   };
 };
 
+/**
+ * The conventions the code already keeps, checked so they stay kept. The type-aware rules need the
+ * TypeScript program, which is why they cover the TypeScript files only.
+ */
+const conventions = {
+  files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
+  languageOptions: {
+    parserOptions: { projectService: true, tsconfigRootDir: __dirname },
+  },
+  rules: {
+    // A promise nobody waits for fails in silence: audio, files and sharing all return them.
+    '@typescript-eslint/no-floating-promises': 'error',
+    '@typescript-eslint/no-misused-promises': 'error',
+    // Adding a variant to a union breaks the build at every switch that forgets it.
+    '@typescript-eslint/switch-exhaustiveness-check': [
+      'error',
+      { considerDefaultExhaustiveForUnions: true },
+    ],
+    '@typescript-eslint/no-unnecessary-condition': 'error',
+    '@typescript-eslint/no-explicit-any': 'error',
+    '@typescript-eslint/no-non-null-assertion': 'error',
+    '@typescript-eslint/no-unnecessary-type-assertion': 'error',
+    '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
+    '@typescript-eslint/consistent-type-imports': [
+      'error',
+      // jest.requireActual<typeof import('…')> is how a mock keeps the real module's types.
+      { fixStyle: 'inline-type-imports', disallowTypeAnnotations: false },
+    ],
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector: 'TSEnumDeclaration',
+        message: 'Use a union of string literals: an enum emits code and widens to number.',
+      },
+    ],
+    // Failures go through reportProblem, so there is one place to add crash reporting.
+    'no-console': 'error',
+    'import/no-default-export': 'error',
+  },
+};
+
+/**
+ * Expo Router finds a screen by its file's default export, declared modules export one, and so
+ * does the stand-in for an imported audio file.
+ */
+const defaultExportsAllowed = {
+  files: ['src/app/**/*.tsx', 'src/types/**/*.d.ts', 'tests/setup/audioAssetStub.ts'],
+  rules: { 'import/no-default-export': 'off' },
+};
+
 module.exports = defineConfig([
   expoConfig,
   prettierConfig,
   {
     ignores: ['dist/*', '.expo/*', 'android/*', 'ios/*', 'coverage/*'],
   },
+  conventions,
+  defaultExportsAllowed,
   ...Object.entries(LAYERS).map(layerBoundary),
 ]);

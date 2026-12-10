@@ -12,7 +12,8 @@ describe('PIANO_SAMPLES', () => {
 
   it("covers the piano's whole range within a semitone", () => {
     const { lowest, highest } = INSTRUMENTS.piano;
-    for (let midi = lowest; midi <= highest; midi++) {
+    const range = Array.from({ length: highest - lowest + 1 }, (_, offset) => lowest + offset);
+    for (const midi of range) {
       const distance = Math.min(...notes.map((note) => Math.abs(note - midi)));
       expect(distance).toBeLessThanOrEqual(1);
     }

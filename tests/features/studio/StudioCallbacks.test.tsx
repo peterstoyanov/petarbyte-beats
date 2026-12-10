@@ -11,7 +11,7 @@ import { memoryDraftStore } from '../../support/memoryDraftStore';
 import { memoryLessonsStore } from '../../support/memoryLessonsStore';
 import { memoryOnboardingStore } from '../../support/memoryOnboardingStore';
 import { requireChannelId } from '@/domain/song/ids';
-import { ChannelRack } from '@/features/studio/rack/ChannelRack';
+import type { ChannelRack } from '@/features/studio/rack/ChannelRack';
 import { Studio } from '@/features/studio/Studio';
 
 import { songFrom } from '../../domain/editing/songFrom';

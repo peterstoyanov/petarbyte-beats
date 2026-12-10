@@ -8,5 +8,6 @@
  */
 export const reportProblem = (message: string, error: unknown): void => {
   // The one place the app writes to the console: device logs in a release build, LogBox in development.
+  // eslint-disable-next-line no-console
   console.warn(message, error);
 };

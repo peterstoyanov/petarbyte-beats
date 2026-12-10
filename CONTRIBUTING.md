@@ -27,7 +27,9 @@ Each commit should do one thing and leave the project in a working state.
 
 ## Code
 
-- TypeScript in strict mode. Avoid `any` and type assertions.
+- TypeScript in strict mode. `npm run lint` rejects `any`, non-null assertions, `enum`,
+  `interface`, default exports outside the routes, unhandled promises and `console`.
+- Report a failure the user can carry on past with `reportProblem`, not `console`.
 - Install packages with `npx expo install <package>` so their versions match the Expo SDK.
 - Keep imports inside the layers described in [ARCHITECTURE.md](./ARCHITECTURE.md). `npm run lint`
   fails on an import that crosses them the wrong way.
