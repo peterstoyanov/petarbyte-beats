@@ -182,22 +182,27 @@ CI fails if coverage of `src/` drops below the thresholds in `package.json`.
 
 ```mermaid
 flowchart LR
-    Dev["Commit"] --> Hook["Pre-commit<br/>secretlint, ESLint, Prettier"]
+    Dev["Commit"] --> Hook["Git hooks<br/>secretlint, ESLint, Prettier,<br/>commit message"]
     Hook --> PR["Pull request"]
     PR --> CI
     subgraph CI["GitHub Actions, in parallel"]
         direction TB
         S["Typecheck, lint, format"]
         T["Tests and coverage gate"]
+        B["Android and iOS bundles"]
+        M["Commit messages"]
         A["npm audit"]
         D["Dependency review"]
         Q["CodeQL"]
         G["Gitleaks, full history"]
     end
     CI --> Main["main<br/>protected"]
+    Main --> SC["OpenSSF Scorecard<br/>weekly"]
     Bot["Dependabot<br/>weekly"] -. action updates .-> PR
 ```
 
-Every third-party action is pinned to a commit SHA, and Dependabot keeps the pins current. npm
+Every third-party action is pinned to a commit SHA, and Dependabot keeps the pins current. Each
+workflow starts with a read-only token, a job asks only for the write access it needs, and no
+checkout keeps the token in `.git/config` for later steps to find. npm
 packages are not left to Dependabot: Expo SDK packages must move together, so they are upgraded
 with `npx expo install --fix` in one reviewed change.

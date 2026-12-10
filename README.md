@@ -3,6 +3,7 @@
 [![CI](https://github.com/peterstoyanov/petarbyte-beats/actions/workflows/ci.yml/badge.svg)](https://github.com/peterstoyanov/petarbyte-beats/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/peterstoyanov/petarbyte-beats/actions/workflows/codeql.yml/badge.svg)](https://github.com/peterstoyanov/petarbyte-beats/actions/workflows/codeql.yml)
 [![Secret scan](https://github.com/peterstoyanov/petarbyte-beats/actions/workflows/secret-scan.yml/badge.svg)](https://github.com/peterstoyanov/petarbyte-beats/actions/workflows/secret-scan.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/peterstoyanov/petarbyte-beats/badge)](https://scorecard.dev/viewer/?uri=github.com/peterstoyanov/petarbyte-beats)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 ![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-000020?logo=expo)
 ![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-61dafb?logo=react&logoColor=white)
@@ -98,22 +99,26 @@ path, error handling and the decisions behind them.
 
 ```mermaid
 flowchart LR
-    Commit --> Hook["pre-commit<br/>secretlint · ESLint · Prettier"]
+    Commit --> Hook["Git hooks<br/>secretlint · ESLint · Prettier · commit message"]
     Hook --> PR["Pull request"]
     PR --> Static["Typecheck · lint · format"]
     PR --> Tests["Tests · coverage gate"]
+    PR --> Bundle["Android and iOS bundles"]
+    PR --> Commits["Commit messages"]
     PR --> Audit["npm audit"]
     PR --> Review["Dependency review"]
     PR --> CodeQL
     PR --> Gitleaks
-    Static & Tests & Audit & Review & CodeQL & Gitleaks --> Main["main"]
+    Static & Tests & Bundle & Commits & Audit & Review & CodeQL & Gitleaks --> Main["main"]
+    Main --> Scorecard["OpenSSF Scorecard"]
 ```
 
-| Workflow                                           | Runs on                       | Checks                                                                              |
-| -------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------- |
-| [CI](./.github/workflows/ci.yml)                   | push to `main`, pull requests | Typecheck, lint, format, tests with a coverage gate, `npm audit`, dependency review |
-| [CodeQL](./.github/workflows/codeql.yml)           | push, pull requests, weekly   | Security and quality queries over TypeScript and the workflows                      |
-| [Secret scan](./.github/workflows/secret-scan.yml) | push, pull requests, weekly   | Gitleaks over the full git history                                                  |
+| Workflow                                           | Runs on                       | Checks                                                                                                                        |
+| -------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| [CI](./.github/workflows/ci.yml)                   | push to `main`, pull requests | Typecheck, lint, format, tests with a coverage gate, Android and iOS bundles, commit messages, `npm audit`, dependency review |
+| [CodeQL](./.github/workflows/codeql.yml)           | push, pull requests, weekly   | Security and quality queries over TypeScript and the workflows                                                                |
+| [Secret scan](./.github/workflows/secret-scan.yml) | push, pull requests, weekly   | Gitleaks over the full git history                                                                                            |
+| [Scorecard](./.github/workflows/scorecard.yml)     | push to `main`, weekly        | [OpenSSF Scorecard](https://scorecard.dev) of the repository's security practices                                             |
 
 ## Tech stack
 
