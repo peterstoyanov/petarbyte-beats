@@ -29,6 +29,8 @@ Each commit should do one thing and leave the project in a working state.
 
 - TypeScript in strict mode. Avoid `any` and type assertions.
 - Install packages with `npx expo install <package>` so their versions match the Expo SDK.
+- Keep imports inside the layers described in [ARCHITECTURE.md](./ARCHITECTURE.md). `npm run lint`
+  fails on an import that crosses them the wrong way.
 - Never commit secrets. Configuration comes from environment variables; see `.env.example`.
 
 ## Tests
@@ -44,7 +46,7 @@ Before opening a pull request, run:
 npm run typecheck
 npm run lint
 npm run format:check
-npm test
+npm run test:coverage
 ```
 
 The pre-commit hook scans staged files for secrets and lints and formats them automatically.

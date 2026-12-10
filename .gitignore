@@ -84,3 +84,6 @@ GEMINI.md
 .aider*
 .continue/
 .github/copilot-instructions.md
+
+# test coverage
+coverage/

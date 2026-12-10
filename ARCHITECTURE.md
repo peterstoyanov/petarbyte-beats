@@ -1,0 +1,195 @@
+# Architecture
+
+This document explains how the app is put together and why. It is written for someone about to
+change the code: read it once, and the folder you need should be obvious.
+
+## The one idea
+
+A song exists as two things a user can edit: a grid of steps and notes, and C# code. Keeping two
+editable copies in sync is how bugs are born, so the app keeps one. The `Song` value in
+`src/domain/song/types.ts` is the only source of truth. The grid draws it, the code is written
+from it, and code the user types is parsed back into it.
+
+```mermaid
+flowchart LR
+    Grid["Grid, piano roll, mixer"] -- edit --> Editor["useSongEditor<br/>history of Song values"]
+    Code["Code editor"] -- typed C# --> Parse["parseSongCode"]
+    Parse -- "Song, or a problem on a line" --> Editor
+    Editor -- Song --> Grid
+    Editor -- Song --> Write["writeSongCode"]
+    Write -- C# text --> Code
+    Editor -- Song --> Player["Song player"]
+    Editor -- "C# text, 300 ms after the last edit" --> Draft[("song.cs<br/>app documents")]
+```
+
+Two consequences follow, and both are tested:
+
+- **Writing then reading changes nothing.** Each of the 27 built-in songs is a golden file:
+  `writeSongCode(parseSongCode(text))` must return `text` byte for byte. That also proves the app
+  reads and writes songs exactly as the [web studio](https://pstoyanov.net/studio/beats/) does.
+- **The saved draft is the C# code**, not a JSON dump of internal state. The storage format is
+  the same format the user sees and the web studio exports, so there is no schema to migrate.
+
+## Layers
+
+`src/` is split by what code depends on, not by file type. Dependencies point one way, and ESLint
+enforces it: an import that breaks a rule fails `npm run lint` and CI. The rules live in
+[`eslint.config.js`](./eslint.config.js).
+
+```mermaid
+flowchart TD
+    app["app/<br/>routes"] --> features
+    features["features/<br/>screens, components, hooks"] --> audio & presets & storage & theme & platform
+    audio["audio/<br/>sound engine"] --> domain
+    presets["presets/<br/>built-in songs"] --> domain
+    theme["theme/<br/>tokens, provider"] --> domain
+    theme --> storage
+    storage["storage/<br/>files on the device"] --> domain
+    platform["platform/<br/>clipboard, links, sharing"]
+    domain["domain/<br/>pure TypeScript"]
+
+    classDef pure fill:#0b3d2e,stroke:#3ddc97,color:#e6fff4
+    classDef native fill:#1f2a44,stroke:#7aa2ff,color:#eef2ff
+    class domain pure
+    class platform,storage,audio native
+```
+
+| Layer       | Holds                                                                         | May import                                     |
+| ----------- | ----------------------------------------------------------------------------- | ---------------------------------------------- |
+| `domain/`   | The song model, the C# parser and writer, editing, music theory, MIDI and WAV | `domain` only. No React, React Native or Expo. |
+| `platform/` | Thin wrappers over Expo modules: clipboard, links, file sharing               | Nothing in `src/`                              |
+| `presets/`  | The 27 built-in songs as `.cs` files, and the catalog that lists them         | `domain`                                       |
+| `audio/`    | The sound engine: synthesized drums and instruments, the piano, the mixer     | `domain`                                       |
+| `storage/`  | What the app keeps between launches: the draft, theme, lessons, onboarding    | `domain`, `theme` (for theme ids)              |
+| `theme/`    | Seven themes as design tokens, the provider, spacing and fonts                | `domain`, `storage`                            |
+| `features/` | Screens, components and their hooks, one folder per feature                   | everything above                               |
+| `app/`      | [Expo Router](https://docs.expo.dev/router/introduction/) routes, kept thin   | everything                                     |
+
+Why `domain/` matters most: all of the parsing, editing, scheduling and export logic, about 6,000
+lines, is plain functions over immutable values. It runs in Jest without a device, a renderer or a
+mock, and the same code could run in a browser or on a server unchanged.
+
+Inside `features/`, a feature may use another feature's public hooks and providers, such as
+`useDraftState` or `useNotice`. A feature does not reach into another feature's internal
+components.
+
+### Why folders and not a monorepo
+
+The app has one deployable target. Splitting it into `packages/*` would add workspace tooling,
+build steps and versioning for zero reuse today. The layer rules above give the same dependency
+discipline, and each top-level folder maps one to one onto a future package if a second app
+ever needs the domain.
+
+## State
+
+There is no state library. React state and context cover what the app needs:
+
+| State                      | Lives in                          | Why there                                                             |
+| -------------------------- | --------------------------------- | --------------------------------------------------------------------- |
+| The song being edited      | `useSongEditor`, inside `Studio`  | Only the studio edits it. Undo and redo keep up to 100 `Song` values. |
+| The draft between visits   | `DraftProvider`                   | The song list and the studio both read it.                            |
+| Theme, lessons, onboarding | One provider each                 | Read app-wide, written rarely.                                        |
+| Playback                   | `PlayerProvider` and `songPlayer` | One audio context for the whole app.                                  |
+
+Providers split state from actions (`useDraftState`, `useDraftActions`), so a component that only
+saves does not re-render when the draft changes. Every edit is a pure function in
+`domain/editing/` that takes a `Song` and returns a new one, which is what makes undo free.
+
+## Audio
+
+The sound engine runs on [React Native Audio API](https://docs.swmansion.com/react-native-audio-api/),
+a native implementation of the Web Audio API. Every sound is built from oscillators, noise,
+filters and envelopes at play time, except the grand piano, which plays 21 sampled recordings.
+
+### Scheduling
+
+JavaScript timers drift and stall, so they never trigger sounds directly. A timer wakes every
+25 ms and schedules every step that falls within the next 120 ms on the audio clock, which is
+sample-accurate. A garbage-collection pause shorter than the lookahead is inaudible.
+
+```mermaid
+sequenceDiagram
+    participant Timer as JS timer, every 25 ms
+    participant Schedule as scheduleSteps (domain)
+    participant Desk as Mixing desk (native)
+    Timer->>Schedule: steps due before now + 120 ms?
+    Schedule-->>Timer: steps with exact times, swing applied
+    Timer->>Desk: start each sound at its time on the audio clock
+    Note over Desk: Sounds play on the audio thread,<br/>whatever the JS thread is doing
+```
+
+The decision of what plays when, `scheduleSteps`, is pure domain code with its own tests. The
+player only turns its output into nodes.
+
+### Signal path
+
+```mermaid
+flowchart LR
+    subgraph Strip["Channel strip, one per channel"]
+        direction LR
+        Src["Drum or instrument"] --> Filter --> Pan --> Duck["Sidechain duck"] --> Vol["Volume"]
+    end
+    Vol --> Sum["Master sum"]
+    Vol -. send .-> Reverb
+    Vol -. send .-> Delay["Delay, a dotted eighth"]
+    Reverb --> Sum
+    Delay --> Sum
+    Sum --> Clip["Soft clipper"] --> Out(("Speakers"))
+```
+
+The README lists where this differs from the web studio and why.
+
+## Errors
+
+- **Code the user types** is expected to be wrong often. `parseSongCode` does not throw. It returns
+  a result tagged `parsed` or `failed`, and a failure carries the line it is on. The editor shows
+  it and keeps the last good song until the code reads again.
+- **Code the app writes** must always read. If it does not, that is a bug, and it throws.
+- **Device I/O** (files, sharing, audio) is wrapped in `storage/` and `platform/`. A failure there
+  shows a notice and leaves the song as it was. A broken saved file never blocks the app from
+  starting.
+- **A render crash** reaches Expo Router's `ErrorBoundary`, which offers to try again.
+
+## Types
+
+TypeScript runs with `strict`, `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`. The
+codebase has no `any`, no non-null assertions, no `enum`, no `interface` and no default exports
+outside the routes Expo Router requires. Channel ids and pattern names are branded strings, so
+they cannot be swapped, and their only casts sit in the validating constructors in
+`domain/song/ids.ts`. Data read from disk arrives as `unknown` and is checked before use.
+
+## Tests
+
+Tests mirror `src/` under `tests/`, one file per module. The split follows the layers:
+
+- `domain/` is tested directly, with plain values in and out. This is most of the suite.
+- `audio/` is tested against a recording fake of the audio API that notes every node and every
+  scheduled change, so tests assert on what would sound and when.
+- `features/` and `app/` are tested with React Native Testing Library, through what the user sees
+  and taps, with in-memory stores in place of the file system.
+
+CI fails if coverage of `src/` drops below the thresholds in `package.json`.
+
+## Delivery
+
+```mermaid
+flowchart LR
+    Dev["Commit"] --> Hook["Pre-commit<br/>secretlint, ESLint, Prettier"]
+    Hook --> PR["Pull request"]
+    PR --> CI
+    subgraph CI["GitHub Actions, in parallel"]
+        direction TB
+        S["Typecheck, lint, format"]
+        T["Tests and coverage gate"]
+        A["npm audit"]
+        D["Dependency review"]
+        Q["CodeQL"]
+        G["Gitleaks, full history"]
+    end
+    CI --> Main["main<br/>protected"]
+    Bot["Dependabot<br/>weekly"] -. action updates .-> PR
+```
+
+Every third-party action is pinned to a commit SHA, and Dependabot keeps the pins current. npm
+packages are not left to Dependabot: Expo SDK packages must move together, so they are upgraded
+with `npx expo install --fix` in one reviewed change.
