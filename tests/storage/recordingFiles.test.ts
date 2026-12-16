@@ -33,6 +33,14 @@ describe('fileRecordingStore', () => {
     await expect(fileRecordingStore.names()).resolves.toEqual(new Set(['low-1']));
   });
 
+  it('forgets one recording and keeps the rest', async () => {
+    const snap = requireRecordingName('snap-1');
+    await fileRecordingStore.save(LOW, TAKE);
+    await fileRecordingStore.save(snap, TAKE);
+    await fileRecordingStore.remove(LOW);
+    await expect(fileRecordingStore.names()).resolves.toEqual(new Set(['snap-1']));
+  });
+
   it('forgets every recording', async () => {
     await fileRecordingStore.save(LOW, TAKE);
     await fileRecordingStore.removeAll();

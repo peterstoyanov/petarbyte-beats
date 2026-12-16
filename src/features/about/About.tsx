@@ -9,6 +9,7 @@ import {
   REPOSITORY_URL,
   WEB_STUDIO_URL,
 } from '@/domain/about/credits';
+import { ForgetRecordings } from '@/features/record/ForgetRecordings';
 import { spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
@@ -19,7 +20,10 @@ import { LinkRow } from './LinkRow';
 
 const VERSION = Constants.expoConfig?.version;
 
-/** What the app is, who made it, and the credits the licenses of its sounds ask for. */
+/**
+ * What the app is, who made it, the sounds recorded on the phone, and the credits the licenses of
+ * its sounds ask for.
+ */
 export const About: FC = () => {
   const styles = useStyles();
   return (
@@ -32,6 +36,13 @@ export const About: FC = () => {
         <Text style={styles.text}>Made by Petar Stoyanov.</Text>
         <LinkRow label="Open the web studio" url={WEB_STUDIO_URL} />
         {VERSION !== undefined && <Text style={styles.quiet}>Version {VERSION}</Text>}
+      </View>
+
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>
+          Your recordings
+        </Text>
+        <ForgetRecordings />
       </View>
 
       <View style={styles.section}>

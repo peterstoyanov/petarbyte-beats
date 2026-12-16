@@ -17,6 +17,8 @@ export type RecordingStore = {
   readonly save: (name: RecordingName, take: Take) => Promise<void>;
   /** Where a recording is, for the sound engine to read it. */
   readonly uriOf: (name: RecordingName) => string;
+  /** Forgets one recording, as a take done again. */
+  readonly remove: (name: RecordingName) => Promise<void>;
   /** Forgets every recording, as when the person asks to. */
   readonly removeAll: () => Promise<void>;
 };
@@ -37,6 +39,7 @@ export const fileRecordingStore: RecordingStore = {
   save: (name, take) =>
     recordingFile(name).write(wavFile({ channels: [take.samples], sampleRate: take.sampleRate })),
   uriOf: (name) => recordingFile(name).uri(),
+  remove: (name) => recordingFile(name).remove(),
   removeAll: async () => {
     const folder = new Directory(Paths.document, RECORDINGS_FOLDER);
     if (folder.exists) folder.delete();
