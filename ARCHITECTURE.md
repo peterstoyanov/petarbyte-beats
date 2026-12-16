@@ -125,7 +125,7 @@ There is no state library. React state and context cover what the app needs:
 | -------------------------- | --------------------------------- | --------------------------------------------------------------------- |
 | The song being edited      | `useSongEditor`, inside `Studio`  | Only the studio edits it. Undo and redo keep up to 100 `Song` values. |
 | The draft between visits   | `DraftProvider`                   | The start screen and the studio both read it.                         |
-| Theme, lessons, onboarding | One provider each                 | Read app-wide, written rarely.                                        |
+| Theme, lessons, onboarding | One provider each                 | Read app-wide, written rarely. Onboarding keeps the maker path.       |
 | Playback                   | `PlayerProvider` and `songPlayer` | One audio context for the whole app.                                  |
 
 Providers split state from actions (`useDraftState`, `useDraftActions`), so a component that only

@@ -15,15 +15,15 @@ const renderOnboarding = async (store: OnboardingStore) => {
 };
 
 describe('OnboardingProvider', () => {
-  it('reads what was shown before, and saves the welcome and the answer to Floppy', async () => {
-    const { store, saved } = memoryOnboardingStore({ isWelcomed: false, helperAnswer: 'no' });
+  it('reads what was answered before, and saves the path and the answer to Floppy', async () => {
+    const { store, saved } = memoryOnboardingStore({ path: undefined, helperAnswer: 'no' });
     const { result } = await renderOnboarding(store);
     await act(async () => {});
-    expect(result.current).toMatchObject({ isLoaded: true, isWelcomed: false, helperAnswer: 'no' });
+    expect(result.current).toMatchObject({ isLoaded: true, path: undefined, helperAnswer: 'no' });
 
-    await act(() => result.current.markWelcomed());
+    await act(() => result.current.choosePath('own-sounds'));
     await act(() => result.current.answerHelper('yes'));
-    expect(saved.at(-1)).toEqual({ isWelcomed: true, helperAnswer: 'yes' });
+    expect(saved.at(-1)).toEqual({ path: 'own-sounds', helperAnswer: 'yes' });
   });
 
   it('keeps what changed while reading along with what was saved, and saves it once read', async () => {
@@ -40,14 +40,14 @@ describe('OnboardingProvider', () => {
     };
     const { result } = await renderOnboarding(store);
     await act(() => {
-      result.current.markWelcomed();
+      result.current.choosePath('own-sounds');
       result.current.answerHelper('yes');
     });
     expect(saved).toEqual([]);
 
-    await act(async () => finishLoading({ isWelcomed: false, helperAnswer: 'no' }));
-    expect(result.current).toMatchObject({ isWelcomed: true, helperAnswer: 'yes' });
-    expect(saved).toEqual([{ isWelcomed: true, helperAnswer: 'yes' }]);
+    await act(async () => finishLoading({ path: undefined, helperAnswer: 'no' }));
+    expect(result.current).toMatchObject({ path: 'own-sounds', helperAnswer: 'yes' });
+    expect(saved).toEqual([{ path: 'own-sounds', helperAnswer: 'yes' }]);
   });
 
   it('needs a provider above it', async () => {

@@ -4,9 +4,11 @@ import { useCallback, type FC } from 'react';
 import { useDraftState } from '@/features/draft/DraftProvider';
 import { ThemeSheet } from '@/features/look/ThemeSheet';
 import { useThemeSheet } from '@/features/look/useThemeSheet';
+import { useOnboarding } from '@/features/onboarding/OnboardingProvider';
 import { useWelcome } from '@/features/onboarding/useWelcome';
 import { WelcomeSheet } from '@/features/onboarding/WelcomeSheet';
 import { useOpenSong } from '@/features/songs/useOpenSong';
+import { PathChoice } from '@/features/start/PathChoice';
 import { StartMenu } from '@/features/start/StartMenu';
 
 /** The empty song a new beat starts from. */
@@ -18,24 +20,39 @@ const StartScreen: FC = () => {
   const draft = useDraftState();
   const welcome = useWelcome({ openSong });
   const looks = useThemeSheet();
+  const { isLoaded, path, choosePath } = useOnboarding();
 
   const openDraft = useCallback(() => router.push('/studio/draft'), [router]);
   const openRecord = useCallback(() => router.push('/record'), [router]);
   const openNewBeat = useCallback(() => openSong(NEW_BEAT_PRESET_ID), [openSong]);
   const openSongs = useCallback(() => router.push('/songs'), [router]);
   const openAbout = useCallback(() => router.push('/about'), [router]);
+  const askPathAgain = useCallback(() => choosePath(undefined), [choosePath]);
+
+  // Until the answer is read, nothing is drawn, so the question never flashes past.
+  if (!isLoaded) return <Stack.Screen options={{ title: 'Start', headerShown: false }} />;
+  if (path === undefined) {
+    return (
+      <>
+        <Stack.Screen options={{ title: 'Start', headerShown: false }} />
+        <PathChoice onChoose={choosePath} />
+      </>
+    );
+  }
 
   return (
     <>
       {/* The menu draws its own headline; the title names this screen in the back button. */}
       <Stack.Screen options={{ title: 'Start', headerShown: false }} />
       <StartMenu
+        path={path}
         hasDraft={draft.status === 'ready' && draft.code !== undefined}
         onContinue={openDraft}
         onRecord={openRecord}
         onNewBeat={openNewBeat}
         onOpenSongs={openSongs}
         onLearn={welcome.show}
+        onChangePath={askPathAgain}
         onChangeLook={looks.show}
         onOpenAbout={openAbout}
       />

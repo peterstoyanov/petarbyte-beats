@@ -22,9 +22,16 @@ export type StudioViewState = {
   readonly followRename: (from: ChannelId, to: ChannelId) => void;
 };
 
-/** Which view the studio shows, whose notes its piano roll shows and whose panel is open. */
-export const useStudioView = (channels: readonly Channel[]): StudioViewState => {
-  const [view, setView] = useState<StudioView>('rack');
+/**
+ * Which view the studio shows, whose notes its piano roll shows and whose panel is open. Until a
+ * view is picked it shows the one it is given, which may come in after the studio opens.
+ */
+export const useStudioView = (
+  channels: readonly Channel[],
+  firstView: StudioView = 'rack',
+): StudioViewState => {
+  const [pickedView, setView] = useState<StudioView | undefined>(undefined);
+  const view = pickedView ?? firstView;
   const [pickedId, setPickedId] = useState<ChannelId | undefined>(undefined);
   const instruments = useMemo(
     () => channels.filter((channel): channel is InstrumentChannel => channel.kind === 'instrument'),

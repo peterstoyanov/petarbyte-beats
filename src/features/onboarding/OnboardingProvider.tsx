@@ -10,6 +10,7 @@ import {
   type PropsWithChildren,
 } from 'react';
 
+import type { MakerPath } from '@/domain/start/makerPath';
 import { reportProblem } from '@/platform/reportProblem';
 import {
   fileOnboardingStore,
@@ -22,7 +23,8 @@ import {
 export type OnboardingState = Onboarding & {
   /** Whether what was shown before has been read, before which nothing is offered. */
   readonly isLoaded: boolean;
-  readonly markWelcomed: () => void;
+  /** Keeps what the person came to make; none asks them again. */
+  readonly choosePath: (path: MakerPath | undefined) => void;
   readonly answerHelper: (answer: HelperAnswer) => void;
 };
 
@@ -34,8 +36,7 @@ type OnboardingProviderProps = PropsWithChildren<{
 }>;
 
 /**
- * What the person has been shown once, as the web studio remembers it in the browser: the welcome,
- * and Floppy's offer. Nothing is offered until it is read, so nothing shows twice. What happens
+ * What the person has answered once: what they came to make, and Floppy's offer. Nothing is offered until it is read, so nothing shows twice. What happens
  * while it is read is kept along with what was saved, and saved once it is in.
  */
 export const OnboardingProvider: FC<OnboardingProviderProps> = ({
@@ -77,15 +78,15 @@ export const OnboardingProvider: FC<OnboardingProviderProps> = ({
     hasUnsavedChange.current = true;
     setOnboarding((current) => ({ ...current, ...change }));
   }, []);
-  const markWelcomed = useCallback(() => change({ isWelcomed: true }), [change]);
+  const choosePath = useCallback((path: MakerPath | undefined) => change({ path }), [change]);
   const answerHelper = useCallback(
     (answer: HelperAnswer) => change({ helperAnswer: answer }),
     [change],
   );
 
   const value = useMemo(
-    () => ({ ...onboarding, isLoaded, markWelcomed, answerHelper }),
-    [onboarding, isLoaded, markWelcomed, answerHelper],
+    () => ({ ...onboarding, isLoaded, choosePath, answerHelper }),
+    [onboarding, isLoaded, choosePath, answerHelper],
   );
   return <OnboardingContext value={value}>{children}</OnboardingContext>;
 };

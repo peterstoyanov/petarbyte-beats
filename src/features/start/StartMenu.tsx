@@ -1,16 +1,20 @@
 import type { FC } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { LESSONS } from '@/domain/coach/lessons';
+import type { MakerPath } from '@/domain/start/makerPath';
 import { PRESETS } from '@/presets/catalog';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
+import { START_LAYOUTS, type StartCardKey } from './makerPaths';
 import { StartCard } from './StartCard';
+import { StartFrame } from './StartFrame';
 
 type StartMenuProps = {
+  /** What the person came to make, which sets the headline and the order of the cards. */
+  readonly path: MakerPath;
   /** Whether a song is in progress, to carry on with first. */
   readonly hasDraft: boolean;
   readonly onContinue: () => void;
@@ -18,6 +22,7 @@ type StartMenuProps = {
   readonly onNewBeat: () => void;
   readonly onOpenSongs: () => void;
   readonly onLearn: () => void;
+  readonly onChangePath: () => void;
   readonly onChangeLook: () => void;
   readonly onOpenAbout: () => void;
 };
@@ -30,21 +35,45 @@ type StartChoice = {
 };
 
 /**
- * The first screen: what the app is in one line, and the few things to do with it, numbered and
- * large. The song in progress comes first when there is one; otherwise a beat of the person's own
- * sounds does.
+ * The start screen: what the app is to this person in one line, and the few things to do with it,
+ * numbered and large. The song in progress comes first when there is one; after it, the cards come
+ * in the order the person's path puts them.
  */
 export const StartMenu: FC<StartMenuProps> = ({
+  path,
   hasDraft,
   onContinue,
   onRecord,
   onNewBeat,
   onOpenSongs,
   onLearn,
+  onChangePath,
   onChangeLook,
   onOpenAbout,
 }) => {
   const styles = useStyles();
+  const layout = START_LAYOUTS[path];
+  const cards = {
+    record: {
+      key: 'record',
+      title: 'Your sounds',
+      about: 'Knock, clap, tap a cup. Get beats made of your sounds',
+      onPress: onRecord,
+    },
+    new: { key: 'new', ...layout.newBeat, onPress: onNewBeat },
+    songs: {
+      key: 'songs',
+      title: 'Songs',
+      about: `${PRESETS.length} beats and classics. Play one, then make it yours`,
+      onPress: onOpenSongs,
+    },
+    learn: {
+      key: 'learn',
+      title: 'Learn',
+      about: `${LESSONS.length} lessons with the coach, from the first kick to a full song`,
+      onPress: onLearn,
+    },
+  } as const satisfies Record<StartCardKey, StartChoice>;
   const choices: readonly StartChoice[] = [
     ...(hasDraft
       ? [
@@ -56,62 +85,29 @@ export const StartMenu: FC<StartMenuProps> = ({
           },
         ]
       : []),
-    {
-      key: 'record',
-      title: 'Your sounds',
-      about: 'Knock, clap, tap a cup. Get beats made of your sounds',
-      onPress: onRecord,
-    },
-    {
-      key: 'new',
-      title: 'New beat',
-      about: 'An empty grid. Tap the steps and hear them at once',
-      onPress: onNewBeat,
-    },
-    {
-      key: 'songs',
-      title: 'Songs',
-      about: `${PRESETS.length} beats and classics. Play one, then make it yours`,
-      onPress: onOpenSongs,
-    },
-    {
-      key: 'learn',
-      title: 'Learn',
-      about: `${LESSONS.length} lessons with the coach, from the first kick to a full song`,
-      onPress: onLearn,
-    },
+    ...layout.cards.map((key) => cards[key]),
   ];
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.hero}>
-          <Text style={styles.kicker}>PETARBYTE BEATS</Text>
-          <Text accessibilityRole="header" style={styles.headline}>
-            Make a beat.{'\n'}Read it as code.
-          </Text>
-          <Text style={styles.lead}>
-            Every beat you make here is also a C# program. Pick where to start.
-          </Text>
-        </View>
-        <View style={styles.choices}>
-          {choices.map((choice, index) => (
-            <StartCard
-              key={choice.key}
-              number={String(index + 1).padStart(2, '0')}
-              title={choice.title}
-              about={choice.about}
-              isMain={index === 0}
-              onPress={choice.onPress}
-            />
-          ))}
-        </View>
-        <View style={styles.footer}>
-          <FooterLink label="Look" spoken="Change the look" onPress={onChangeLook} />
-          <FooterLink label="About and credits" onPress={onOpenAbout} />
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+    <StartFrame headline={layout.headline} lead={layout.lead}>
+      <View style={styles.choices}>
+        {choices.map((choice, index) => (
+          <StartCard
+            key={choice.key}
+            number={String(index + 1).padStart(2, '0')}
+            title={choice.title}
+            about={choice.about}
+            isMain={index === 0}
+            onPress={choice.onPress}
+          />
+        ))}
+      </View>
+      <View style={styles.footer}>
+        <FooterLink label="Path" spoken="Change what you want to make" onPress={onChangePath} />
+        <FooterLink label="Look" spoken="Change the look" onPress={onChangeLook} />
+        <FooterLink label="About and credits" onPress={onOpenAbout} />
+      </View>
+    </StartFrame>
   );
 };
 
@@ -138,35 +134,6 @@ const FooterLink: FC<FooterLinkProps> = ({ label, spoken, onPress }) => {
 
 const useStyles = themedStyles(({ colors, typography }: Theme) =>
   StyleSheet.create({
-    screen: {
-      flex: 1,
-      backgroundColor: colors.screen,
-    },
-    content: {
-      flexGrow: 1,
-      justifyContent: 'center',
-      gap: spacing.xl,
-      padding: spacing.lg,
-    },
-    hero: {
-      gap: spacing.sm,
-    },
-    kicker: {
-      ...typography.footnote,
-      letterSpacing: LABEL_LETTER_SPACING,
-      color: colors.secondaryLabel,
-    },
-    headline: {
-      ...typography.display,
-      fontWeight: '800',
-      color: colors.accent,
-      textShadowColor: colors.glow,
-      textShadowRadius: 12,
-    },
-    lead: {
-      ...typography.callout,
-      color: colors.label,
-    },
     choices: {
       gap: spacing.md,
     },

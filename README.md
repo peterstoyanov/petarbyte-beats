@@ -33,8 +33,10 @@ keys.Play(0, 12, "A3 C4 E4 G4", velocity: 0.7);
 
 ## What it does
 
-- **A start screen** that says what the app is and puts the next step one tap away: the song in
-  progress, a beat of your own sounds, a new beat, the built-in songs or the lessons.
+- **A start screen that asks what you came to make**: code that makes music, music with the code
+  beside it, only music, only code, or beats from your own sounds for the videos you post. The
+  answer sets the headline, the order of the next steps and the view the studio opens on; music
+  alone hides the code. It can be changed from the start screen at any time.
 - **Beats from your own sounds.** Record anything, a knock, a clap or a cup, in any order. The
   app sorts each sound into the low, the snap or the tick, and makes beats of them in six styles, from boom bap to drill. Ask for another, turn one down so it never comes
   back, or like one so more like it come. Open the one you want and edit it like any other. The

@@ -7,6 +7,7 @@ import { createGestureController } from 'react-native-gesture-handler/jest-utils
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { SongPlayer } from '@/audio/player/songPlayer';
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
+import type { MakerPath } from '@/domain/start/makerPath';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
@@ -36,7 +37,7 @@ const SONG = songFrom(
 
 const onOpenSong = jest.fn<(presetId: string) => void>();
 
-const renderStudio = async () => {
+const renderStudio = async (path?: MakerPath) => {
   const player = {
     play: jest.spyOn(SongPlayer.prototype, 'play').mockResolvedValue('playing'),
     update: jest.spyOn(SongPlayer.prototype, 'update').mockImplementation(() => {}),
@@ -50,7 +51,9 @@ const renderStudio = async () => {
       <PlayerProvider>
         <DraftProvider store={memoryDraftStore().store}>
           <LessonsProvider store={memoryLessonsStore().store}>
-            <OnboardingProvider store={memoryOnboardingStore().store}>
+            <OnboardingProvider
+              store={memoryOnboardingStore({ path, helperAnswer: undefined }).store}
+            >
               <Studio initialSong={SONG} onOpenSong={onOpenSong} />
             </OnboardingProvider>
           </LessonsProvider>
@@ -69,6 +72,24 @@ afterEach(() => {
 });
 
 describe('Studio', () => {
+  it('opens on the rack, or on the code for those who came for it', async () => {
+    await renderStudio();
+    expect(screen.getByRole('tab', { name: 'Rack' })).toBeSelected();
+
+    await renderStudio('code-to-music');
+    await settle();
+    expect(screen.getByRole('tab', { name: 'Code' })).toBeSelected();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Mixer' }));
+    expect(screen.getByRole('tab', { name: 'Mixer' })).toBeSelected();
+  });
+
+  it('keeps the code out of sight for those who asked for music alone', async () => {
+    await renderStudio('music-only');
+    await settle();
+    expect(screen.getByRole('tab', { name: 'Rack' })).toBeSelected();
+    expect(screen.queryByRole('tab', { name: 'Code' })).not.toBeOnTheScreen();
+  });
+
   it('sets a hit where a step is tapped, and lets it be heard', async () => {
     const player = await renderStudio();
     await fireEvent.press(screen.getByLabelText('kick, step 5'));

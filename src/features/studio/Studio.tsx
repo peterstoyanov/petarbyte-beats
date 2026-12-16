@@ -2,8 +2,10 @@ import { useCallback, useMemo, type FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Song } from '@/domain/song/types';
+import { firstStudioView, showsCode } from '@/domain/start/makerPath';
 import { useLessonsDone } from '@/features/lessons/LessonsProvider';
 import { useNotice } from '@/features/notice/useNotice';
+import { useOnboarding } from '@/features/onboarding/OnboardingProvider';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -75,7 +77,8 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
     code: songCode.code.text,
     tell,
   });
-  const studioView = useStudioView(editor.song.channels);
+  const { path } = useOnboarding();
+  const studioView = useStudioView(editor.song.channels, firstStudioView(path));
   const { openInRoll, closePanel, followRename } = studioView;
 
   const channelActions = useChannelActions({
@@ -174,7 +177,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           {notice}
         </Text>
       )}
-      <StudioTabs view={studioView.view} onChange={studioView.showView} />
+      <StudioTabs view={studioView.view} hasCode={showsCode(path)} onChange={studioView.showView} />
       {isPatternStripShown && (
         <PatternStrip
           patterns={editor.song.patterns}
