@@ -52,6 +52,7 @@ Before opening a pull request, run:
 npm run typecheck
 npm run lint
 npm run format:check
+npm run doctor
 npm run test:coverage
 ```
 

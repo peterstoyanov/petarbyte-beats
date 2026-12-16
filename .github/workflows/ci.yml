@@ -29,6 +29,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint -- --max-warnings=0 # includes the layer boundaries, see ARCHITECTURE.md
       - run: npm run format:check
+      # Native packages must match the versions the Expo SDK was built and tested with.
+      - run: npm run doctor
 
   test:
     name: Tests and coverage

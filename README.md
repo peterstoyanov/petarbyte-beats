@@ -101,7 +101,7 @@ path, error handling and the decisions behind them.
 flowchart LR
     Commit --> Hook["Git hooks<br/>secretlint · ESLint · Prettier · commit message"]
     Hook --> PR["Pull request"]
-    PR --> Static["Typecheck · lint · format"]
+    PR --> Static["Typecheck · lint · format · Expo doctor"]
     PR --> Tests["Tests · coverage gate"]
     PR --> Bundle["Android and iOS bundles"]
     PR --> Commits["Commit messages"]
@@ -113,12 +113,12 @@ flowchart LR
     Main --> Scorecard["OpenSSF Scorecard"]
 ```
 
-| Workflow                                           | Runs on                       | Checks                                                                                                                        |
-| -------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| [CI](./.github/workflows/ci.yml)                   | push to `main`, pull requests | Typecheck, lint, format, tests with a coverage gate, Android and iOS bundles, commit messages, `npm audit`, dependency review |
-| [CodeQL](./.github/workflows/codeql.yml)           | push, pull requests, weekly   | Security and quality queries over TypeScript and the workflows                                                                |
-| [Secret scan](./.github/workflows/secret-scan.yml) | push, pull requests, weekly   | Gitleaks over the full git history                                                                                            |
-| [Scorecard](./.github/workflows/scorecard.yml)     | push to `main`, weekly        | [OpenSSF Scorecard](https://scorecard.dev) of the repository's security practices                                             |
+| Workflow                                           | Runs on                       | Checks                                                                                                                                     |
+| -------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [CI](./.github/workflows/ci.yml)                   | push to `main`, pull requests | Typecheck, lint, format, Expo doctor, tests with a coverage gate, Android and iOS bundles, commit messages, `npm audit`, dependency review |
+| [CodeQL](./.github/workflows/codeql.yml)           | push, pull requests, weekly   | Security and quality queries over TypeScript and the workflows                                                                             |
+| [Secret scan](./.github/workflows/secret-scan.yml) | push, pull requests, weekly   | Gitleaks over the full git history                                                                                                         |
+| [Scorecard](./.github/workflows/scorecard.yml)     | push to `main`, weekly        | [OpenSSF Scorecard](https://scorecard.dev) of the repository's security practices                                                          |
 
 ## Tech stack
 
@@ -160,6 +160,7 @@ After that, `npm start` is enough until a native dependency changes.
 | `npm run lint`          | Lint, including the layer boundaries      |
 | `npm run format`        | Format all files with Prettier            |
 | `npm run format:check`  | Check formatting without changing it      |
+| `npm run doctor`        | Check the packages against the Expo SDK   |
 | `npm run lint:secrets`  | Scan the whole project for secrets        |
 
 ## Project structure
