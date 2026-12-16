@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert, Linking, type AlertButton } from 'react-native';
 
 import BeatRoute from '@/app/beat';
+import * as rendering from '@/audio/export/renderSong';
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { SongPlayer } from '@/audio/player/songPlayer';
 import { askForMicrophone, startTake } from '@/audio/recordings/microphone';
@@ -27,6 +28,10 @@ jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
 }));
 jest.mock('expo-file-system', () => jest.requireActual('../support/memoryDocuments'));
+jest.mock('@/platform/videoEncoder', () => ({
+  ...jest.requireActual<object>('@/platform/videoEncoder'),
+  encodeVideo: jest.fn(() => Promise.reject(new Error('No encoder in tests'))),
+}));
 jest.mock('@/audio/recordings/microphone', () => ({
   ...jest.requireActual<object>('@/audio/recordings/microphone'),
   askForMicrophone: jest.fn(() => Promise.resolve(true)),
@@ -148,6 +153,17 @@ describe('the beat screen', () => {
     expect(screen.getByText(/Let it use the microphone in Settings/)).toBeOnTheScreen();
     await press('Open Settings');
     expect(openSettings).toHaveBeenCalled();
+  });
+
+  it('says so when a video cannot be made', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    jest
+      .spyOn(rendering, 'renderSong')
+      .mockResolvedValue({ channels: [new Float32Array(10)], sampleRate: 44_100 });
+    await openBeat();
+    await press('Make a video for reels');
+    expect(screen.getByText('The video could not be made. Try again.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Make a video for reels' })).toBeEnabled();
   });
 
   it('makes beats of only some sounds, with drums for the rest', async () => {

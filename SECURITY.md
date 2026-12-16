@@ -21,6 +21,8 @@ the storage, overlay and vibration permissions that libraries would otherwise ad
 recordings are kept in the app's own documents folder and leave the device only when the user
 shares them. A link to the web studio never carries a recording. A tune hummed or whistled is not
 saved at all: only the notes heard in it are kept, in memory, and in the song if the user opens it.
+A video of a beat is encoded on the phone into the app's cache, which the system clears, and leaves
+the device only when the user shares it.
 
 ## How the repository is protected
 

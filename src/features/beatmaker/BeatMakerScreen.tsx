@@ -11,6 +11,7 @@ import { Button } from '@/ui/Button';
 import { BeatGrid } from './BeatGrid';
 import type { BeatMaker } from './useBeatMaker';
 import type { TuneStatus } from './useTuneTake';
+import type { VideoExport } from './useVideoExport';
 
 const PLAY_BUTTON_SIZE = 112;
 const PRESSED_SCALE = 0.96;
@@ -27,6 +28,7 @@ const TUNE_MESSAGES = {
 
 type BeatMakerScreenProps = {
   readonly maker: BeatMaker;
+  readonly video: VideoExport;
   readonly onOpenSettings: () => void;
 };
 
@@ -35,7 +37,7 @@ type BeatMakerScreenProps = {
  * large button to play and stop it, another one, never this one again, a like, and the way into
  * the studio with the one they want.
  */
-export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, onOpenSettings }) => {
+export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpenSettings }) => {
   const styles = useStyles();
   const { beat, isPlaying, tune } = maker;
 
@@ -117,8 +119,19 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, onOpenSetting
         </View>
 
         <View style={styles.actions}>
+          <Button
+            label={video.isMaking ? 'Making the video…' : 'Make a video'}
+            spoken={video.isMaking ? 'Making the video' : 'Make a video for reels'}
+            isDisabled={video.isMaking}
+            onPress={video.make}
+          />
           <Button label="Open in the studio" onPress={maker.open} />
         </View>
+        {video.problem !== undefined && (
+          <Text accessibilityLiveRegion="polite" style={styles.message}>
+            {video.problem}
+          </Text>
+        )}
 
         <Text style={styles.footnote}>
           A beat you turn down never comes back, and the styles you like come more often. This is

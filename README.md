@@ -41,6 +41,9 @@ keys.Play(0, 12, "A3 C4 E4 G4", velocity: 0.7);
   recordings and your taste stay on the phone.
 - **A tune of your own.** Hum or whistle a few notes over the beats. The app hears the notes and
   the key, fits them to the beat and plays them on the style's lead. Only the notes are kept.
+- **A video for reels.** Make an upright 9:16 video of the beat, its steps lighting up as it plays,
+  and share it straight to Instagram or TikTok. It is encoded on the phone by the app's own native
+  module, with no video library.
 - **Channel rack and step sequencer** with swing, accents and 57 synthesized drums: 808 and 909
   kits, lo-fi kits, cymbals and hand percussion.
 - **Piano roll** with scales, chords, note dragging and a velocity lane, for 30 instruments: a
