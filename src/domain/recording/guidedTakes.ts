@@ -15,8 +15,8 @@ export const TAKE_ROLES = ['low', 'snap', 'tick'] as const;
 
 export type TakeRole = (typeof TAKE_ROLES)[number];
 
-/** A recording of each sound, as a beat of them needs. */
-export type TakeRecordings = Readonly<Record<TakeRole, RecordingName>>;
+/** The recordings of the sounds, one for each role at most. A role without one plays its drum. */
+export type TakeRecordings = Readonly<Partial<Record<TakeRole, RecordingName>>>;
 
 type GuidedTake = {
   /** What to record, as the screen asks for it. */
@@ -69,11 +69,11 @@ export const takePreview = (
   return { song: oneBarSong([channel]), channel };
 };
 
-/** The drum that plays a role's recording, named after the role. */
-export const takeChannel = (role: TakeRole, recording: RecordingName): DrumChannel => ({
-  ...createDrumChannel(requireChannelId(role), GUIDED_TAKES[role].standIn),
-  recording,
-});
+/** The drum of a role, named after it, playing the role's recording when there is one. */
+export const takeChannel = (role: TakeRole, recording?: RecordingName): DrumChannel => {
+  const drum = createDrumChannel(requireChannelId(role), GUIDED_TAKES[role].standIn);
+  return recording === undefined ? drum : { ...drum, recording };
+};
 
 const oneBarSong = (channels: DrumChannel[]): Song => {
   const pattern = createPattern({ name: PREVIEW_PATTERN, bars: 1, channels });

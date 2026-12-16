@@ -8,8 +8,8 @@ import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 
-import { TakeWaveform } from './TakeWaveform';
-import type { GuidedRecording, TakeStatus } from './useGuidedRecording';
+import { SoundSlot } from './SoundSlot';
+import type { SoundRecording, TakeStatus } from './useSoundRecording';
 
 const RECORD_BUTTON_SIZE = 132;
 const PRESSED_SCALE = 0.96;
@@ -17,41 +17,39 @@ const IS_IOS = Platform.OS === 'ios';
 
 /** What the screen says under the button, for each state of the take. */
 const TAKE_MESSAGES = {
-  ready: 'Tap the button, make the sound once, and tap again.',
+  ready: 'Tap the button, make one sound, and tap again.',
   recording: 'Listening. Make the sound now.',
-  kept: 'Got it. Listen to it, record it again, or go on.',
+  kept: 'Got it.',
   'too-quiet': 'That was too quiet to use. Hold the phone closer and try again.',
   'no-microphone': 'The app cannot hear you. Let it use the microphone in Settings.',
   failed: 'The microphone did not record. Try again.',
 } as const satisfies Record<TakeStatus['status'], string>;
 
 type RecordScreenProps = {
-  readonly recording: GuidedRecording;
+  readonly recording: SoundRecording;
   readonly onOpenSettings: () => void;
 };
 
 /**
- * Records the sounds of a first beat, one at a time: what to record and things that make such a
- * sound, one large button to record with, and the take drawn and played back once it is in.
+ * Records sounds in any order: one large button to record with, and a place for each role of the
+ * beat, which a take goes to when it sounds like that role. Beats can be made once there is one.
  */
 export const RecordScreen: FC<RecordScreenProps> = ({ recording, onOpenSettings }) => {
   const styles = useStyles();
-  const { role, roleIndex, take } = recording;
-  const asked = GUIDED_TAKES[role];
-  const isLast = roleIndex === TAKE_ROLES.length - 1;
+  const { take, slots } = recording;
   const isRecording = take.status === 'recording';
 
   return (
     <SafeAreaView edges={['bottom']} style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.asked}>
-          <Text style={styles.kicker}>
-            SOUND {roleIndex + 1} OF {TAKE_ROLES.length}
-          </Text>
+          <Text style={styles.kicker}>YOUR SOUNDS</Text>
           <Text accessibilityRole="header" style={styles.title}>
-            {asked.title}
+            Make any sound
           </Text>
-          <Text style={styles.hint}>{asked.hint}</Text>
+          <Text style={styles.hint}>
+            Knock, clap, tap a cup, click your tongue. Each sound goes where it fits in the beat.
+          </Text>
         </View>
 
         <Pressable
@@ -70,26 +68,40 @@ export const RecordScreen: FC<RecordScreenProps> = ({ recording, onOpenSettings 
         </Pressable>
 
         <Text accessibilityLiveRegion="polite" style={styles.message}>
-          {TAKE_MESSAGES[take.status]}
+          {take.status === 'kept'
+            ? `That sounded like ${GUIDED_TAKES[take.role].title.toLowerCase()}.`
+            : TAKE_MESSAGES[take.status]}
         </Text>
-
-        {take.status === 'kept' && (
-          <>
-            <TakeWaveform waveform={take.waveform} />
-            <View style={styles.actions}>
-              <Button label="Listen" onPress={recording.listen} />
-              <Button label="Again" onPress={recording.redo} />
-              <Button label={isLast ? 'Make the beat' : 'Next sound'} onPress={recording.next} />
-            </View>
-          </>
-        )}
         {take.status === 'no-microphone' && (
           <View style={styles.actions}>
             <Button label="Open Settings" onPress={onOpenSettings} />
           </View>
         )}
 
-        <Text style={styles.privacy}>Your sounds stay on this phone. Nothing is uploaded.</Text>
+        <View style={styles.slots}>
+          {TAKE_ROLES.map((role) => (
+            <SoundSlot
+              key={role}
+              role={role}
+              kept={slots[role]}
+              onListen={recording.listen}
+              onMove={recording.move}
+              onRemove={recording.remove}
+            />
+          ))}
+        </View>
+
+        <View style={styles.actions}>
+          <Button
+            label="Make beats"
+            isDisabled={!recording.canMakeBeats}
+            onPress={recording.makeBeats}
+          />
+        </View>
+        <Text style={styles.privacy}>
+          A drum plays wherever there is no sound of yours. Your sounds stay on this phone; nothing
+          is uploaded.
+        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -156,6 +168,9 @@ const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
       ...typography.subhead,
       textAlign: 'center',
       color: colors.label,
+    },
+    slots: {
+      gap: spacing.md,
     },
     actions: {
       flexDirection: 'row',

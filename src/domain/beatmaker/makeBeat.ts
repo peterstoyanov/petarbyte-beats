@@ -72,7 +72,10 @@ export const planBeat = (recipe: BeatRecipe): BeatPlan => {
 export const beatFingerprint = (plan: BeatPlan): string =>
   TAKE_ROLES.map((role) => formatDrumSteps(plan.steps[role])).join('/');
 
-/** The beat as a song: one drum for each sound, playing its recording, in a two-bar loop. */
+/**
+ * The beat as a song, a two-bar loop with one drum for each role. A drum plays the role's
+ * recording, or its own sound when the role has none.
+ */
 export const beatSong = (plan: BeatPlan, recordings: TakeRecordings): Song => {
   const voices = TAKE_ROLES.map((role) => ({
     role,

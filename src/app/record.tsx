@@ -3,11 +3,11 @@ import { useCallback, type FC } from 'react';
 
 import type { TakeRecordings } from '@/domain/recording/guidedTakes';
 import { RecordScreen } from '@/features/record/RecordScreen';
-import { useGuidedRecording } from '@/features/record/useGuidedRecording';
+import { useSoundRecording } from '@/features/record/useSoundRecording';
 import { openSettings } from '@/platform/openSettings';
 import { reportProblem } from '@/platform/reportProblem';
 
-/** Records three sounds, then goes on to make beats of them. */
+/** Records the person's sounds, then goes on to make beats of them. */
 const RecordRoute: FC = () => {
   const router = useRouter();
 
@@ -15,7 +15,7 @@ const RecordRoute: FC = () => {
     (recordings: TakeRecordings) => router.replace({ pathname: '/beat', params: recordings }),
     [router],
   );
-  const recording = useGuidedRecording({ onFinish: finish });
+  const recording = useSoundRecording({ onFinish: finish });
 
   const showSettings = useCallback(() => {
     openSettings().catch((error: unknown) => reportProblem('Settings could not be opened.', error));

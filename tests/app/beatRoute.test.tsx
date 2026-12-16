@@ -112,7 +112,19 @@ describe('the beat screen', () => {
     expect(mockReplace).toHaveBeenCalledWith('/studio/draft');
   });
 
-  it('sends the person to record, when the link does not name one recording of each sound', async () => {
+  it('makes beats of only some sounds, with drums for the rest', async () => {
+    const drafts = await openBeat({ params: { tick: 'tick-1' } });
+    await press('Open in the studio');
+    expect(drafts.state.current).toContain('tick.Recording = "tick-1";');
+    expect(drafts.state.current).not.toContain('low.Recording');
+  });
+
+  it('sends the person to record, when the link names no recording', async () => {
+    await openBeat({ params: {} });
+    expect(mockReplace).toHaveBeenCalledWith('/record');
+  });
+
+  it('sends the person to record, when the link names something else than recordings', async () => {
     await openBeat({ params: { low: 'low-1', snap: ['snap-1', 'snap-2'], tick: '../tick' } });
     expect(mockReplace).toHaveBeenCalledWith('/record');
   });
