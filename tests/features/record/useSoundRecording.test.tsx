@@ -7,25 +7,17 @@ import { SongPlayer } from '@/audio/player/songPlayer';
 import { askForMicrophone, MicrophoneError, startTake } from '@/audio/recordings/microphone';
 import type { TakeRecordings } from '@/domain/recording/guidedTakes';
 import type { Take } from '@/domain/recording/shapeTake';
-import type { RecordingName } from '@/domain/song/ids';
-import { useGuidedRecording } from '@/features/record/useGuidedRecording';
+import { requireRecordingName, type RecordingName } from '@/domain/song/ids';
+import { useSoundRecording } from '@/features/record/useSoundRecording';
 import type { RecordingStore } from '@/storage/recordingFiles';
+
+import { crack, silence, thump, tick } from '../../support/sounds';
 
 jest.mock('@/audio/recordings/microphone', () => ({
   ...jest.requireActual<object>('@/audio/recordings/microphone'),
   askForMicrophone: jest.fn(() => Promise.resolve(true)),
   startTake: jest.fn(),
 }));
-
-const SAMPLE_RATE = 44_100;
-/** A knock: a loud burst, then silence. */
-const KNOCK: Take = {
-  samples: Float32Array.from({ length: SAMPLE_RATE / 2 }, (_, index) =>
-    index < 2000 ? Math.sin(index / 3) * 0.8 : 0,
-  ),
-  sampleRate: SAMPLE_RATE,
-};
-const SILENCE: Take = { samples: new Float32Array(SAMPLE_RATE / 2), sampleRate: SAMPLE_RATE };
 
 /** The phone's microphone, giving the sound the test says it heard. */
 const hear = (take: Take) => {
@@ -62,7 +54,7 @@ const renderRecording = async () => {
   const onFinish = jest.fn<(recordings: TakeRecordings) => void>();
   const { store, kept } = memoryStore();
   const audition = jest.spyOn(SongPlayer.prototype, 'audition').mockResolvedValue();
-  const view = await renderHook(() => useGuidedRecording({ onFinish, store }), { wrapper });
+  const view = await renderHook(() => useSoundRecording({ onFinish, store }), { wrapper });
   const settle = () => act(async () => {});
   /** Records one take of what the microphone hears, as a tap on record and one on stop. */
   const recordTake = async (take: Take) => {
@@ -84,33 +76,89 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-describe('useGuidedRecording', () => {
-  it('asks for a low sound first', async () => {
+describe('useSoundRecording', () => {
+  it('starts with no sounds, and nothing to make beats of', async () => {
     const { result } = await renderRecording();
-    expect(result.current.role).toBe('low');
-    expect(result.current.roleIndex).toBe(0);
+    expect(result.current.take).toEqual({ status: 'ready' });
+    expect(result.current.slots).toEqual({});
+    expect(result.current.canMakeBeats).toBe(false);
+  });
+
+  it('sorts each take into the role it sounds like, keeps it on the phone and plays it', async () => {
+    const { result, kept, audition, recordTake } = await renderRecording();
+    await recordTake(tick());
+    expect(result.current.take).toEqual({ status: 'kept', role: 'tick' });
+    expect(result.current.slots.tick?.recording).toBe('tick-1');
+    expect(result.current.slots.tick?.waveform).toHaveLength(32);
+    expect(kept.has(requireRecordingName('tick-1'))).toBe(true);
+    expect(audition).toHaveBeenCalledWith(
+      expect.objectContaining({ channel: expect.objectContaining({ recording: 'tick-1' }) }),
+    );
+
+    await recordTake(thump());
+    await recordTake(crack());
+    expect(result.current.slots).toMatchObject({
+      low: { recording: 'low-1' },
+      snap: { recording: 'snap-1' },
+      tick: { recording: 'tick-1' },
+    });
+
+    await act(() => result.current.listen('low'));
+    expect(audition).toHaveBeenLastCalledWith(
+      expect.objectContaining({ channel: expect.objectContaining({ recording: 'low-1' }) }),
+    );
+  });
+
+  it('puts a new take in place of the one in its role, and throws the old one away', async () => {
+    const { result, kept, recordTake } = await renderRecording();
+    await recordTake(thump());
+    await recordTake(thump());
+    expect(result.current.slots.low?.recording).toBe('low-2');
+    expect([...kept.keys()]).toEqual(['low-2']);
+  });
+
+  it('moves a take to the next role, trading places with the one there', async () => {
+    const { result, recordTake } = await renderRecording();
+    await recordTake(thump());
+    await recordTake(crack());
+    await act(() => result.current.move('low'));
+    expect(result.current.slots).toMatchObject({
+      low: { recording: 'snap-1' },
+      snap: { recording: 'low-1' },
+    });
+    await act(() => result.current.move('snap'));
+    await act(() => result.current.move('tick'));
+    expect(result.current.slots).toEqual({
+      low: expect.objectContaining({ recording: 'low-1' }),
+      tick: expect.objectContaining({ recording: 'snap-1' }),
+    });
+  });
+
+  it('throws a take away', async () => {
+    const { result, kept, recordTake } = await renderRecording();
+    await recordTake(crack());
+    await act(() => result.current.remove('snap'));
+    await act(() => result.current.remove('snap'));
+    expect(result.current.slots).toEqual({});
+    expect(kept.size).toBe(0);
     expect(result.current.take).toEqual({ status: 'ready' });
   });
 
-  it('keeps a take on the phone, draws it and plays it back', async () => {
-    const { result, kept, audition, recordTake } = await renderRecording();
-    await recordTake(KNOCK);
-    const { take } = result.current;
-    if (take.status !== 'kept') throw new Error(`The take is ${take.status}.`);
-    expect(take.recording).toBe('low-1');
-    expect(take.waveform).toHaveLength(32);
-    expect(kept.has(take.recording)).toBe(true);
-    expect(audition).toHaveBeenCalledWith(
-      expect.objectContaining({ channel: expect.objectContaining({ recording: 'low-1' }) }),
-    );
+  it('hands on the recordings kept, leaving out the roles with none', async () => {
+    const { result, onFinish, recordTake } = await renderRecording();
+    await act(() => result.current.makeBeats());
+    expect(onFinish).not.toHaveBeenCalled();
 
-    await act(() => result.current.listen());
-    expect(audition).toHaveBeenCalledTimes(2);
+    await recordTake(thump());
+    await recordTake(tick());
+    expect(result.current.canMakeBeats).toBe(true);
+    await act(() => result.current.makeBeats());
+    expect(onFinish.mock.calls[0]?.[0]).toEqual({ low: 'low-1', tick: 'tick-1' });
   });
 
   it('says so when it heard nothing, and keeps nothing', async () => {
     const { result, kept, recordTake } = await renderRecording();
-    await recordTake(SILENCE);
+    await recordTake(silence());
     expect(result.current.take).toEqual({ status: 'too-quiet' });
     expect(kept.size).toBe(0);
   });
@@ -136,7 +184,7 @@ describe('useGuidedRecording', () => {
     jest.spyOn(console, 'warn').mockImplementation(() => {});
     const { result, store, recordTake } = await renderRecording();
     jest.spyOn(store, 'save').mockRejectedValueOnce(new Error('The phone is full'));
-    await recordTake(KNOCK);
+    await recordTake(thump());
     expect(result.current.take).toEqual({ status: 'failed' });
   });
 
@@ -144,15 +192,28 @@ describe('useGuidedRecording', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     const { result, audition, recordTake, settle } = await renderRecording();
     audition.mockRejectedValue(new Error('No audio'));
-    await recordTake(KNOCK);
+    await recordTake(thump());
     await settle();
     expect(result.current.take.status).toBe('kept');
     expect(warn).toHaveBeenCalledWith('The take could not play.', expect.any(Error));
   });
 
+  it('says so when a take thrown away cannot be removed', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const { result, store, recordTake, settle } = await renderRecording();
+    await recordTake(thump());
+    jest.spyOn(store, 'remove').mockRejectedValueOnce(new Error('Locked'));
+    await act(() => result.current.remove('low'));
+    await settle();
+    expect(warn).toHaveBeenCalledWith(
+      'A take thrown away could not be removed.',
+      expect.any(Error),
+    );
+  });
+
   it('stops a take by itself after a few seconds', async () => {
     const { result, settle } = await renderRecording();
-    const stop = hear(KNOCK);
+    const stop = hear(thump());
     await act(() => result.current.record());
     await settle();
     expect(result.current.take).toEqual({ status: 'recording' });
@@ -162,37 +223,9 @@ describe('useGuidedRecording', () => {
     expect(result.current.take.status).toBe('kept');
   });
 
-  it('throws a take away to do it again, under a new name', async () => {
-    const { result, kept, recordTake } = await renderRecording();
-    await recordTake(KNOCK);
-    await act(() => result.current.redo());
-    expect(result.current.take).toEqual({ status: 'ready' });
-    expect(kept.size).toBe(0);
-
-    await recordTake(KNOCK);
-    expect(result.current.take).toMatchObject({ status: 'kept', recording: 'low-2' });
-  });
-
-  it('hands on a recording of each sound after the last', async () => {
-    const { result, onFinish, recordTake } = await renderRecording();
-    for (const role of ['low', 'snap', 'tick']) {
-      expect(result.current.role).toBe(role);
-      await recordTake(KNOCK);
-      await act(() => result.current.next());
-    }
-    expect(onFinish).toHaveBeenCalledTimes(1);
-    expect(onFinish.mock.calls[0]?.[0]).toEqual({ low: 'low-1', snap: 'snap-1', tick: 'tick-1' });
-  });
-
-  it('goes on only once a take is kept', async () => {
-    const { result } = await renderRecording();
-    await act(() => result.current.next());
-    expect(result.current.role).toBe('low');
-  });
-
   it('stops a take still running when the screen goes', async () => {
     const { result, unmount, settle } = await renderRecording();
-    const stop = hear(KNOCK);
+    const stop = hear(thump());
     await act(() => result.current.record());
     await settle();
     await unmount();

@@ -10,13 +10,24 @@ import { Button } from '@/ui/Button';
 
 import { BeatGrid } from './BeatGrid';
 import type { BeatMaker } from './useBeatMaker';
+import type { TuneStatus } from './useTuneTake';
 
 const PLAY_BUTTON_SIZE = 112;
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
 
+/** What the screen says about the tune, but for one kept, which names its key. */
+const TUNE_MESSAGES = {
+  none: 'Hum or whistle a few notes, and every beat plays them.',
+  recording: 'Listening. Hum or whistle now.',
+  'no-tune': 'No notes were heard. Hum or whistle a little longer, and clearly.',
+  'no-microphone': 'The app cannot hear you. Let it use the microphone in Settings.',
+  failed: 'The microphone did not record. Try again.',
+} as const satisfies Record<Exclude<TuneStatus, 'kept'>, string>;
+
 type BeatMakerScreenProps = {
   readonly maker: BeatMaker;
+  readonly onOpenSettings: () => void;
 };
 
 /**
@@ -24,9 +35,9 @@ type BeatMakerScreenProps = {
  * large button to play and stop it, another one, never this one again, a like, and the way into
  * the studio with the one they want.
  */
-export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker }) => {
+export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, onOpenSettings }) => {
   const styles = useStyles();
-  const { beat, isPlaying } = maker;
+  const { beat, isPlaying, tune } = maker;
 
   if (beat === undefined) {
     return (
@@ -76,13 +87,42 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker }) => {
             onPress={maker.toggleLike}
           />
         </View>
+        <View style={styles.tune}>
+          <Text style={styles.kicker}>YOUR TUNE</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.message}>
+            {tune.status === 'kept'
+              ? `Every beat plays your tune, in ${beat.song.key}.`
+              : TUNE_MESSAGES[tune.status]}
+          </Text>
+          <View style={styles.actions}>
+            {tune.status === 'recording' ? (
+              <Button label="Stop" spoken="Stop recording the tune" onPress={tune.stop} />
+            ) : (
+              <Button
+                label={tune.status === 'kept' ? 'Whistle again' : 'Whistle a tune'}
+                onPress={tune.record}
+              />
+            )}
+            {tune.status === 'kept' && (
+              <Button
+                label="No tune"
+                spoken="Play the beats without the tune"
+                onPress={tune.clear}
+              />
+            )}
+            {tune.status === 'no-microphone' && (
+              <Button label="Open Settings" onPress={onOpenSettings} />
+            )}
+          </View>
+        </View>
+
         <View style={styles.actions}>
           <Button label="Open in the studio" onPress={maker.open} />
         </View>
 
         <Text style={styles.footnote}>
           A beat you turn down never comes back, and the styles you like come more often. This is
-          kept on this phone only.
+          kept on this phone only, and a tune keeps only its notes, never the sound.
         </Text>
       </ScrollView>
     </SafeAreaView>
@@ -151,6 +191,9 @@ const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
       ...typography.subhead,
       textAlign: 'center',
       color: colors.label,
+    },
+    tune: {
+      gap: spacing.sm,
     },
     actions: {
       flexDirection: 'row',

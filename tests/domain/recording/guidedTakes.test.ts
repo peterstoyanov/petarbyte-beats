@@ -34,6 +34,11 @@ describe('nextRecordingName', () => {
 });
 
 describe('takeChannel', () => {
+  it('is the drum alone for a role with no recording', () => {
+    expect(takeChannel('low')).not.toHaveProperty('recording');
+    expect(takeChannel('low')).toMatchObject({ id: 'low', sound: 'kick808' });
+  });
+
   it('plays the recording on a drum named after its role, standing in with its drum', () => {
     expect(takeChannel('tick', RECORDINGS.tick)).toMatchObject({
       kind: 'drum',

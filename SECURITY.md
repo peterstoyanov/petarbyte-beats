@@ -19,7 +19,8 @@ The app has no backend, no accounts and no analytics. It sends nothing over the 
 permission is the microphone, asked for only when the user chooses to record a sound. It blocks
 the storage, overlay and vibration permissions that libraries would otherwise add. Songs and
 recordings are kept in the app's own documents folder and leave the device only when the user
-shares them. A link to the web studio never carries a recording.
+shares them. A link to the web studio never carries a recording. A tune hummed or whistled is not
+saved at all: only the notes heard in it are kept, in memory, and in the song if the user opens it.
 
 ## How the repository is protected
 

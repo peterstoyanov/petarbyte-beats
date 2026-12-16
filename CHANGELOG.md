@@ -16,6 +16,10 @@ All notable changes to this project are listed here. The format follows
 - Beats made of your sounds: after recording, the app makes beat after beat in six styles. Each
   can be played, liked, turned down so it never comes back, or opened in the studio. The taste is
   kept on the phone, so liked styles come more often and nothing heard of late comes back soon.
+- Record sounds in any order: each take is sorted into the low, the snap or the tick by how it
+  sounds, and can be moved if it lands wrong. One sound is enough for beats; drums play the rest.
+- Hum or whistle a tune over the beats: its notes and key are heard, fitted to the beat and played
+  on the style's lead. The sound of the tune is never saved, only its notes.
 
 ### Fixed
 

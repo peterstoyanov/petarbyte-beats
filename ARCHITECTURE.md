@@ -178,9 +178,10 @@ The README lists where this differs from the web studio and why.
 
 ### Sounds recorded on the phone
 
-A person can record a knock, a clap and a tick, and the app makes beats of them. A take is
-trimmed to its hit in `domain/recording/shapeTake.ts`, saved as a WAV file in the app's documents,
-and named in the song as a drum's recording:
+A person records sounds in any order, and the app makes beats of them. A take is trimmed to its
+hit in `domain/recording/shapeTake.ts`, sorted into the role it sounds like, a low thump, a sharp
+crack or a short tick, by `domain/recording/soundRole.ts`, saved as a WAV file in the app's
+documents, and named in the song as a drum's recording:
 
 ```csharp
 var low = song.Drum(Drums.Kick808, "x.......x.x.....");
@@ -192,6 +193,11 @@ in the web studio, and on a phone whose recording was deleted. So a song with re
 a whole song everywhere, and a link to the web studio leaves the recordings out, as they never
 leave the phone. The player plays a recording through the drum's channel, with its pitch as the
 playback rate and its decay cutting it short.
+
+Sorting a sound needs no model. Two one-pole filters measure how much of its energy is low and how
+much is high, and the envelope says how long it rings: mostly low is a thump, high and short is a
+tick, and anything else a crack. It is rough, so a take sorted wrongly can be moved by hand. A
+role with no take plays its drum, so one sound is already enough for a beat.
 
 ### Beats made of the recorded sounds
 
@@ -207,6 +213,17 @@ late, each kept by what it plays. `nextRecipe` picks a style by that taste, favo
 liked and turning from the ones skipped without ever ruling one out, and tries seeds until the beat
 is neither turned down nor just heard. Nothing of it leaves the phone, and the file is read with
 the same care as any other saved file: whatever in it is not a taste is left out.
+
+### A tune hummed or whistled
+
+`domain/melody/` turns a take into notes. `trackPitch` finds the pitch of each 12 ms frame with
+YIN, the lag at which the sound best repeats itself, on the take at half its rate, which still
+reaches a high whistle and halves the work. `sungNotesOf` cuts the track into notes where the pitch
+moves by more than a semitone or stops, and gives each the middle of its pitches, so a slide into a
+note does not pull it off. `fitMelody` hears the key the notes sit closest to, moves each note into
+it, stretches the rhythm to fill one bar, or both if it is long, and moves the melody by whole
+octaves into the lead's range. So a tune sung at any speed loops with the beat. Every beat plays it
+on its style's lead, and the sound of the tune is never saved: only its notes.
 
 ## Errors
 

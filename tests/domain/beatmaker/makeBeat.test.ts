@@ -104,6 +104,29 @@ describe('beatSong', () => {
     expect(song.patterns[0]).toMatchObject({ bars: BEAT_BARS, hits: plan.steps });
   });
 
+  it("plays a tune on the style's lead, in the key it was heard in", () => {
+    const tune = [
+      { startSeconds: 0, seconds: 0.4, pitch: 69 },
+      { startSeconds: 0.5, seconds: 0.4, pitch: 72 },
+      { startSeconds: 1, seconds: 0.6, pitch: 69 },
+    ];
+    const song = beatSong(plan, RECORDINGS, tune);
+    expect(song.key).toBe('A minor');
+    expect(song.channels.at(-1)).toMatchObject({
+      kind: 'instrument',
+      id: 'melody',
+      sound: BEAT_STYLES.boomBap.lead,
+    });
+    expect(Object.values(song.patterns[0].notes).flat().length).toBeGreaterThan(0);
+    expect(parseSongCode(writeSongCode(song))).toMatchObject({ status: 'parsed', song });
+  });
+
+  it('has no lead without a tune', () => {
+    const song = beatSong(plan, RECORDINGS);
+    expect(song.channels.every((channel) => channel.kind === 'drum')).toBe(true);
+    expect(song.key).toBe('C major');
+  });
+
   it('writes code that reads back as the same song', () => {
     for (const style of BEAT_STYLE_IDS) {
       const song = beatSong(planBeat({ style, seed: 3 }), RECORDINGS);

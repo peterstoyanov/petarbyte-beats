@@ -1,15 +1,19 @@
+import { fitMelody } from '@/domain/melody/fitMelody';
+import type { SungNote } from '@/domain/melody/sungNotes';
 import {
   takeChannel,
   TAKE_ROLES,
   type TakeRecordings,
   type TakeRole,
 } from '@/domain/recording/guidedTakes';
+import { createInstrumentChannel } from '@/domain/song/channels';
 import { DEFAULT_MASTER, DEFAULT_SONG_SETTINGS } from '@/domain/song/defaults';
 import { fitDrumSteps, formatDrumSteps } from '@/domain/song/drumSteps';
-import { requirePatternName } from '@/domain/song/ids';
+import { requireChannelId, requirePatternName } from '@/domain/song/ids';
 import { STEPS_PER_BAR, STEPS_PER_BEAT } from '@/domain/song/limits';
 import { createPattern } from '@/domain/song/patterns';
 import type { DrumStep, Song } from '@/domain/song/types';
+import { INSTRUMENTS } from '@/domain/sounds/catalog';
 
 import { BEAT_STYLE_IDS, BEAT_STYLES, type BeatStyleId } from './beatStyles';
 import { pickOne, randomInteger, seededRandom, type Random } from './seededRandom';
@@ -38,6 +42,7 @@ const SECOND_GROOVE_CHANCE = 0.35;
 const FILL_CHANCE = 0.6;
 const FILL_ROLES = ['snap', 'tick'] as const satisfies readonly TakeRole[];
 const BEAT_PATTERN = requirePatternName('main');
+const MELODY_CHANNEL = requireChannelId('melody');
 
 /**
  * The beat a recipe makes: the style's grooves picked and varied by its seed, with quiet extra
@@ -72,24 +77,40 @@ export const planBeat = (recipe: BeatRecipe): BeatPlan => {
 export const beatFingerprint = (plan: BeatPlan): string =>
   TAKE_ROLES.map((role) => formatDrumSteps(plan.steps[role])).join('/');
 
-/** The beat as a song: one drum for each sound, playing its recording, in a two-bar loop. */
-export const beatSong = (plan: BeatPlan, recordings: TakeRecordings): Song => {
+/**
+ * The beat as a song, a two-bar loop with one drum for each role. A drum plays the role's
+ * recording, or its own sound when the role has none. A tune hummed or whistled, if there is one,
+ * plays on the style's lead, fitted to the beat, and sets the song's key.
+ */
+export const beatSong = (
+  plan: BeatPlan,
+  recordings: TakeRecordings,
+  tune: readonly SungNote[] = [],
+): Song => {
   const voices = TAKE_ROLES.map((role) => ({
     role,
     channel: { ...takeChannel(role, recordings[role]), pitch: plan.tuning[role] },
   }));
-  const channels = voices.map(({ channel }) => channel);
+  const drums = voices.map(({ channel }) => channel);
+  const lead = BEAT_STYLES[plan.recipe.style].lead;
+  const { lowest, highest } = INSTRUMENTS[lead];
+  const melody = fitMelody(tune, { bpm: plan.bpm, bars: BEAT_BARS, lowest, highest });
+  const leadChannel = createInstrumentChannel(MELODY_CHANNEL, lead);
+  const channels = melody === undefined ? drums : [...drums, leadChannel];
   const pattern = createPattern({ name: BEAT_PATTERN, bars: BEAT_BARS, channels });
-  const hits = Object.fromEntries(
-    voices.map(({ role, channel }) => [channel.id, plan.steps[role]]),
-  );
   return {
     bpm: plan.bpm,
     swing: plan.swing,
-    key: DEFAULT_SONG_SETTINGS.key,
+    key: melody?.key ?? DEFAULT_SONG_SETTINGS.key,
     master: DEFAULT_MASTER,
     channels,
-    patterns: [{ ...pattern, hits }],
+    patterns: [
+      {
+        ...pattern,
+        hits: Object.fromEntries(voices.map(({ role, channel }) => [channel.id, plan.steps[role]])),
+        notes: melody === undefined ? pattern.notes : { [MELODY_CHANNEL]: melody.notes },
+      },
+    ],
     arrangement: [],
   };
 };

@@ -6,8 +6,10 @@ import RecordRoute from '@/app/record';
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { SongPlayer } from '@/audio/player/songPlayer';
 import { askForMicrophone, startTake } from '@/audio/recordings/microphone';
+import type { Take } from '@/domain/recording/shapeTake';
 
 import { clearDocuments } from '../support/memoryDocuments';
+import { crack, thump } from '../support/sounds';
 
 const mockReplace = jest.fn();
 
@@ -23,23 +25,15 @@ jest.mock('@/audio/recordings/microphone', () => ({
   startTake: jest.fn(),
 }));
 
-const SAMPLE_RATE = 44_100;
-const KNOCK = {
-  samples: Float32Array.from({ length: SAMPLE_RATE / 4 }, (_, index) =>
-    index < 2000 ? Math.sin(index / 3) * 0.8 : 0,
-  ),
-  sampleRate: SAMPLE_RATE,
-};
-
 const openRecord = async () => {
-  jest.spyOn(SongPlayer.prototype, 'audition').mockResolvedValue();
-  jest.mocked(startTake).mockResolvedValue({ stop: () => Promise.resolve(KNOCK) });
+  const audition = jest.spyOn(SongPlayer.prototype, 'audition').mockResolvedValue();
   await render(
     <PlayerProvider>
       <RecordRoute />
     </PlayerProvider>,
   );
   await settle();
+  return audition;
 };
 
 const settle = () => act(async () => {});
@@ -48,13 +42,11 @@ const press = async (name: RegExp | string) => {
   await settle();
 };
 
-/** Records each of the three sounds, going on after each. */
-const recordAll = async () => {
-  for (const next of ['Next sound', 'Next sound', 'Make the beat']) {
-    await press('Record');
-    await press('Stop recording');
-    await press(next);
-  }
+/** Records a take of the sound, as a tap on record and one on stop. */
+const recordTake = async (take: Take) => {
+  jest.mocked(startTake).mockResolvedValue({ stop: () => Promise.resolve(take) });
+  await press('Record');
+  await press('Stop recording');
 };
 
 afterEach(() => {
@@ -64,24 +56,35 @@ afterEach(() => {
 });
 
 describe('the record screen', () => {
-  it('asks for one sound at a time', async () => {
+  it('puts each sound where it fits', async () => {
     await openRecord();
-    expect(screen.getByText('SOUND 1 OF 3')).toBeOnTheScreen();
-    expect(screen.getByRole('header')).toHaveTextContent('A low thump');
+    expect(screen.getByRole('header')).toHaveTextContent('Make any sound');
+    expect(screen.getByRole('button', { name: 'Make beats' })).toBeDisabled();
 
-    await press('Record');
-    await press('Stop recording');
+    await recordTake(thump());
+    expect(screen.getByText('That sounded like a low thump.')).toBeOnTheScreen();
     expect(screen.getByLabelText('The waveform of the take')).toBeOnTheScreen();
-    await press('Next sound');
-    expect(screen.getByRole('header')).toHaveTextContent('A sharp crack');
+    expect(screen.getByRole('button', { name: 'Make beats' })).toBeEnabled();
+  });
+
+  it('plays, moves and deletes a sound', async () => {
+    const audition = await openRecord();
+    await recordTake(crack());
+    await press('Play the snap');
+    expect(audition).toHaveBeenCalledTimes(2);
+    await press('Move the snap to the tick');
+    await press('Delete the tick');
+    expect(screen.queryByLabelText('The waveform of the take')).not.toBeOnTheScreen();
   });
 
   it('goes on to make beats of the sounds', async () => {
     await openRecord();
-    await recordAll();
+    await recordTake(thump());
+    await recordTake(crack());
+    await press('Make beats');
     expect(mockReplace).toHaveBeenCalledWith({
       pathname: '/beat',
-      params: { low: 'low-1', snap: 'snap-1', tick: 'tick-1' },
+      params: { low: 'low-1', snap: 'snap-1' },
     });
   });
 

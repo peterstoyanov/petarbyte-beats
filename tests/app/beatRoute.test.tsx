@@ -1,15 +1,17 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert, type AlertButton } from 'react-native';
+import { Alert, Linking, type AlertButton } from 'react-native';
 
 import BeatRoute from '@/app/beat';
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { SongPlayer } from '@/audio/player/songPlayer';
+import { askForMicrophone, startTake } from '@/audio/recordings/microphone';
 import { BEAT_STYLES } from '@/domain/beatmaker/beatStyles';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 
 import { clearDocuments } from '../support/memoryDocuments';
 import { memoryDraftStore } from '../support/memoryDraftStore';
+import { whistle } from '../support/sounds';
 
 const mockReplace = jest.fn();
 const mockParams = jest.fn<() => Record<string, string | string[]>>();
@@ -25,6 +27,11 @@ jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
 }));
 jest.mock('expo-file-system', () => jest.requireActual('../support/memoryDocuments'));
+jest.mock('@/audio/recordings/microphone', () => ({
+  ...jest.requireActual<object>('@/audio/recordings/microphone'),
+  askForMicrophone: jest.fn(() => Promise.resolve(true)),
+  startTake: jest.fn(),
+}));
 
 const RECORDINGS = { low: 'low-1', snap: 'snap-1', tick: 'tick-1' };
 const STYLE_NAMES = Object.values(BEAT_STYLES).map((style) => style.name);
@@ -112,7 +119,50 @@ describe('the beat screen', () => {
     expect(mockReplace).toHaveBeenCalledWith('/studio/draft');
   });
 
-  it('sends the person to record, when the link does not name one recording of each sound', async () => {
+  it('plays a tune whistled over the beats, and lets it go', async () => {
+    jest.mocked(startTake).mockResolvedValue({
+      stop: () =>
+        Promise.resolve(
+          whistle([
+            { hz: 440, seconds: 0.3 },
+            { hz: 523, seconds: 0.3 },
+            { hz: 440, seconds: 0.4 },
+          ]),
+        ),
+    });
+    await openBeat();
+    expect(screen.getByText(/every beat plays them/)).toBeOnTheScreen();
+    await press('Whistle a tune');
+    expect(screen.getByText('Listening. Hum or whistle now.')).toBeOnTheScreen();
+    await press('Stop recording the tune');
+    expect(screen.getByText('Every beat plays your tune, in A minor.')).toBeOnTheScreen();
+    await press('Play the beats without the tune');
+    expect(screen.getByRole('button', { name: 'Whistle a tune' })).toBeOnTheScreen();
+  });
+
+  it('sends the person to Settings when the microphone is not allowed', async () => {
+    const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
+    jest.mocked(askForMicrophone).mockResolvedValueOnce(false);
+    await openBeat();
+    await press('Whistle a tune');
+    expect(screen.getByText(/Let it use the microphone in Settings/)).toBeOnTheScreen();
+    await press('Open Settings');
+    expect(openSettings).toHaveBeenCalled();
+  });
+
+  it('makes beats of only some sounds, with drums for the rest', async () => {
+    const drafts = await openBeat({ params: { tick: 'tick-1' } });
+    await press('Open in the studio');
+    expect(drafts.state.current).toContain('tick.Recording = "tick-1";');
+    expect(drafts.state.current).not.toContain('low.Recording');
+  });
+
+  it('sends the person to record, when the link names no recording', async () => {
+    await openBeat({ params: {} });
+    expect(mockReplace).toHaveBeenCalledWith('/record');
+  });
+
+  it('sends the person to record, when the link names something else than recordings', async () => {
     await openBeat({ params: { low: 'low-1', snap: ['snap-1', 'snap-2'], tick: '../tick' } });
     expect(mockReplace).toHaveBeenCalledWith('/record');
   });

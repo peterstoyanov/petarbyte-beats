@@ -2,18 +2,20 @@ import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, type FC } from 'react';
 import { Alert } from 'react-native';
 
-import type { TakeRecordings } from '@/domain/recording/guidedTakes';
-import { parseRecordingName } from '@/domain/song/ids';
+import { TAKE_ROLES, type TakeRecordings, type TakeRole } from '@/domain/recording/guidedTakes';
+import { parseRecordingName, type RecordingName } from '@/domain/song/ids';
 import { BeatMakerScreen } from '@/features/beatmaker/BeatMakerScreen';
 import { useBeatMaker } from '@/features/beatmaker/useBeatMaker';
 import { useDraftActions, useDraftState } from '@/features/draft/DraftProvider';
+import { openSettings } from '@/platform/openSettings';
+import { reportProblem } from '@/platform/reportProblem';
 
 /** A search parameter, as the router gives it. */
 type Param = string | string[] | undefined;
 
 type BeatParams = Partial<Record<keyof TakeRecordings, string | string[]>>;
 
-/** Makes beats of the three sounds just recorded, and opens the one picked as the song in progress. */
+/** Makes beats of the sounds just recorded, and opens the one picked as the song in progress. */
 const BeatRoute: FC = () => {
   const { low, snap, tick } = useLocalSearchParams<BeatParams>();
   const recordings = useMemo(() => takeRecordingsFrom(low, snap, tick), [low, snap, tick]);
@@ -52,23 +54,35 @@ const BeatMaker: FC<{ readonly recordings: TakeRecordings }> = ({ recordings }) 
   );
   const maker = useBeatMaker({ recordings, onOpen: openBeat });
 
+  const showSettings = useCallback(() => {
+    openSettings().catch((error: unknown) => reportProblem('Settings could not be opened.', error));
+  }, []);
+
   return (
     <>
       <Stack.Screen options={{ title: 'Your beat' }} />
-      <BeatMakerScreen maker={maker} />
+      <BeatMakerScreen maker={maker} onOpenSettings={showSettings} />
     </>
   );
 };
 
-/** The recordings a link names, or undefined if it does not name one of each sound. */
+/**
+ * The recordings a link names, or undefined unless it names at least one, and only recordings.
+ * A sound left out plays its drum.
+ */
 const takeRecordingsFrom = (...params: readonly Param[]): TakeRecordings | undefined => {
-  const [low, snap, tick] = params.map(recordingIn);
-  return low === undefined || snap === undefined || tick === undefined
-    ? undefined
-    : { low, snap, tick };
+  const recordings: Partial<Record<TakeRole, RecordingName>> = {};
+  for (const [index, role] of TAKE_ROLES.entries()) {
+    const param = params[index];
+    if (param === undefined) continue;
+    const recording = recordingIn(param);
+    if (recording === undefined) return undefined;
+    recordings[role] = recording;
+  }
+  return Object.keys(recordings).length === 0 ? undefined : recordings;
 };
 
-const recordingIn = (param: Param) =>
+const recordingIn = (param: string | string[]) =>
   typeof param === 'string' ? parseRecordingName(param) : undefined;
 
 // Expo Router finds each route by its file's default export.
