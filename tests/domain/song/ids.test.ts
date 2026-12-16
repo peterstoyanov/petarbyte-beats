@@ -5,8 +5,10 @@ import {
   isCodeName,
   parseChannelId,
   parsePatternName,
+  parseRecordingName,
   requireChannelId,
   requirePatternName,
+  requireRecordingName,
 } from '@/domain/song/ids';
 
 describe('isCodeName', () => {
@@ -52,4 +54,19 @@ describe('branded names', () => {
 
     expect(asChannelId).toBe('intro');
   });
+});
+
+describe('parseRecordingName and requireRecordingName', () => {
+  it.each(['low-1', 'cup', 'whistle-12'])('accept %p', (text) => {
+    expect(parseRecordingName(text)).toBe(text);
+    expect(requireRecordingName(text)).toBe(text);
+  });
+
+  it.each(['', '1-low', 'Low', 'my cup', 'cup.wav', '../cup', 'a'.repeat(33)])(
+    'reject %p, which could not be a file name of its own',
+    (text) => {
+      expect(parseRecordingName(text)).toBeUndefined();
+      expect(() => requireRecordingName(text)).toThrow(RangeError);
+    },
+  );
 });

@@ -32,6 +32,8 @@ const SETTING_MEANINGS: ReadonlyMap<string, string> = new Map(
     Release: 'How long a note rings after it ends, in seconds.',
     Mute: 'true silences it.',
     Solo: 'true plays only the soloed channels.',
+    Recording:
+      'A sound you recorded on this phone plays in place of the drum. The web studio plays the drum.',
   }),
 );
 

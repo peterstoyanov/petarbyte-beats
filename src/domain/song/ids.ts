@@ -32,3 +32,22 @@ export const requirePatternName = (text: string): PatternName => {
   if (name === undefined) throw new RangeError(`"${text}" is not a valid pattern name.`);
   return name;
 };
+
+/**
+ * The name of a sound recorded on the phone, such as "low-1", by which a drum channel plays it.
+ * It is also the recording's file name, so it keeps to lowercase letters, digits and hyphens.
+ */
+export type RecordingName = Brand<string, 'RecordingName'>;
+
+const RECORDING_NAME_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
+
+/** A recording name from text, or undefined if the text cannot name a recording. */
+export const parseRecordingName = (text: string): RecordingName | undefined =>
+  RECORDING_NAME_PATTERN.test(text) ? (text as RecordingName) : undefined;
+
+/** Like parseRecordingName, for names written in the source code, where an invalid one is a bug. */
+export const requireRecordingName = (text: string): RecordingName => {
+  const name = parseRecordingName(text);
+  if (name === undefined) throw new RangeError(`"${text}" is not a valid recording name.`);
+  return name;
+};

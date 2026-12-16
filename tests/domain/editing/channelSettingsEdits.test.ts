@@ -122,6 +122,18 @@ describe('changeSound', () => {
     expect(channel(changeSound(low, requireChannelId('pad'), 'bell'), 'pad')?.sound).toBe('bell');
   });
 
+  it('plays the drum picked in place of a recording, even the drum that stood in for it', () => {
+    const recorded = songFrom(
+      'var song = new Song();',
+      'var low = song.Drum(Drums.Kick808);',
+      'low.Recording = "low-1";',
+    );
+    const low = requireChannelId('low');
+    expect(channel(changeSound(recorded, low, 'kick808'), 'low')).not.toHaveProperty('recording');
+    expect(channel(changeSound(recorded, low, 'clap'), 'low')).toMatchObject({ sound: 'clap' });
+    expect(channel(changeSound(recorded, low, 'clap'), 'low')).not.toHaveProperty('recording');
+  });
+
   it('gives back the same song for the sound the channel has, or a channel that is gone', () => {
     expect(changeSound(SONG, LEAD, 'pluck')).toBe(SONG);
     expect(changeSound(SONG, requireChannelId('gone'), 'piano')).toBe(SONG);
