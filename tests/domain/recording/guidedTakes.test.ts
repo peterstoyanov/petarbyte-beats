@@ -7,6 +7,7 @@ import {
   nextRecordingName,
   starterBeat,
   TAKE_ROLES,
+  takePreview,
 } from '@/domain/recording/guidedTakes';
 import { requireRecordingName } from '@/domain/song/ids';
 import { isDrumId } from '@/domain/sounds/catalog';
@@ -55,5 +56,16 @@ describe('starterBeat', () => {
   it('writes code that reads back as the same song', () => {
     const song = starterBeat(RECORDINGS);
     expect(parseSongCode(writeSongCode(song))).toMatchObject({ status: 'parsed', song });
+  });
+});
+
+describe('takePreview', () => {
+  it('is a song of the one recording, which plays nothing by itself', () => {
+    const { song, channel } = takePreview('snap', RECORDINGS.snap);
+    expect(song.channels).toEqual([channel]);
+    expect(channel).toMatchObject({ id: 'snap', recording: 'snap-1', sound: 'clap' });
+    const steps = song.patterns.flatMap((pattern) => Object.values(pattern.hits).flat());
+    expect(steps.length).toBeGreaterThan(0);
+    expect(steps.every((step) => step === 0)).toBe(true);
   });
 });

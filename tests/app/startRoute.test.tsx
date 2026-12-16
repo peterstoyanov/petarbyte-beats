@@ -77,6 +77,12 @@ describe('the start screen', () => {
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/studio/[id]', params: { id: 'empty' } });
   });
 
+  it('records your sounds', async () => {
+    await openStart();
+    await press(/^Your sounds\./);
+    expect(mockPush).toHaveBeenCalledWith('/record');
+  });
+
   it('opens the songs', async () => {
     await openStart();
     await press(/^Songs\./);

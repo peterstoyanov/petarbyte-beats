@@ -20,6 +20,7 @@ const StartScreen: FC = () => {
   const looks = useThemeSheet();
 
   const openDraft = useCallback(() => router.push('/studio/draft'), [router]);
+  const openRecord = useCallback(() => router.push('/record'), [router]);
   const openNewBeat = useCallback(() => openSong(NEW_BEAT_PRESET_ID), [openSong]);
   const openSongs = useCallback(() => router.push('/songs'), [router]);
   const openAbout = useCallback(() => router.push('/about'), [router]);
@@ -31,6 +32,7 @@ const StartScreen: FC = () => {
       <StartMenu
         hasDraft={draft.status === 'ready' && draft.code !== undefined}
         onContinue={openDraft}
+        onRecord={openRecord}
         onNewBeat={openNewBeat}
         onOpenSongs={openSongs}
         onLearn={welcome.show}

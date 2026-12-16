@@ -10,6 +10,9 @@ All notable changes to this project are listed here. The format follows
 
 - A start screen that says what the app is and offers, numbered and large, the song in
   progress, a new beat, the songs and the lessons. The songs moved to a screen of their own.
+- Beats from your own sounds: record a low thump, a sharp crack and a short tick, and they become
+  a first beat in the studio. A drum plays its recording in place of its own sound, and the code
+  names it with `Recording`. The recordings stay on the phone and can be deleted from About.
 
 ### Fixed
 

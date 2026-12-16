@@ -34,7 +34,9 @@ keys.Play(0, 12, "A3 C4 E4 G4", velocity: 0.7);
 ## What it does
 
 - **A start screen** that says what the app is and puts the next step one tap away: the song in
-  progress, a new beat, the built-in songs or the lessons.
+  progress, a beat of your own sounds, a new beat, the built-in songs or the lessons.
+- **Beats from your own sounds.** Record a knock, a clap and a tick, and they become a beat you
+  can edit like any other. The recordings stay on the phone.
 - **Channel rack and step sequencer** with swing, accents and 57 synthesized drums: 808 and 909
   kits, lo-fi kits, cymbals and hand percussion.
 - **Piano roll** with scales, chords, note dragging and a velocity lane, for 30 instruments: a
@@ -53,7 +55,7 @@ keys.Play(0, 12, "A3 C4 E4 G4", velocity: 0.7);
   paint an animated scene behind the studio.
 
 Nothing leaves the device unless you share it. The app has no accounts, no analytics and no
-network calls.
+network calls. It asks for the microphone only when you choose to record a sound.
 
 ## How it works
 

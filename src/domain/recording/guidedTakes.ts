@@ -9,7 +9,7 @@ import {
 } from '@/domain/song/ids';
 import { stepCount } from '@/domain/song/limits';
 import { createPattern } from '@/domain/song/patterns';
-import type { DrumChannel, Song } from '@/domain/song/types';
+import type { DrumChannel, Pattern, Song } from '@/domain/song/types';
 import type { DrumId } from '@/domain/sounds/catalog';
 
 /** The sounds the guided recording asks for, in the order it asks. */
@@ -71,21 +71,37 @@ const STARTER_PATTERN = requirePatternName('main');
  * its recording, in a one-bar loop.
  */
 export const starterBeat = (recordings: Readonly<Record<TakeRole, RecordingName>>): Song => {
-  const channels = TAKE_ROLES.map((role): DrumChannel => ({
-    ...createDrumChannel(requireChannelId(role), GUIDED_TAKES[role].standIn),
-    recording: recordings[role],
-  }));
-  const empty = createPattern({ name: STARTER_PATTERN, bars: 1, channels });
+  const channels = TAKE_ROLES.map((role) => takeChannel(role, recordings[role]));
   const hits = Object.fromEntries(
     TAKE_ROLES.map((role) => [role, fitDrumSteps(STARTER_STEPS[role], stepCount(1))]),
   );
+  return oneBarSong(channels, hits);
+};
+
+/** A song of one recording alone and silent, to hear the take through, as the studio would. */
+export const takePreview = (
+  role: TakeRole,
+  recording: RecordingName,
+): { readonly song: Song; readonly channel: DrumChannel } => {
+  const channel = takeChannel(role, recording);
+  return { song: oneBarSong([channel]), channel };
+};
+
+/** The drum that plays a role's recording, named after the role. */
+const takeChannel = (role: TakeRole, recording: RecordingName): DrumChannel => ({
+  ...createDrumChannel(requireChannelId(role), GUIDED_TAKES[role].standIn),
+  recording,
+});
+
+const oneBarSong = (channels: DrumChannel[], hits?: Pattern['hits']): Song => {
+  const pattern = createPattern({ name: STARTER_PATTERN, bars: 1, channels });
   return {
     bpm: STARTER_BPM,
     swing: DEFAULT_SONG_SETTINGS.swing,
     key: DEFAULT_SONG_SETTINGS.key,
     master: DEFAULT_MASTER,
     channels,
-    patterns: [{ ...empty, hits }],
+    patterns: [hits === undefined ? pattern : { ...pattern, hits }],
     arrangement: [],
   };
 };
