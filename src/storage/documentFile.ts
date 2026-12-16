@@ -1,16 +1,18 @@
-import { File, Paths } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 
 /** Text the next save writes in full before it takes the saved file's place. */
 const NEXT_VERSION_SUFFIX = '.next';
 
-/** A text file in the app's own documents, which the system backs up and keeps. */
+/** A file in the app's own documents, or a folder of them, which the system backs up and keeps. */
 export type DocumentFile = {
   /** The saved text, or undefined when nothing has been saved yet. */
   readonly read: () => Promise<string | undefined>;
-  /** Replaces the saved text, all of it or none of it. */
-  readonly write: (text: string) => Promise<void>;
-  /** Forgets the saved text. */
+  /** Replaces what is saved, text or bytes, all of it or none of it. */
+  readonly write: (content: string | Uint8Array) => Promise<void>;
+  /** Forgets what is saved. */
   readonly remove: () => Promise<void>;
+  /** Where the file is, for what reads it natively, as the sound engine does. */
+  readonly uri: () => string;
 };
 
 /**
@@ -19,9 +21,10 @@ export type DocumentFile = {
  * place. A save cut short leaves the last one whole, and saves run one at a time, in order, so two
  * saves made close together cannot interleave.
  */
-export const documentFile = (name: string): DocumentFile => {
-  const saved = () => new File(Paths.document, name);
-  const nextVersion = () => new File(Paths.document, `${name}${NEXT_VERSION_SUFFIX}`);
+export const documentFile = (name: string, folder?: string): DocumentFile => {
+  const inFolder = folder === undefined ? [] : [folder];
+  const saved = () => new File(Paths.document, ...inFolder, name);
+  const nextVersion = () => new File(Paths.document, ...inFolder, `${name}${NEXT_VERSION_SUFFIX}`);
   let lastChange: Promise<unknown> = Promise.resolve();
 
   /** Starts the change once the one before has ended, whether that one worked or not. */
@@ -41,11 +44,14 @@ export const documentFile = (name: string): DocumentFile => {
         const next = nextVersion();
         return next.exists ? next.text() : undefined;
       }),
-    write: (text) =>
+    write: (content) =>
       inTurn(async () => {
+        if (folder !== undefined) {
+          new Directory(Paths.document, folder).create({ intermediates: true, idempotent: true });
+        }
         const next = nextVersion();
         next.create({ overwrite: true });
-        await next.write(text);
+        await next.write(content);
         await next.move(saved(), { overwrite: true });
       }),
     remove: () =>
@@ -54,6 +60,7 @@ export const documentFile = (name: string): DocumentFile => {
           if (file.exists) file.delete();
         }
       }),
+    uri: () => saved().uri,
   };
 };
 
