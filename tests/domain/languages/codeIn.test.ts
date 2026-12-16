@@ -1,0 +1,74 @@
+import { describe, expect, it } from '@jest/globals';
+
+import { parseSongCode } from '@/domain/csharp/parseSongCode';
+import { writeSongCode } from '@/domain/csharp/writeSongCode';
+import { codeIn, messageIn, parseCodeIn } from '@/domain/languages/codeIn';
+import { CODE_LANGUAGES } from '@/domain/languages/codeLanguages';
+
+import { songFrom } from '../editing/songFrom';
+
+const CSHARP = writeSongCode(
+  songFrom(
+    'var song = new Song();',
+    'var kick = song.Drum(Drums.Kick808, "x...x...x...x...");',
+    'var lead = song.Instrument(Instruments.Pluck);',
+    'lead.Play(0, 2, "C4");',
+  ),
+);
+const parsed = parseSongCode(CSHARP);
+if (parsed.status !== 'parsed') throw new Error(parsed.problem.message);
+const CODE = { text: CSHARP, lines: parsed.lines };
+
+/** The characters a line's step columns point at. */
+const stepsAt = (text: string, lines: typeof CODE.lines) =>
+  lines.flatMap((info, index) =>
+    info?.kind === 'hits'
+      ? [info.stepColumns.map((column) => text.split('\n')[index]?.charAt(column)).join('')]
+      : [],
+  );
+
+describe('codeIn', () => {
+  it('keeps C# as it is', () => {
+    expect(codeIn(CODE, 'csharp')).toBe(CODE);
+  });
+
+  it("moves each line's steps with the line, in every language", () => {
+    for (const language of CODE_LANGUAGES) {
+      const shown = codeIn(CODE, language);
+      expect(stepsAt(shown.text, shown.lines)).toEqual(['x...x...x...x...']);
+    }
+  });
+});
+
+describe('parseCodeIn', () => {
+  it('reads code in every language as the same song, its steps where they are typed', () => {
+    for (const language of CODE_LANGUAGES) {
+      const shown = codeIn(CODE, language);
+      const read = parseCodeIn(shown.text, language);
+      if (read.status !== 'parsed') throw new Error(read.problem.message);
+      expect(writeSongCode(read.song)).toBe(CSHARP);
+      expect(stepsAt(shown.text, read.lines)).toEqual(['x...x...x...x...']);
+    }
+  });
+
+  it('says what is wrong on the same line, with its code in the language', () => {
+    const python = codeIn(CODE, 'python').text.replace('song.play()', 'song.play(1)');
+    const read = parseCodeIn(python, 'python');
+    expect(read).toMatchObject({ status: 'failed' });
+    expect(read.status === 'failed' && read.problem.line).toBe(
+      python.split('\n').indexOf('song.play(1)') + 1,
+    );
+  });
+});
+
+describe('messageIn', () => {
+  it('writes the code in a message in the language, and leaves the words alone', () => {
+    const message = 'There is already a song. Make it once: var intro = song.Pattern(bars: 1);';
+    expect(messageIn(message, 'python')).toBe(
+      'There is already a song. Make it once: intro = song.pattern(bars=1)',
+    );
+    expect(messageIn(message, 'javascript')).toBe(
+      'There is already a song. Make it once: const intro = song.pattern({ bars: 1 });',
+    );
+  });
+});

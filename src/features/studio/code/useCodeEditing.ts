@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { parseSongCode, type CodeProblem, type SongCode } from '@/domain/csharp/parseSongCode';
+import type { CodeProblem, SongCode } from '@/domain/csharp/parseSongCode';
+import { parseCodeIn } from '@/domain/languages/codeIn';
+import type { CodeLanguage } from '@/domain/languages/codeLanguages';
 import type { Song } from '@/domain/song/types';
 
 /** How long typing pauses before the code is read, as in the web studio. */
 export const READ_DELAY_MS = 250;
 
-/** Phone keyboards turn quotes curly; C# needs them straight. */
+/** Phone keyboards turn quotes curly; the code needs them straight. */
 const CURLY_QUOTES = [
   [/[“”„‟]/g, '"'],
   [/[‘’‚‛]/g, "'"],
@@ -17,6 +19,8 @@ export type FinishOutcome = 'finished' | 'has-mistake';
 
 type CodeEditingSpec = {
   readonly initialText: string;
+  /** The language the code is typed in. */
+  readonly language: CodeLanguage;
   /** Told of every song the code is read as, with the code it was read from. */
   readonly onRead: (song: Song, code: SongCode) => void;
 };
@@ -35,24 +39,25 @@ export type CodeEditing = {
  * the web studio's code changes the beat. Code with a mistake leaves the song as it was and says
  * what is wrong. Code typed just before the editor closes is still read.
  */
-export const useCodeEditing = ({ initialText, onRead }: CodeEditingSpec): CodeEditing => {
+export const useCodeEditing = ({ initialText, language, onRead }: CodeEditingSpec): CodeEditing => {
   const [text, setText] = useState(initialText);
   const [problem, setProblem] = useState<CodeProblem | undefined>(undefined);
-  const latest = useRef({ text: initialText, onRead });
+  const latest = useRef({ text: initialText, language, onRead });
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   /** How the code read last time; code not edited yet is the song's own, which reads. */
   const lastOutcome = useRef<FinishOutcome>('finished');
 
   useEffect(() => {
     latest.current.onRead = onRead;
-  }, [onRead]);
+    latest.current.language = language;
+  }, [onRead, language]);
 
   const readNow = useCallback((): FinishOutcome => {
     clearTimeout(timer.current);
     timer.current = undefined;
-    const { text: code } = latest.current;
+    const { text: code, language: typedIn } = latest.current;
     // The text stays as typed, so the cursor never jumps; only the copy read is straightened.
-    const parsed = parseSongCode(straightenQuotes(code));
+    const parsed = parseCodeIn(straightenQuotes(code), typedIn);
     if (parsed.status === 'failed') {
       setProblem(parsed.problem);
       lastOutcome.current = 'has-mistake';

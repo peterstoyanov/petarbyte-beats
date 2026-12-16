@@ -26,6 +26,9 @@ All notable changes to this project are listed here. The format follows
   it, only music, only code, or beats from your own sounds. The answer is kept on the phone and
   orders the start screen; the code paths open the studio on the code, and music alone hides the
   Code tab. "Path" on the start screen asks again.
+- The code in C#, JavaScript or Python: chips over the code pick the language, which is kept on the
+  phone. The code is read, edited, lit as it plays, copied and explained by the coach in the
+  language picked, line for line. The draft and the link to the web studio stay C#.
 
 ### Fixed
 

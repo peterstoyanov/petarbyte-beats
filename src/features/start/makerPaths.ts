@@ -21,11 +21,11 @@ export type StartLayout = {
 export const MAKER_PATH_CHOICES = {
   'code-to-music': {
     title: 'Code that makes music',
-    about: 'Write C# and hear it play. Learn music through the code',
+    about: 'Write code in C#, JavaScript or Python and hear it play',
   },
   'music-and-code': {
     title: 'Music, with the code beside it',
-    about: 'Make beats by ear, and read them as C# when you are curious',
+    about: 'Make beats by ear, and read them as code when you are curious',
   },
   'music-only': {
     title: 'Only music',
@@ -33,7 +33,7 @@ export const MAKER_PATH_CHOICES = {
   },
   'code-only': {
     title: 'Only code',
-    about: 'The studio opens on the code. Every beat is a C# program',
+    about: 'The studio opens on the code, in C#, JavaScript or Python',
   },
   'own-sounds': {
     title: 'Beats from my sounds',
@@ -47,19 +47,19 @@ const TAP_A_BEAT: MakerPathChoice = {
 };
 const WRITE_A_BEAT: MakerPathChoice = {
   title: 'New beat',
-  about: 'An empty song as C#. Type a line and hear it at once',
+  about: 'An empty song as code. Type a line and hear it at once',
 };
 
 export const START_LAYOUTS = {
   'code-to-music': {
     headline: 'Write code.\nHear it play.',
-    lead: 'Every beat here is a C# program. Change a line and the music answers.',
+    lead: 'Every beat here is a program. Change a line and the music answers.',
     cards: ['new', 'learn', 'songs', 'record'],
     newBeat: WRITE_A_BEAT,
   },
   'music-and-code': {
     headline: 'Make a beat.\nRead it as code.',
-    lead: 'Every beat you make here is also a C# program. Pick where to start.',
+    lead: 'Every beat you make here is also a program in C#, JavaScript or Python.',
     cards: ['new', 'songs', 'record', 'learn'],
     newBeat: TAP_A_BEAT,
   },
@@ -70,7 +70,7 @@ export const START_LAYOUTS = {
     newBeat: TAP_A_BEAT,
   },
   'code-only': {
-    headline: 'Music as C#.\nRead every line.',
+    headline: 'Music as code.\nRead every line.',
     lead: 'The studio opens on the code. Write a beat, or read how a song is built.',
     cards: ['new', 'songs', 'learn'],
     newBeat: WRITE_A_BEAT,

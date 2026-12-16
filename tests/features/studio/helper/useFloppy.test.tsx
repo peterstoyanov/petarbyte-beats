@@ -56,7 +56,11 @@ describe('useFloppy', () => {
   });
 
   it('does not offer again once answered, and says what he can do when tapped', async () => {
-    const { result } = await renderFloppy(true, { path: 'music-and-code', helperAnswer: 'no' });
+    const { result } = await renderFloppy(true, {
+      path: 'music-and-code',
+      helperAnswer: 'no',
+      language: 'csharp',
+    });
     await act(() => jest.advanceTimersByTime(20000));
     expect(result.current.speech).toBeUndefined();
     await act(() => result.current.tap());

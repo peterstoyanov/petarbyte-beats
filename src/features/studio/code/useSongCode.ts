@@ -2,16 +2,21 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { parseSongCode, type SongCode } from '@/domain/csharp/parseSongCode';
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
+import { codeIn } from '@/domain/languages/codeIn';
+import type { CodeLanguage } from '@/domain/languages/codeLanguages';
 import type { Song } from '@/domain/song/types';
 
-/** Code the user typed, and the song it was read as. */
+/** Code the user typed, the song it was read as, and the language it was typed in. */
 type TypedCode = {
   readonly song: Song;
   readonly code: SongCode;
+  readonly language: CodeLanguage;
 };
 
 export type SongCodeState = {
+  /** The code in the language the person reads it in. */
   readonly code: SongCode;
+  readonly language: CodeLanguage;
   /** Keeps the code as typed, for as long as the song is the one read from it. */
   readonly keepTyped: (song: Song, code: SongCode) => void;
   /**
@@ -24,21 +29,25 @@ export type SongCodeState = {
 /**
  * The code shown for a song: as the user typed it, while the song is the one read from it, and
  * otherwise as the studio writes it, as the web studio does after an edit on the grid. The studio
- * holds it, so the typed code outlives a switch of tabs.
+ * holds it, so the typed code outlives a switch of tabs. Code typed in another language than the
+ * one now chosen is written anew in the new one.
  */
-export const useSongCode = (song: Song): SongCodeState => {
+export const useSongCode = (song: Song, language: CodeLanguage): SongCodeState => {
   const [typed, setTyped] = useState<TypedCode | undefined>(undefined);
   const sessions = useRef(0);
   const code = useMemo(
-    () => (typed?.song === song ? typed.code : writtenCode(song)),
-    [typed, song],
+    () =>
+      typed?.song === song && typed.language === language
+        ? typed.code
+        : codeIn(writtenCode(song), language),
+    [typed, song, language],
   );
   const keepTyped = useCallback(
-    (from: Song, typedCode: SongCode) => setTyped({ song: from, code: typedCode }),
-    [],
+    (from: Song, typedCode: SongCode) => setTyped({ song: from, code: typedCode, language }),
+    [language],
   );
   const nextSessionKind = useCallback(() => `code:${++sessions.current}`, []);
-  return { code, keepTyped, nextSessionKind };
+  return { code, language, keepTyped, nextSessionKind };
 };
 
 /** The code the studio writes for a song, which always reads; anything else is a writer bug. */

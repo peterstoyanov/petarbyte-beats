@@ -70,14 +70,15 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
 
   useAutosave(editor.song);
   // The studio holds the code, so code as the user typed it outlives a switch of tabs.
-  const songCode = useSongCode(editor.song);
+  const { path, language, chooseLanguage } = useOnboarding();
+  const songCode = useSongCode(editor.song, language);
   const exporting = useExport({
     song: editor.song,
     editedPatternIndex: editor.editedPatternIndex,
     code: songCode.code.text,
+    language,
     tell,
   });
-  const { path } = useOnboarding();
   const studioView = useStudioView(editor.song.channels, firstStudioView(path));
   const { openInRoll, closePanel, followRename } = studioView;
 
@@ -252,6 +253,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           onSongFromCode={editor.replaceSong}
           onCopyCode={exporting.copyCode}
           onExplainLine={coach.explainLine}
+          onChooseLanguage={chooseLanguage}
         />
       )}
       {soundPicking.isPicking && (

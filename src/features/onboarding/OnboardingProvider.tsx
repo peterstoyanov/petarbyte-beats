@@ -10,6 +10,7 @@ import {
   type PropsWithChildren,
 } from 'react';
 
+import type { CodeLanguage } from '@/domain/languages/codeLanguages';
 import type { MakerPath } from '@/domain/start/makerPath';
 import { reportProblem } from '@/platform/reportProblem';
 import {
@@ -26,6 +27,7 @@ export type OnboardingState = Onboarding & {
   /** Keeps what the person came to make; none asks them again. */
   readonly choosePath: (path: MakerPath | undefined) => void;
   readonly answerHelper: (answer: HelperAnswer) => void;
+  readonly chooseLanguage: (language: CodeLanguage) => void;
 };
 
 const OnboardingContext = createContext<OnboardingState | undefined>(undefined);
@@ -36,8 +38,9 @@ type OnboardingProviderProps = PropsWithChildren<{
 }>;
 
 /**
- * What the person has answered once: what they came to make, and Floppy's offer. Nothing is offered until it is read, so nothing shows twice. What happens
- * while it is read is kept along with what was saved, and saved once it is in.
+ * What the person has answered: what they came to make, the language of the code, and Floppy's
+ * offer. Nothing is offered until it is read, so nothing shows twice. What happens while it is
+ * read is kept along with what was saved, and saved once it is in.
  */
 export const OnboardingProvider: FC<OnboardingProviderProps> = ({
   store = fileOnboardingStore,
@@ -84,9 +87,11 @@ export const OnboardingProvider: FC<OnboardingProviderProps> = ({
     [change],
   );
 
+  const chooseLanguage = useCallback((language: CodeLanguage) => change({ language }), [change]);
+
   const value = useMemo(
-    () => ({ ...onboarding, isLoaded, choosePath, answerHelper }),
-    [onboarding, isLoaded, choosePath, answerHelper],
+    () => ({ ...onboarding, isLoaded, choosePath, answerHelper, chooseLanguage }),
+    [onboarding, isLoaded, choosePath, answerHelper, chooseLanguage],
   );
   return <OnboardingContext value={value}>{children}</OnboardingContext>;
 };

@@ -11,7 +11,8 @@
 ![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android-lightgrey)
 
 A music studio for Android and iOS where the beat is also code. Build a pattern on the grid and
-the song is written as C# right next to it. Edit the code and the grid follows.
+the song is written as code right next to it, in C#, JavaScript or Python. Edit the code and the
+grid follows.
 
 This is the mobile version of [PetarByte Beats](https://pstoyanov.net/studio/beats/), the
 in-browser studio on pstoyanov.net. Songs move between the two without conversion: the app reads

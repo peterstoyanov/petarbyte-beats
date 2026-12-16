@@ -1,0 +1,120 @@
+import { describe, expect, it } from '@jest/globals';
+
+import { parseSongCode } from '@/domain/csharp/parseSongCode';
+import { writeSongCode } from '@/domain/csharp/writeSongCode';
+import { CODE_LANGUAGES, isCodeLanguage } from '@/domain/languages/codeLanguages';
+import { fromCSharp, toCSharp } from '@/domain/languages/translateCode';
+import { PRESETS } from '@/presets/catalog';
+
+const lines = (...code: string[]) => code.join('\n');
+
+const SHORT = lines(
+  '// PetarByte Beats: this beat, written as C# code.',
+  'var song = new Song(bpm: 120, bars: 1, swing: 0, key: "A minor");',
+  'var kick = song.Drum(Drums.Kick808, "x...x...x...x...");',
+  'kick.Volume = 0.7;',
+  'kick.Mute = true;',
+  'var lead = song.Instrument(Instruments.Pluck);',
+  'lead.Play(0, 2, "C4 E4", velocity: 0.5); // a chord',
+  'var intro = song.Pattern(bars: 2);',
+  'song.Arrange(intro, intro);',
+  'song.Play();',
+);
+
+describe('translateCode', () => {
+  it('writes the code in JavaScript', () => {
+    expect(fromCSharp(SHORT, 'javascript')).toBe(
+      lines(
+        '// PetarByte Beats: this beat, written as JavaScript code.',
+        'const song = new Song({ bpm: 120, bars: 1, swing: 0, key: "A minor" });',
+        'const kick = song.drum(Drums.Kick808, "x...x...x...x...");',
+        'kick.volume = 0.7;',
+        'kick.mute = true;',
+        'const lead = song.instrument(Instruments.Pluck);',
+        'lead.play(0, 2, "C4 E4", { velocity: 0.5 }); // a chord',
+        'const intro = song.pattern({ bars: 2 });',
+        'song.arrange(intro, intro);',
+        'song.play();',
+      ),
+    );
+  });
+
+  it('writes the code in Python', () => {
+    expect(fromCSharp(SHORT, 'python')).toBe(
+      lines(
+        '# PetarByte Beats: this beat, written as Python code.',
+        'song = Song(bpm=120, bars=1, swing=0, key="A minor")',
+        'kick = song.drum(Drums.Kick808, "x...x...x...x...")',
+        'kick.volume = 0.7',
+        'kick.mute = True',
+        'lead = song.instrument(Instruments.Pluck)',
+        'lead.play(0, 2, "C4 E4", velocity=0.5) # a chord',
+        'intro = song.pattern(bars=2)',
+        'song.arrange(intro, intro)',
+        'song.play()',
+      ),
+    );
+  });
+
+  it('keeps C# as it is', () => {
+    expect(fromCSharp(SHORT, 'csharp')).toBe(SHORT);
+    expect(toCSharp(SHORT, 'csharp')).toBe(SHORT);
+  });
+
+  it('leaves strings alone, whatever is in them', () => {
+    const code = 'var a = song.Drum(Drums.Clap, "var x: true; // not a comment");';
+    expect(fromCSharp(code, 'python')).toBe(
+      'a = song.drum(Drums.Clap, "var x: true; // not a comment")',
+    );
+    expect(toCSharp(fromCSharp(code, 'python'), 'python')).toBe(code);
+  });
+
+  it('reads code people write their own way', () => {
+    expect(toCSharp('let kick = song.drum(Drums.Kick909, "x...");', 'javascript')).toBe(
+      'var kick = song.Drum(Drums.Kick909, "x...");',
+    );
+    expect(toCSharp('kick.release_seconds = 1', 'python')).toBe('kick.ReleaseSeconds = 1;');
+    expect(fromCSharp('kick.ReleaseSeconds = 1;', 'python')).toBe('kick.release_seconds = 1');
+    // A call over several lines ends once, where it closes.
+    expect(toCSharp(lines('song.arrange(', '  intro,', '  intro)'), 'python')).toBe(
+      lines('song.Arrange(', '  intro,', '  intro);'),
+    );
+    expect(toCSharp(lines('song = Song(bpm=90)', '', 'song.play()'), 'python')).toBe(
+      lines('var song = new Song(bpm: 90);', '', 'song.Play();'),
+    );
+  });
+
+  it('keeps every line where it was', () => {
+    for (const language of CODE_LANGUAGES) {
+      expect(fromCSharp(SHORT, language).split('\n')).toHaveLength(SHORT.split('\n').length);
+    }
+  });
+
+  it.each(PRESETS.map((preset) => [preset.id, preset.code]))(
+    'takes %s to every language and back unchanged',
+    (_id, code) => {
+      for (const language of CODE_LANGUAGES) {
+        expect(toCSharp(fromCSharp(code, language), language)).toBe(code);
+      }
+    },
+  );
+
+  it.each(PRESETS.map((preset) => [preset.id, preset.code]))(
+    'takes the code written for %s to every language and back unchanged',
+    (_id, code) => {
+      const parsed = parseSongCode(code);
+      if (parsed.status !== 'parsed') throw new Error(parsed.problem.message);
+      const written = writeSongCode(parsed.song);
+      for (const language of CODE_LANGUAGES) {
+        expect(toCSharp(fromCSharp(written, language), language)).toBe(written);
+      }
+    },
+  );
+});
+
+describe('isCodeLanguage', () => {
+  it('knows its languages and nothing else', () => {
+    expect(CODE_LANGUAGES.every(isCodeLanguage)).toBe(true);
+    expect(isCodeLanguage('ruby')).toBe(false);
+  });
+});

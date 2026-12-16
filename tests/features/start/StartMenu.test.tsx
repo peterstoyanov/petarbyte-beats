@@ -52,9 +52,9 @@ describe('StartMenu', () => {
 
   it('offers those who came for code a beat to write', async () => {
     await renderMenu({ path: 'code-only' });
-    expect(screen.getByRole('header')).toHaveTextContent(/Music as C#\./);
+    expect(screen.getByRole('header')).toHaveTextContent(/Music as code\./);
     expect(cardTitles()).toEqual(['New beat', 'Songs', 'Learn']);
-    expect(screen.getByText(/^An empty song as C#/)).toBeOnTheScreen();
+    expect(screen.getByText(/^An empty song as code/)).toBeOnTheScreen();
   });
 
   it('puts the song in progress first', async () => {

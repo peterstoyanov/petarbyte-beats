@@ -23,7 +23,7 @@ const CODE = '// my beat\nvar song = new Song();';
 const renderExport = async () => {
   const tell = jest.fn();
   const view = await renderHook(() =>
-    useExport({ song: SONG, editedPatternIndex: 0, code: CODE, tell }),
+    useExport({ song: SONG, editedPatternIndex: 0, code: CODE, language: 'csharp', tell }),
   );
   return { ...view, tell };
 };
@@ -53,6 +53,27 @@ describe('useExport', () => {
     expect(tell).toHaveBeenLastCalledWith('Link copied. The whole beat is inside the link.');
   });
 
+  it('copies code in another language as it is, and gives the web studio its C#', async () => {
+    const tell = jest.fn();
+    const python = '# my beat\nsong = Song()';
+    const { result } = await renderHook(() =>
+      useExport({ song: SONG, editedPatternIndex: 0, code: python, language: 'python', tell }),
+    );
+    await act(() => result.current.copyCode());
+    await settle();
+    expect(copyText).toHaveBeenLastCalledWith(python);
+
+    await act(() => result.current.copyLink());
+    await settle();
+    const csharp = await renderHook(() =>
+      useExport({ song: SONG, editedPatternIndex: 0, code: CODE, language: 'csharp', tell }),
+    );
+    const pythonLink = jest.mocked(copyText).mock.lastCall?.[0];
+    await act(() => csharp.result.current.copyLink());
+    await settle();
+    expect(pythonLink).toBe(jest.mocked(copyText).mock.lastCall?.[0]);
+  });
+
   it('leaves the recordings out of a link, as the web studio cannot hear them', async () => {
     const tell = jest.fn();
     const recorded = songFrom(
@@ -61,7 +82,7 @@ describe('useExport', () => {
       'low.Recording = "low-1";',
     );
     const { result } = await renderHook(() =>
-      useExport({ song: recorded, editedPatternIndex: 0, code: CODE, tell }),
+      useExport({ song: recorded, editedPatternIndex: 0, code: CODE, language: 'csharp', tell }),
     );
     await act(() => result.current.copyLink());
     await settle();

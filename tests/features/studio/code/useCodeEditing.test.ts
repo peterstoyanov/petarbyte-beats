@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { act, renderHook } from '@testing-library/react-native';
 
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
+import { fromCSharp } from '@/domain/languages/translateCode';
 import { READ_DELAY_MS, useCodeEditing } from '@/features/studio/code/useCodeEditing';
 
 import { songFrom } from '../../../domain/editing/songFrom';
@@ -12,10 +13,12 @@ const CODE = writeSongCode(
 
 const renderEditing = () => {
   const onRead = jest.fn();
-  return renderHook(() => useCodeEditing({ initialText: CODE, onRead })).then((view) => ({
-    ...view,
-    onRead,
-  }));
+  return renderHook(() => useCodeEditing({ initialText: CODE, language: 'csharp', onRead })).then(
+    (view) => ({
+      ...view,
+      onRead,
+    }),
+  );
 };
 
 beforeEach(() => {
@@ -27,6 +30,22 @@ afterEach(() => {
 });
 
 describe('useCodeEditing', () => {
+  it('reads code typed in another language, and says what is wrong in its words', async () => {
+    const onRead = jest.fn();
+    const python = fromCSharp(CODE, 'python');
+    const { result } = await renderHook(() =>
+      useCodeEditing({ initialText: python, language: 'python', onRead }),
+    );
+    await act(() => result.current.change(python.replace('bpm=120', 'bpm=140')));
+    await act(() => jest.advanceTimersByTime(READ_DELAY_MS));
+    expect(onRead.mock.lastCall?.[0]).toMatchObject({ bpm: 140 });
+    expect(onRead.mock.lastCall?.[1]).toMatchObject({ text: python.replace('bpm=120', 'bpm=140') });
+
+    await act(() => result.current.change(python.replace('Drums.Kick808', 'Drums.Kick999')));
+    await act(() => jest.advanceTimersByTime(READ_DELAY_MS));
+    expect(result.current.problem?.message).toMatch(/^There is no Drums\.Kick999/);
+  });
+
   it('reads the code once typing pauses, and passes the song on', async () => {
     const { result, onRead } = await renderEditing();
     const faster = CODE.replace('bpm: 120', 'bpm: 140');

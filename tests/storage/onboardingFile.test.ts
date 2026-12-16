@@ -11,17 +11,20 @@ afterEach(clearDocuments);
 describe('fileOnboardingStore', () => {
   it('has been told nothing until something is saved, then reads it back', async () => {
     await expect(fileOnboardingStore.load()).resolves.toEqual(NEW_ONBOARDING);
-    await fileOnboardingStore.save({ path: 'code-only', helperAnswer: 'no' });
+    await fileOnboardingStore.save({ path: 'code-only', helperAnswer: 'no', language: 'python' });
     await expect(fileOnboardingStore.load()).resolves.toEqual({
       path: 'code-only',
       helperAnswer: 'no',
+      language: 'python',
     });
   });
 });
 
 describe('onboardingIn', () => {
   it('reads anything it does not know as not asked yet', () => {
-    expect(onboardingIn('{"path": "music", "helperAnswer": "maybe"}')).toEqual(NEW_ONBOARDING);
+    expect(onboardingIn('{"path": "music", "helperAnswer": "maybe", "language": "ruby"}')).toEqual(
+      NEW_ONBOARDING,
+    );
     expect(onboardingIn('[true]')).toEqual(NEW_ONBOARDING);
     // A welcome seen by an earlier version asks nothing of this one.
     expect(onboardingIn('{"isWelcomed": true}')).toEqual(NEW_ONBOARDING);

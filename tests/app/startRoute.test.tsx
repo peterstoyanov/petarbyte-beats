@@ -5,7 +5,7 @@ import StartScreen from '@/app/index';
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
-import type { Onboarding } from '@/storage/onboardingFile';
+import { NEW_ONBOARDING, type Onboarding } from '@/storage/onboardingFile';
 
 import { memoryDraftStore } from '../support/memoryDraftStore';
 import { memoryOnboardingStore } from '../support/memoryOnboardingStore';
@@ -19,8 +19,8 @@ jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
 }));
 
-const ANSWERED: Onboarding = { path: 'music-and-code', helperAnswer: undefined };
-const NEW: Onboarding = { path: undefined, helperAnswer: undefined };
+const ANSWERED: Onboarding = { ...NEW_ONBOARDING, path: 'music-and-code' };
+const NEW: Onboarding = NEW_ONBOARDING;
 
 const openStart = async ({
   onboarding = ANSWERED,
@@ -79,7 +79,7 @@ describe('the start screen', () => {
     expect(screen.getByRole('header')).toHaveTextContent('What do you want to make?');
     await press(/^Only code\./);
     expect(saved.at(-1)).toMatchObject({ path: 'code-only' });
-    expect(screen.getByRole('header')).toHaveTextContent(/Music as C#\./);
+    expect(screen.getByRole('header')).toHaveTextContent(/Music as code\./);
   });
 
   it('welcomes to the lessons only when Learn is pressed', async () => {

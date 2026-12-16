@@ -33,6 +33,21 @@ Two consequences follow, and both are tested:
   moved into its place, so an app the system ends in the middle of a save keeps the last song
   whole. See `src/storage/documentFile.ts`.
 
+## One program, three languages
+
+The code can be read and written in C#, JavaScript or Python. C# stays the only language the app
+keeps a song in and parses; the other two are translations of it, in
+`src/domain/languages/translateCode.ts`. The translation works piece by piece and never crosses a
+line break, so line 7 is line 7 in every language. A mistake, a lit step and a question to the
+coach about a line all point at the same line, and the parser, the lessons and the draft did not
+change.
+
+Only what differs is translated: `var` and `new`, named arguments (`bpm: 120`, `{ bpm: 120 }`,
+`bpm=120`), the case of members (`Drum`, `drum`), semicolons, `true`, and the comment sign. Strings
+and the sounds' names stay as they are, and a line's steps move with it, so the playhead lights
+the right character. Every built-in song goes to each language and back byte for byte in the
+tests. The link to the web studio always carries the C#.
+
 ## The web studio is the reference
 
 The app is a port of the [web studio](https://pstoyanov.net/studio/beats/), and a song must sound

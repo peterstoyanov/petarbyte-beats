@@ -2,6 +2,9 @@ import { memo, type FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { spansOf, type CoachText } from '@/domain/coach/coachText';
+import type { CodeLanguage } from '@/domain/languages/codeLanguages';
+import { fromCSharp } from '@/domain/languages/translateCode';
+import { useOnboarding } from '@/features/onboarding/OnboardingProvider';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -10,18 +13,22 @@ type CoachWordsProps = {
   readonly text: CoachText;
 };
 
-/** The coach's words: paragraphs with bold terms and code in them, and blocks of code. */
+/**
+ * The coach's words: paragraphs with bold terms and code in them, and blocks of code. The coach
+ * writes its code in C#; it is shown in the language the person reads the code in.
+ */
 export const CoachWords: FC<CoachWordsProps> = memo(({ text }) => {
   const styles = useStyles();
+  const { language } = useOnboarding();
   return (
     <View style={styles.words}>
       {text.map((paragraph, index) =>
         typeof paragraph === 'string' ? (
           // An answer never changes once said, so a paragraph's place is its identity.
-          <Paragraph key={index} paragraph={paragraph} />
+          <Paragraph key={index} paragraph={paragraph} language={language} />
         ) : (
           <Text key={index} selectable style={styles.codeBlock}>
-            {paragraph.code}
+            {fromCSharp(paragraph.code, language)}
           </Text>
         ),
       )}
@@ -30,13 +37,18 @@ export const CoachWords: FC<CoachWordsProps> = memo(({ text }) => {
 });
 CoachWords.displayName = 'CoachWords';
 
-const Paragraph: FC<{ readonly paragraph: string }> = ({ paragraph }) => {
+type ParagraphProps = {
+  readonly paragraph: string;
+  readonly language: CodeLanguage;
+};
+
+const Paragraph: FC<ParagraphProps> = ({ paragraph, language }) => {
   const styles = useStyles();
   return (
     <Text selectable style={styles.paragraph}>
       {spansOf(paragraph).map((span, index) => (
         <Text key={index} style={span.style === 'plain' ? undefined : styles[span.style]}>
-          {span.text}
+          {span.style === 'code' ? fromCSharp(span.text, language) : span.text}
         </Text>
       ))}
     </Text>

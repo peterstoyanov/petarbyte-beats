@@ -7,6 +7,7 @@ import { createGestureController } from 'react-native-gesture-handler/jest-utils
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { SongPlayer } from '@/audio/player/songPlayer';
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
+import { fromCSharp } from '@/domain/languages/translateCode';
 import type { MakerPath } from '@/domain/start/makerPath';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { LessonsProvider } from '@/features/lessons/LessonsProvider';
@@ -16,6 +17,7 @@ import { ROLL_ROW_HEIGHT } from '@/features/studio/roll/rollLayout';
 import { Studio } from '@/features/studio/Studio';
 import { copyText } from '@/platform/clipboard';
 import { shareFile } from '@/platform/shareFile';
+import { NEW_ONBOARDING } from '@/storage/onboardingFile';
 
 import { songFrom } from '../../domain/editing/songFrom';
 import { memoryDraftStore } from '../../support/memoryDraftStore';
@@ -51,9 +53,7 @@ const renderStudio = async (path?: MakerPath) => {
       <PlayerProvider>
         <DraftProvider store={memoryDraftStore().store}>
           <LessonsProvider store={memoryLessonsStore().store}>
-            <OnboardingProvider
-              store={memoryOnboardingStore({ path, helperAnswer: undefined }).store}
-            >
+            <OnboardingProvider store={memoryOnboardingStore({ ...NEW_ONBOARDING, path }).store}>
               <Studio initialSong={SONG} onOpenSong={onOpenSong} />
             </OnboardingProvider>
           </LessonsProvider>
@@ -357,6 +357,46 @@ describe('Studio', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
     expect(screen.getByLabelText('kick, step 5')).toHaveAccessibilityValue({ text: 'rest' });
+  });
+
+  it('shows and edits the code in the language picked, and keeps the pick', async () => {
+    const saved = memoryOnboardingStore(NEW_ONBOARDING);
+    jest.spyOn(SongPlayer.prototype, 'play').mockResolvedValue('playing');
+    await render(
+      <GestureHandlerRootView>
+        <PlayerProvider>
+          <DraftProvider store={memoryDraftStore().store}>
+            <LessonsProvider store={memoryLessonsStore().store}>
+              <OnboardingProvider store={saved.store}>
+                <Studio initialSong={SONG} onOpenSong={onOpenSong} />
+              </OnboardingProvider>
+            </LessonsProvider>
+          </DraftProvider>
+        </PlayerProvider>
+      </GestureHandlerRootView>,
+    );
+    await settle();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Code' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Python' }));
+    await settle();
+    expect(saved.saved.at(-1)).toMatchObject({ language: 'python' });
+    expect(screen.getByText(/song\.drum\(/)).toBeOnTheScreen();
+    expect(screen.queryByText(/song\.Drum\(/)).not.toBeOnTheScreen();
+
+    // The coach is asked about the line as C#, which it knows.
+    await fireEvent(screen.getByLabelText(/^Line 1: /), 'longPress');
+    expect(screen.getByTestId('coach')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: /close/i }));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit the code' }));
+    const python = fromCSharp(writeSongCode(SONG), 'python');
+    await fireEvent.changeText(
+      screen.getByLabelText('Song code'),
+      python.replace('bpm=120', 'bpm=90'),
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Done editing the code' }));
+    expect(screen.getByText(/bpm=90/)).toBeOnTheScreen();
+    expect(screen.getByText('90')).toBeOnTheScreen();
   });
 
   it('gives the open code editor the song anew after an undo made outside it', async () => {
