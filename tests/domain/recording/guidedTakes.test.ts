@@ -7,6 +7,7 @@ import {
   nextRecordingName,
   starterBeat,
   TAKE_ROLES,
+  takeChannel,
   takePreview,
 } from '@/domain/recording/guidedTakes';
 import { requireRecordingName } from '@/domain/song/ids';
@@ -56,6 +57,17 @@ describe('starterBeat', () => {
   it('writes code that reads back as the same song', () => {
     const song = starterBeat(RECORDINGS);
     expect(parseSongCode(writeSongCode(song))).toMatchObject({ status: 'parsed', song });
+  });
+});
+
+describe('takeChannel', () => {
+  it('plays the recording on a drum named after its role, standing in with its drum', () => {
+    expect(takeChannel('tick', RECORDINGS.tick)).toMatchObject({
+      kind: 'drum',
+      id: 'tick',
+      sound: 'hat808',
+      recording: 'tick-3',
+    });
   });
 });
 

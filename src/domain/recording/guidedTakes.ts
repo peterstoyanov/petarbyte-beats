@@ -17,6 +17,9 @@ export const TAKE_ROLES = ['low', 'snap', 'tick'] as const;
 
 export type TakeRole = (typeof TAKE_ROLES)[number];
 
+/** A recording of each sound, as a beat of them needs. */
+export type TakeRecordings = Readonly<Record<TakeRole, RecordingName>>;
+
 type GuidedTake = {
   /** What to record, as the screen asks for it. */
   readonly title: string;
@@ -88,7 +91,7 @@ export const takePreview = (
 };
 
 /** The drum that plays a role's recording, named after the role. */
-const takeChannel = (role: TakeRole, recording: RecordingName): DrumChannel => ({
+export const takeChannel = (role: TakeRole, recording: RecordingName): DrumChannel => ({
   ...createDrumChannel(requireChannelId(role), GUIDED_TAKES[role].standIn),
   recording,
 });
