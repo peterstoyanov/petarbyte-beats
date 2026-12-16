@@ -43,3 +43,24 @@ export const silence = (): Take => ({
   samples: new Float32Array(SAMPLE_RATE / 2),
   sampleRate: SAMPLE_RATE,
 });
+
+/** A tune whistled: each note a pure tone of the given pitch, with a breath between. */
+export const whistle = (
+  notes: readonly { readonly hz: number; readonly seconds: number }[],
+  breathSeconds = 0.05,
+): Take => {
+  const pieces = notes.flatMap(({ hz, seconds }) => [
+    Float32Array.from(
+      { length: Math.round(seconds * SAMPLE_RATE) },
+      (_, index) => 0.5 * tone(hz)(index),
+    ),
+    new Float32Array(Math.round(breathSeconds * SAMPLE_RATE)),
+  ]);
+  const samples = new Float32Array(pieces.reduce((length, piece) => length + piece.length, 0));
+  let offset = 0;
+  for (const piece of pieces) {
+    samples.set(piece, offset);
+    offset += piece.length;
+  }
+  return { samples, sampleRate: SAMPLE_RATE };
+};
