@@ -178,7 +178,7 @@ The README lists where this differs from the web studio and why.
 
 ### Sounds recorded on the phone
 
-A person can record a knock, a clap and a tick, and the app makes a first beat of them. A take is
+A person can record a knock, a clap and a tick, and the app makes beats of them. A take is
 trimmed to its hit in `domain/recording/shapeTake.ts`, saved as a WAV file in the app's documents,
 and named in the song as a drum's recording:
 
@@ -192,6 +192,21 @@ in the web studio, and on a phone whose recording was deleted. So a song with re
 a whole song everywhere, and a link to the web studio leaves the recordings out, as they never
 leave the phone. The player plays a recording through the drum's channel, with its pitch as the
 playback rate and its decay cutting it short.
+
+### Beats made of the recorded sounds
+
+`domain/beatmaker/` makes the beats. A beat is a recipe, a style and a seed, so the same recipe
+makes the same beat, and a beat can be kept as two values and tested. `planBeat` picks from the
+style's grooves by the seed, adds quiet extra hits and now and then a fill, and picks a tempo, a
+swing and a tuning for each sound from the style's ranges. `beatSong` turns the plan into a
+two-bar song of the three recordings, which opens in the studio like any other.
+
+What the person thinks of the beats is a small JSON file in the app's documents
+(`storage/beatTasteFile.ts`): the recipes they liked, and the beats they turned down or heard of
+late, each kept by what it plays. `nextRecipe` picks a style by that taste, favouring the styles
+liked and turning from the ones skipped without ever ruling one out, and tries seeds until the beat
+is neither turned down nor just heard. Nothing of it leaves the phone, and the file is read with
+the same care as any other saved file: whatever in it is not a taste is left out.
 
 ## Errors
 

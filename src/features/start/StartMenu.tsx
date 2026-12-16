@@ -59,7 +59,7 @@ export const StartMenu: FC<StartMenuProps> = ({
     {
       key: 'record',
       title: 'Your sounds',
-      about: 'Record a knock, a clap and a tick. They become a beat',
+      about: 'Record a knock, a clap and a tick. Get beats made of them',
       onPress: onRecord,
     },
     {

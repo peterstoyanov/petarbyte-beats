@@ -1,21 +1,22 @@
 import { createDrumChannel } from '@/domain/song/channels';
 import { DEFAULT_MASTER, DEFAULT_SONG_SETTINGS } from '@/domain/song/defaults';
-import { fitDrumSteps } from '@/domain/song/drumSteps';
 import {
   parseRecordingName,
   requireChannelId,
   requirePatternName,
   type RecordingName,
 } from '@/domain/song/ids';
-import { stepCount } from '@/domain/song/limits';
 import { createPattern } from '@/domain/song/patterns';
-import type { DrumChannel, Pattern, Song } from '@/domain/song/types';
+import type { DrumChannel, Song } from '@/domain/song/types';
 import type { DrumId } from '@/domain/sounds/catalog';
 
 /** The sounds the guided recording asks for, in the order it asks. */
 export const TAKE_ROLES = ['low', 'snap', 'tick'] as const;
 
 export type TakeRole = (typeof TAKE_ROLES)[number];
+
+/** A recording of each sound, as a beat of them needs. */
+export type TakeRecordings = Readonly<Record<TakeRole, RecordingName>>;
 
 type GuidedTake = {
   /** What to record, as the screen asks for it. */
@@ -56,27 +57,8 @@ export const nextRecordingName = (role: TakeRole, taken: ReadonlySet<string>): R
   }
 };
 
-/** One bar for each role: a beat that shows off all three sounds at once. */
-const STARTER_STEPS = {
-  low: 'x.......x.x.....',
-  snap: '....x.......x...',
-  tick: 'x.x.x.x.x.x.xxx.',
-} as const satisfies Record<TakeRole, string>;
-
-const STARTER_BPM = 96;
-const STARTER_PATTERN = requirePatternName('main');
-
-/**
- * The first beat made of the recorded sounds: one drum for each, named after its role and playing
- * its recording, in a one-bar loop.
- */
-export const starterBeat = (recordings: Readonly<Record<TakeRole, RecordingName>>): Song => {
-  const channels = TAKE_ROLES.map((role) => takeChannel(role, recordings[role]));
-  const hits = Object.fromEntries(
-    TAKE_ROLES.map((role) => [role, fitDrumSteps(STARTER_STEPS[role], stepCount(1))]),
-  );
-  return oneBarSong(channels, hits);
-};
+const PREVIEW_BPM = 96;
+const PREVIEW_PATTERN = requirePatternName('main');
 
 /** A song of one recording alone and silent, to hear the take through, as the studio would. */
 export const takePreview = (
@@ -88,20 +70,20 @@ export const takePreview = (
 };
 
 /** The drum that plays a role's recording, named after the role. */
-const takeChannel = (role: TakeRole, recording: RecordingName): DrumChannel => ({
+export const takeChannel = (role: TakeRole, recording: RecordingName): DrumChannel => ({
   ...createDrumChannel(requireChannelId(role), GUIDED_TAKES[role].standIn),
   recording,
 });
 
-const oneBarSong = (channels: DrumChannel[], hits?: Pattern['hits']): Song => {
-  const pattern = createPattern({ name: STARTER_PATTERN, bars: 1, channels });
+const oneBarSong = (channels: DrumChannel[]): Song => {
+  const pattern = createPattern({ name: PREVIEW_PATTERN, bars: 1, channels });
   return {
-    bpm: STARTER_BPM,
+    bpm: PREVIEW_BPM,
     swing: DEFAULT_SONG_SETTINGS.swing,
     key: DEFAULT_SONG_SETTINGS.key,
     master: DEFAULT_MASTER,
     channels,
-    patterns: [hits === undefined ? pattern : { ...pattern, hits }],
+    patterns: [pattern],
     arrangement: [],
   };
 };

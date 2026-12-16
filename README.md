@@ -35,8 +35,10 @@ keys.Play(0, 12, "A3 C4 E4 G4", velocity: 0.7);
 
 - **A start screen** that says what the app is and puts the next step one tap away: the song in
   progress, a beat of your own sounds, a new beat, the built-in songs or the lessons.
-- **Beats from your own sounds.** Record a knock, a clap and a tick, and they become a beat you
-  can edit like any other. The recordings stay on the phone.
+- **Beats from your own sounds.** Record a knock, a clap and a tick, and the app makes beats of
+  them in six styles, from boom bap to drill. Ask for another, turn one down so it never comes
+  back, or like one so more like it come. Open the one you want and edit it like any other. The
+  recordings and your taste stay on the phone.
 - **Channel rack and step sequencer** with swing, accents and 57 synthesized drums: 808 and 909
   kits, lo-fi kits, cymbals and hand percussion.
 - **Piano roll** with scales, chords, note dragging and a velocity lane, for 30 instruments: a

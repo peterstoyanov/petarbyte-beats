@@ -2,12 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { usePlayer } from '@/audio/player/PlayerProvider';
 import { askForMicrophone, startTake, type TakeInProgress } from '@/audio/recordings/microphone';
-import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import {
   nextRecordingName,
-  starterBeat,
   TAKE_ROLES,
   takePreview,
+  type TakeRecordings,
   type TakeRole,
 } from '@/domain/recording/guidedTakes';
 import { shapeTake, waveformBars } from '@/domain/recording/shapeTake';
@@ -38,8 +37,8 @@ export type TakeStatus =
   | { readonly status: 'failed' };
 
 type GuidedRecordingSpec = {
-  /** Given the code of the beat made of the sounds, once each sound is recorded. */
-  readonly onFinish: (code: string) => void;
+  /** Given the recordings, one of each sound, once each sound is recorded. */
+  readonly onFinish: (recordings: TakeRecordings) => void;
   readonly store?: RecordingStore;
 };
 
@@ -55,14 +54,14 @@ export type GuidedRecording = {
   readonly listen: () => void;
   /** Throws the take kept away, to record the sound again. */
   readonly redo: () => void;
-  /** Keeps the take and asks for the next sound, or makes the beat after the last. */
+  /** Keeps the take and asks for the next sound, or hands the recordings on after the last. */
   readonly next: () => void;
 };
 
 /**
  * Records the sounds of a first beat one at a time, as the guided takes ask for them: each take is
  * trimmed to its hit, saved on the phone and played back, and can be done again. With every sound
- * in, the beat made of them is handed on as code.
+ * in, the recordings are handed on, for beats to be made of them.
  */
 export const useGuidedRecording = ({
   onFinish,
@@ -182,7 +181,7 @@ export const useGuidedRecording = ({
     }
     const { low, snap, tick } = kept.current;
     if (low === undefined || snap === undefined || tick === undefined) return;
-    onFinish(writeSongCode(starterBeat({ low, snap, tick })));
+    onFinish({ low, snap, tick });
   }, [onFinish, roleIndex, take]);
 
   // A take still running when the screen goes is stopped, and thrown away.

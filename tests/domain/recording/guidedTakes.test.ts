@@ -1,12 +1,10 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { parseSongCode } from '@/domain/csharp/parseSongCode';
-import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import {
   GUIDED_TAKES,
   nextRecordingName,
-  starterBeat,
   TAKE_ROLES,
+  takeChannel,
   takePreview,
 } from '@/domain/recording/guidedTakes';
 import { requireRecordingName } from '@/domain/song/ids';
@@ -35,27 +33,14 @@ describe('nextRecordingName', () => {
   });
 });
 
-describe('starterBeat', () => {
-  it('plays each recording on a drum named after its role, standing in with its drum', () => {
-    const song = starterBeat(RECORDINGS);
-    expect(song.channels).toMatchObject([
-      { id: 'low', sound: 'kick808', recording: 'low-1' },
-      { id: 'snap', sound: 'clap', recording: 'snap-1' },
-      { id: 'tick', sound: 'hat808', recording: 'tick-3' },
-    ]);
-  });
-
-  it('gives every sound some hits in a one-bar loop', () => {
-    const [pattern] = starterBeat(RECORDINGS).patterns;
-    expect(pattern.bars).toBe(1);
-    for (const role of TAKE_ROLES) {
-      expect(Object.entries(pattern.hits).find(([id]) => id === role)?.[1]).toContain(1);
-    }
-  });
-
-  it('writes code that reads back as the same song', () => {
-    const song = starterBeat(RECORDINGS);
-    expect(parseSongCode(writeSongCode(song))).toMatchObject({ status: 'parsed', song });
+describe('takeChannel', () => {
+  it('plays the recording on a drum named after its role, standing in with its drum', () => {
+    expect(takeChannel('tick', RECORDINGS.tick)).toMatchObject({
+      kind: 'drum',
+      id: 'tick',
+      sound: 'hat808',
+      recording: 'tick-3',
+    });
   });
 });
 
