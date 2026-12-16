@@ -1,14 +1,11 @@
 import { useCallback, type FC } from 'react';
 import { SectionList, StyleSheet, Text, type SectionListRenderItem } from 'react-native';
 
-import { useDraftState } from '@/features/draft/DraftProvider';
 import { PRESET_GROUPS, presetsIn, type Preset } from '@/presets/catalog';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
-import { AboutRow } from './AboutRow';
-import { DraftRow } from './DraftRow';
 import { SongRow } from './SongRow';
 import { useSongPlayback } from './useSongPlayback';
 
@@ -26,21 +23,15 @@ const SECTIONS: readonly SongSection[] = PRESET_GROUPS.map((group) => ({
 type SongListProps = {
   /** Opens a song in the studio. */
   readonly onOpen: (preset: Preset) => void;
-  /** Opens the song being worked on, shown first when there is one. */
-  readonly onOpenDraft: () => void;
-  /** Opens what the app is and the credits for its sounds. */
-  readonly onOpenAbout: () => void;
 };
 
 /**
  * The built-in songs in the sections of the web studio's menu: open one in the studio, or play it
  * here first. Opening a song stops the one playing here.
  */
-export const SongList: FC<SongListProps> = ({ onOpen, onOpenDraft, onOpenAbout }) => {
+export const SongList: FC<SongListProps> = ({ onOpen }) => {
   const styles = useStyles();
   const { playingId, notice, play, stop } = useSongPlayback();
-  const draft = useDraftState();
-  const hasDraft = draft.status === 'ready' && draft.code !== undefined;
 
   const open = useCallback(
     (preset: Preset) => {
@@ -50,11 +41,6 @@ export const SongList: FC<SongListProps> = ({ onOpen, onOpenDraft, onOpenAbout }
     },
     [playingId, stop, onOpen],
   );
-
-  const openDraft = useCallback(() => {
-    if (playingId !== undefined) stop();
-    onOpenDraft();
-  }, [playingId, stop, onOpenDraft]);
 
   const renderSong: SectionListRenderItem<Preset, SongSection> = useCallback(
     ({ item }) => {
@@ -77,13 +63,7 @@ export const SongList: FC<SongListProps> = ({ onOpen, onOpenDraft, onOpenAbout }
       keyExtractor={presetKey}
       renderItem={renderSong}
       renderSectionHeader={renderSectionTitle}
-      ListHeaderComponent={
-        <>
-          {notice !== undefined && <Notice text={notice} />}
-          {hasDraft && <DraftRow onOpen={openDraft} />}
-        </>
-      }
-      ListFooterComponent={<AboutRow onOpen={onOpenAbout} />}
+      ListHeaderComponent={notice === undefined ? undefined : <Notice text={notice} />}
       stickySectionHeadersEnabled={false}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.content}

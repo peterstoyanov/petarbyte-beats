@@ -33,6 +33,8 @@ keys.Play(0, 12, "A3 C4 E4 G4", velocity: 0.7);
 
 ## What it does
 
+- **A start screen** that says what the app is and puts the next step one tap away: the song in
+  progress, a new beat, the built-in songs or the lessons.
 - **Channel rack and step sequencer** with swing, accents and 57 synthesized drums: 808 and 909
   kits, lo-fi kits, cymbals and hand percussion.
 - **Piano roll** with scales, chords, note dragging and a velocity lane, for 30 instruments: a

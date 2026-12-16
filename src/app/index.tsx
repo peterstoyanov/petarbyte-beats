@@ -1,54 +1,42 @@
 import { Stack, useRouter } from 'expo-router';
-import { useCallback, useMemo, type FC } from 'react';
+import { useCallback, type FC } from 'react';
 
+import { useDraftState } from '@/features/draft/DraftProvider';
 import { ThemeSheet } from '@/features/look/ThemeSheet';
 import { useThemeSheet } from '@/features/look/useThemeSheet';
 import { useWelcome } from '@/features/onboarding/useWelcome';
 import { WelcomeSheet } from '@/features/onboarding/WelcomeSheet';
-import { HeaderButton } from '@/features/songs/HeaderButton';
-import { ownHeaderItems } from '@/features/songs/headerItems';
-import { SongList } from '@/features/songs/SongList';
 import { useOpenSong } from '@/features/songs/useOpenSong';
-import type { Preset } from '@/presets/catalog';
+import { StartMenu } from '@/features/start/StartMenu';
 
-const SongsScreen: FC = () => {
+/** The empty song a new beat starts from. */
+const NEW_BEAT_PRESET_ID = 'empty';
+
+const StartScreen: FC = () => {
   const router = useRouter();
-  const openSongWithId = useOpenSong();
-  const openSong = useCallback((preset: Preset) => openSongWithId(preset.id), [openSongWithId]);
-  const openDraft = useCallback(() => router.push('/studio/draft'), [router]);
-  const openAbout = useCallback(() => router.push('/about'), [router]);
-  const welcome = useWelcome({ openSong: openSongWithId });
-  const { show } = welcome;
-  const learnButton = useMemo(
-    () => <HeaderButton label="Learn" spoken="Learn: ways to start" onPress={show} />,
-    [show],
-  );
+  const openSong = useOpenSong();
+  const draft = useDraftState();
+  const welcome = useWelcome({ openSong });
   const looks = useThemeSheet();
-  const showLooks = looks.show;
-  const lookButton = useMemo(
-    () => <HeaderButton label="Look" spoken="Change the look" onPress={showLooks} />,
-    [showLooks],
-  );
-  // iOS 26+ draws the header items, without the glass capsule; Android draws headerLeft and
-  // headerRight.
-  const renderLook = useCallback(() => lookButton, [lookButton]);
-  const renderLearn = useCallback(() => learnButton, [learnButton]);
-  const lookItems = useCallback(() => ownHeaderItems(lookButton), [lookButton]);
-  const learnItems = useCallback(() => ownHeaderItems(learnButton), [learnButton]);
+
+  const openDraft = useCallback(() => router.push('/studio/draft'), [router]);
+  const openNewBeat = useCallback(() => openSong(NEW_BEAT_PRESET_ID), [openSong]);
+  const openSongs = useCallback(() => router.push('/songs'), [router]);
+  const openAbout = useCallback(() => router.push('/about'), [router]);
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          title: 'PetarByte Beats',
-          headerLargeTitle: true,
-          headerLeft: renderLook,
-          headerRight: renderLearn,
-          unstable_headerLeftItems: lookItems,
-          unstable_headerRightItems: learnItems,
-        }}
+      {/* The menu draws its own headline; the title names this screen in the back button. */}
+      <Stack.Screen options={{ title: 'Start', headerShown: false }} />
+      <StartMenu
+        hasDraft={draft.status === 'ready' && draft.code !== undefined}
+        onContinue={openDraft}
+        onNewBeat={openNewBeat}
+        onOpenSongs={openSongs}
+        onLearn={welcome.show}
+        onChangeLook={looks.show}
+        onOpenAbout={openAbout}
       />
-      <SongList onOpen={openSong} onOpenDraft={openDraft} onOpenAbout={openAbout} />
       <WelcomeSheet
         isVisible={welcome.isShown}
         onChoose={welcome.choose}
@@ -66,4 +54,4 @@ const SongsScreen: FC = () => {
 };
 
 // Expo Router finds each route by its file's default export.
-export default SongsScreen;
+export default StartScreen;
