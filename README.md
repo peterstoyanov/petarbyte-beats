@@ -39,6 +39,8 @@ keys.Play(0, 12, "A3 C4 E4 G4", velocity: 0.7);
   app sorts each sound into the low, the snap or the tick, and makes beats of them in six styles, from boom bap to drill. Ask for another, turn one down so it never comes
   back, or like one so more like it come. Open the one you want and edit it like any other. The
   recordings and your taste stay on the phone.
+- **A tune of your own.** Hum or whistle a few notes over the beats. The app hears the notes and
+  the key, fits them to the beat and plays them on the style's lead. Only the notes are kept.
 - **Channel rack and step sequencer** with swing, accents and 57 synthesized drums: 808 and 909
   kits, lo-fi kits, cymbals and hand percussion.
 - **Piano roll** with scales, chords, note dragging and a velocity lane, for 30 instruments: a

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { usePlayer } from '@/audio/player/PlayerProvider';
 import {
@@ -17,6 +17,8 @@ import type { TakeRecordings } from '@/domain/recording/guidedTakes';
 import type { Song } from '@/domain/song/types';
 import { reportProblem } from '@/platform/reportProblem';
 import { fileBeatTasteStore, type BeatTasteStore } from '@/storage/beatTasteFile';
+
+import { useTuneTake, type TuneTake } from './useTuneTake';
 
 /** A beat made for the person, as the screen shows it. */
 export type MadeBeat = {
@@ -51,12 +53,15 @@ export type BeatMaker = {
   readonly toggleLike: () => void;
   /** Opens the beat in the studio. */
   readonly open: () => void;
+  /** A tune hummed or whistled, which every beat plays. */
+  readonly tune: TuneTake;
 };
 
 /**
  * Makes beats of the person's recorded sounds, one after another, each in a style and with a seed
  * picked by their taste, which is kept on the phone: what they like comes more often, what they
- * skip never again, and nothing heard of late comes back soon.
+ * skip never again, and nothing heard of late comes back soon. A tune hummed or whistled plays
+ * over every beat.
  */
 export const useBeatMaker = ({
   recordings,
@@ -67,7 +72,7 @@ export const useBeatMaker = ({
   const { getPlayer, listenForErrors } = usePlayer();
   const [{ store, random }] = useState(() => ({ store: givenStore, random: givenRandom }));
   const [taste, setTaste] = useState<BeatTaste>(NO_TASTE);
-  const [made, setMade] = useState<{ plan: BeatPlan; song: Song; number: number }>();
+  const [made, setMade] = useState<{ plan: BeatPlan; number: number }>();
   const [isPlaying, setIsPlaying] = useState(false);
   /** The taste as last changed, for actions that run before the screen shows the change. */
   const latestTaste = useRef(NO_TASTE);
@@ -84,28 +89,34 @@ export const useBeatMaker = ({
     [store],
   );
 
-  const play = useCallback(
-    (song: Song) => {
-      setIsPlaying(true);
-      getPlayer()
-        .play({ song, mode: 'pattern', editedPatternIndex: 0, isMetronomeOn: false })
-        .catch((error: unknown) => {
-          reportProblem('The beat could not play.', error);
-          if (isOnScreen.current) setIsPlaying(false);
-        });
-    },
-    [getPlayer],
+  // A tune is heard at once, over the beat.
+  const playFromTop = useCallback(() => setIsPlaying(true), []);
+  const tuneTake = useTuneTake({ onKept: playFromTop });
+  const { tune } = tuneTake;
+  const song = useMemo(
+    () => made && beatSong(made.plan, recordings, tune),
+    [made, recordings, tune],
   );
+
+  // The beat plays from the top whenever it changes while it plays: another beat, or a new tune.
+  useEffect(() => {
+    if (song === undefined || !isPlaying) return;
+    getPlayer()
+      .play({ song, mode: 'pattern', editedPatternIndex: 0, isMetronomeOn: false })
+      .catch((error: unknown) => {
+        reportProblem('The beat could not play.', error);
+        if (isOnScreen.current) setIsPlaying(false);
+      });
+  }, [getPlayer, isPlaying, song]);
 
   const makeNext = useCallback(
     (from: BeatTaste) => {
       const plan = planBeat(nextRecipe(from, random));
-      const song = beatSong(plan, recordings);
       remember(heard(from, plan));
-      setMade((last) => ({ plan, song, number: (last?.number ?? 0) + 1 }));
-      play(song);
+      setMade((last) => ({ plan, number: (last?.number ?? 0) + 1 }));
+      setIsPlaying(true);
     },
-    [play, random, recordings, remember],
+    [random, remember],
   );
 
   useEffect(() => {
@@ -133,10 +144,17 @@ export const useBeatMaker = ({
     setIsPlaying(false);
   }, [getPlayer]);
 
+  /** The beat keeps quiet while a tune is recorded, so the microphone hears only the tune. */
+  const { record: startTune } = tuneTake;
+  const recordTune = useCallback(() => {
+    stop();
+    startTune();
+  }, [startTune, stop]);
+
   const togglePlay = useCallback(() => {
     if (isPlaying) stop();
-    else if (made !== undefined) play(made.song);
-  }, [isPlaying, made, play, stop]);
+    else setIsPlaying(true);
+  }, [isPlaying, stop]);
 
   const again = useCallback(() => {
     if (made !== undefined) makeNext(latestTaste.current);
@@ -153,11 +171,20 @@ export const useBeatMaker = ({
   }, [made, remember]);
 
   const open = useCallback(() => {
-    if (made === undefined) return;
+    if (song === undefined) return;
     stop();
-    onOpen(writeSongCode(made.song));
-  }, [made, onOpen, stop]);
+    onOpen(writeSongCode(song));
+  }, [onOpen, song, stop]);
 
-  const beat = made && { ...made, isLiked: isLikedIn(taste, made.plan.recipe) };
-  return { beat, isPlaying, togglePlay, again, skip, toggleLike, open };
+  const beat = made && song && { ...made, song, isLiked: isLikedIn(taste, made.plan.recipe) };
+  return {
+    beat,
+    isPlaying,
+    togglePlay,
+    again,
+    skip,
+    toggleLike,
+    open,
+    tune: { ...tuneTake, record: recordTune },
+  };
 };

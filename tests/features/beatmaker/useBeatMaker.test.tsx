@@ -4,12 +4,33 @@ import type { PropsWithChildren } from 'react';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { SongPlayer } from '@/audio/player/songPlayer';
+import { startTake } from '@/audio/recordings/microphone';
 import { NO_TASTE, type BeatTaste } from '@/domain/beatmaker/beatTaste';
 import { beatFingerprint } from '@/domain/beatmaker/makeBeat';
 import { seededRandom } from '@/domain/beatmaker/seededRandom';
+import type { Take } from '@/domain/recording/shapeTake';
 import { requireRecordingName } from '@/domain/song/ids';
 import { useBeatMaker } from '@/features/beatmaker/useBeatMaker';
 import type { BeatTasteStore } from '@/storage/beatTasteFile';
+
+import { tick, whistle } from '../../support/sounds';
+
+jest.mock('@/audio/recordings/microphone', () => ({
+  ...jest.requireActual<object>('@/audio/recordings/microphone'),
+  askForMicrophone: jest.fn(() => Promise.resolve(true)),
+  startTake: jest.fn(),
+}));
+
+/** The microphone, hearing the take the test says it heard. */
+const hear = (take: Take) => {
+  jest.mocked(startTake).mockResolvedValue({ stop: () => Promise.resolve(take) });
+};
+
+const TUNE = whistle([
+  { hz: 440, seconds: 0.3 },
+  { hz: 523, seconds: 0.3 },
+  { hz: 440, seconds: 0.4 },
+]);
 
 const RECORDINGS = {
   low: requireRecordingName('low-1'),
@@ -156,5 +177,56 @@ describe('useBeatMaker', () => {
     const { unmount, stop } = await renderMaker();
     await unmount();
     expect(stop).toHaveBeenCalled();
+  });
+
+  describe('a tune', () => {
+    const recordTune = async (result: { current: ReturnType<typeof useBeatMaker> }) => {
+      await act(() => result.current.tune.record());
+      await settle();
+      await act(() => result.current.tune.stop());
+      await settle();
+    };
+
+    it('plays over every beat once whistled, in the key it was heard in', async () => {
+      const { result, play, stop } = await renderMaker();
+      hear(TUNE);
+      await act(() => result.current.tune.record());
+      await settle();
+      expect(result.current.tune.status).toBe('recording');
+      expect(stop).toHaveBeenCalled();
+      expect(result.current.isPlaying).toBe(false);
+
+      await act(() => result.current.tune.stop());
+      await settle();
+      expect(result.current.tune.status).toBe('kept');
+      expect(result.current.isPlaying).toBe(true);
+      expect(result.current.beat?.song.key).toBe('A minor');
+      expect(result.current.beat?.song.channels.map((channel) => channel.id)).toContain('melody');
+      expect(play).toHaveBeenLastCalledWith(
+        expect.objectContaining({ song: result.current.beat?.song }),
+      );
+
+      await act(() => result.current.again());
+      expect(result.current.beat?.song.channels.map((channel) => channel.id)).toContain('melody');
+    });
+
+    it('lets the tune go', async () => {
+      const { result } = await renderMaker();
+      hear(TUNE);
+      await recordTune(result);
+      await act(() => result.current.tune.clear());
+      expect(result.current.tune.status).toBe('none');
+      expect(result.current.beat?.song.channels.map((channel) => channel.id)).not.toContain(
+        'melody',
+      );
+    });
+
+    it('says so when it hears no notes', async () => {
+      const { result } = await renderMaker();
+      hear(tick());
+      await recordTune(result);
+      expect(result.current.tune.status).toBe('no-tune');
+      expect(result.current.tune.tune).toEqual([]);
+    });
   });
 });

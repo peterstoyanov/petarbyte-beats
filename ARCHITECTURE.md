@@ -214,6 +214,17 @@ liked and turning from the ones skipped without ever ruling one out, and tries s
 is neither turned down nor just heard. Nothing of it leaves the phone, and the file is read with
 the same care as any other saved file: whatever in it is not a taste is left out.
 
+### A tune hummed or whistled
+
+`domain/melody/` turns a take into notes. `trackPitch` finds the pitch of each 12 ms frame with
+YIN, the lag at which the sound best repeats itself, on the take at half its rate, which still
+reaches a high whistle and halves the work. `sungNotesOf` cuts the track into notes where the pitch
+moves by more than a semitone or stops, and gives each the middle of its pitches, so a slide into a
+note does not pull it off. `fitMelody` hears the key the notes sit closest to, moves each note into
+it, stretches the rhythm to fill one bar, or both if it is long, and moves the melody by whole
+octaves into the lead's range. So a tune sung at any speed loops with the beat. Every beat plays it
+on its style's lead, and the sound of the tune is never saved: only its notes.
+
 ## Errors
 
 - **Code the user types** is expected to be wrong often. `parseSongCode` does not throw. It returns

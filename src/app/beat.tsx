@@ -7,6 +7,8 @@ import { parseRecordingName, type RecordingName } from '@/domain/song/ids';
 import { BeatMakerScreen } from '@/features/beatmaker/BeatMakerScreen';
 import { useBeatMaker } from '@/features/beatmaker/useBeatMaker';
 import { useDraftActions, useDraftState } from '@/features/draft/DraftProvider';
+import { openSettings } from '@/platform/openSettings';
+import { reportProblem } from '@/platform/reportProblem';
 
 /** A search parameter, as the router gives it. */
 type Param = string | string[] | undefined;
@@ -52,10 +54,14 @@ const BeatMaker: FC<{ readonly recordings: TakeRecordings }> = ({ recordings }) 
   );
   const maker = useBeatMaker({ recordings, onOpen: openBeat });
 
+  const showSettings = useCallback(() => {
+    openSettings().catch((error: unknown) => reportProblem('Settings could not be opened.', error));
+  }, []);
+
   return (
     <>
       <Stack.Screen options={{ title: 'Your beat' }} />
-      <BeatMakerScreen maker={maker} />
+      <BeatMakerScreen maker={maker} onOpenSettings={showSettings} />
     </>
   );
 };
