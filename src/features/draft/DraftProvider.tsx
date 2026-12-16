@@ -49,7 +49,7 @@ export const DraftProvider: FC<DraftProviderProps> = ({ store = fileDraftStore, 
         setDraft((shown) => (shown.status === 'loading' ? { status: 'ready', code } : shown));
     };
     store.load().then(show, (error: unknown) => {
-      // An unreadable draft is as good as none: the app starts from the song list.
+      // An unreadable draft is as good as none: the start screen offers a new beat.
       reportProblem('The saved song could not be read.', error);
       show(undefined);
     });

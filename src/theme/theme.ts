@@ -26,6 +26,8 @@ const BEVEL_DARK = '#808080';
 const HARD_SHADOW = '3px 3px 0 #000000';
 
 const TEXT_SIZES = {
+  /** The start screen's headline. */
+  display: 40,
   body: 17,
   callout: 16,
   subhead: 15,
@@ -163,6 +165,7 @@ const typographyOf = (tokens: ThemeTokens): Theme['typography'] => {
   const styleOf = (fontSize: number): TextStyle =>
     fontFamily === undefined ? { fontSize } : { fontFamily, fontSize };
   return {
+    display: styleOf(TEXT_SIZES.display),
     body: styleOf(TEXT_SIZES.body),
     callout: styleOf(TEXT_SIZES.callout),
     subhead: styleOf(TEXT_SIZES.subhead),

@@ -29,8 +29,8 @@ export type Welcome = {
 };
 
 /**
- * The welcome, shown by itself the first time the app opens and again whenever Learn is pressed.
- * Any way out of it counts as seen.
+ * The welcome, shown by itself the first time the app opens and again whenever Learn is pressed on
+ * the start screen. Any way out of it counts as seen.
  */
 export const useWelcome = ({ openSong }: WelcomeSpec): Welcome => {
   const { isLoaded, isWelcomed, markWelcomed } = useOnboarding();

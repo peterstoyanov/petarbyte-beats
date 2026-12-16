@@ -103,7 +103,7 @@ export const WelcomeSheet: FC<WelcomeSheetProps> = ({
             ))}
           </View>
           <Text style={styles.small}>
-            Come back here any time with Learn at the top. Want the theory too? Read{' '}
+            Come back here any time with Learn on the start screen. Want the theory too? Read{' '}
             <Text accessibilityRole="link" onPress={onOpenBook} style={styles.link}>
               {BOOK_TITLE}
             </Text>

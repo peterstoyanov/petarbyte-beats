@@ -6,6 +6,11 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A start screen that says what the app is and offers, numbered and large, the song in
+  progress, a new beat, the songs and the lessons. The songs moved to a screen of their own.
+
 ### Fixed
 
 - A save is all or nothing: an app the system ends in the middle of a save keeps the last song

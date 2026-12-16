@@ -124,7 +124,7 @@ There is no state library. React state and context cover what the app needs:
 | State                      | Lives in                          | Why there                                                             |
 | -------------------------- | --------------------------------- | --------------------------------------------------------------------- |
 | The song being edited      | `useSongEditor`, inside `Studio`  | Only the studio edits it. Undo and redo keep up to 100 `Song` values. |
-| The draft between visits   | `DraftProvider`                   | The song list and the studio both read it.                            |
+| The draft between visits   | `DraftProvider`                   | The start screen and the studio both read it.                         |
 | Theme, lessons, onboarding | One provider each                 | Read app-wide, written rarely.                                        |
 | Playback                   | `PlayerProvider` and `songPlayer` | One audio context for the whole app.                                  |
 
