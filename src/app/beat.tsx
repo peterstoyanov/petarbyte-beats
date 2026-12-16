@@ -6,6 +6,7 @@ import { TAKE_ROLES, type TakeRecordings, type TakeRole } from '@/domain/recordi
 import { parseRecordingName, type RecordingName } from '@/domain/song/ids';
 import { BeatMakerScreen } from '@/features/beatmaker/BeatMakerScreen';
 import { useBeatMaker } from '@/features/beatmaker/useBeatMaker';
+import { useVideoExport } from '@/features/beatmaker/useVideoExport';
 import { useDraftActions, useDraftState } from '@/features/draft/DraftProvider';
 import { openSettings } from '@/platform/openSettings';
 import { reportProblem } from '@/platform/reportProblem';
@@ -53,6 +54,10 @@ const BeatMaker: FC<{ readonly recordings: TakeRecordings }> = ({ recordings }) 
     [draft, router, saveDraft],
   );
   const maker = useBeatMaker({ recordings, onOpen: openBeat });
+  const video = useVideoExport({
+    song: maker.beat?.song,
+    style: maker.beat?.plan.recipe.style,
+  });
 
   const showSettings = useCallback(() => {
     openSettings().catch((error: unknown) => reportProblem('Settings could not be opened.', error));
@@ -61,7 +66,7 @@ const BeatMaker: FC<{ readonly recordings: TakeRecordings }> = ({ recordings }) 
   return (
     <>
       <Stack.Screen options={{ title: 'Your beat' }} />
-      <BeatMakerScreen maker={maker} onOpenSettings={showSettings} />
+      <BeatMakerScreen maker={maker} video={video} onOpenSettings={showSettings} />
     </>
   );
 };

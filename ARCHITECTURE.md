@@ -225,6 +225,21 @@ it, stretches the rhythm to fill one bar, or both if it is long, and moves the m
 octaves into the lead's range. So a tune sung at any speed loops with the beat. Every beat plays it
 on its style's lead, and the sound of the tune is never saved: only its notes.
 
+### A video for reels
+
+Expo has no video encoder, so the app has its own native module in `modules/beat-video`, with no
+library under it: Swift with AVFoundation on iOS, Kotlin with MediaCodec and MediaMuxer on Android.
+The module only paints and encodes. What a frame shows is worked out in TypeScript, in
+`domain/export/videoScene.ts`, where it is tested: where every square and line of text goes, its
+color, and the timing that says which step is lit in a frame. Each platform paints that scene, so
+the two cannot drift apart in layout, and neither holds a decision a test cannot reach.
+
+The beat is looped to last at least 15 seconds, rendered to a WAV as the WAV export renders it,
+and laid under the frames as AAC in an upright 1080 by 1920 MP4. It is written to the app's cache
+and leaves the phone only through the share sheet. On the web and in Expo Go, where the module is
+not there, the screen says the build cannot make videos. CI compiles the Kotlin on every pull
+request; the Swift is built with the app.
+
 ## Errors
 
 - **Code the user types** is expected to be wrong often. `parseSongCode` does not throw. It returns

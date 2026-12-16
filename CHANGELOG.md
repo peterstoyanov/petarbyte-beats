@@ -20,6 +20,8 @@ All notable changes to this project are listed here. The format follows
   sounds, and can be moved if it lands wrong. One sound is enough for beats; drums play the rest.
 - Hum or whistle a tune over the beats: its notes and key are heard, fitted to the beat and played
   on the style's lead. The sound of the tune is never saved, only its notes.
+- A video of the beat for reels: an upright 1080 by 1920 MP4 of the beat's steps lit as it plays,
+  with its sound, encoded on the phone and shared from the share sheet.
 
 ### Fixed
 

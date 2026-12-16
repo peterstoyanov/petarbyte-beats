@@ -1,0 +1,15 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'net.pstoyanov'
+version = '1.0.0'
+
+android {
+  namespace "net.pstoyanov.beatvideo"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}

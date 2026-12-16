@@ -79,6 +79,27 @@ jobs:
       # that only fails in a real bundle fails here rather than on a phone.
       - run: npx expo export --platform android --platform ios --output-dir dist
 
+  android-module:
+    name: Compile the Android video module
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The app's own Kotlin, in modules/beat-video, is compiled against the Android SDK the
+      # runner has, so a mistake in it fails here rather than in a release build.
+      - run: npx expo prebuild --platform android --no-install
+      - run: ./gradlew :beat-video:compileDebugKotlin --no-daemon
+        working-directory: android
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
+
   commits:
     name: Commit messages
     if: github.event_name == 'pull_request'
