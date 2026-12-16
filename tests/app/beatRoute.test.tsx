@@ -1,0 +1,119 @@
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert, type AlertButton } from 'react-native';
+
+import BeatRoute from '@/app/beat';
+import { PlayerProvider } from '@/audio/player/PlayerProvider';
+import { SongPlayer } from '@/audio/player/songPlayer';
+import { BEAT_STYLES } from '@/domain/beatmaker/beatStyles';
+import { DraftProvider } from '@/features/draft/DraftProvider';
+
+import { clearDocuments } from '../support/memoryDocuments';
+import { memoryDraftStore } from '../support/memoryDraftStore';
+
+const mockReplace = jest.fn();
+const mockParams = jest.fn<() => Record<string, string | string[]>>();
+
+jest.mock('expo-router', () => ({
+  ...jest.requireActual<typeof import('expo-router')>('expo-router'),
+  useRouter: () => ({ replace: mockReplace }),
+  useLocalSearchParams: () => mockParams(),
+  Redirect: ({ href }: { href: string }) => {
+    mockReplace(href);
+    return null;
+  },
+  Stack: { Screen: () => null },
+}));
+jest.mock('expo-file-system', () => jest.requireActual('../support/memoryDocuments'));
+
+const RECORDINGS = { low: 'low-1', snap: 'snap-1', tick: 'tick-1' };
+const STYLE_NAMES = Object.values(BEAT_STYLES).map((style) => style.name);
+
+const settle = () => act(async () => {});
+const press = async (name: RegExp | string) => {
+  await fireEvent.press(screen.getByRole('button', { name }));
+  await settle();
+};
+
+const openBeat = async ({
+  params = RECORDINGS,
+  draft,
+}: { params?: Record<string, string | string[]>; draft?: string } = {}) => {
+  mockParams.mockReturnValue(params);
+  jest.spyOn(SongPlayer.prototype, 'play').mockResolvedValue('playing');
+  jest.spyOn(SongPlayer.prototype, 'stop').mockImplementation(() => {});
+  const drafts = memoryDraftStore(draft);
+  await render(
+    <PlayerProvider>
+      <DraftProvider store={drafts.store}>
+        <BeatRoute />
+      </DraftProvider>
+    </PlayerProvider>,
+  );
+  await settle();
+  return drafts;
+};
+
+afterEach(() => {
+  clearDocuments();
+  jest.clearAllMocks();
+  jest.restoreAllMocks();
+});
+
+describe('the beat screen', () => {
+  it('shows the style, the tempo and the steps of the beat playing', async () => {
+    await openBeat();
+    expect(screen.getByText('BEAT 1')).toBeOnTheScreen();
+    expect(STYLE_NAMES).toContain(screen.getByRole('header').props.children);
+    expect(screen.getByText(/\d+ BPM · swing \d+%/)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^The beat: low \d+ hits/)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeOnTheScreen();
+  });
+
+  it('makes another beat, and one more in place of a beat turned down', async () => {
+    await openBeat();
+    await press('Another beat');
+    expect(screen.getByText('BEAT 2')).toBeOnTheScreen();
+    await press('Never this beat again');
+    expect(screen.getByText('BEAT 3')).toBeOnTheScreen();
+  });
+
+  it('likes the beat', async () => {
+    await openBeat();
+    await press('Like');
+    expect(screen.getByText('Liked')).toBeOnTheScreen();
+  });
+
+  it('stops and plays', async () => {
+    await openBeat();
+    await press('Stop');
+    await press('Play');
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeOnTheScreen();
+  });
+
+  it('opens the beat as the song in progress', async () => {
+    const drafts = await openBeat();
+    await press('Open in the studio');
+    expect(drafts.state.current).toContain('low.Recording = "low-1";');
+    expect(mockReplace).toHaveBeenCalledWith('/studio/draft');
+  });
+
+  it('asks before the beat takes the place of a song in progress', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const drafts = await openBeat({ draft: 'var song = new Song();' });
+    await press('Open in the studio');
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(drafts.state.current).toBe('var song = new Song();');
+
+    const buttons: AlertButton[] = alert.mock.lastCall?.[2] ?? [];
+    await act(() => buttons.find((button) => button.text === 'Replace')?.onPress?.());
+    await settle();
+    expect(drafts.state.current).toContain('tick.Recording = "tick-1";');
+    expect(mockReplace).toHaveBeenCalledWith('/studio/draft');
+  });
+
+  it('sends the person to record, when the link does not name one recording of each sound', async () => {
+    await openBeat({ params: { low: 'low-1', snap: ['snap-1', 'snap-2'], tick: '../tick' } });
+    expect(mockReplace).toHaveBeenCalledWith('/record');
+  });
+});

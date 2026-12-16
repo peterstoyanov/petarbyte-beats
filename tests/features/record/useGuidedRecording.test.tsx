@@ -5,6 +5,7 @@ import type { PropsWithChildren } from 'react';
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { SongPlayer } from '@/audio/player/songPlayer';
 import { askForMicrophone, MicrophoneError, startTake } from '@/audio/recordings/microphone';
+import type { TakeRecordings } from '@/domain/recording/guidedTakes';
 import type { Take } from '@/domain/recording/shapeTake';
 import type { RecordingName } from '@/domain/song/ids';
 import { useGuidedRecording } from '@/features/record/useGuidedRecording';
@@ -58,7 +59,7 @@ const memoryStore = () => {
 const wrapper = ({ children }: PropsWithChildren) => <PlayerProvider>{children}</PlayerProvider>;
 
 const renderRecording = async () => {
-  const onFinish = jest.fn<(code: string) => void>();
+  const onFinish = jest.fn<(recordings: TakeRecordings) => void>();
   const { store, kept } = memoryStore();
   const audition = jest.spyOn(SongPlayer.prototype, 'audition').mockResolvedValue();
   const view = await renderHook(() => useGuidedRecording({ onFinish, store }), { wrapper });
@@ -172,7 +173,7 @@ describe('useGuidedRecording', () => {
     expect(result.current.take).toMatchObject({ status: 'kept', recording: 'low-2' });
   });
 
-  it('makes a beat of the three sounds after the last', async () => {
+  it('hands on a recording of each sound after the last', async () => {
     const { result, onFinish, recordTake } = await renderRecording();
     for (const role of ['low', 'snap', 'tick']) {
       expect(result.current.role).toBe(role);
@@ -180,10 +181,7 @@ describe('useGuidedRecording', () => {
       await act(() => result.current.next());
     }
     expect(onFinish).toHaveBeenCalledTimes(1);
-    const code = onFinish.mock.calls[0]?.[0] ?? '';
-    expect(code).toContain('low.Recording = "low-1";');
-    expect(code).toContain('snap.Recording = "snap-1";');
-    expect(code).toContain('tick.Recording = "tick-1";');
+    expect(onFinish.mock.calls[0]?.[0]).toEqual({ low: 'low-1', snap: 'snap-1', tick: 'tick-1' });
   });
 
   it('goes on only once a take is kept', async () => {

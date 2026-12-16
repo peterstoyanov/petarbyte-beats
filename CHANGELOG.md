@@ -13,6 +13,9 @@ All notable changes to this project are listed here. The format follows
 - Beats from your own sounds: record a low thump, a sharp crack and a short tick, and they become
   a first beat in the studio. A drum plays its recording in place of its own sound, and the code
   names it with `Recording`. The recordings stay on the phone and can be deleted from About.
+- Beats made of your sounds: after recording, the app makes beat after beat in six styles. Each
+  can be played, liked, turned down so it never comes back, or opened in the studio. The taste is
+  kept on the phone, so liked styles come more often and nothing heard of late comes back soon.
 
 ### Fixed
 

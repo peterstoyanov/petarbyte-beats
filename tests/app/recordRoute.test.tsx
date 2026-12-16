@@ -1,15 +1,13 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert, Linking, type AlertButton } from 'react-native';
+import { Linking } from 'react-native';
 
 import RecordRoute from '@/app/record';
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { SongPlayer } from '@/audio/player/songPlayer';
 import { askForMicrophone, startTake } from '@/audio/recordings/microphone';
-import { DraftProvider } from '@/features/draft/DraftProvider';
 
 import { clearDocuments } from '../support/memoryDocuments';
-import { memoryDraftStore } from '../support/memoryDraftStore';
 
 const mockReplace = jest.fn();
 
@@ -33,19 +31,15 @@ const KNOCK = {
   sampleRate: SAMPLE_RATE,
 };
 
-const openRecord = async (draft?: string) => {
+const openRecord = async () => {
   jest.spyOn(SongPlayer.prototype, 'audition').mockResolvedValue();
   jest.mocked(startTake).mockResolvedValue({ stop: () => Promise.resolve(KNOCK) });
-  const drafts = memoryDraftStore(draft);
   await render(
     <PlayerProvider>
-      <DraftProvider store={drafts.store}>
-        <RecordRoute />
-      </DraftProvider>
+      <RecordRoute />
     </PlayerProvider>,
   );
   await settle();
-  return drafts;
 };
 
 const settle = () => act(async () => {});
@@ -82,25 +76,13 @@ describe('the record screen', () => {
     expect(screen.getByRole('header')).toHaveTextContent('A sharp crack');
   });
 
-  it('opens the beat of the sounds as the song in progress', async () => {
-    const drafts = await openRecord();
+  it('goes on to make beats of the sounds', async () => {
+    await openRecord();
     await recordAll();
-    expect(drafts.state.current).toContain('low.Recording = "low-1";');
-    expect(mockReplace).toHaveBeenCalledWith('/studio/draft');
-  });
-
-  it('asks before the beat takes the place of a song in progress', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    const drafts = await openRecord('var song = new Song();');
-    await recordAll();
-    expect(mockReplace).not.toHaveBeenCalled();
-    expect(drafts.state.current).toBe('var song = new Song();');
-
-    const buttons: AlertButton[] = alert.mock.lastCall?.[2] ?? [];
-    await act(() => buttons.find((button) => button.text === 'Replace')?.onPress?.());
-    await settle();
-    expect(drafts.state.current).toContain('tick.Recording = "tick-1";');
-    expect(mockReplace).toHaveBeenCalledWith('/studio/draft');
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/beat',
+      params: { low: 'low-1', snap: 'snap-1', tick: 'tick-1' },
+    });
   });
 
   it('sends the person to Settings when the microphone is not allowed', async () => {
