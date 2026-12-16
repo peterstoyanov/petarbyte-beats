@@ -29,6 +29,9 @@ Two consequences follow, and both are tested:
   reads and writes songs exactly as the [web studio](https://pstoyanov.net/studio/beats/) does.
 - **The saved draft is the C# code**, not a JSON dump of internal state. The storage format is
   the same format the user sees and the web studio exports, so there is no schema to migrate.
+- **A save is all or nothing.** Every file in `storage/` is written next to the saved one and then
+  moved into its place, so an app the system ends in the middle of a save keeps the last song
+  whole. See `src/storage/documentFile.ts`.
 
 ## Layers
 

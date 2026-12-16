@@ -2,34 +2,11 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
 import { fileOnboardingStore, NEW_ONBOARDING, onboardingIn } from '@/storage/onboardingFile';
 
-/** The app's documents, in memory: one file name to its text. */
-const mockFiles = new Map<string, string>();
+import { clearDocuments } from '../support/memoryDocuments';
 
-jest.mock('expo-file-system', () => ({
-  Paths: { document: 'documents' },
-  File: class {
-    private readonly path: string;
-    constructor(directory: string, name: string) {
-      this.path = `${directory}/${name}`;
-    }
-    get exists() {
-      return mockFiles.has(this.path);
-    }
-    create() {
-      mockFiles.set(this.path, '');
-    }
-    async text() {
-      return mockFiles.get(this.path) ?? '';
-    }
-    async write(content: string) {
-      mockFiles.set(this.path, content);
-    }
-  },
-}));
+jest.mock('expo-file-system', () => jest.requireActual('../support/memoryDocuments'));
 
-afterEach(() => {
-  mockFiles.clear();
-});
+afterEach(clearDocuments);
 
 describe('fileOnboardingStore', () => {
   it('has shown nothing until something is saved, then reads it back', async () => {
