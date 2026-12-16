@@ -10,7 +10,7 @@ import {
   usePickTheme,
   useTheme,
 } from '@/theme/ThemeProvider';
-import type { ThemeId } from '@/theme/themeIds';
+import type { ThemeId } from '@/domain/look/themeIds';
 
 const renderTheme = async (store: ThemeStore) => {
   const Wrapper: FC<PropsWithChildren> = ({ children }) => {

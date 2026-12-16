@@ -5,7 +5,7 @@ import type { TokenKind } from '@/domain/csharp/codeTokens';
 
 import { mixColors } from './colorMix';
 import { THEMES, type ThemeTokens } from './themeTokens';
-import type { ThemeId } from './themeIds';
+import type { ThemeId } from '@/domain/look/themeIds';
 
 /** Share Tech Mono, as the web's PetarByte OS themes set everything; loaded when the app starts. */
 export const MONO_FONT_FAMILY = 'ShareTechMono_400Regular';

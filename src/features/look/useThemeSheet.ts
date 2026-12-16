@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import { usePickTheme, useTheme } from '@/theme/ThemeProvider';
-import type { ThemeId } from '@/theme/themeIds';
+import type { ThemeId } from '@/domain/look/themeIds';
 
 export type ThemeSheetState = {
   readonly isShown: boolean;

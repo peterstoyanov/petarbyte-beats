@@ -14,11 +14,30 @@ const LAYERS = {
   platform: [],
   presets: ['domain'],
   audio: ['domain'],
-  storage: ['domain', 'theme'],
+  storage: ['domain'],
   theme: ['domain', 'platform', 'storage'],
   ui: ['theme'],
   features: ['domain', 'audio', 'platform', 'presets', 'storage', 'theme', 'ui'],
 };
+
+/**
+ * The layers that `layer` reaches, directly or through others. A layer that reaches itself would
+ * be a cycle, and a cycle means no layer is below the other.
+ */
+const reachableFrom = (layer, seen = new Set()) => {
+  for (const next of LAYERS[layer] ?? []) {
+    if (!seen.has(next)) {
+      seen.add(next);
+      reachableFrom(next, seen);
+    }
+  }
+  return seen;
+};
+
+const cyclicLayer = Object.keys(LAYERS).find((layer) => reachableFrom(layer).has(layer));
+if (cyclicLayer !== undefined) {
+  throw new Error(`The layers in eslint.config.js form a cycle through src/${cyclicLayer}.`);
+}
 
 const ALL_LAYERS = [...Object.keys(LAYERS), 'app'];
 

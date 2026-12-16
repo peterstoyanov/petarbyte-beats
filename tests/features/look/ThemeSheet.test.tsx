@@ -6,7 +6,7 @@ import { ThemeSheet } from '@/features/look/ThemeSheet';
 import { useThemeSheet } from '@/features/look/useThemeSheet';
 import type { ThemeStore } from '@/storage/themeFile';
 import { ThemeProvider } from '@/theme/ThemeProvider';
-import type { ThemeId } from '@/theme/themeIds';
+import type { ThemeId } from '@/domain/look/themeIds';
 
 const noSavedTheme: ThemeStore = { load: async () => undefined, save: async () => {} };
 

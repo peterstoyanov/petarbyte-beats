@@ -14,7 +14,7 @@ import { reportProblem } from '@/platform/reportProblem';
 import { fileThemeStore, type ThemeStore } from '@/storage/themeFile';
 
 import { themeWithId, type Theme } from './theme';
-import { DEFAULT_THEME_ID, type ThemeId } from './themeIds';
+import { DEFAULT_THEME_ID, type ThemeId } from '@/domain/look/themeIds';
 
 type ThemeChoice = {
   readonly theme: Theme;

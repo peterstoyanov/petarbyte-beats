@@ -1,6 +1,6 @@
 import { File, Paths } from 'expo-file-system';
 
-import { isThemeId, type ThemeId } from '@/theme/themeIds';
+import { isThemeId, type ThemeId } from '@/domain/look/themeIds';
 
 /** The theme picked, kept by its id in the app's own documents, as the web keeps it. */
 const THEME_FILE_NAME = 'theme.txt';

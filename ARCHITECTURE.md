@@ -56,17 +56,17 @@ flowchart TD
     class platform,storage,audio native
 ```
 
-| Layer       | Holds                                                                         | May import                                     |
-| ----------- | ----------------------------------------------------------------------------- | ---------------------------------------------- |
-| `domain/`   | The song model, the C# parser and writer, editing, music theory, MIDI and WAV | `domain` only. No React, React Native or Expo. |
-| `platform/` | Thin wrappers over Expo modules: clipboard, links, file sharing               | Nothing in `src/`                              |
-| `presets/`  | The 27 built-in songs as `.cs` files, and the catalog that lists them         | `domain`                                       |
-| `audio/`    | The sound engine: synthesized drums and instruments, the piano, the mixer     | `domain`                                       |
-| `storage/`  | What the app keeps between launches: the draft, theme, lessons, onboarding    | `domain`, `theme` (for theme ids)              |
-| `theme/`    | Seven themes as design tokens, the provider, spacing and fonts                | `domain`, `platform`, `storage`                |
-| `ui/`       | Components more than one feature uses, such as `Button`                       | `theme`                                        |
-| `features/` | Screens, components and their hooks, one folder per feature                   | everything above                               |
-| `app/`      | [Expo Router](https://docs.expo.dev/router/introduction/) routes, kept thin   | everything                                     |
+| Layer       | Holds                                                                                    | May import                                     |
+| ----------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `domain/`   | The song model, the C# parser and writer, editing, music theory, MIDI and WAV, theme ids | `domain` only. No React, React Native or Expo. |
+| `platform/` | Thin wrappers over Expo modules: clipboard, links, file sharing                          | Nothing in `src/`                              |
+| `presets/`  | The 27 built-in songs as `.cs` files, and the catalog that lists them                    | `domain`                                       |
+| `audio/`    | The sound engine: synthesized drums and instruments, the piano, the mixer                | `domain`                                       |
+| `storage/`  | What the app keeps between launches: the draft, theme, lessons, onboarding               | `domain`                                       |
+| `theme/`    | Seven themes as design tokens, the provider, spacing and fonts                           | `domain`, `platform`, `storage`                |
+| `ui/`       | Components more than one feature uses, such as `Button`                                  | `theme`                                        |
+| `features/` | Screens, components and their hooks, one folder per feature                              | everything above                               |
+| `app/`      | [Expo Router](https://docs.expo.dev/router/introduction/) routes, kept thin              | everything                                     |
 
 Why `domain/` matters most: all of the parsing, editing, scheduling and export logic, about 6,000
 lines, is plain functions over immutable values. It runs in Jest without a device, a renderer or a
