@@ -1,12 +1,7 @@
-import { useCallback, useMemo, useState, type FC } from 'react';
+import { useCallback, useMemo, type FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { MidiNote } from '@/domain/music/notes';
-import type { PlayMode } from '@/domain/playback/scheduleSteps';
-import type { PatternName } from '@/domain/song/ids';
-import { SONG_LIMITS } from '@/domain/song/limits';
-import type { Channel, InstrumentChannel, Song } from '@/domain/song/types';
-import type { SoundId } from '@/domain/sounds/catalog';
+import type { Song } from '@/domain/song/types';
 import { useLessonsDone } from '@/features/lessons/LessonsProvider';
 import { useNotice } from '@/features/notice/useNotice';
 import { spacing } from '@/theme/spacing';
@@ -16,6 +11,7 @@ import { themedStyles } from '@/theme/ThemeProvider';
 import { ChannelPanel } from './channel/ChannelPanel';
 import { SoundPicker } from './channel/SoundPicker';
 import { useChannelActions } from './channel/useChannelActions';
+import { useSoundPicking } from './channel/useSoundPicking';
 import { CoachSheet } from './coach/CoachSheet';
 import { LessonBanner } from './coach/LessonBanner';
 import { useStudioCoach } from './coach/useStudioCoach';
@@ -26,6 +22,7 @@ import { useStudioHelper } from './helper/useStudioHelper';
 import { Mixer } from './mixer/Mixer';
 import { PatternStrip } from './patterns/PatternStrip';
 import { SongPanel } from './patterns/SongPanel';
+import { usePatternActions } from './patterns/usePatternActions';
 import { ChannelRack } from './rack/ChannelRack';
 import { StudioRoll } from './roll/StudioRoll';
 import { useExport } from './share/useExport';
@@ -33,15 +30,14 @@ import type { StudioStart } from './studioStart';
 import { StudioTabs } from './StudioTabs';
 import { TransportBar } from './transport/TransportBar';
 import { TransportTools } from './transport/TransportTools';
+import { usePlayMode } from './transport/usePlayMode';
 import { useAutosave } from './useAutosave';
 import { useRecording } from './useRecording';
-import { useSongEditor, type StepTap } from './useSongEditor';
+import { useSongEditor } from './useSongEditor';
 import { useStudioPlayback } from './useStudioPlayback';
 import { useStudioStart } from './useStudioStart';
+import { useStudioTaps } from './useStudioTaps';
 import { useStudioView } from './useStudioView';
-
-/** What the studio says when a song has as many patterns as it can, as the web studio does. */
-const PATTERNS_FULL = `${SONG_LIMITS.maxPatterns} patterns at most.`;
 
 type StudioProps = {
   readonly initialSong: Song;
@@ -58,47 +54,18 @@ type StudioProps = {
 export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
   const styles = useStyles();
   const editor = useSongEditor(initialSong);
-  // A song opens in song mode when it has an arrangement, as in the web studio. The mode stays as
-  // chosen even when the arrangement is emptied: song mode then plays the pattern on screen.
-  const [mode, setMode] = useState<PlayMode>(
-    initialSong.arrangement.length > 0 ? 'song' : 'pattern',
-  );
+  const { mode, chooseMode } = usePlayMode(initialSong, editor.fillArrangement);
   const playback = useStudioPlayback({
     song: editor.song,
     editedPatternIndex: editor.editedPatternIndex,
     onPatternPlaying: editor.showPattern,
     mode,
   });
-  const { fillArrangement, addPattern, duplicatePattern, renamePattern } = editor;
   const editNotice = useNotice();
-  const { tell, clear: clearEditNotice } = editNotice;
+  const { tell } = editNotice;
   const notice = playback.notice ?? editNotice.notice;
+  const patternActions = usePatternActions({ editor, notice: editNotice });
 
-  /** A pattern made clears the last notice; one past the limit is refused, and says why. */
-  const tellIfFull = useCallback(
-    (isMade: boolean) => (isMade ? clearEditNotice() : tell(PATTERNS_FULL)),
-    [tell, clearEditNotice],
-  );
-  const add = useCallback(() => tellIfFull(addPattern()), [tellIfFull, addPattern]);
-  const duplicate = useCallback(
-    () => tellIfFull(duplicatePattern()),
-    [tellIfFull, duplicatePattern],
-  );
-  const rename = useCallback(
-    (patternName: PatternName, text: string) => {
-      const status = renamePattern(patternName, text);
-      return status === 'renamed' ? undefined : status;
-    },
-    [renamePattern],
-  );
-  // Song mode with no arrangement plays every pattern once, as the web studio fills it.
-  const chooseMode = useCallback(
-    (next: PlayMode) => {
-      if (next === 'song') fillArrangement();
-      setMode(next);
-    },
-    [fillArrangement],
-  );
   useAutosave(editor.song);
   // The studio holds the code, so code as the user typed it outlives a switch of tabs.
   const songCode = useSongCode(editor.song);
@@ -108,12 +75,9 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
     code: songCode.code.text,
     tell,
   });
-  const { tapStep } = editor;
-  const { audition } = playback;
   const studioView = useStudioView(editor.song.channels);
   const { openInRoll, closePanel, followRename } = studioView;
 
-  const [isAddingChannel, setIsAddingChannel] = useState(false);
   const channelActions = useChannelActions({
     editor,
     hear: playback.hear,
@@ -122,35 +86,19 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
     followRename,
     tell,
   });
-  const { add: addChannel } = channelActions;
-  const startAddingChannel = useCallback(() => setIsAddingChannel(true), []);
-  const stopAddingChannel = useCallback(() => setIsAddingChannel(false), []);
-  const addChannelWith = useCallback(
-    (sound: SoundId) => {
-      setIsAddingChannel(false);
-      addChannel(sound);
-    },
-    [addChannel],
-  );
-
-  // The rack says which channel was tapped, so this keeps its identity when channels change, and a
-  // mute does not redraw every step.
-  const onTapStep = useCallback(
-    (tap: StepTap, channel: Channel) => {
-      const value = tapStep(tap);
-      if (channel.kind === 'drum') audition(channel, value);
-    },
-    [tapStep, audition],
-  );
-
-  // A drum's name plays it; an instrument's name opens its notes, as in the web studio.
+  const soundPicking = useSoundPicking(channelActions.add);
   const recording = useRecording({
     recordingStep: playback.recordingStep,
     recordHit: editor.recordHit,
     recordNote: editor.recordNote,
     tell,
   });
-  const { recordDrum, recordKey } = recording;
+  const taps = useStudioTaps({
+    tapStep: editor.tapStep,
+    audition: playback.audition,
+    recording,
+    openInRoll,
+  });
 
   // Another song opens over this studio, which stays open beneath it, so its song stops first.
   const { stop } = playback;
@@ -175,7 +123,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
     stepBy: playback.stepBy,
     setTempo: editor.setTempo,
     setSwing: editor.setSwing,
-    addChannel,
+    addChannel: channelActions.add,
     openSong: openAnotherSong,
     showView: studioView.showView,
     auditionNote: playback.auditionNote,
@@ -186,22 +134,6 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
     isPlaying: playback.isPlaying,
     lessonsDoneCount: lessonsDone.size,
   });
-
-  const onTapName = useCallback(
-    (channel: Channel) => {
-      if (channel.kind === 'drum') {
-        audition(channel, 1);
-        recordDrum(channel.id);
-      } else {
-        openInRoll(channel);
-      }
-    },
-    [audition, openInRoll, recordDrum],
-  );
-  const onPressKey = useCallback(
-    (channel: InstrumentChannel, midi: MidiNote) => recordKey(channel.id, midi),
-    [recordKey],
-  );
 
   // The mixer's settings hold in every pattern, so it has no use for the pattern strip.
   const isPatternStripShown = studioView.view !== 'mixer';
@@ -249,7 +181,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           shownIndex={editor.editedPatternIndex}
           playingName={playback.isPlaying ? playback.playhead?.patternName : undefined}
           onShow={editor.showPattern}
-          onAdd={add}
+          onAdd={patternActions.add}
         />
       )}
       {studioView.view === 'rack' && (
@@ -257,12 +189,12 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           channels={editor.song.channels}
           pattern={editor.pattern}
           playhead={playback.playhead}
-          onTapStep={onTapStep}
+          onTapStep={taps.onTapStep}
           onToggleMute={editor.toggleMute}
           onToggleSolo={editor.toggleSolo}
-          onTapName={onTapName}
+          onTapName={taps.onTapName}
           onOpenSettings={studioView.openPanel}
-          onAddChannel={startAddingChannel}
+          onAddChannel={soundPicking.start}
         />
       )}
       {studioView.view === 'roll' && (
@@ -278,7 +210,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           onClear={editor.clearNotes}
           onSetVelocity={editor.setVelocityAt}
           onHearNote={playback.auditionNote}
-          onPressKey={onPressKey}
+          onPressKey={taps.onPressKey}
         />
       )}
       {studioView.view === 'song' && (
@@ -286,8 +218,8 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           song={editor.song}
           pattern={editor.pattern}
           onBars={editor.setPatternBars}
-          onRename={rename}
-          onDuplicate={duplicate}
+          onRename={patternActions.rename}
+          onDuplicate={patternActions.duplicate}
           onDelete={editor.deletePattern}
           onKey={editor.setKey}
           onAppend={editor.appendToArrangement}
@@ -319,12 +251,12 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           onExplainLine={coach.explainLine}
         />
       )}
-      {isAddingChannel && (
+      {soundPicking.isPicking && (
         <SoundPicker
           title="Add a channel"
           choice="any"
-          onPick={addChannelWith}
-          onClose={stopAddingChannel}
+          onPick={soundPicking.pick}
+          onClose={soundPicking.cancel}
         />
       )}
       {helper.isShown && (
