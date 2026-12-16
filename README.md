@@ -147,6 +147,19 @@ npm run android   # or: npm run ios
 
 After that, `npm start` is enough until a native dependency changes.
 
+Builds for testers and the stores are made with [EAS Build](https://docs.expo.dev/build/introduction/).
+The profiles live in [`eas.json`](./eas.json):
+
+| Profile       | Builds                                                      |
+| ------------- | ----------------------------------------------------------- |
+| `development` | The development build, for running the app from `npm start` |
+| `preview`     | An app to install on test devices, an APK on Android        |
+| `production`  | The store build, with the build number raised each time     |
+
+```bash
+npx eas-cli build --profile preview --platform android
+```
+
 ## Scripts
 
 | Command                 | What it does                              |

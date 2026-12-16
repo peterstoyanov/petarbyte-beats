@@ -8,6 +8,8 @@ repository.
 1. Create a branch from `main`, named after the change: `feat/piano-roll`, `fix/swing-timing`,
    `docs/readme-setup`.
 2. Make small, focused commits.
+   A change someone using the app would notice also gets a line in
+   [CHANGELOG.md](./CHANGELOG.md), under Unreleased.
 3. Open a pull request into `main`. Direct pushes to `main` are blocked.
 4. The pull request can be merged once the CI and secret-scan checks pass.
 
