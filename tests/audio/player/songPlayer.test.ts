@@ -37,7 +37,7 @@ const playerOnClock = () => {
   jest.spyOn(context, 'currentTime', 'get').mockImplementation(() => now);
   const noise = jest.spyOn(context, 'createBufferSource');
   const onError = jest.fn();
-  const player = new SongPlayer({ context, onError });
+  const player = new SongPlayer({ context, onError, recordingSource: () => '' });
   /** Moves the audio clock and lets the scheduler wake up once. */
   const advanceTo = (seconds: number) => {
     now = seconds;
@@ -396,6 +396,28 @@ describe('SongPlayer and the piano', () => {
     const decode = jest.spyOn(context, 'decodeAudioData');
     await player.play(settingsFor(KICKS));
     expect(decode).not.toHaveBeenCalled();
+  });
+});
+
+describe('SongPlayer and recordings', () => {
+  const RECORDED = songFrom(
+    'var song = new Song(bpm: 120);',
+    'var low = song.Drum(Drums.Kick808, "x...............");',
+    'low.Recording = "low-1";',
+  );
+
+  it('plays a song whose recordings load', async () => {
+    const { context, player } = playerOnClock();
+    const decode = jest.spyOn(context, 'decodeAudioData');
+    expect(await player.play(settingsFor(RECORDED))).toBe('playing');
+    expect(decode).toHaveBeenCalled();
+  });
+
+  it('plays the drums in place of recordings that are gone', async () => {
+    const { context, player } = playerOnClock();
+    jest.spyOn(context, 'decodeAudioData').mockRejectedValue(new Error('No such file'));
+    expect(await player.play(settingsFor(RECORDED))).toBe('playing-without-recordings');
+    expect(player.isPlaying).toBe(true);
   });
 });
 

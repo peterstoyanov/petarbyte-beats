@@ -2,6 +2,7 @@ import type { AudioContext } from 'react-native-audio-api';
 
 import { MixingDesk } from '@/audio/mixingDesk';
 import { PianoSampler } from '@/audio/piano/pianoSampler';
+import { RecordingBank, type RecordingSource } from '@/audio/recordings/recordingBank';
 import { HiHatChoke } from '@/audio/sounds/hiHatChoke';
 import type { MidiNote } from '@/domain/music/notes';
 import {
@@ -38,8 +39,12 @@ export type PlaybackSettings = Pick<
   'song' | 'mode' | 'editedPatternIndex' | 'isMetronomeOn'
 >;
 
-/** How a call to play ended: playing, playing with a silent piano, or stopped before it began. */
-export type PlayOutcome = 'playing' | 'playing-without-piano' | 'stopped';
+/**
+ * How a call to play ended: playing, playing with a silent piano or with drums in place of
+ * recordings that are gone, or stopped before it began.
+ */
+export type PlayOutcome =
+  'playing' | 'playing-without-piano' | 'playing-without-recordings' | 'stopped';
 
 /** A drum to hear once, as when a step is tapped, through its channel of the song. */
 export type Audition = {
@@ -68,6 +73,8 @@ type SongPlayerSpec = {
   readonly context: AudioContext;
   /** Told when playback had to stop because of an error, so the app can say so. */
   readonly onError: (error: unknown) => void;
+  /** Where the sounds recorded on the phone are kept. */
+  readonly recordingSource: RecordingSource;
 };
 
 /**
@@ -87,13 +94,14 @@ export class SongPlayer {
   private playCount = 0;
   private isDisposed = false;
 
-  constructor({ context, onError }: SongPlayerSpec) {
+  constructor({ context, onError, recordingSource }: SongPlayerSpec) {
     this.context = context;
     this.onError = onError;
     this.instruments = {
       context,
       desk: new MixingDesk(context),
       piano: new PianoSampler(context),
+      recordings: new RecordingBank(context, recordingSource),
       hiHatChoke: new HiHatChoke(),
     };
   }
@@ -104,8 +112,9 @@ export class SongPlayer {
 
   /**
    * Starts the song from the top. A song with a piano waits for its recordings first; if they fail
-   * to load, the song plays without them, as in the web studio. A stop, or another play, while it
-   * waits wins, and this one ends as 'stopped'.
+   * to load, the song plays without them, as in the web studio. A song with sounds recorded on the
+   * phone waits for them too, and a drum whose recording is gone plays its own sound. A stop, or
+   * another play, while it waits wins, and this one ends as 'stopped'.
    */
   async play(settings: PlaybackSettings): Promise<PlayOutcome> {
     if (this.isDisposed) throw new Error('This player has been disposed of.');
@@ -114,7 +123,10 @@ export class SongPlayer {
 
     // A context starts suspended on some phones until the app first plays sound.
     if (this.context.state === 'suspended') await this.context.resume();
-    const hasPiano = await this.loadPianoFor(settings.song);
+    const [hasPiano, missingRecordings] = await Promise.all([
+      this.loadPianoFor(settings.song),
+      this.instruments.recordings.loadFor(settings.song),
+    ]);
     if (thisPlay !== this.playCount) return 'stopped';
 
     // An edit made while the piano loaded came through update(), and is newer than these settings.
@@ -124,7 +136,8 @@ export class SongPlayer {
     this.playhead = startPlayhead(this.context.currentTime + START_DELAY_SECONDS);
     this.tick();
     this.timer = setInterval(() => this.tick(), TICK_MS);
-    return hasPiano ? 'playing' : 'playing-without-piano';
+    if (!hasPiano) return 'playing-without-piano';
+    return missingRecordings.length > 0 ? 'playing-without-recordings' : 'playing';
   }
 
   /** Takes in an edit, or a change of mode, while the song plays or waits to start. */
@@ -132,6 +145,8 @@ export class SongPlayer {
     if (this.settings !== undefined && settings.song !== this.settings.song) {
       this.applyMix(settings.song);
       this.loadPianoIfNeeded(settings.song);
+      // A drum given a recording while the song plays keeps its own sound until it is in.
+      this.instruments.recordings.loadFor(settings.song).catch(() => {});
     }
     this.settings = settings;
   }
@@ -142,6 +157,7 @@ export class SongPlayer {
    */
   async audition({ song, channel, velocity }: Audition): Promise<void> {
     if (!(await this.wakeForAudition())) return;
+    await this.instruments.recordings.loadFor(song);
     if (!this.isPlaying) this.applyMix(song);
     playEvent({
       instruments: this.instruments,
@@ -157,13 +173,20 @@ export class SongPlayer {
    */
   async playStep({ song, pattern, step, isMetronomeOn }: SingleStep): Promise<void> {
     const thisStep = this.playCount;
-    if (!(await this.wakeForAudition()) || thisStep !== this.playCount || this.isPlaying) return;
+    if (!(await this.wakeForAudition()) || this.isOvertaken(thisStep)) return;
     this.loadPianoIfNeeded(song);
+    await this.instruments.recordings.loadFor(song);
+    if (this.isOvertaken(thisStep)) return;
     this.applyMix(song);
     const time = this.context.currentTime + AUDITION_DELAY_SECONDS;
     for (const event of eventsOfStep({ song, pattern, step, isMetronomeOn })) {
       playEvent({ instruments: this.instruments, event, time, bpm: song.bpm });
     }
+  }
+
+  /** Whether a play or stop came after a step was asked for, so the step should not sound. */
+  private isOvertaken(step: number): boolean {
+    return step !== this.playCount || this.isPlaying;
   }
 
   /**

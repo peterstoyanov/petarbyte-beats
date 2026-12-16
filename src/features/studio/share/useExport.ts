@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { renderSong } from '@/audio/export/renderSong';
+import { useRecordingSource } from '@/audio/recordings/RecordingSource';
+import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import { midiFile } from '@/domain/export/midiFile';
 import { shareLink } from '@/domain/export/shareLink';
 import { wavFile } from '@/domain/export/wavFile';
+import { hasRecordings, withoutRecordings } from '@/domain/song/channels';
 import type { Song } from '@/domain/song/types';
 import { copyText } from '@/platform/clipboard';
 import { shareFile, SharingUnavailableError, type FileToShare } from '@/platform/shareFile';
@@ -12,6 +15,8 @@ import { shareFile, SharingUnavailableError, type FileToShare } from '@/platform
 const MESSAGES = {
   codeCopied: 'Code copied.',
   linkCopied: 'Link copied. The whole beat is inside the link.',
+  linkCopiedWithDrums:
+    'Link copied. Your recordings stay on this phone, so the web studio plays drums in their place.',
   copyFailed: 'Could not copy. Try again.',
   shareFailed: 'Could not share the file. Try again.',
   renderFailed: 'Could not render the WAV. Try again.',
@@ -54,6 +59,7 @@ export type Export = {
  * share sheet, to be saved to Files or sent.
  */
 export const useExport = ({ song, editedPatternIndex, code, tell }: ExportSpec): Export => {
+  const recordingSource = useRecordingSource();
   const [isRendering, setIsRendering] = useState(false);
   // A second tap lands before the disabled button redraws, so the guard cannot wait for state.
   const isRenderingRef = useRef(false);
@@ -76,7 +82,14 @@ export const useExport = ({ song, editedPatternIndex, code, tell }: ExportSpec):
     [tell],
   );
   const copyCode = useCallback(() => copy(code, MESSAGES.codeCopied), [copy, code]);
-  const copyLink = useCallback(() => copy(shareLink(code), MESSAGES.linkCopied), [copy, code]);
+  // The web studio cannot play the sounds recorded here, so the link carries their drums.
+  const copyLink = useCallback(
+    () =>
+      hasRecordings(song)
+        ? copy(shareLink(writeSongCode(withoutRecordings(song))), MESSAGES.linkCopiedWithDrums)
+        : copy(shareLink(code), MESSAGES.linkCopied),
+    [copy, code, song],
+  );
 
   const share = useCallback(
     async (file: FileToShare) => {
@@ -106,13 +119,13 @@ export const useExport = ({ song, editedPatternIndex, code, tell }: ExportSpec):
     }
     isRenderingRef.current = true;
     setIsRendering(true);
-    void renderWav(song, editedPatternIndex)
+    void renderWav(song, { editedPatternIndex, recordingSource })
       .then(share, () => tell(MESSAGES.renderFailed))
       .finally(() => {
         isRenderingRef.current = false;
         setIsRendering(false);
       });
-  }, [share, tell, song, editedPatternIndex]);
+  }, [share, tell, song, editedPatternIndex, recordingSource]);
 
   return useMemo(
     () => ({ copyCode, copyLink, shareMidi, shareWav, isRendering }),
@@ -121,7 +134,10 @@ export const useExport = ({ song, editedPatternIndex, code, tell }: ExportSpec):
 };
 
 /** The song rendered and written as a WAV; either step failing rejects, as the WAV could not be made. */
-const renderWav = async (song: Song, editedPatternIndex: number): Promise<FileToShare> => {
-  const sound = await renderSong(song, editedPatternIndex);
+const renderWav = async (
+  song: Song,
+  render: Parameters<typeof renderSong>[1],
+): Promise<FileToShare> => {
+  const sound = await renderSong(song, render);
   return { ...WAV_FILE, bytes: wavFile(sound) };
 };
