@@ -94,7 +94,7 @@ path, error handling and the decisions behind them.
 | Architecture | Layer boundaries enforced by ESLint. The domain imports no React, React Native or Expo                      |
 | Security     | CodeQL, Gitleaks over the full history, secretlint before commit, dependency review on every PR             |
 | Supply chain | Actions pinned to commit SHAs, updated weekly by Dependabot. Least-privilege workflow tokens                |
-| Privacy      | No network calls. Android storage, overlay and vibration permissions blocked                                |
+| Privacy      | No network calls. The microphone is the one permission, asked for only to record                            |
 | Workflow     | [Conventional Commits](https://www.conventionalcommits.org/), one pull request per change, protected `main` |
 
 ### Pipeline
