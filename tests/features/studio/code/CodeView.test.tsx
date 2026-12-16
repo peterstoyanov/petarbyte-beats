@@ -27,6 +27,7 @@ describe('CodeView', () => {
     await render(
       <CodeView
         code={CODE}
+        language="csharp"
         channels={parsed.song.channels}
         playhead={undefined}
         onExplainLine={explainLine}
@@ -41,6 +42,7 @@ describe('CodeView', () => {
     const view = await render(
       <CodeView
         code={CODE}
+        language="csharp"
         channels={parsed.song.channels}
         playhead={{ patternName: MAIN, step: 4 }}
         onExplainLine={explainLine}
@@ -51,6 +53,7 @@ describe('CodeView', () => {
     await view.rerender(
       <CodeView
         code={CODE}
+        language="csharp"
         channels={parsed.song.channels}
         playhead={{ patternName: MAIN, step: 5 }}
         onExplainLine={explainLine}
@@ -63,6 +66,7 @@ describe('CodeView', () => {
     await render(
       <CodeView
         code={CODE}
+        language="csharp"
         channels={parsed.song.channels}
         playhead={{ patternName: MAIN, step: 4 }}
         onExplainLine={explainLine}
@@ -78,6 +82,7 @@ describe('CodeView', () => {
     await render(
       <CodeView
         code={CODE}
+        language="csharp"
         channels={parsed.song.channels}
         playhead={undefined}
         onExplainLine={explainLine}
