@@ -1,26 +1,26 @@
-import c2 from '../../../assets/audio/piano/C2.mp3';
-import ds2 from '../../../assets/audio/piano/Ds2.mp3';
-import fs2 from '../../../assets/audio/piano/Fs2.mp3';
-import a2 from '../../../assets/audio/piano/A2.mp3';
-import c3 from '../../../assets/audio/piano/C3.mp3';
-import ds3 from '../../../assets/audio/piano/Ds3.mp3';
-import fs3 from '../../../assets/audio/piano/Fs3.mp3';
-import a3 from '../../../assets/audio/piano/A3.mp3';
-import c4 from '../../../assets/audio/piano/C4.mp3';
-import ds4 from '../../../assets/audio/piano/Ds4.mp3';
-import fs4 from '../../../assets/audio/piano/Fs4.mp3';
-import a4 from '../../../assets/audio/piano/A4.mp3';
-import c5 from '../../../assets/audio/piano/C5.mp3';
-import ds5 from '../../../assets/audio/piano/Ds5.mp3';
-import fs5 from '../../../assets/audio/piano/Fs5.mp3';
-import a5 from '../../../assets/audio/piano/A5.mp3';
-import c6 from '../../../assets/audio/piano/C6.mp3';
-import ds6 from '../../../assets/audio/piano/Ds6.mp3';
-import fs6 from '../../../assets/audio/piano/Fs6.mp3';
-import a6 from '../../../assets/audio/piano/A6.mp3';
-import c7 from '../../../assets/audio/piano/C7.mp3';
-
 import type { MidiNote } from '@/domain/music/notes';
+
+import a2 from '../../../assets/audio/piano/A2.mp3';
+import a3 from '../../../assets/audio/piano/A3.mp3';
+import a4 from '../../../assets/audio/piano/A4.mp3';
+import a5 from '../../../assets/audio/piano/A5.mp3';
+import a6 from '../../../assets/audio/piano/A6.mp3';
+import c2 from '../../../assets/audio/piano/C2.mp3';
+import c3 from '../../../assets/audio/piano/C3.mp3';
+import c4 from '../../../assets/audio/piano/C4.mp3';
+import c5 from '../../../assets/audio/piano/C5.mp3';
+import c6 from '../../../assets/audio/piano/C6.mp3';
+import c7 from '../../../assets/audio/piano/C7.mp3';
+import ds2 from '../../../assets/audio/piano/Ds2.mp3';
+import ds3 from '../../../assets/audio/piano/Ds3.mp3';
+import ds4 from '../../../assets/audio/piano/Ds4.mp3';
+import ds5 from '../../../assets/audio/piano/Ds5.mp3';
+import ds6 from '../../../assets/audio/piano/Ds6.mp3';
+import fs2 from '../../../assets/audio/piano/Fs2.mp3';
+import fs3 from '../../../assets/audio/piano/Fs3.mp3';
+import fs4 from '../../../assets/audio/piano/Fs4.mp3';
+import fs5 from '../../../assets/audio/piano/Fs5.mp3';
+import fs6 from '../../../assets/audio/piano/Fs6.mp3';
 
 export type PianoSample = {
   /** The note the recording was made at. */

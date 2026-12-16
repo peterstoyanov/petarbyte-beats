@@ -1,9 +1,6 @@
-import { File, Paths } from 'expo-file-system';
+import { isThemeId, type ThemeId } from '@/domain/look/themeIds';
 
-import { isThemeId, type ThemeId } from '@/theme/themeIds';
-
-/** The theme picked, kept by its id in the app's own documents, as the web keeps it. */
-const THEME_FILE_NAME = 'theme.txt';
+import { documentFile } from './documentFile';
 
 /** Where the theme picked is read and written; the app uses a file, tests a stand-in. */
 export type ThemeStore = {
@@ -12,18 +9,13 @@ export type ThemeStore = {
   readonly save: (id: ThemeId) => Promise<void>;
 };
 
+/** The theme picked, kept by its id in the app's own documents, as the web keeps it. */
+const themeFile = documentFile('theme.txt');
+
 export const fileThemeStore: ThemeStore = {
   load: async () => {
-    const file = themeFile();
-    if (!file.exists) return undefined;
-    const saved = (await file.text()).trim();
-    return isThemeId(saved) ? saved : undefined;
+    const saved = (await themeFile.read())?.trim();
+    return saved !== undefined && isThemeId(saved) ? saved : undefined;
   },
-  save: async (id) => {
-    const file = themeFile();
-    if (!file.exists) file.create();
-    await file.write(id);
-  },
+  save: (id) => themeFile.write(id),
 };
-
-const themeFile = (): File => new File(Paths.document, THEME_FILE_NAME);

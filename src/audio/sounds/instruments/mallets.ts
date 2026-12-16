@@ -1,7 +1,13 @@
+import {
+  chain,
+  filterNode,
+  gainNode,
+  percussiveEnvelope,
+  scheduledOscillator,
+} from '@/audio/nodes';
+import { noiseBurst } from '@/audio/sounds/noise';
 import { frequencyOf } from '@/domain/music/notes';
 
-import { chain, filterNode, gainNode, percussiveEnvelope, scheduledOscillator } from '../../nodes';
-import { noiseBurst } from '../noise';
 import type { InstrumentRecipe, NoteSpec } from './instrumentRecipe';
 
 /** [ratio to the note, loudness, how long it rings in seconds] */

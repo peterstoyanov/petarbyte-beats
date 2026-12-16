@@ -1,8 +1,9 @@
-import { INSTRUMENTS } from '../../sounds/catalog';
-import { formatDrumSteps } from '../../song/drumSteps';
-import { emptyHits } from '../../song/patterns';
-import type { DrumChannel, InstrumentChannel, Pattern, Song } from '../../song/types';
-import { CSHARP_SOUND_NAMES, SONG_VARIABLE } from '../vocabulary';
+import { CSHARP_SOUND_NAMES, SONG_VARIABLE } from '@/domain/csharp/vocabulary';
+import { formatDrumSteps } from '@/domain/song/drumSteps';
+import { emptyHits } from '@/domain/song/patterns';
+import type { DrumChannel, InstrumentChannel, Pattern, Song } from '@/domain/song/types';
+import { INSTRUMENTS } from '@/domain/sounds/catalog';
+
 import { declarationLine, settingLines } from './channelLines';
 import { chordLines, chordNotesText, velocitySuffix } from './noteLines';
 

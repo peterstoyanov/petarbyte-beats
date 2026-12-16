@@ -5,10 +5,10 @@ import { ThemeSheet } from '@/features/look/ThemeSheet';
 import { useThemeSheet } from '@/features/look/useThemeSheet';
 import { useWelcome } from '@/features/onboarding/useWelcome';
 import { WelcomeSheet } from '@/features/onboarding/WelcomeSheet';
-import { SongList } from '@/features/songs/SongList';
-import { useOpenSong } from '@/features/songs/useOpenSong';
 import { HeaderButton } from '@/features/songs/HeaderButton';
 import { ownHeaderItems } from '@/features/songs/headerItems';
+import { SongList } from '@/features/songs/SongList';
+import { useOpenSong } from '@/features/songs/useOpenSong';
 import type { Preset } from '@/presets/catalog';
 
 const SongsScreen: FC = () => {

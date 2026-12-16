@@ -3,11 +3,11 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { MasterSetting } from '@/domain/editing/channelSettingsEdits';
 import type { Song } from '@/domain/song/types';
+import { PanelSection } from '@/features/studio/PanelSection';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
-import { PanelSection } from '../PanelSection';
 import { MasterStrip } from './MasterStrip';
 import { MixerRow, type MixerRowActions } from './MixerRow';
 

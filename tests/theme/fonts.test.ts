@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { THEME_IDS } from '@/domain/look/themeIds';
 import { FONTS } from '@/theme/fonts';
 import { themeWithId } from '@/theme/theme';
-import { THEME_IDS } from '@/theme/themeIds';
 
 /** The monospaced fonts iOS and Android come with, which the app has no need to load. */
 const SYSTEM_FONTS = ['Menlo', 'monospace'];

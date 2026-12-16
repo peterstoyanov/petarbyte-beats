@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import { useLocalSearchParams } from 'expo-router';
 
+import StudioScreen from '@/app/studio/[id]';
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { LessonsProvider } from '@/features/lessons/LessonsProvider';
@@ -10,7 +11,6 @@ import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
 import { memoryDraftStore } from '../support/memoryDraftStore';
 import { memoryLessonsStore } from '../support/memoryLessonsStore';
 import { memoryOnboardingStore } from '../support/memoryOnboardingStore';
-import StudioScreen from '@/app/studio/[id]';
 
 // The screen is rendered on its own: the test gives the id the URL would, and drops the header.
 jest.mock('expo-router', () => ({

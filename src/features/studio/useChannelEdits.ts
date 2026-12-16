@@ -10,8 +10,8 @@ import {
   type ChannelSetting,
 } from '@/domain/editing/channelSettingsEdits';
 import type { ChannelId } from '@/domain/song/ids';
-import type { SoundId } from '@/domain/sounds/catalog';
 import type { Channel, Song } from '@/domain/song/types';
+import type { SoundId } from '@/domain/sounds/catalog';
 
 /** A new value for one of a channel's settings. */
 export type ChannelSettingChange = {

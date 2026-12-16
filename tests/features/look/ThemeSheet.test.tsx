@@ -2,11 +2,11 @@ import { describe, expect, it } from '@jest/globals';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 import type { FC, PropsWithChildren } from 'react';
 
+import type { ThemeId } from '@/domain/look/themeIds';
 import { ThemeSheet } from '@/features/look/ThemeSheet';
 import { useThemeSheet } from '@/features/look/useThemeSheet';
 import type { ThemeStore } from '@/storage/themeFile';
 import { ThemeProvider } from '@/theme/ThemeProvider';
-import type { ThemeId } from '@/theme/themeIds';
 
 const noSavedTheme: ThemeStore = { load: async () => undefined, save: async () => {} };
 

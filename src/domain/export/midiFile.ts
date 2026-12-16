@@ -1,6 +1,7 @@
-import { STEPS_PER_BEAT, stepCount, type Steps } from '../song/limits';
-import { playOrder } from '../song/timing';
-import type { Channel, DrumStep, Pattern, Song } from '../song/types';
+import { STEPS_PER_BEAT, stepCount, type Steps } from '@/domain/song/limits';
+import { playOrder } from '@/domain/song/timing';
+import type { Channel, DrumStep, Pattern, Song } from '@/domain/song/types';
+
 import { GM_DRUM_NOTES, GM_PROGRAMS } from './generalMidi';
 
 const TICKS_PER_QUARTER = 480;

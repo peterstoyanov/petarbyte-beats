@@ -1,14 +1,13 @@
 import { OfflineAudioContext } from 'react-native-audio-api';
 
+import { MixingDesk } from '@/audio/mixingDesk';
+import { PianoSampler } from '@/audio/piano/pianoSampler';
+import { playEvent, type Instruments } from '@/audio/player/playEvent';
+import { HiHatChoke } from '@/audio/sounds/hiHatChoke';
 import { renderPlan } from '@/domain/export/renderPlan';
 import type { RenderedSound } from '@/domain/export/wavFile';
 import { eventsOfStep } from '@/domain/playback/scheduleSteps';
 import type { Song } from '@/domain/song/types';
-
-import { MixingDesk } from '../mixingDesk';
-import { PianoSampler } from '../piano/pianoSampler';
-import { playEvent, type Instruments } from '../player/playEvent';
-import { HiHatChoke } from '../sounds/hiHatChoke';
 
 /** CD quality, as the web studio renders. */
 const SAMPLE_RATE = 44_100;

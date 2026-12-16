@@ -2,17 +2,17 @@ import { memo, useCallback, type FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type ColorValue } from 'react-native';
 
 import type { ChannelId } from '@/domain/song/ids';
-import { soundLabel } from '@/domain/sounds/catalog';
 import type { Channel } from '@/domain/song/types';
+import { soundLabel } from '@/domain/sounds/catalog';
+import { PAN_CONTROL, VOLUME_CONTROL } from '@/features/studio/channel/channelControls';
+import { SettingSlider } from '@/features/studio/channel/SettingSlider';
+import type { ChannelSettingChange } from '@/features/studio/useChannelEdits';
 import { MUTE_COLOR, SOLO_COLOR } from '@/theme/soundColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
-import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
 import { soundColorIn } from '@/theme/theme';
+import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
 
-import { PAN_CONTROL, VOLUME_CONTROL } from '../channel/channelControls';
-import { SettingSlider } from '../channel/SettingSlider';
-import type { ChannelSettingChange } from '../useChannelEdits';
 import { LevelMeter } from './LevelMeter';
 
 const PRESSED_SCALE = 0.96;

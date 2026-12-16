@@ -1,10 +1,11 @@
-import type { MidiNote } from '../music/notes';
-import type { PatternStep } from '../playback/stepping';
-import { INSTRUMENTS } from '../sounds/catalog';
-import type { ChannelId, PatternName } from '../song/ids';
-import { DEFAULT_VELOCITY } from '../song/defaults';
-import { stepCount, VELOCITY_RANGE, type Steps } from '../song/limits';
-import type { Note, Pattern, Song } from '../song/types';
+import type { MidiNote } from '@/domain/music/notes';
+import type { PatternStep } from '@/domain/playback/stepping';
+import { DEFAULT_VELOCITY } from '@/domain/song/defaults';
+import type { ChannelId, PatternName } from '@/domain/song/ids';
+import { stepCount, VELOCITY_RANGE, type Steps } from '@/domain/song/limits';
+import type { Note, Pattern, Song } from '@/domain/song/types';
+import { INSTRUMENTS } from '@/domain/sounds/catalog';
+
 import { withPattern } from './patternEdits';
 
 /** An instrument channel's notes in one pattern. */

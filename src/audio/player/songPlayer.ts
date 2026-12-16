@@ -1,5 +1,9 @@
 import type { AudioContext } from 'react-native-audio-api';
 
+import { MixingDesk } from '@/audio/mixingDesk';
+import { PianoSampler } from '@/audio/piano/pianoSampler';
+import { HiHatChoke } from '@/audio/sounds/hiHatChoke';
+import type { MidiNote } from '@/domain/music/notes';
 import {
   eventsOfStep,
   scheduleSteps,
@@ -9,16 +13,12 @@ import {
   type ScheduledStep,
   type ScheduleSpec,
 } from '@/domain/playback/scheduleSteps';
-import type { MidiNote } from '@/domain/music/notes';
-import { soundGroup } from '@/domain/sounds/catalog';
 import { nearestStep, type PatternStep } from '@/domain/playback/stepping';
 import type { ChannelId } from '@/domain/song/ids';
 import type { Steps } from '@/domain/song/limits';
 import type { DrumChannel, InstrumentChannel, Pattern, Song } from '@/domain/song/types';
+import { soundGroup } from '@/domain/sounds/catalog';
 
-import { MixingDesk } from '../mixingDesk';
-import { PianoSampler } from '../piano/pianoSampler';
-import { HiHatChoke } from '../sounds/hiHatChoke';
 import { playEvent, type Instruments } from './playEvent';
 
 /** How far ahead of the audio clock steps are scheduled. */

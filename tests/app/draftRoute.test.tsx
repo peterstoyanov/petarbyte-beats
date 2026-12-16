@@ -2,8 +2,8 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import DraftScreen from '@/app/studio/draft';
+import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';

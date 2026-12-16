@@ -1,5 +1,5 @@
-import type { ChannelId, PatternName } from '../../song/ids';
-import type { Steps } from '../../song/limits';
+import type { ChannelId, PatternName } from '@/domain/song/ids';
+import type { Steps } from '@/domain/song/limits';
 
 /** What a line of the code declares or plays, so the editor can link the line to the grid. */
 export type LineInfo =

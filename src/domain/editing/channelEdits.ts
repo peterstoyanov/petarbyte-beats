@@ -1,9 +1,10 @@
-import type { SoundId } from '../sounds/catalog';
-import { createChannel } from '../song/channels';
-import type { ChannelId } from '../song/ids';
-import { SONG_LIMITS } from '../song/limits';
-import { emptyHits } from '../song/patterns';
-import type { Channel, Pattern, Song } from '../song/types';
+import { createChannel } from '@/domain/song/channels';
+import type { ChannelId } from '@/domain/song/ids';
+import { SONG_LIMITS } from '@/domain/song/limits';
+import { emptyHits } from '@/domain/song/patterns';
+import type { Channel, Pattern, Song } from '@/domain/song/types';
+import type { SoundId } from '@/domain/sounds/catalog';
+
 import { newChannelId } from './channelNames';
 import { mapPatterns } from './patternEdits';
 

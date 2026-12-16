@@ -1,5 +1,5 @@
-import { setMixerValue } from '@/domain/editing/channelSettingsEdits';
 import { appendToArrangement } from '@/domain/editing/arrangementEdits';
+import { setMixerValue } from '@/domain/editing/channelSettingsEdits';
 import { duplicatePattern } from '@/domain/editing/patternListEdits';
 import { setSwing, setTempo } from '@/domain/editing/tempoEdits';
 import type { MidiNote } from '@/domain/music/notes';
@@ -7,6 +7,7 @@ import type { Steps } from '@/domain/song/limits';
 import type { Song } from '@/domain/song/types';
 
 import type { CoachCommand, StudioPlace } from './coachCommands';
+import type { CoachText } from './coachText';
 import {
   drumWith,
   instruments,
@@ -23,7 +24,6 @@ import {
   withChord,
   ensureDrum,
 } from './lessonBeat';
-import type { CoachText } from './coachText';
 import type { CoachContext } from './topics';
 
 /** What happens in the studio that a lesson can wait for. */

@@ -9,13 +9,13 @@ import {
 } from 'react-native';
 
 import type { ChannelId } from '@/domain/song/ids';
-import { soundLabel } from '@/domain/sounds/catalog';
 import type { Channel } from '@/domain/song/types';
+import { soundLabel } from '@/domain/sounds/catalog';
 import { SOLO_COLOR } from '@/theme/soundColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
-import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
 import { soundColorIn } from '@/theme/theme';
+import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
 
 import { LABEL_WIDTH, ROW_HEIGHT } from './rackLayout';
 

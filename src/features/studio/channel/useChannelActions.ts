@@ -2,11 +2,10 @@ import { useCallback, useMemo } from 'react';
 
 import { isCodeName, requireChannelId, type ChannelId } from '@/domain/song/ids';
 import { SONG_LIMITS } from '@/domain/song/limits';
-import { soundLabel, type SoundId } from '@/domain/sounds/catalog';
 import type { Channel } from '@/domain/song/types';
-
-import type { RenameRefusal } from '../patterns/RenameDialog';
-import type { ChannelEditor } from '../useChannelEdits';
+import { soundLabel, type SoundId } from '@/domain/sounds/catalog';
+import type { RenameRefusal } from '@/features/studio/patterns/RenameDialog';
+import type { ChannelEditor } from '@/features/studio/useChannelEdits';
 
 /** What the studio says when a song has as many channels as it can, as the web studio does. */
 export const CHANNELS_FULL = `${SONG_LIMITS.maxChannels} channels at most.`;

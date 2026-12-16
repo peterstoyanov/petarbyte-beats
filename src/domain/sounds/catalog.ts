@@ -1,4 +1,4 @@
-import type { MidiNote } from '../music/notes';
+import type { MidiNote } from '@/domain/music/notes';
 
 /** The groups the sounds are sorted into, in the order the studio shows them. */
 export const SOUND_GROUPS = ['Drums', 'Keys', 'Plucked', 'Synths', 'Winds', 'Bass'] as const;

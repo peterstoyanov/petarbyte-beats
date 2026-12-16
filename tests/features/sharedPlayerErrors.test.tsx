@@ -2,18 +2,17 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
+import * as scheduler from '@/domain/playback/scheduleSteps';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
-
-import { memoryDraftStore } from '../support/memoryDraftStore';
-import { memoryLessonsStore } from '../support/memoryLessonsStore';
-import { memoryOnboardingStore } from '../support/memoryOnboardingStore';
-import * as scheduler from '@/domain/playback/scheduleSteps';
 import { SongList } from '@/features/songs/SongList';
 import { Studio } from '@/features/studio/Studio';
 
 import { songFrom } from '../domain/editing/songFrom';
+import { memoryDraftStore } from '../support/memoryDraftStore';
+import { memoryLessonsStore } from '../support/memoryLessonsStore';
+import { memoryOnboardingStore } from '../support/memoryOnboardingStore';
 
 const SONG = songFrom(
   'var song = new Song();',

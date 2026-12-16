@@ -5,8 +5,9 @@ import {
   percussiveEnvelope,
   scheduledOscillator,
   SILENCE,
-} from '../../nodes';
-import { noiseBurst } from '../noise';
+} from '@/audio/nodes';
+import { noiseBurst } from '@/audio/sounds/noise';
+
 import type { DrumRecipe } from './drumRecipe';
 
 /** Filtered noise for the wires, with two falling tones for the drum's body. */

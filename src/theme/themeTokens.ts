@@ -1,4 +1,4 @@
-import type { ThemeId } from './themeIds';
+import type { ThemeId } from '@/domain/look/themeIds';
 
 /** How a theme draws its buttons, as the web's: dashed outlines, plain, bevelled or with a hard shadow. */
 export type ButtonLook = 'dashed' | 'solid' | 'bevel' | 'hard';

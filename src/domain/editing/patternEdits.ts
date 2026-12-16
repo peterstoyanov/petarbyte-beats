@@ -1,5 +1,5 @@
-import type { PatternName } from '../song/ids';
-import type { Pattern, Song } from '../song/types';
+import type { PatternName } from '@/domain/song/ids';
+import type { Pattern, Song } from '@/domain/song/types';
 
 /** Every pattern of the song changed in the same way, keeping the song's first pattern first. */
 export const mapPatterns = (

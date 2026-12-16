@@ -1,7 +1,8 @@
-import { CSHARP_SOUND_NAMES, soundFromCSharpName } from '../vocabulary';
-import { isDrumId, isInstrumentId } from '../../sounds/catalog';
-import { createDrumChannel, createInstrumentChannel } from '../../song/channels';
-import { requireChannelId } from '../../song/ids';
+import { CSHARP_SOUND_NAMES, soundFromCSharpName } from '@/domain/csharp/vocabulary';
+import { createDrumChannel, createInstrumentChannel } from '@/domain/song/channels';
+import { requireChannelId } from '@/domain/song/ids';
+import { isDrumId, isInstrumentId } from '@/domain/sounds/catalog';
+
 import { fail, type ReadContext, type StatementReader } from './context';
 import { isNameTaken, mainPatternOf } from './draft';
 import { readHits } from './readHits';

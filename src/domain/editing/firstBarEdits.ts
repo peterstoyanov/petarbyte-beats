@@ -1,6 +1,7 @@
-import type { ChannelId, PatternName } from '../song/ids';
-import { STEPS_PER_BAR } from '../song/limits';
-import type { DrumStep, Note, Pattern, Song } from '../song/types';
+import type { ChannelId, PatternName } from '@/domain/song/ids';
+import { STEPS_PER_BAR } from '@/domain/song/limits';
+import type { DrumStep, Note, Pattern, Song } from '@/domain/song/types';
+
 import { withPattern } from './patternEdits';
 
 /**

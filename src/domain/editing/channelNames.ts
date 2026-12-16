@@ -1,7 +1,7 @@
-import { takenNames } from '../csharp/names';
-import type { SoundId } from '../sounds/catalog';
-import { requireChannelId, type ChannelId } from '../song/ids';
-import type { Song } from '../song/types';
+import { takenNames } from '@/domain/csharp/names';
+import { requireChannelId, type ChannelId } from '@/domain/song/ids';
+import type { Song } from '@/domain/song/types';
+import type { SoundId } from '@/domain/sounds/catalog';
 
 /** The name a new channel gets in the code, for each sound: the same names as in the web studio. */
 const CHANNEL_NAMES = {

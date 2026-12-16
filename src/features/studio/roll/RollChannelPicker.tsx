@@ -2,13 +2,13 @@ import { memo, type FC } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
 import type { ChannelId } from '@/domain/song/ids';
-import { soundLabel } from '@/domain/sounds/catalog';
 import type { InstrumentChannel } from '@/domain/song/types';
+import { soundLabel } from '@/domain/sounds/catalog';
 import { SIDEWAYS_ROW } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
-import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { soundColorIn } from '@/theme/theme';
+import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 
 const CHIP_STRIPE_WIDTH = 3;
 const PRESSED_SCALE = 0.96;

@@ -1,6 +1,7 @@
-import { describe, expect, it } from '@jest/globals';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
+
+import { describe, expect, it } from '@jest/globals';
 
 import { findPreset, PRESET_GROUPS, PRESETS, presetsIn } from '@/presets/catalog';
 

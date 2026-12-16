@@ -1,8 +1,9 @@
-import { noteName, parseNote, type MidiNote } from '../../music/notes';
-import { INSTRUMENTS } from '../../sounds/catalog';
-import { DEFAULT_VELOCITY } from '../../song/defaults';
-import { stepCount, VELOCITY_RANGE } from '../../song/limits';
-import type { InstrumentChannel } from '../../song/types';
+import { noteName, parseNote, type MidiNote } from '@/domain/music/notes';
+import { DEFAULT_VELOCITY } from '@/domain/song/defaults';
+import { stepCount, VELOCITY_RANGE } from '@/domain/song/limits';
+import type { InstrumentChannel } from '@/domain/song/types';
+import { INSTRUMENTS } from '@/domain/sounds/catalog';
+
 import { fail, type ReadContext } from './context';
 import type { DraftPattern } from './draft';
 import type { LineInfo } from './lineInfo';

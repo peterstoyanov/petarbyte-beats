@@ -2,13 +2,13 @@ import { useEffect, type FC } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { plainTextOf, type CoachText } from '@/domain/coach/coachText';
+import { CoachWords } from '@/features/studio/coach/CoachWords';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 
-import { CoachWords } from '../coach/CoachWords';
 import { FloppyArt } from './FloppyArt';
 import type { Floppy, FloppySpeech } from './useFloppy';
 

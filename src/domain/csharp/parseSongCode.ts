@@ -1,5 +1,6 @@
-import { SONG_LIMITS } from '../song/limits';
-import type { Song } from '../song/types';
+import { SONG_LIMITS } from '@/domain/song/limits';
+import type { Song } from '@/domain/song/types';
+
 import { CodeError } from './parse/codeError';
 import { fail, type ReadContext, type StatementReader } from './parse/context';
 import { createDraft, mainPatternOf, toSong, type SongDraft } from './parse/draft';

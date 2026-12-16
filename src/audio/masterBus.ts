@@ -8,7 +8,6 @@ import type {
 } from 'react-native-audio-api';
 
 import { DEFAULT_MASTER } from '@/domain/song/defaults';
-
 import { stepSeconds } from '@/domain/song/timing';
 import type { Song } from '@/domain/song/types';
 

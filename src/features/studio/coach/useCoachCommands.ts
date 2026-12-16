@@ -4,9 +4,8 @@ import type { CoachCommand } from '@/domain/coach/coachCommands';
 import type { MidiNote } from '@/domain/music/notes';
 import type { StepMove } from '@/domain/playback/stepping';
 import type { SoundId } from '@/domain/sounds/catalog';
-
 import { useOpenLink } from '@/features/links/useOpenLink';
-import type { StudioView } from '../StudioTabs';
+import type { StudioView } from '@/features/studio/StudioTabs';
 
 /** What the coach can reach in the studio to carry out its commands. */
 export type CoachReach = {

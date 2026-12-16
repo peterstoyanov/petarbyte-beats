@@ -4,12 +4,12 @@ import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-na
 import type { SongCode } from '@/domain/csharp/parseSongCode';
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import type { Song } from '@/domain/song/types';
+import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 
-import type { PlayingStep } from '../useStudioPlayback';
 import { CodeEditor } from './CodeEditor';
 import { CodeView } from './CodeView';
 import { useCodeEditing } from './useCodeEditing';

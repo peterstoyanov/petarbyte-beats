@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to this project are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Fixed
+
+- A save is all or nothing: an app the system ends in the middle of a save keeps the last song
+  whole, where before the draft could be cut short and lost.
+- The native packages match the versions Expo SDK 58 was tested with.
+
+### Changed
+
+- The theme ids live in the domain, so the storage and theme layers no longer depend on each
+  other. ESLint refuses a config whose layers form a cycle.
+- Imports reach other folders through `@/` and are kept in order by ESLint.
+- The studio's wiring is split into hooks with one job each.
+- CI runs `expo-doctor`, and EAS build profiles are defined in `eas.json`.
+
+## [0.1.0]
+
+The first version: the studio, at parity with the
+[web studio](https://pstoyanov.net/studio/beats/).
+
+### Added
+
+- Channel rack and step sequencer with swing, accents and 57 synthesized drums.
+- Piano roll with scales, chords, note dragging and a velocity lane, for 30 instruments,
+  among them a sampled grand piano.
+- Mixer with volume, pan, filter, reverb and delay sends, sidechain ducking and level meters.
+- Up to 16 patterns, arranged into a song.
+- A live C# code view that the grid writes and that writes the grid.
+- Recording, tap tempo, a metronome, step-by-step playback, undo and redo.
+- Export to MIDI and WAV, and a link that opens the beat in the web studio.
+- A coach with nine lessons, 27 built-in songs and seven themes.

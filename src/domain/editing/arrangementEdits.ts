@@ -1,6 +1,6 @@
-import type { PatternName } from '../song/ids';
-import { SONG_LIMITS } from '../song/limits';
-import type { Song } from '../song/types';
+import type { PatternName } from '@/domain/song/ids';
+import { SONG_LIMITS } from '@/domain/song/limits';
+import type { Song } from '@/domain/song/types';
 
 /** Adds a pattern at the end of the arrangement; the same song when it is full or has no such pattern. */
 export const appendToArrangement = (song: Song, name: PatternName): Song => {

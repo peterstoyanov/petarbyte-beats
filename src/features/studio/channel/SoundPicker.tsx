@@ -10,12 +10,11 @@ import {
   type SoundGroup,
   type SoundId,
 } from '@/domain/sounds/catalog';
+import { PanelSection } from '@/features/studio/PanelSection';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
-
-import { PanelSection } from '../PanelSection';
 
 const STRIPE_WIDTH = 4;
 const IS_IOS = Platform.OS === 'ios';

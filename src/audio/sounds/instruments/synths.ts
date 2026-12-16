@@ -1,9 +1,9 @@
 import type { AudioNode, BaseAudioContext, OscillatorType } from 'react-native-audio-api';
 
+import { chain, filterNode, gainNode, scheduledOscillator } from '@/audio/nodes';
+import { heldEnvelope } from '@/audio/sounds/envelopes';
 import { frequencyOf } from '@/domain/music/notes';
 
-import { chain, filterNode, gainNode, scheduledOscillator } from '../../nodes';
-import { heldEnvelope } from '../envelopes';
 import type { InstrumentRecipe } from './instrumentRecipe';
 
 type VoicesSpec = {

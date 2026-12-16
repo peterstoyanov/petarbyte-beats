@@ -1,5 +1,6 @@
-import { DEFAULT_MASTER } from '../song/defaults';
-import type { Song } from '../song/types';
+import { DEFAULT_MASTER } from '@/domain/song/defaults';
+import type { Song } from '@/domain/song/types';
+
 import { MASTER_SETTINGS, SONG_VARIABLE } from './vocabulary';
 import { differsFrom, formatNumber } from './write/numbers';
 import { writeShortForm } from './write/shortForm';

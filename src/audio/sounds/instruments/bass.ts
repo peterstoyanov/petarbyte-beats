@@ -1,8 +1,8 @@
+import { chain, filterNode, gainNode, scheduledOscillator } from '@/audio/nodes';
+import { heldEnvelope } from '@/audio/sounds/envelopes';
+import { saturation } from '@/audio/sounds/shapers';
 import { frequencyOf } from '@/domain/music/notes';
 
-import { chain, filterNode, gainNode, scheduledOscillator } from '../../nodes';
-import { heldEnvelope } from '../envelopes';
-import { saturation } from '../shapers';
 import type { InstrumentRecipe } from './instrumentRecipe';
 
 const SECONDS_PER_MINUTE = 60;

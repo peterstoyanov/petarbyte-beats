@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import type { ThemeId } from '@/theme/themeIds';
+import type { ThemeId } from '@/domain/look/themeIds';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { CoastScenery } from './CoastScenery';

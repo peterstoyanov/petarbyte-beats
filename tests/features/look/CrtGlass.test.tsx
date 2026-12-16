@@ -1,10 +1,10 @@
 import { describe, expect, it } from '@jest/globals';
 import { act, render, screen } from '@testing-library/react-native';
 
+import type { ThemeId } from '@/domain/look/themeIds';
 import { CrtGlass } from '@/features/look/CrtGlass';
 import type { ThemeStore } from '@/storage/themeFile';
 import { ThemeProvider } from '@/theme/ThemeProvider';
-import type { ThemeId } from '@/theme/themeIds';
 
 const storeWith = (id: ThemeId): ThemeStore => ({ load: async () => id, save: async () => {} });
 

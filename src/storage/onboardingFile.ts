@@ -1,7 +1,4 @@
-import { File, Paths } from 'expo-file-system';
-
-/** What the person has been shown once already, kept in the app's own documents. */
-const ONBOARDING_FILE_NAME = 'onboarding.json';
+import { documentFile, parseJson } from './documentFile';
 
 /** How the person answered Floppy's offer to show how a beat is made, if they have. */
 export type HelperAnswer = 'yes' | 'no';
@@ -20,16 +17,15 @@ export type OnboardingStore = {
   readonly save: (onboarding: Onboarding) => Promise<void>;
 };
 
+/** What the person has been shown once already, kept in the app's own documents. */
+const onboardingFile = documentFile('onboarding.json');
+
 export const fileOnboardingStore: OnboardingStore = {
   load: async () => {
-    const file = onboardingFile();
-    return file.exists ? onboardingIn(await file.text()) : NEW_ONBOARDING;
+    const text = await onboardingFile.read();
+    return text === undefined ? NEW_ONBOARDING : onboardingIn(text);
   },
-  save: async (onboarding) => {
-    const file = onboardingFile();
-    if (!file.exists) file.create();
-    await file.write(JSON.stringify(onboarding));
-  },
+  save: (onboarding) => onboardingFile.write(JSON.stringify(onboarding)),
 };
 
 /** The onboarding a saved file holds; anything it does not say reads as not shown yet. */
@@ -40,13 +36,3 @@ export const onboardingIn = (text: string): Onboarding => {
   const answer = 'helperAnswer' in saved ? saved.helperAnswer : undefined;
   return { isWelcomed, helperAnswer: answer === 'yes' || answer === 'no' ? answer : undefined };
 };
-
-const parseJson = (text: string): unknown => {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
-};
-
-const onboardingFile = (): File => new File(Paths.document, ONBOARDING_FILE_NAME);

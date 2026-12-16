@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
-import { AppState, type AppStateStatus } from 'react-native';
 import type { PropsWithChildren } from 'react';
+import { AppState, type AppStateStatus } from 'react-native';
 
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import type { Song } from '@/domain/song/types';

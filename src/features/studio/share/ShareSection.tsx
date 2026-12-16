@@ -1,12 +1,12 @@
 import { memo, type FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { PanelSection } from '@/features/studio/PanelSection';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 
-import { PanelSection } from '../PanelSection';
 import type { Export } from './useExport';
 
 type ShareSectionProps = {

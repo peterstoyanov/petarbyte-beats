@@ -1,6 +1,7 @@
-import type { PatternName } from '../song/ids';
-import { stepCount, type BarCount } from '../song/limits';
-import type { DrumStep, Note, Pattern, Song } from '../song/types';
+import type { PatternName } from '@/domain/song/ids';
+import { stepCount, type BarCount } from '@/domain/song/limits';
+import type { DrumStep, Note, Pattern, Song } from '@/domain/song/types';
+
 import { withPattern } from './patternEdits';
 
 /**

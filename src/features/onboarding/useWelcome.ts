@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { BOOK_URL } from '@/domain/coach/bookLink';
-import { useOpenLink } from '@/features/links/useOpenLink';
 import { CODE_LESSON, FIRST_LESSON } from '@/domain/coach/lessons';
+import { useOpenLink } from '@/features/links/useOpenLink';
 import type { StudioStart } from '@/features/studio/studioStart';
 
 import { useOnboarding } from './OnboardingProvider';

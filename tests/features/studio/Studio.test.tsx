@@ -5,22 +5,21 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { createGestureController } from 'react-native-gesture-handler/jest-utils';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
+import { SongPlayer } from '@/audio/player/songPlayer';
+import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
-
-import { memoryDraftStore } from '../../support/memoryDraftStore';
-import { memoryLessonsStore } from '../../support/memoryLessonsStore';
-import { memoryOnboardingStore } from '../../support/memoryOnboardingStore';
-import { SongPlayer } from '@/audio/player/songPlayer';
 import { stepWidth } from '@/features/studio/rack/rackLayout';
 import { ROLL_ROW_HEIGHT } from '@/features/studio/roll/rollLayout';
-import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import { Studio } from '@/features/studio/Studio';
 import { copyText } from '@/platform/clipboard';
 import { shareFile } from '@/platform/shareFile';
 
 import { songFrom } from '../../domain/editing/songFrom';
+import { memoryDraftStore } from '../../support/memoryDraftStore';
+import { memoryLessonsStore } from '../../support/memoryLessonsStore';
+import { memoryOnboardingStore } from '../../support/memoryOnboardingStore';
 
 jest.mock('@/platform/clipboard', () => ({ copyText: jest.fn(() => Promise.resolve()) }));
 jest.mock('@/platform/shareFile', () => ({

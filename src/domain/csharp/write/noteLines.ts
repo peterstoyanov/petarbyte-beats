@@ -1,7 +1,8 @@
-import { noteName, type MidiNote } from '../../music/notes';
-import { DEFAULT_VELOCITY } from '../../song/defaults';
-import { STEPS_PER_BAR, type BarCount, type Steps } from '../../song/limits';
-import type { Note } from '../../song/types';
+import { noteName, type MidiNote } from '@/domain/music/notes';
+import { DEFAULT_VELOCITY } from '@/domain/song/defaults';
+import { STEPS_PER_BAR, type BarCount, type Steps } from '@/domain/song/limits';
+import type { Note } from '@/domain/song/types';
+
 import { differsFrom, formatNumber } from './numbers';
 
 /** Notes that start together, last as long and are played as hard: one Play call. */

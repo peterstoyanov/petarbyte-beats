@@ -6,8 +6,8 @@ import { DRUMS, INSTRUMENTS } from '@/domain/sounds/catalog';
 
 import { BOOK_URL } from './bookLink';
 import { action, hearEach, type CoachAction } from './coachCommands';
-import { LESSONS } from './lessons';
 import type { CoachText } from './coachText';
+import { LESSONS } from './lessons';
 
 /** What an answer can tell about: the song and the pattern on screen. */
 export type CoachContext = {

@@ -11,14 +11,14 @@ import type { ChordShape } from '@/domain/music/chords';
 import type { MidiNote } from '@/domain/music/notes';
 import type { ChannelId } from '@/domain/song/ids';
 import type { Steps } from '@/domain/song/limits';
-import { soundLabel } from '@/domain/sounds/catalog';
 import type { InstrumentChannel, Pattern, Song } from '@/domain/song/types';
+import { soundLabel } from '@/domain/sounds/catalog';
 import { useNotice } from '@/features/notice/useNotice';
+import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
-import type { PlayingStep } from '../useStudioPlayback';
 import { PianoRoll } from './PianoRoll';
 import { RollChannelPicker } from './RollChannelPicker';
 import type { RollEdit } from './rollDrag';

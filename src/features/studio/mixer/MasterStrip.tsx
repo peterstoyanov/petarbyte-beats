@@ -3,12 +3,12 @@ import { StyleSheet, View } from 'react-native';
 
 import type { MasterSetting } from '@/domain/editing/channelSettingsEdits';
 import type { Master } from '@/domain/song/types';
+import { MASTER_CONTROLS, type MasterControl } from '@/features/studio/channel/channelControls';
+import { ValueSlider } from '@/features/studio/channel/ValueSlider';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 
-import { MASTER_CONTROLS, type MasterControl } from '../channel/channelControls';
-import { ValueSlider } from '../channel/ValueSlider';
 import { LevelMeter } from './LevelMeter';
 
 type MasterStripProps = {

@@ -29,6 +29,17 @@ Two consequences follow, and both are tested:
   reads and writes songs exactly as the [web studio](https://pstoyanov.net/studio/beats/) does.
 - **The saved draft is the C# code**, not a JSON dump of internal state. The storage format is
   the same format the user sees and the web studio exports, so there is no schema to migrate.
+- **A save is all or nothing.** Every file in `storage/` is written next to the saved one and then
+  moved into its place, so an app the system ends in the middle of a save keeps the last song
+  whole. See `src/storage/documentFile.ts`.
+
+## The web studio is the reference
+
+The app is a port of the [web studio](https://pstoyanov.net/studio/beats/), and a song must sound
+and read the same in both. So the web studio is the specification. A comment that says "as the web
+studio does" marks behaviour copied from it on purpose: a velocity, a limit, a message, an order
+of steps. Change it only together with the web studio, or the two drift apart. Where the app
+differs on purpose, the README lists the difference and the reason.
 
 ## Layers
 
@@ -56,25 +67,26 @@ flowchart TD
     class platform,storage,audio native
 ```
 
-| Layer       | Holds                                                                         | May import                                     |
-| ----------- | ----------------------------------------------------------------------------- | ---------------------------------------------- |
-| `domain/`   | The song model, the C# parser and writer, editing, music theory, MIDI and WAV | `domain` only. No React, React Native or Expo. |
-| `platform/` | Thin wrappers over Expo modules: clipboard, links, file sharing               | Nothing in `src/`                              |
-| `presets/`  | The 27 built-in songs as `.cs` files, and the catalog that lists them         | `domain`                                       |
-| `audio/`    | The sound engine: synthesized drums and instruments, the piano, the mixer     | `domain`                                       |
-| `storage/`  | What the app keeps between launches: the draft, theme, lessons, onboarding    | `domain`, `theme` (for theme ids)              |
-| `theme/`    | Seven themes as design tokens, the provider, spacing and fonts                | `domain`, `platform`, `storage`                |
-| `ui/`       | Components more than one feature uses, such as `Button`                       | `theme`                                        |
-| `features/` | Screens, components and their hooks, one folder per feature                   | everything above                               |
-| `app/`      | [Expo Router](https://docs.expo.dev/router/introduction/) routes, kept thin   | everything                                     |
+| Layer       | Holds                                                                                    | May import                                     |
+| ----------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `domain/`   | The song model, the C# parser and writer, editing, music theory, MIDI and WAV, theme ids | `domain` only. No React, React Native or Expo. |
+| `platform/` | Thin wrappers over Expo modules: clipboard, links, file sharing                          | Nothing in `src/`                              |
+| `presets/`  | The 27 built-in songs as `.cs` files, and the catalog that lists them                    | `domain`                                       |
+| `audio/`    | The sound engine: synthesized drums and instruments, the piano, the mixer                | `domain`                                       |
+| `storage/`  | What the app keeps between launches: the draft, theme, lessons, onboarding               | `domain`                                       |
+| `theme/`    | Seven themes as design tokens, the provider, spacing and fonts                           | `domain`, `platform`, `storage`                |
+| `ui/`       | Components more than one feature uses, such as `Button`                                  | `theme`                                        |
+| `features/` | Screens, components and their hooks, one folder per feature                              | everything above                               |
+| `app/`      | [Expo Router](https://docs.expo.dev/router/introduction/) routes, kept thin              | everything                                     |
 
 Why `domain/` matters most: all of the parsing, editing, scheduling and export logic, about 6,000
 lines, is plain functions over immutable values. It runs in Jest without a device, a renderer or a
 mock, and the same code could run in a browser or on a server unchanged.
 
 Inside `features/`, a feature may use another feature's public hooks and providers, such as
-`useDraftState` or `useNotice`, always through `@/features/…`. Lint rejects a relative path out of
-a feature's folder, so every dependency between features shows in its imports. A component starts
+`useDraftState` or `useNotice`, always through `@/features/…`. Everywhere in `src/`, a file imports
+from its own folder with `./` and from anywhere else through `@/`. Lint rejects `../`, so every
+dependency between layers and features shows in its imports. A component starts
 in the feature that needs it and moves to `ui/` once a second feature does, as `Button` did.
 
 ### Why folders and not a monorepo
@@ -208,7 +220,7 @@ flowchart LR
     PR --> CI
     subgraph CI["GitHub Actions, in parallel"]
         direction TB
-        S["Typecheck, lint, format"]
+        S["Typecheck, lint, format,<br/>Expo doctor"]
         T["Tests and coverage gate"]
         B["Android and iOS bundles"]
         M["Commit messages"]
@@ -226,4 +238,5 @@ Every third-party action is pinned to a commit SHA, and Dependabot keeps the pin
 workflow starts with a read-only token, a job asks only for the write access it needs, and no
 checkout keeps the token in `.git/config` for later steps to find. npm
 packages are not left to Dependabot: Expo SDK packages must move together, so they are upgraded
-with `npx expo install --fix` in one reviewed change.
+with `npx expo install --fix` in one reviewed change, and `expo-doctor` in CI fails a pull request
+whose packages do not match the SDK.

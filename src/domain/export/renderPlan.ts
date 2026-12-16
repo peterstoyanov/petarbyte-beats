@@ -1,6 +1,6 @@
-import { stepCount, type Steps } from '../song/limits';
-import { editedPattern, playOrder, stepSeconds, swingOffsetSeconds } from '../song/timing';
-import type { Pattern, Song } from '../song/types';
+import { stepCount, type Steps } from '@/domain/song/limits';
+import { editedPattern, playOrder, stepSeconds, swingOffsetSeconds } from '@/domain/song/timing';
+import type { Pattern, Song } from '@/domain/song/types';
 
 /** The first step sounds this late, so it is never cut. */
 const LEAD_IN_SECONDS = 0.05;

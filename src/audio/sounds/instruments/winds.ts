@@ -1,8 +1,8 @@
+import { chain, filterNode, gainNode, scheduledOscillator } from '@/audio/nodes';
+import { heldEnvelope } from '@/audio/sounds/envelopes';
+import { noiseBurst } from '@/audio/sounds/noise';
 import { frequencyOf } from '@/domain/music/notes';
 
-import { chain, filterNode, gainNode, scheduledOscillator } from '../../nodes';
-import { heldEnvelope } from '../envelopes';
-import { noiseBurst } from '../noise';
 import type { InstrumentRecipe } from './instrumentRecipe';
 
 /** A soft tone, the breath around it, and vibrato that comes in late. */

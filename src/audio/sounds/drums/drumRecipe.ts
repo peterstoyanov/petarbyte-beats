@@ -1,6 +1,6 @@
 import type { AudioNode, BaseAudioContext } from 'react-native-audio-api';
 
-import type { HiHatChoke } from '../hiHatChoke';
+import type { HiHatChoke } from '@/audio/sounds/hiHatChoke';
 
 export type DrumHitSpec = {
   readonly context: BaseAudioContext;

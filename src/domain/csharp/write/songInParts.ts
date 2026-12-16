@@ -1,7 +1,8 @@
-import { formatDrumSteps } from '../../song/drumSteps';
-import { formatDuration, playOrder, songSeconds } from '../../song/timing';
-import type { Channel, Pattern, Song } from '../../song/types';
-import { SONG_VARIABLE } from '../vocabulary';
+import { SONG_VARIABLE } from '@/domain/csharp/vocabulary';
+import { formatDrumSteps } from '@/domain/song/drumSteps';
+import { formatDuration, playOrder, songSeconds } from '@/domain/song/timing';
+import type { Channel, Pattern, Song } from '@/domain/song/types';
+
 import { declarationLine, settingLines } from './channelLines';
 import { chordLines, chordNotesText, velocitySuffix } from './noteLines';
 

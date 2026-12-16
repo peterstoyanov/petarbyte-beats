@@ -8,6 +8,8 @@ repository.
 1. Create a branch from `main`, named after the change: `feat/piano-roll`, `fix/swing-timing`,
    `docs/readme-setup`.
 2. Make small, focused commits.
+   A change someone using the app would notice also gets a line in
+   [CHANGELOG.md](./CHANGELOG.md), under Unreleased.
 3. Open a pull request into `main`. Direct pushes to `main` are blocked.
 4. The pull request can be merged once the CI and secret-scan checks pass.
 
@@ -37,6 +39,8 @@ pull request the same way, with [`config/commitMessage.js`](./config/commitMessa
 - Install packages with `npx expo install <package>` so their versions match the Expo SDK.
 - Keep imports inside the layers described in [ARCHITECTURE.md](./ARCHITECTURE.md). `npm run lint`
   fails on an import that crosses them the wrong way.
+- Import from the file's own folder with `./` and from anywhere else in `src/` through `@/`. Lint
+  rejects `../` and keeps the imports in order: packages, then `@/`, then `./`.
 - Never commit secrets. Configuration comes from environment variables; see `.env.example`.
 
 ## Tests
@@ -52,6 +56,7 @@ Before opening a pull request, run:
 npm run typecheck
 npm run lint
 npm run format:check
+npm run doctor
 npm run test:coverage
 ```
 

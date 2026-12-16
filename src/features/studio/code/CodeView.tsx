@@ -1,17 +1,17 @@
 import { memo, useMemo, type FC } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import type { SongCode } from '@/domain/csharp/parseSongCode';
 import type { ChannelId } from '@/domain/song/ids';
 import type { Channel } from '@/domain/song/types';
+import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { spacing } from '@/theme/spacing';
+import type { Theme } from '@/theme/theme';
+import { soundColorIn } from '@/theme/theme';
+import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 
-import type { PlayingStep } from '../useStudioPlayback';
 import { CodeLine } from './CodeLine';
 import { lineLight } from './lineLight';
-import type { SongCode } from '@/domain/csharp/parseSongCode';
-import type { Theme } from '@/theme/theme';
-import { themedStyles, useTheme } from '@/theme/ThemeProvider';
-import { soundColorIn } from '@/theme/theme';
 
 type CodeViewProps = {
   readonly code: SongCode;

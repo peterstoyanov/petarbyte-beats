@@ -1,11 +1,11 @@
 import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 
-import { soundGroup, type SoundGroup, type SoundId } from '@/domain/sounds/catalog';
 import type { TokenKind } from '@/domain/csharp/codeTokens';
+import type { ThemeId } from '@/domain/look/themeIds';
+import { soundGroup, type SoundGroup, type SoundId } from '@/domain/sounds/catalog';
 
 import { mixColors } from './colorMix';
 import { THEMES, type ThemeTokens } from './themeTokens';
-import type { ThemeId } from './themeIds';
 
 /** Share Tech Mono, as the web's PetarByte OS themes set everything; loaded when the app starts. */
 export const MONO_FONT_FAMILY = 'ShareTechMono_400Regular';

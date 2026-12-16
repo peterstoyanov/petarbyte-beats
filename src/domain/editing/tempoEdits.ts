@@ -1,5 +1,5 @@
-import { SONG_LIMITS, type Range } from '../song/limits';
-import type { Song } from '../song/types';
+import { SONG_LIMITS, type Range } from '@/domain/song/limits';
+import type { Song } from '@/domain/song/types';
 
 /** The swing knob moves in steps of 5%, as in the web studio. */
 const SWING_STEP = 5;
