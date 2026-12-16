@@ -1,7 +1,13 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { isAvailableAsync, shareAsync } from 'expo-sharing';
 
-import { shareFile, SharingUnavailableError } from '@/platform/shareFile';
+import {
+  cacheUri,
+  shareFile,
+  shareSavedFile,
+  SharingUnavailableError,
+  writeToCache,
+} from '@/platform/shareFile';
 
 const mockWritten = jest.fn();
 
@@ -47,5 +53,38 @@ describe('shareFile', () => {
   it('says so when the device has no way to share a file', async () => {
     jest.mocked(isAvailableAsync).mockResolvedValueOnce(false);
     await expect(shareFile(FILE)).rejects.toBeInstanceOf(SharingUnavailableError);
+  });
+});
+
+describe('a file written first', () => {
+  it('is written to the cache, and found there by its name', async () => {
+    await expect(writeToCache('beat.wav', FILE.bytes)).resolves.toBe('file:///cache/beat.wav');
+    expect(cacheUri('beat.mp4')).toBe('file:///cache/beat.mp4');
+  });
+
+  it('is shared from where it is', async () => {
+    await shareSavedFile({
+      uri: 'file:///cache/beat.mp4',
+      mimeType: 'video/mp4',
+      uti: 'public.mpeg-4',
+      title: 'Share',
+    });
+    expect(shareAsync).toHaveBeenLastCalledWith('file:///cache/beat.mp4', {
+      mimeType: 'video/mp4',
+      UTI: 'public.mpeg-4',
+      dialogTitle: 'Share',
+    });
+  });
+
+  it('is not shared where the device has no way to share a file', async () => {
+    jest.mocked(isAvailableAsync).mockResolvedValueOnce(false);
+    await expect(
+      shareSavedFile({
+        uri: 'file:///cache/beat.mp4',
+        mimeType: 'video/mp4',
+        uti: 'public.mpeg-4',
+        title: 'Share',
+      }),
+    ).rejects.toBeInstanceOf(SharingUnavailableError);
   });
 });

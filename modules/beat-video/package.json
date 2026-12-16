@@ -1,0 +1,9 @@
+{
+  "name": "beat-video",
+  "version": "1.0.0",
+  "description": "Encodes a beat and its step grid as an upright MP4 video, on the phone.",
+  "license": "MIT",
+  "author": "Petar Stoyanov",
+  "homepage": "https://github.com/peterstoyanov/petarbyte-beats",
+  "private": true
+}
