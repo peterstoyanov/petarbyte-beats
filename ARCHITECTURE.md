@@ -33,6 +33,14 @@ Two consequences follow, and both are tested:
   moved into its place, so an app the system ends in the middle of a save keeps the last song
   whole. See `src/storage/documentFile.ts`.
 
+## The web studio is the reference
+
+The app is a port of the [web studio](https://pstoyanov.net/studio/beats/), and a song must sound
+and read the same in both. So the web studio is the specification. A comment that says "as the web
+studio does" marks behaviour copied from it on purpose: a velocity, a limit, a message, an order
+of steps. Change it only together with the web studio, or the two drift apart. Where the app
+differs on purpose, the README lists the difference and the reason.
+
 ## Layers
 
 `src/` is split by what code depends on, not by file type. Dependencies point one way, and ESLint
@@ -212,7 +220,7 @@ flowchart LR
     PR --> CI
     subgraph CI["GitHub Actions, in parallel"]
         direction TB
-        S["Typecheck, lint, format"]
+        S["Typecheck, lint, format,<br/>Expo doctor"]
         T["Tests and coverage gate"]
         B["Android and iOS bundles"]
         M["Commit messages"]
@@ -230,4 +238,5 @@ Every third-party action is pinned to a commit SHA, and Dependabot keeps the pin
 workflow starts with a read-only token, a job asks only for the write access it needs, and no
 checkout keeps the token in `.git/config` for later steps to find. npm
 packages are not left to Dependabot: Expo SDK packages must move together, so they are upgraded
-with `npx expo install --fix` in one reviewed change.
+with `npx expo install --fix` in one reviewed change, and `expo-doctor` in CI fails a pull request
+whose packages do not match the SDK.
