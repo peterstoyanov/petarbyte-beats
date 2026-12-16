@@ -30,7 +30,6 @@ import { ChannelRack } from './rack/ChannelRack';
 import { StudioRoll } from './roll/StudioRoll';
 import { useExport } from './share/useExport';
 import type { StudioStart } from './studioStart';
-import { useStudioStart } from './useStudioStart';
 import { StudioTabs } from './StudioTabs';
 import { TransportBar } from './transport/TransportBar';
 import { TransportTools } from './transport/TransportTools';
@@ -38,6 +37,7 @@ import { useAutosave } from './useAutosave';
 import { useRecording } from './useRecording';
 import { useSongEditor, type StepTap } from './useSongEditor';
 import { useStudioPlayback } from './useStudioPlayback';
+import { useStudioStart } from './useStudioStart';
 import { useStudioView } from './useStudioView';
 
 /** What the studio says when a song has as many patterns as it can, as the web studio does. */

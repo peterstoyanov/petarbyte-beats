@@ -6,8 +6,8 @@ import type {
 import { DEFAULT_DRUM_SETTINGS, DEFAULT_MASTER, DEFAULT_MIXER } from '@/domain/song/defaults';
 import type { Range } from '@/domain/song/limits';
 import { SETTING_RANGES } from '@/domain/song/settingRanges';
-import { INSTRUMENTS, type InstrumentId } from '@/domain/sounds/catalog';
 import type { Channel } from '@/domain/song/types';
+import { INSTRUMENTS, type InstrumentId } from '@/domain/sounds/catalog';
 
 /** What a slider needs to know of the number it sets, as a web studio knob. */
 export type SliderControl = {

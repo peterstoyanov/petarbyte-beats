@@ -3,18 +3,17 @@ import { act, render } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
+import { requireChannelId } from '@/domain/song/ids';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
-
-import { memoryDraftStore } from '../../support/memoryDraftStore';
-import { memoryLessonsStore } from '../../support/memoryLessonsStore';
-import { memoryOnboardingStore } from '../../support/memoryOnboardingStore';
-import { requireChannelId } from '@/domain/song/ids';
 import type { ChannelRack } from '@/features/studio/rack/ChannelRack';
 import { Studio } from '@/features/studio/Studio';
 
 import { songFrom } from '../../domain/editing/songFrom';
+import { memoryDraftStore } from '../../support/memoryDraftStore';
+import { memoryLessonsStore } from '../../support/memoryLessonsStore';
+import { memoryOnboardingStore } from '../../support/memoryOnboardingStore';
 
 type RackProps = ComponentProps<typeof ChannelRack>;
 

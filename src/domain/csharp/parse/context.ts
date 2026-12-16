@@ -1,4 +1,5 @@
-import type { Statement } from '../statements';
+import type { Statement } from '@/domain/csharp/statements';
+
 import { CodeError } from './codeError';
 import type { SongDraft } from './draft';
 import type { LineInfo } from './lineInfo';

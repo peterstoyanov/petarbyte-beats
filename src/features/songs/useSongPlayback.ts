@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { PlaybackSettings } from '@/audio/player/songPlayer';
 import { usePlayer } from '@/audio/player/PlayerProvider';
+import type { PlaybackSettings } from '@/audio/player/songPlayer';
 import type { Song } from '@/domain/song/types';
 import { useNotice } from '@/features/notice/useNotice';
 import type { Preset } from '@/presets/catalog';

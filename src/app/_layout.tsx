@@ -14,11 +14,11 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
-import { LessonsProvider } from '@/features/lessons/LessonsProvider';
-import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
 import { RootError } from '@/features/errors/RootError';
+import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 import { CrtGlass } from '@/features/look/CrtGlass';
 import { Scenery } from '@/features/look/scenery/Scenery';
+import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
 import { reportProblem } from '@/platform/reportProblem';
 import { FONTS } from '@/theme/fonts';
 import type { Theme } from '@/theme/theme';

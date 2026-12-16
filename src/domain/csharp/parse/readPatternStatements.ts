@@ -1,5 +1,6 @@
-import { requirePatternName } from '../../song/ids';
-import { BAR_COUNTS, isBarCount, SONG_LIMITS } from '../../song/limits';
+import { requirePatternName } from '@/domain/song/ids';
+import { BAR_COUNTS, isBarCount, SONG_LIMITS } from '@/domain/song/limits';
+
 import { fail, type ReadContext, type StatementReader } from './context';
 import {
   createDraftPattern,

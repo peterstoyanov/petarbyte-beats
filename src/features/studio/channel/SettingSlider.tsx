@@ -2,8 +2,8 @@ import { memo, useCallback, type FC } from 'react';
 import type { ColorValue } from 'react-native';
 
 import type { ChannelId } from '@/domain/song/ids';
+import type { ChannelSettingChange } from '@/features/studio/useChannelEdits';
 
-import type { ChannelSettingChange } from '../useChannelEdits';
 import type { ChannelControl } from './channelControls';
 import { ValueSlider } from './ValueSlider';
 

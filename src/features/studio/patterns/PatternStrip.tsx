@@ -3,8 +3,8 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, type ViewStyle } fro
 
 import type { PatternName } from '@/domain/song/ids';
 import type { Pattern } from '@/domain/song/types';
-import { patternColor } from '@/theme/patternColors';
 import { SIDEWAYS_ROW } from '@/theme/layout';
+import { patternColor } from '@/theme/patternColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';

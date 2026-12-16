@@ -1,9 +1,9 @@
-import type { ChordShape } from '../music/chords';
-import { chordNotes, snapToKey } from '../music/chords';
-import type { Key } from '../music/scales';
-import type { MidiNote } from '../music/notes';
-import type { Steps } from '../song/limits';
-import type { Note } from '../song/types';
+import type { ChordShape } from '@/domain/music/chords';
+import { chordNotes, snapToKey } from '@/domain/music/chords';
+import type { MidiNote } from '@/domain/music/notes';
+import type { Key } from '@/domain/music/scales';
+import type { Steps } from '@/domain/song/limits';
+import type { Note } from '@/domain/song/types';
 
 /** How hard a drawn note plays, as in the web studio. */
 export const DRAWN_VELOCITY = 0.8;

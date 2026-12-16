@@ -4,7 +4,8 @@ import {
   type DrumId,
   type InstrumentId,
   type SoundId,
-} from '../sounds/catalog';
+} from '@/domain/sounds/catalog';
+
 import { DEFAULT_DRUM_SETTINGS, DEFAULT_MIXER } from './defaults';
 import type { ChannelId } from './ids';
 import type { Channel, DrumChannel, InstrumentChannel } from './types';

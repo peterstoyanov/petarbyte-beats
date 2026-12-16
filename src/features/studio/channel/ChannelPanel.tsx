@@ -3,22 +3,22 @@ import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import type { ChannelId } from '@/domain/song/ids';
-import { soundLabel, type SoundId } from '@/domain/sounds/catalog';
-import type { Channel } from '@/domain/song/types';
 import { channelSettingValue } from '@/domain/editing/channelSettingsEdits';
+import type { ChannelId } from '@/domain/song/ids';
+import type { Channel } from '@/domain/song/types';
+import { soundLabel, type SoundId } from '@/domain/sounds/catalog';
+import { PanelSection } from '@/features/studio/PanelSection';
+import { RenameDialog, type RenameRefusal } from '@/features/studio/patterns/RenameDialog';
+import type { ChannelSettingChange } from '@/features/studio/useChannelEdits';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
-import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { soundColorIn } from '@/theme/theme';
+import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 
-import type { ChannelSettingChange } from '../useChannelEdits';
-import { PanelSection } from '../PanelSection';
-import { RenameDialog, type RenameRefusal } from '../patterns/RenameDialog';
 import { channelControls } from './channelControls';
-import { SoundPicker } from './SoundPicker';
 import { SettingSlider } from './SettingSlider';
+import { SoundPicker } from './SoundPicker';
 
 export type ChannelPanelActions = {
   readonly onRename: (channelId: ChannelId, text: string) => RenameRefusal | undefined;

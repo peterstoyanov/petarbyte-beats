@@ -1,6 +1,7 @@
-import type { ChannelId } from '../../song/ids';
-import { fitDrumSteps } from '../../song/drumSteps';
-import { stepCount } from '../../song/limits';
+import { fitDrumSteps } from '@/domain/song/drumSteps';
+import type { ChannelId } from '@/domain/song/ids';
+import { stepCount } from '@/domain/song/limits';
+
 import { fail, type ReadContext } from './context';
 import type { DraftPattern } from './draft';
 import type { LineInfo } from './lineInfo';

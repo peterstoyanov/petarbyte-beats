@@ -1,6 +1,6 @@
-import { NOTE_NAMES, pitchClassOf, type PitchClass } from '../music/notes';
-import type { ScaleName } from '../music/scales';
-import type { Song } from '../song/types';
+import { NOTE_NAMES, pitchClassOf, type PitchClass } from '@/domain/music/notes';
+import type { ScaleName } from '@/domain/music/scales';
+import type { Song } from '@/domain/song/types';
 
 /**
  * Sets the song's key, written as the web studio writes it: the root with a sharp where it needs

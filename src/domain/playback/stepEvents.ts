@@ -1,7 +1,6 @@
-import type { MidiNote } from '../music/notes';
-import { isKick } from '../sounds/catalog';
-import type { Steps } from '../song/limits';
-import { stepSeconds } from '../song/timing';
+import type { MidiNote } from '@/domain/music/notes';
+import type { Steps } from '@/domain/song/limits';
+import { stepSeconds } from '@/domain/song/timing';
 import type {
   Channel,
   DrumChannel,
@@ -9,7 +8,8 @@ import type {
   InstrumentChannel,
   Pattern,
   Song,
-} from '../song/types';
+} from '@/domain/song/types';
+import { isKick } from '@/domain/sounds/catalog';
 
 const VELOCITY_BY_HIT = { 1: 0.75, 2: 1 } as const satisfies Record<Exclude<DrumStep, 0>, number>;
 

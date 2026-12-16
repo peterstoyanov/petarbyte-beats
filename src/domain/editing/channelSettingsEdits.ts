@@ -1,9 +1,10 @@
-import { takenNames } from '../csharp/names';
-import { INSTRUMENTS, isDrumId, type SoundId } from '../sounds/catalog';
-import { isCodeName, requireChannelId, type ChannelId } from '../song/ids';
-import type { Range } from '../song/limits';
-import { SETTING_RANGES } from '../song/settingRanges';
-import type { Channel, Master, Mixer, Note, Pattern, Song } from '../song/types';
+import { takenNames } from '@/domain/csharp/names';
+import { isCodeName, requireChannelId, type ChannelId } from '@/domain/song/ids';
+import type { Range } from '@/domain/song/limits';
+import { SETTING_RANGES } from '@/domain/song/settingRanges';
+import type { Channel, Master, Mixer, Note, Pattern, Song } from '@/domain/song/types';
+import { INSTRUMENTS, isDrumId, type SoundId } from '@/domain/sounds/catalog';
+
 import { mapPatterns } from './patternEdits';
 
 /** The mixer settings that are numbers, each with its range. */

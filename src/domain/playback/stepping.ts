@@ -1,5 +1,5 @@
-import type { PatternName } from '../song/ids';
-import type { Steps } from '../song/limits';
+import type { PatternName } from '@/domain/song/ids';
+import type { Steps } from '@/domain/song/limits';
 
 /** A step of a named pattern: the one playing, stepped to, or to record on. */
 export type PatternStep = {

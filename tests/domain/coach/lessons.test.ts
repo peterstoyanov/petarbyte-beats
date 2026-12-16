@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { parseSongCode } from '@/domain/csharp/parseSongCode';
+import { plainTextOf } from '@/domain/coach/coachText';
 import {
   moveLesson,
   openLesson,
@@ -8,8 +8,8 @@ import {
   type LessonPlace,
 } from '@/domain/coach/lessonProgress';
 import { LESSONS, type Lesson } from '@/domain/coach/lessons';
-import { plainTextOf } from '@/domain/coach/coachText';
 import type { CoachContext } from '@/domain/coach/topics';
+import { parseSongCode } from '@/domain/csharp/parseSongCode';
 import type { Song } from '@/domain/song/types';
 
 import { songFrom } from '../editing/songFrom';

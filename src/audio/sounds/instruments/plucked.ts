@@ -1,9 +1,15 @@
 import type { AudioBuffer, BaseAudioContext } from 'react-native-audio-api';
 
+import {
+  chain,
+  filterNode,
+  gainNode,
+  percussiveEnvelope,
+  scheduledOscillator,
+} from '@/audio/nodes';
+import { saturation } from '@/audio/sounds/shapers';
 import { frequencyOf, type MidiNote } from '@/domain/music/notes';
 
-import { chain, filterNode, gainNode, percussiveEnvelope, scheduledOscillator } from '../../nodes';
-import { saturation } from '../shapers';
 import type { InstrumentRecipe, NoteSpec } from './instrumentRecipe';
 
 /** How a plucked string sounds. */

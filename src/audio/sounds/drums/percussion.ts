@@ -5,8 +5,9 @@ import {
   percussiveEnvelope,
   scheduledOscillator,
   SILENCE,
-} from '../../nodes';
-import { noiseBurst } from '../noise';
+} from '@/audio/nodes';
+import { noiseBurst } from '@/audio/sounds/noise';
+
 import type { DrumHitSpec, DrumRecipe } from './drumRecipe';
 
 /** Noise that swells in and dies away, like beads shaken in a tube. */

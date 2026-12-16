@@ -1,7 +1,6 @@
+import type { PianoSampler } from '@/audio/piano/pianoSampler';
 import type { NoteStart } from '@/domain/playback/stepEvents';
 import type { InstrumentId } from '@/domain/sounds/catalog';
-
-import type { PianoSampler } from '../../piano/pianoSampler';
 
 import { acid, bass808, reese, sub, synthbass, wobble } from './bass';
 import type { InstrumentRecipe, NoteSpec } from './instrumentRecipe';

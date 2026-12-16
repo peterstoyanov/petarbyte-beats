@@ -44,12 +44,21 @@ const ALL_LAYERS = [...Object.keys(LAYERS), 'app'];
 /** React, React Native and Expo: what the domain must never reach for. */
 const RUNTIME_PACKAGES = ['react', 'react-*', 'react-native', 'react-native-*', 'expo', 'expo-*'];
 
-/** How deep a file sits in its feature's folder: features/look/X is 1, features/look/scenery/X is 2. */
-const FEATURE_DEPTHS = [1, 2, 3];
+/**
+ * A file imports from its own folder with './', and from anywhere else in src/ through '@/'. An
+ * import then names the layer and feature it reaches, so a dependency between features is as
+ * visible as one between layers. Only the files outside src/, such as the piano's recordings in
+ * assets/, are reached with '../'.
+ */
+const PARENT_PATH = {
+  regex: '^\\.\\./(?!(\\.\\./)*assets/)',
+  message: "Import from outside this folder through '@/', not '../'.",
+};
 
 const layerPatterns = (layer, allowed) => {
   const forbidden = ALL_LAYERS.filter((other) => other !== layer && !allowed.includes(other));
   const patterns = [
+    PARENT_PATH,
     {
       group: forbidden.map((other) => `@/${other}/*`),
       message: `src/${layer} may import only from: ${[layer, ...allowed].join(', ')}. See ARCHITECTURE.md.`,
@@ -70,30 +79,12 @@ const restrictImports = (files, patterns) => ({
   rules: { 'no-restricted-imports': ['error', { patterns }] },
 });
 
-/**
- * A feature reaches another through '@/features/…', never a relative path out of its own folder,
- * so a dependency between features is as visible as one between layers.
- */
-const featureBoundaries = (patterns) =>
-  FEATURE_DEPTHS.map((depth) =>
-    restrictImports(
-      [`src/features/${'*/'.repeat(depth)}*.{ts,tsx}`],
-      [
-        ...patterns,
-        {
-          group: [`${'../'.repeat(depth)}*`],
-          message: "Import another feature through '@/features/…', not a path out of this one.",
-        },
-      ],
-    ),
-  );
-
-const layerBoundaries = Object.entries(LAYERS).flatMap(([layer, allowed]) => {
-  const patterns = layerPatterns(layer, allowed);
-  return layer === 'features'
-    ? featureBoundaries(patterns)
-    : [restrictImports([`src/${layer}/**/*.{ts,tsx}`], patterns)];
-});
+const layerBoundaries = [
+  ...Object.entries(LAYERS).map(([layer, allowed]) =>
+    restrictImports([`src/${layer}/**/*.{ts,tsx}`], layerPatterns(layer, allowed)),
+  ),
+  restrictImports(['src/app/**/*.{ts,tsx}'], [PARENT_PATH]),
+];
 
 /**
  * The conventions the code already keeps, checked so they stay kept. The type-aware rules need the
@@ -133,6 +124,17 @@ const conventions = {
     // Failures go through reportProblem, so there is one place to add crash reporting.
     'no-console': 'error',
     'import/no-default-export': 'error',
+    // Packages first, then the app through '@/', then the file's own folder, each group sorted.
+    'import/order': [
+      'error',
+      {
+        groups: ['builtin', 'external', 'internal', ['parent', 'sibling', 'index']],
+        pathGroups: [{ pattern: '@/**', group: 'internal' }],
+        pathGroupsExcludedImportTypes: ['builtin'],
+        'newlines-between': 'always',
+        alphabetize: { order: 'asc', caseInsensitive: true },
+      },
+    ],
   },
 };
 

@@ -1,5 +1,6 @@
-import { parseKey } from '../../music/scales';
-import { BAR_COUNTS, isBarCount, isWithin, SONG_LIMITS, type BarCount } from '../../song/limits';
+import { parseKey } from '@/domain/music/scales';
+import { BAR_COUNTS, isBarCount, isWithin, SONG_LIMITS, type BarCount } from '@/domain/song/limits';
+
 import { fail, type ReadContext, type StatementReader } from './context';
 
 const ARGUMENT = /^(?:(\w+)\s*:\s*)?(-?\d+(?:\.\d+)?|"[^"]*")$/;

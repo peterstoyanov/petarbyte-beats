@@ -7,16 +7,16 @@ import type { PatternName } from '@/domain/song/ids';
 import { BAR_COUNTS, type BarCount } from '@/domain/song/limits';
 import { formatDuration, songSeconds } from '@/domain/song/timing';
 import type { Pattern, Song } from '@/domain/song/types';
+import { ChoiceChips, type Choice } from '@/features/studio/ChoiceChips';
+import { PanelSection as Section } from '@/features/studio/PanelSection';
+import { ShareSection } from '@/features/studio/share/ShareSection';
+import type { Export } from '@/features/studio/share/useExport';
 import { patternColor } from '@/theme/patternColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 
-import { ChoiceChips, type Choice } from '../ChoiceChips';
-import { PanelSection as Section } from '../PanelSection';
-import { ShareSection } from '../share/ShareSection';
-import type { Export } from '../share/useExport';
 import { RenameDialog, type RenameRefusal } from './RenameDialog';
 
 const BAR_CHOICES: readonly Choice<BarCount>[] = BAR_COUNTS.map((bars) => ({

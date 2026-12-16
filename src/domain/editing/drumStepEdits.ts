@@ -1,7 +1,8 @@
-import type { PatternStep } from '../playback/stepping';
-import type { ChannelId, PatternName } from '../song/ids';
-import type { Steps } from '../song/limits';
-import type { DrumStep, Song } from '../song/types';
+import type { PatternStep } from '@/domain/playback/stepping';
+import type { ChannelId, PatternName } from '@/domain/song/ids';
+import type { Steps } from '@/domain/song/limits';
+import type { DrumStep, Song } from '@/domain/song/types';
+
 import { withPattern } from './patternEdits';
 
 /** What a tap on a step turns it into: a hit turns off, and a rest becomes a hit or a loud hit. */

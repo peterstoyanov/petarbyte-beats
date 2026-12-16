@@ -1,5 +1,5 @@
-import type { ChannelId } from '../song/ids';
-import type { Mixer, Song } from '../song/types';
+import type { ChannelId } from '@/domain/song/ids';
+import type { Mixer, Song } from '@/domain/song/types';
 
 /** Mutes the channel, or unmutes it if it is muted. */
 export const toggleMute = (song: Song, channelId: ChannelId): Song =>

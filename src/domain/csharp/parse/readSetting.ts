@@ -6,10 +6,11 @@ import {
   settingsOf,
   SONG_VARIABLE,
   type NumericChannelSetting,
-} from '../vocabulary';
-import { isWithin } from '../../song/limits';
-import { SETTING_RANGES } from '../../song/settingRanges';
-import type { Mixer } from '../../song/types';
+} from '@/domain/csharp/vocabulary';
+import { isWithin } from '@/domain/song/limits';
+import { SETTING_RANGES } from '@/domain/song/settingRanges';
+import type { Mixer } from '@/domain/song/types';
+
 import { fail, type ReadContext, type StatementReader } from './context';
 import { findChannel, type DraftChannel } from './draft';
 

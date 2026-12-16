@@ -1,8 +1,8 @@
-import { takenNames } from '../csharp/names';
-import { isCodeName, requirePatternName, type PatternName } from '../song/ids';
-import { SONG_LIMITS, type BarCount } from '../song/limits';
-import { createPattern } from '../song/patterns';
-import type { Pattern, Song } from '../song/types';
+import { takenNames } from '@/domain/csharp/names';
+import { isCodeName, requirePatternName, type PatternName } from '@/domain/song/ids';
+import { SONG_LIMITS, type BarCount } from '@/domain/song/limits';
+import { createPattern } from '@/domain/song/patterns';
+import type { Pattern, Song } from '@/domain/song/types';
 
 /** What a new empty pattern is called, numbered after the first, as in the web studio. */
 const NEW_PATTERN_BASE = 'part';

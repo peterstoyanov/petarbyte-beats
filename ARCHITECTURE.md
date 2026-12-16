@@ -76,8 +76,9 @@ lines, is plain functions over immutable values. It runs in Jest without a devic
 mock, and the same code could run in a browser or on a server unchanged.
 
 Inside `features/`, a feature may use another feature's public hooks and providers, such as
-`useDraftState` or `useNotice`, always through `@/features/…`. Lint rejects a relative path out of
-a feature's folder, so every dependency between features shows in its imports. A component starts
+`useDraftState` or `useNotice`, always through `@/features/…`. Everywhere in `src/`, a file imports
+from its own folder with `./` and from anywhere else through `@/`. Lint rejects `../`, so every
+dependency between layers and features shows in its imports. A component starts
 in the feature that needs it and moves to `ui/` once a second feature does, as `Button` did.
 
 ### Why folders and not a monorepo

@@ -2,10 +2,10 @@ import type { FC } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import type { ThemeId } from '@/domain/look/themeIds';
 import { spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
-import type { ThemeId } from '@/domain/look/themeIds';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { THEMES } from '@/theme/themeTokens';
 import { Button } from '@/ui/Button';

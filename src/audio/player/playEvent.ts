@@ -1,13 +1,12 @@
 import type { BaseAudioContext } from 'react-native-audio-api';
 
+import { playClick } from '@/audio/metronome';
+import type { MixingDesk } from '@/audio/mixingDesk';
+import type { PianoSampler } from '@/audio/piano/pianoSampler';
+import { playDrumHit } from '@/audio/sounds/drums/drumKit';
+import type { HiHatChoke } from '@/audio/sounds/hiHatChoke';
+import { playNoteStart } from '@/audio/sounds/instruments/instrumentRack';
 import type { PlaybackEvent } from '@/domain/playback/scheduleSteps';
-
-import type { MixingDesk } from '../mixingDesk';
-import { playClick } from '../metronome';
-import type { PianoSampler } from '../piano/pianoSampler';
-import { playDrumHit } from '../sounds/drums/drumKit';
-import type { HiHatChoke } from '../sounds/hiHatChoke';
-import { playNoteStart } from '../sounds/instruments/instrumentRack';
 
 /** Where the sounds of a song go. */
 export type Instruments = {

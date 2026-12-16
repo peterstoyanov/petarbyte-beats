@@ -1,13 +1,14 @@
-import { STEPS_PER_BAR, STEPS_PER_BEAT, stepCount, type Steps } from '../song/limits';
-import type { PatternName } from '../song/ids';
+import type { PatternName } from '@/domain/song/ids';
+import { STEPS_PER_BAR, STEPS_PER_BEAT, stepCount, type Steps } from '@/domain/song/limits';
 import {
   editedPattern,
   playOrder,
   stepSeconds,
   swingOffsetSeconds,
   type PlayOrder,
-} from '../song/timing';
-import type { Pattern, Song } from '../song/types';
+} from '@/domain/song/timing';
+import type { Pattern, Song } from '@/domain/song/types';
+
 import { stepEvents, type StepEvent } from './stepEvents';
 
 /** Pattern mode loops the pattern on screen; song mode plays the arrangement. */

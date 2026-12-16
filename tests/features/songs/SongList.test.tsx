@@ -3,12 +3,12 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { AudioContext } from 'react-native-audio-api';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
-import { DraftProvider } from '@/features/draft/DraftProvider';
-
-import { memoryDraftStore } from '../../support/memoryDraftStore';
 import { SongPlayer, type PlayOutcome } from '@/audio/player/songPlayer';
 import * as scheduler from '@/domain/playback/scheduleSteps';
+import { DraftProvider } from '@/features/draft/DraftProvider';
 import { SongList } from '@/features/songs/SongList';
+
+import { memoryDraftStore } from '../../support/memoryDraftStore';
 
 /** The song list with the app's player, which the test watches instead of letting it sound. */
 const renderSongList = async (outcome: PlayOutcome = 'playing') => {

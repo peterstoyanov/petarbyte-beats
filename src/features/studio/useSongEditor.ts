@@ -1,30 +1,21 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import {
+  appendToArrangement,
+  arrangementForSongMode,
+  moveInArrangement,
+  removeFromArrangement,
+} from '@/domain/editing/arrangementEdits';
+import { setMasterValue, type MasterSetting } from '@/domain/editing/channelSettingsEdits';
+import {
   nextDrumStep,
   recordHit,
   setDrumStep,
   type HitPlace,
 } from '@/domain/editing/drumStepEdits';
 import { copyFirstBar } from '@/domain/editing/firstBarEdits';
-import {
-  appendToArrangement,
-  arrangementForSongMode,
-  moveInArrangement,
-  removeFromArrangement,
-} from '@/domain/editing/arrangementEdits';
 import { recordEdit, redo, startHistory, undo, type History } from '@/domain/editing/history';
-import { setMasterValue, type MasterSetting } from '@/domain/editing/channelSettingsEdits';
 import { setKey } from '@/domain/editing/keyEdits';
-import {
-  addPattern,
-  deletePattern,
-  duplicatePattern,
-  renamePattern,
-  type PatternAdded,
-  type PatternRenamed,
-} from '@/domain/editing/patternListEdits';
-import { setPatternBars } from '@/domain/editing/patternLengthEdits';
 import { toggleMute, toggleSolo } from '@/domain/editing/muteEdits';
 import {
   clearNotes,
@@ -38,11 +29,20 @@ import {
   type Transposition,
   type VelocityEdit,
 } from '@/domain/editing/noteEdits';
+import { setPatternBars } from '@/domain/editing/patternLengthEdits';
+import {
+  addPattern,
+  deletePattern,
+  duplicatePattern,
+  renamePattern,
+  type PatternAdded,
+  type PatternRenamed,
+} from '@/domain/editing/patternListEdits';
 import { setSwing, setTempo } from '@/domain/editing/tempoEdits';
-import type { ChannelId, PatternName } from '@/domain/song/ids';
-import type { BarCount, Steps } from '@/domain/song/limits';
 import type { PitchClass } from '@/domain/music/notes';
 import type { ScaleName } from '@/domain/music/scales';
+import type { ChannelId, PatternName } from '@/domain/song/ids';
+import type { BarCount, Steps } from '@/domain/song/limits';
 import { editedPattern } from '@/domain/song/timing';
 import type { DrumStep, Pattern, Song } from '@/domain/song/types';
 

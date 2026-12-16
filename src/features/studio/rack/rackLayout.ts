@@ -1,5 +1,5 @@
-import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Steps } from '@/domain/song/limits';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 
 /** The column with each channel's light and name. */
 export const LABEL_WIDTH = 140;

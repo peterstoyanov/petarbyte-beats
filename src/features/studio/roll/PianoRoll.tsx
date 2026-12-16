@@ -6,15 +6,15 @@ import { GestureDetector, ScrollView } from 'react-native-gesture-handler';
 import type { DrawSettings } from '@/domain/editing/noteDrag';
 import type { MidiNote } from '@/domain/music/notes';
 import { parseKey } from '@/domain/music/scales';
-import { INSTRUMENTS, soundGroup } from '@/domain/sounds/catalog';
 import { stepCount, type Steps } from '@/domain/song/limits';
 import type { InstrumentChannel, Note, Pattern, Song } from '@/domain/song/types';
+import { INSTRUMENTS, soundGroup } from '@/domain/sounds/catalog';
+import { stepWidth as stepWidthFor } from '@/features/studio/rack/rackLayout';
+import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import type { Theme } from '@/theme/theme';
-import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { soundColorIn } from '@/theme/theme';
+import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 
-import { stepWidth as stepWidthFor } from '../rack/rackLayout';
-import type { PlayingStep } from '../useStudioPlayback';
 import {
   noteActionEdit,
   tapEdit,
@@ -27,9 +27,9 @@ import { RollKeys } from './RollKeys';
 import { ROLL_ROW_HEIGHT } from './rollLayout';
 import { RollGhosts, RollNotes } from './RollNotes';
 import { useCenterRoll } from './useCenterRoll';
+import { useRollGestures } from './useRollGestures';
 import { useSyncedScroll } from './useSyncedScroll';
 import { VelocityLane } from './VelocityLane';
-import { useRollGestures } from './useRollGestures';
 
 /** A drawn note lasts two steps until a drag leaves another length, as in the web studio. */
 const FIRST_DRAW_LENGTH = 2;

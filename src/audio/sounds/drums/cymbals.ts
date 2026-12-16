@@ -1,6 +1,13 @@
-import { chain, filterNode, gainNode, percussiveEnvelope, scheduledOscillator } from '../../nodes';
-import { metal } from '../metal';
-import { noiseBurst } from '../noise';
+import {
+  chain,
+  filterNode,
+  gainNode,
+  percussiveEnvelope,
+  scheduledOscillator,
+} from '@/audio/nodes';
+import { metal } from '@/audio/sounds/metal';
+import { noiseBurst } from '@/audio/sounds/noise';
+
 import type { DrumRecipe } from './drumRecipe';
 
 /** The 808's six square waves, filtered high and cut short. A closed hat chokes an open one. */

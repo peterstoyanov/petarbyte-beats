@@ -1,10 +1,10 @@
 import { useCallback, type FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import type { ThemeId } from '@/domain/look/themeIds';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
-import type { ThemeId } from '@/domain/look/themeIds';
 import type { ThemeTokens } from '@/theme/themeTokens';
 
 const PRESSED_SCALE = 0.98;

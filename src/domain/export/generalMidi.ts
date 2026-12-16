@@ -1,4 +1,4 @@
-import type { DrumId, InstrumentId } from '../sounds/catalog';
+import type { DrumId, InstrumentId } from '@/domain/sounds/catalog';
 
 /** Each drum's note on General MIDI's drum channel, as the web studio writes them. */
 export const GM_DRUM_NOTES = {

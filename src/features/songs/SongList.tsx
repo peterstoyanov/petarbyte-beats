@@ -1,10 +1,9 @@
 import { useCallback, type FC } from 'react';
 import { SectionList, StyleSheet, Text, type SectionListRenderItem } from 'react-native';
 
+import { useDraftState } from '@/features/draft/DraftProvider';
 import { PRESET_GROUPS, presetsIn, type Preset } from '@/presets/catalog';
 import { spacing } from '@/theme/spacing';
-
-import { useDraftState } from '@/features/draft/DraftProvider';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 

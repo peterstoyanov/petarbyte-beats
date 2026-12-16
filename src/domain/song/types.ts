@@ -1,5 +1,6 @@
-import type { MidiNote } from '../music/notes';
-import type { DrumId, InstrumentId } from '../sounds/catalog';
+import type { MidiNote } from '@/domain/music/notes';
+import type { DrumId, InstrumentId } from '@/domain/sounds/catalog';
+
 import type { ChannelId, PatternName } from './ids';
 import type { BarCount, Steps } from './limits';
 

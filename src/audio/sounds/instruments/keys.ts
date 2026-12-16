@@ -1,7 +1,7 @@
+import { chain, filterNode, gainNode, scheduledOscillator } from '@/audio/nodes';
+import { heldEnvelope } from '@/audio/sounds/envelopes';
 import { frequencyOf } from '@/domain/music/notes';
 
-import { chain, filterNode, gainNode, scheduledOscillator } from '../../nodes';
-import { heldEnvelope } from '../envelopes';
 import type { InstrumentRecipe } from './instrumentRecipe';
 
 /** Two-operator FM, the Rhodes sound: a sine bent by another sine, and a bright tine on the attack. */

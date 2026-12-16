@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
 import type { FC, PropsWithChildren } from 'react';
 
+import type { ThemeId } from '@/domain/look/themeIds';
 import type { ThemeStore } from '@/storage/themeFile';
 import {
   themedStyles,
@@ -10,7 +11,6 @@ import {
   usePickTheme,
   useTheme,
 } from '@/theme/ThemeProvider';
-import type { ThemeId } from '@/domain/look/themeIds';
 
 const renderTheme = async (store: ThemeStore) => {
   const Wrapper: FC<PropsWithChildren> = ({ children }) => {

@@ -1,12 +1,12 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { AudioContext, type BiquadFilterNode } from 'react-native-audio-api';
 
+import { PianoSampler } from '@/audio/piano/pianoSampler';
 import {
   INSTRUMENT_RECIPES,
   playNoteStart,
   type SynthesizedInstrumentId,
 } from '@/audio/sounds/instruments/instrumentRack';
-import { PianoSampler } from '@/audio/piano/pianoSampler';
 import { createInstrumentChannel } from '@/domain/song/channels';
 import { requireChannelId } from '@/domain/song/ids';
 import { SONG_LIMITS, VELOCITY_RANGE } from '@/domain/song/limits';

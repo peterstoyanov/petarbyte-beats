@@ -1,5 +1,5 @@
-import { isDrumId, isInstrumentId, type SoundId } from '../sounds/catalog';
-import type { Channel, DrumChannel, InstrumentChannel, Master, Mixer } from '../song/types';
+import type { Channel, DrumChannel, InstrumentChannel, Master, Mixer } from '@/domain/song/types';
+import { isDrumId, isInstrumentId, type SoundId } from '@/domain/sounds/catalog';
 
 /** The song's own variable in the code: var song = new Song(...); */
 export const SONG_VARIABLE = 'song';

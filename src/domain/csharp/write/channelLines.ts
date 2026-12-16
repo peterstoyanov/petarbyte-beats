@@ -1,6 +1,3 @@
-import { INSTRUMENTS } from '../../sounds/catalog';
-import { DEFAULT_DRUM_SETTINGS, DEFAULT_MIXER } from '../../song/defaults';
-import type { Channel } from '../../song/types';
 import {
   CSHARP_SOUND_NAMES,
   isBooleanSetting,
@@ -8,7 +5,11 @@ import {
   settingsOf,
   type ChannelSettingEntry,
   type NumericChannelSetting,
-} from '../vocabulary';
+} from '@/domain/csharp/vocabulary';
+import { DEFAULT_DRUM_SETTINGS, DEFAULT_MIXER } from '@/domain/song/defaults';
+import type { Channel } from '@/domain/song/types';
+import { INSTRUMENTS } from '@/domain/sounds/catalog';
+
 import { differsFrom, formatNumber } from './numbers';
 
 /** var kick = song.Drum(Drums.Kick808); or var piano = song.Instrument(Instruments.GrandPiano); */

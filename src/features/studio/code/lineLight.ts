@@ -1,8 +1,7 @@
 import type { LineInfo } from '@/domain/csharp/parseSongCode';
 import { drumStepOf } from '@/domain/song/drumSteps';
 import type { ChannelId } from '@/domain/song/ids';
-
-import type { PlayingStep } from '../useStudioPlayback';
+import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 
 /** How a line of code lights up while the song plays, as in the web studio. */
 export type LineLight =

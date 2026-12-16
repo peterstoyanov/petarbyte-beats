@@ -1,6 +1,13 @@
-import { chain, filterNode, gainNode, percussiveEnvelope, scheduledOscillator } from '../../nodes';
-import { noiseBurst } from '../noise';
-import { saturation } from '../shapers';
+import {
+  chain,
+  filterNode,
+  gainNode,
+  percussiveEnvelope,
+  scheduledOscillator,
+} from '@/audio/nodes';
+import { noiseBurst } from '@/audio/sounds/noise';
+import { saturation } from '@/audio/sounds/shapers';
+
 import type { DrumRecipe } from './drumRecipe';
 
 /** A long sine that drops in pitch, with a tick of noise on top for the beater. */

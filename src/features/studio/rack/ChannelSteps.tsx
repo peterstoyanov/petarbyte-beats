@@ -1,10 +1,10 @@
 import { memo, useCallback, useMemo, type FC } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { StepTap } from '@/features/studio/useSongEditor';
 import type { Steps } from '@/domain/song/limits';
 import { stepCount } from '@/domain/song/limits';
 import type { Channel, Pattern } from '@/domain/song/types';
+import type { StepTap } from '@/features/studio/useSongEditor';
 import { soundColorIn } from '@/theme/theme';
 import { useTheme } from '@/theme/ThemeProvider';
 

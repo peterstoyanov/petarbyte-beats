@@ -1,14 +1,14 @@
+import { takenNames } from '@/domain/csharp/names';
+import { DEFAULT_MASTER, DEFAULT_SONG_SETTINGS } from '@/domain/song/defaults';
 import {
   parseChannelId,
   requirePatternName,
   type ChannelId,
   type PatternName,
-} from '../../song/ids';
-import { takenNames } from '../names';
-import { DEFAULT_MASTER, DEFAULT_SONG_SETTINGS } from '../../song/defaults';
-import { type BarCount } from '../../song/limits';
-import { emptyHits } from '../../song/patterns';
-import type { Channel, DrumStep, Master, Note, Pattern, Song } from '../../song/types';
+} from '@/domain/song/ids';
+import { type BarCount } from '@/domain/song/limits';
+import { emptyHits } from '@/domain/song/patterns';
+import type { Channel, DrumStep, Master, Note, Pattern, Song } from '@/domain/song/types';
 
 type Mutable<T> = { -readonly [Key in keyof T]: T[Key] };
 

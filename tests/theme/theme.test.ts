@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { THEME_IDS } from '@/domain/look/themeIds';
 import { mixColors } from '@/theme/colorMix';
 import { MONO_FONT_FAMILY, soundColorIn, themeWithId } from '@/theme/theme';
-import { THEME_IDS } from '@/domain/look/themeIds';
 import { THEMES } from '@/theme/themeTokens';
 
 /** The WCAG contrast of two #rrggbb colors. */

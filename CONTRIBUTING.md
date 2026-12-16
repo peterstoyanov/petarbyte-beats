@@ -37,6 +37,8 @@ pull request the same way, with [`config/commitMessage.js`](./config/commitMessa
 - Install packages with `npx expo install <package>` so their versions match the Expo SDK.
 - Keep imports inside the layers described in [ARCHITECTURE.md](./ARCHITECTURE.md). `npm run lint`
   fails on an import that crosses them the wrong way.
+- Import from the file's own folder with `./` and from anywhere else in `src/` through `@/`. Lint
+  rejects `../` and keeps the imports in order: packages, then `@/`, then `./`.
 - Never commit secrets. Configuration comes from environment variables; see `.env.example`.
 
 ## Tests
