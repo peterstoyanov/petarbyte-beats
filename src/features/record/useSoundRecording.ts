@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { usePlayer } from '@/audio/player/PlayerProvider';
-import { askForMicrophone, startTake, type TakeInProgress } from '@/audio/recordings/microphone';
 import {
   nextRecordingName,
   TAKE_ROLES,
@@ -9,11 +8,13 @@ import {
   type TakeRecordings,
   type TakeRole,
 } from '@/domain/recording/guidedTakes';
-import { shapeTake, waveformBars } from '@/domain/recording/shapeTake';
+import { shapeTake, waveformBars, type Take } from '@/domain/recording/shapeTake';
 import { roleOf, traitsOf } from '@/domain/recording/soundRole';
 import type { RecordingName } from '@/domain/song/ids';
 import { reportProblem } from '@/platform/reportProblem';
 import { fileRecordingStore, type RecordingStore } from '@/storage/recordingFiles';
+
+import { useMicrophoneTake } from './useMicrophoneTake';
 
 /** A take stops by itself after this, for a sound is a hit, not a song. */
 const AUTO_STOP_MS = 4000;
@@ -77,18 +78,16 @@ export const useSoundRecording = ({
 }: SoundRecordingSpec): SoundRecording => {
   const { getPlayer } = usePlayer();
   const [slots, setSlots] = useState<Slots>({});
-  const [take, setTake] = useState<TakeStatus>({ status: 'ready' });
+  /** What became of the last take, shown while the microphone is idle. */
+  const [result, setResult] = useState<TakeStatus>({ status: 'ready' });
 
   /** The slots as last changed, for a take that ends before the screen shows the change. */
   const latestSlots = useRef<Slots>({});
-  const inProgress = useRef<Promise<TakeInProgress> | undefined>(undefined);
-  const autoStop = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   /**
    * Every name given out here, kept or not: the player holds on to a recording it has read by its
    * name, so a new take gets a name of its own.
    */
   const named = useRef(new Set<string>());
-  const isOnScreen = useRef(true);
 
   const changeSlots = useCallback((changed: Slots) => {
     latestSlots.current = changed;
@@ -115,9 +114,12 @@ export const useSoundRecording = ({
   );
 
   const keep = useCallback(
-    async (recorded: TakeInProgress) => {
-      const shaped = shapeTake(await recorded.stop());
-      if (shaped === undefined) return undefined;
+    async (recorded: Take) => {
+      const shaped = shapeTake(recorded);
+      if (shaped === undefined) {
+        setResult({ status: 'too-quiet' });
+        return;
+      }
       const role = roleOf(traitsOf(shaped));
       const recording = nextRecordingName(
         role,
@@ -125,60 +127,18 @@ export const useSoundRecording = ({
       );
       named.current.add(recording);
       await store.save(recording, shaped);
-      return { role, recording, waveform: waveformBars(shaped.samples, WAVEFORM_BARS) };
+      const replaced = latestSlots.current[role];
+      if (replaced !== undefined) forget(replaced.recording);
+      changeSlots({
+        ...latestSlots.current,
+        [role]: { recording, waveform: waveformBars(shaped.samples, WAVEFORM_BARS) },
+      });
+      setResult({ status: 'kept', role });
+      listenTo(role, recording);
     },
-    [store],
+    [changeSlots, forget, listenTo, store],
   );
-
-  const stop = useCallback(() => {
-    clearTimeout(autoStop.current);
-    const recording = inProgress.current;
-    if (recording === undefined) return;
-    inProgress.current = undefined;
-    recording.then(keep).then(
-      (kept) => {
-        if (!isOnScreen.current) return;
-        if (kept === undefined) {
-          setTake({ status: 'too-quiet' });
-          return;
-        }
-        const { role, ...keptTake } = kept;
-        const replaced = latestSlots.current[role];
-        if (replaced !== undefined) forget(replaced.recording);
-        changeSlots({ ...latestSlots.current, [role]: keptTake });
-        setTake({ status: 'kept', role });
-        listenTo(role, keptTake.recording);
-      },
-      (error: unknown) => {
-        reportProblem('The take could not be recorded.', error);
-        if (isOnScreen.current) setTake({ status: 'failed' });
-      },
-    );
-  }, [changeSlots, forget, keep, listenTo]);
-
-  const record = useCallback(() => {
-    if (inProgress.current !== undefined) return;
-    const starting = askForMicrophone().then((isAllowed) => {
-      if (!isAllowed) throw new MicrophoneRefused();
-      return startTake();
-    });
-    inProgress.current = starting;
-    setTake({ status: 'recording' });
-    starting.then(
-      () => {
-        autoStop.current = setTimeout(stop, AUTO_STOP_MS);
-      },
-      (error: unknown) => {
-        inProgress.current = undefined;
-        if (error instanceof MicrophoneRefused) {
-          if (isOnScreen.current) setTake({ status: 'no-microphone' });
-          return;
-        }
-        reportProblem('The microphone could not start.', error);
-        if (isOnScreen.current) setTake({ status: 'failed' });
-      },
-    );
-  }, [stop]);
+  const microphone = useMicrophoneTake({ autoStopMs: AUTO_STOP_MS, onTake: keep });
 
   const listen = useCallback(
     (role: TakeRole) => {
@@ -209,7 +169,7 @@ export const useSoundRecording = ({
       if (removed === undefined) return;
       forget(removed.recording);
       changeSlots(others);
-      setTake({ status: 'ready' });
+      setResult({ status: 'ready' });
     },
     [changeSlots, forget],
   );
@@ -224,26 +184,17 @@ export const useSoundRecording = ({
     if (Object.keys(recordings).length > 0) onFinish(recordings);
   }, [onFinish]);
 
-  // A take still running when the screen goes is stopped, and thrown away.
-  useEffect(() => {
-    isOnScreen.current = true;
-    return () => {
-      isOnScreen.current = false;
-      clearTimeout(autoStop.current);
-      inProgress.current
-        ?.then((recording) => recording.stop())
-        .catch(() => {
-          // It never started, so there is nothing to stop.
-        });
-      inProgress.current = undefined;
-    };
-  }, []);
-
+  const take: TakeStatus = microphone.state === 'idle' ? result : { status: microphone.state };
   const canMakeBeats = TAKE_ROLES.some((role) => slots[role] !== undefined);
-  return { slots, take, record, stop, listen, move, remove, canMakeBeats, makeBeats };
+  return {
+    slots,
+    take,
+    record: microphone.record,
+    stop: microphone.stop,
+    listen,
+    move,
+    remove,
+    canMakeBeats,
+    makeBeats,
+  };
 };
-
-/** The person said no to the microphone: not a failure to report, but something to explain. */
-class MicrophoneRefused extends Error {
-  override readonly name = 'MicrophoneRefused';
-}
