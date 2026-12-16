@@ -10,6 +10,8 @@ import {
 } from 'react';
 import { AudioContext } from 'react-native-audio-api';
 
+import { useRecordingSource } from '@/audio/recordings/RecordingSource';
+
 import { configureAudioSession } from './audioSession';
 import { SongPlayer } from './songPlayer';
 
@@ -29,6 +31,7 @@ const PlayerContext = createContext<PlayerContextValue | undefined>(undefined);
  * something first plays, so opening the app does not take over the phone's audio.
  */
 export const PlayerProvider: FC<PropsWithChildren> = ({ children }) => {
+  const recordingSource = useRecordingSource();
   const playerRef = useRef<SongPlayer | undefined>(undefined);
   const contextRef = useRef<AudioContext | undefined>(undefined);
   const listenersRef = useRef(new Set<ErrorListener>());
@@ -42,10 +45,11 @@ export const PlayerProvider: FC<PropsWithChildren> = ({ children }) => {
         onError: (error) => {
           for (const listener of listenersRef.current) listener(error);
         },
+        recordingSource,
       });
     }
     return playerRef.current;
-  }, []);
+  }, [recordingSource]);
 
   const listenForErrors = useCallback((listener: ErrorListener) => {
     const listeners = listenersRef.current;

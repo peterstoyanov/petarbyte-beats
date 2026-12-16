@@ -1,9 +1,18 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { createChannel, createDrumChannel, createInstrumentChannel } from '@/domain/song/channels';
+import {
+  createChannel,
+  createDrumChannel,
+  createInstrumentChannel,
+  hasRecordings,
+  withoutRecording,
+  withoutRecordings,
+} from '@/domain/song/channels';
 import { DEFAULT_MIXER } from '@/domain/song/defaults';
 import { requireChannelId } from '@/domain/song/ids';
 import { INSTRUMENTS } from '@/domain/sounds/catalog';
+
+import { songFrom } from '../editing/songFrom';
 
 describe('createDrumChannel', () => {
   it('starts with the default mixer, pitch and decay', () => {
@@ -37,5 +46,37 @@ describe('createChannel', () => {
 
   it('makes an instrument channel for an instrument sound', () => {
     expect(createChannel(requireChannelId('keys'), 'epiano').kind).toBe('instrument');
+  });
+});
+
+describe('recordings on drums', () => {
+  const recorded = songFrom(
+    'var song = new Song();',
+    'var low = song.Drum(Drums.Kick808);',
+    'var keys = song.Instrument(Instruments.ElectricPiano);',
+    'low.Recording = "low-1";',
+  );
+  const plain = songFrom(
+    'var song = new Song();',
+    'var low = song.Drum(Drums.Kick808);',
+    'var keys = song.Instrument(Instruments.ElectricPiano);',
+  );
+  const [recordedLow] = recorded.channels;
+  const [plainLow] = plain.channels;
+
+  it('takes a recording off a drum, and leaves a drum without one as it is', () => {
+    if (recordedLow?.kind !== 'drum' || plainLow?.kind !== 'drum') throw new Error('A drum first.');
+    expect(withoutRecording(recordedLow)).toEqual(plainLow);
+    expect(withoutRecording(plainLow)).toBe(plainLow);
+  });
+
+  it('tells whether a song plays a recording', () => {
+    expect(hasRecordings(recorded)).toBe(true);
+    expect(hasRecordings(plain)).toBe(false);
+  });
+
+  it('gives every drum its own sound back, and leaves a song without recordings as it is', () => {
+    expect(withoutRecordings(recorded)).toEqual(plain);
+    expect(withoutRecordings(plain)).toBe(plain);
   });
 });

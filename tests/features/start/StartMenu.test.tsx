@@ -8,6 +8,7 @@ import { PRESETS } from '@/presets/catalog';
 const renderMenu = async (hasDraft: boolean) => {
   const actions = {
     onContinue: jest.fn(),
+    onRecord: jest.fn(),
     onNewBeat: jest.fn(),
     onOpenSongs: jest.fn(),
     onLearn: jest.fn(),
@@ -20,7 +21,9 @@ const renderMenu = async (hasDraft: boolean) => {
 
 /** The cards' titles, top to bottom. */
 const cardTitles = () =>
-  screen.getAllByText(/^(Your song|New beat|Songs|Learn)$/).map((title) => title.props.children);
+  screen
+    .getAllByText(/^(Your song|Your sounds|New beat|Songs|Learn)$/)
+    .map((title) => title.props.children);
 
 describe('StartMenu', () => {
   it('says what the app is', async () => {
@@ -28,17 +31,17 @@ describe('StartMenu', () => {
     expect(screen.getByRole('header')).toHaveTextContent(/Make a beat\./);
   });
 
-  it('numbers its choices, a new beat first when no song is in progress', async () => {
+  it('numbers its choices, a beat of your own sounds first when no song is in progress', async () => {
     await renderMenu(false);
-    expect(cardTitles()).toEqual(['New beat', 'Songs', 'Learn']);
+    expect(cardTitles()).toEqual(['Your sounds', 'New beat', 'Songs', 'Learn']);
     expect(screen.getByText('01')).toBeOnTheScreen();
-    expect(screen.getByText('03')).toBeOnTheScreen();
-    expect(screen.queryByText('04')).not.toBeOnTheScreen();
+    expect(screen.getByText('04')).toBeOnTheScreen();
+    expect(screen.queryByText('05')).not.toBeOnTheScreen();
   });
 
   it('puts the song in progress first', async () => {
     const { onContinue } = await renderMenu(true);
-    expect(cardTitles()).toEqual(['Your song', 'New beat', 'Songs', 'Learn']);
+    expect(cardTitles()).toEqual(['Your song', 'Your sounds', 'New beat', 'Songs', 'Learn']);
     await fireEvent.press(screen.getByRole('button', { name: /^Your song\./ }));
     expect(onContinue).toHaveBeenCalled();
   });
@@ -51,11 +54,13 @@ describe('StartMenu', () => {
 
   it('answers each choice', async () => {
     const actions = await renderMenu(false);
+    await fireEvent.press(screen.getByRole('button', { name: /^Your sounds\./ }));
     await fireEvent.press(screen.getByRole('button', { name: /^New beat\./ }));
     await fireEvent.press(screen.getByRole('button', { name: /^Songs\./ }));
     await fireEvent.press(screen.getByRole('button', { name: /^Learn\./ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Change the look' }));
     await fireEvent.press(screen.getByRole('button', { name: 'About and credits' }));
+    expect(actions.onRecord).toHaveBeenCalled();
     expect(actions.onNewBeat).toHaveBeenCalled();
     expect(actions.onOpenSongs).toHaveBeenCalled();
     expect(actions.onLearn).toHaveBeenCalled();

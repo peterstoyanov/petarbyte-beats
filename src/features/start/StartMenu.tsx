@@ -14,6 +14,7 @@ type StartMenuProps = {
   /** Whether a song is in progress, to carry on with first. */
   readonly hasDraft: boolean;
   readonly onContinue: () => void;
+  readonly onRecord: () => void;
   readonly onNewBeat: () => void;
   readonly onOpenSongs: () => void;
   readonly onLearn: () => void;
@@ -30,11 +31,13 @@ type StartChoice = {
 
 /**
  * The first screen: what the app is in one line, and the few things to do with it, numbered and
- * large. The song in progress comes first when there is one; otherwise a new beat does.
+ * large. The song in progress comes first when there is one; otherwise a beat of the person's own
+ * sounds does.
  */
 export const StartMenu: FC<StartMenuProps> = ({
   hasDraft,
   onContinue,
+  onRecord,
   onNewBeat,
   onOpenSongs,
   onLearn,
@@ -53,6 +56,12 @@ export const StartMenu: FC<StartMenuProps> = ({
           },
         ]
       : []),
+    {
+      key: 'record',
+      title: 'Your sounds',
+      about: 'Record a knock, a clap and a tick. They become a beat',
+      onPress: onRecord,
+    },
     {
       key: 'new',
       title: 'New beat',

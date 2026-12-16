@@ -240,6 +240,15 @@ describe('useStudioPlayback', () => {
     );
   });
 
+  it('says when drums play in place of recordings that are gone', async () => {
+    const { result } = await renderPlayback(LOOP, 'playing-without-recordings');
+    await act(() => result.current.togglePlay());
+    await settle();
+    expect(result.current.notice).toBe(
+      'Some of your recordings are no longer on this phone, so their drums play in their place.',
+    );
+  });
+
   it('stops and says so when the song cannot play', async () => {
     const { result, player } = await renderPlayback(LOOP);
     player.play.mockRejectedValue(new Error('No audio'));

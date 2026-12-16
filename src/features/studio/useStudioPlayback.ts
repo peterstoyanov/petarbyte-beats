@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { AccessibilityInfo } from 'react-native';
 
 import { usePlayer } from '@/audio/player/PlayerProvider';
-import type { PlaybackSettings } from '@/audio/player/songPlayer';
+import type { PlaybackSettings, PlayOutcome } from '@/audio/player/songPlayer';
 import type { MidiNote } from '@/domain/music/notes';
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
 import { steppedTo, type PatternStep, type StepMove } from '@/domain/playback/stepping';
@@ -22,6 +22,13 @@ import { useNotice } from '@/features/notice/useNotice';
 import { reportProblem } from '@/platform/reportProblem';
 
 const PIANO_MISSING = 'The piano recordings did not load, so the piano is silent.';
+const RECORDINGS_MISSING =
+  'Some of your recordings are no longer on this phone, so their drums play in their place.';
+/** What the studio says when a song plays without some of its sounds. */
+const OUTCOME_NOTICES: Partial<Record<PlayOutcome, string>> = {
+  'playing-without-piano': PIANO_MISSING,
+  'playing-without-recordings': RECORDINGS_MISSING,
+};
 const PLAYBACK_FAILED = 'Playback stopped because of an error. Try again.';
 
 /** How hard a tapped drum sounds, as in the web studio. */
@@ -163,7 +170,8 @@ export const useStudioPlayback = ({
         .then(() => getPlayer().play(startSettings))
         .then(
           (outcome) => {
-            if (isLatest() && outcome === 'playing-without-piano') tell(PIANO_MISSING);
+            const message = OUTCOME_NOTICES[outcome];
+            if (isLatest() && message !== undefined) tell(message);
           },
           () => {
             if (isLatest()) fail();

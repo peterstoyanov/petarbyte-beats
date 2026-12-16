@@ -1,7 +1,7 @@
 import type { MidiNote } from '@/domain/music/notes';
 import type { DrumId, InstrumentId } from '@/domain/sounds/catalog';
 
-import type { ChannelId, PatternName } from './ids';
+import type { ChannelId, PatternName, RecordingName } from './ids';
 import type { BarCount, Steps } from './limits';
 
 /** One step of a drum pattern: 0 is a rest, 1 a hit and 2 a loud hit. */
@@ -45,6 +45,11 @@ export type DrumChannel = ChannelBase & {
   readonly pitch: number;
   /** How long the drum rings, as a factor of its natural length. */
   readonly decay: number;
+  /**
+   * A sound recorded on the phone that plays in place of the drum. The drum stays as its stand-in
+   * where the recording cannot go: in MIDI, in the web studio, or when the recording is gone.
+   */
+  readonly recording?: RecordingName;
 };
 
 export type InstrumentChannel = ChannelBase & {

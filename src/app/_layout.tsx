@@ -13,6 +13,7 @@ import { Platform, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
+import { RecordingSourceProvider } from '@/audio/recordings/RecordingSource';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { RootError } from '@/features/errors/RootError';
 import { LessonsProvider } from '@/features/lessons/LessonsProvider';
@@ -20,6 +21,7 @@ import { CrtGlass } from '@/features/look/CrtGlass';
 import { Scenery } from '@/features/look/scenery/Scenery';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
 import { reportProblem } from '@/platform/reportProblem';
+import { fileRecordingStore } from '@/storage/recordingFiles';
 import { FONTS } from '@/theme/fonts';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, ThemeProvider, useIsThemeRead, useTheme } from '@/theme/ThemeProvider';
@@ -65,18 +67,20 @@ const ThemedApp: FC = () => {
       <Scenery />
       <NavigationThemeProvider value={navigation}>
         <StatusBar style={theme.tokens.isLight ? 'dark' : 'light'} />
-        <PlayerProvider>
-          <DraftProvider>
-            <LessonsProvider>
-              <OnboardingProvider>
-                <Stack screenOptions={screenOptions}>
-                  <Stack.Screen name="studio/[id]" options={STUDIO_SCREEN} />
-                  <Stack.Screen name="studio/draft" options={STUDIO_SCREEN} />
-                </Stack>
-              </OnboardingProvider>
-            </LessonsProvider>
-          </DraftProvider>
-        </PlayerProvider>
+        <RecordingSourceProvider value={fileRecordingStore.uriOf}>
+          <PlayerProvider>
+            <DraftProvider>
+              <LessonsProvider>
+                <OnboardingProvider>
+                  <Stack screenOptions={screenOptions}>
+                    <Stack.Screen name="studio/[id]" options={STUDIO_SCREEN} />
+                    <Stack.Screen name="studio/draft" options={STUDIO_SCREEN} />
+                  </Stack>
+                </OnboardingProvider>
+              </LessonsProvider>
+            </DraftProvider>
+          </PlayerProvider>
+        </RecordingSourceProvider>
       </NavigationThemeProvider>
       <CrtGlass />
     </GestureHandlerRootView>

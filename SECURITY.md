@@ -15,10 +15,11 @@ Only the latest release and the `main` branch get security fixes.
 
 ## What the app does and does not do
 
-The app has no backend, no accounts and no analytics. It sends nothing over the network. It
-requests no Android permissions, and blocks the storage, overlay and vibration permissions that
-libraries would otherwise add. Songs are kept in the app's own documents folder and leave the
-device only when the user shares them.
+The app has no backend, no accounts and no analytics. It sends nothing over the network. Its one
+permission is the microphone, asked for only when the user chooses to record a sound. It blocks
+the storage, overlay and vibration permissions that libraries would otherwise add. Songs and
+recordings are kept in the app's own documents folder and leave the device only when the user
+shares them. A link to the web studio never carries a recording.
 
 ## How the repository is protected
 

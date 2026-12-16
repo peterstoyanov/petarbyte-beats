@@ -6,6 +6,12 @@ import { explainLine } from '@/domain/coach/explainLine';
 const explained = (line: string): string => plainTextOf(explainLine(line));
 
 describe('explainLine', () => {
+  it('says that a recording plays in place of the drum, here and not on the web', () => {
+    expect(explained('low.Recording = "low-1";')).toMatch(
+      /recorded on this phone.*web studio plays the drum/,
+    );
+  });
+
   it('shows the line, then what it does', () => {
     expect(explainLine('  kick.Volume = 0.8;')).toEqual([
       { code: 'kick.Volume = 0.8;' },

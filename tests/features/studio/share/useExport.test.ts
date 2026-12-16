@@ -53,6 +53,27 @@ describe('useExport', () => {
     expect(tell).toHaveBeenLastCalledWith('Link copied. The whole beat is inside the link.');
   });
 
+  it('leaves the recordings out of a link, as the web studio cannot hear them', async () => {
+    const tell = jest.fn();
+    const recorded = songFrom(
+      'var song = new Song();',
+      'var low = song.Drum(Drums.Kick808, "x...............");',
+      'low.Recording = "low-1";',
+    );
+    const { result } = await renderHook(() =>
+      useExport({ song: recorded, editedPatternIndex: 0, code: CODE, tell }),
+    );
+    await act(() => result.current.copyLink());
+    await settle();
+    const link = jest.mocked(copyText).mock.lastCall?.[0] ?? '';
+    const code = Buffer.from(link.split('#b=u')[1] ?? '', 'base64url').toString();
+    expect(code).toContain('Drums.Kick808');
+    expect(code).not.toContain('Recording');
+    expect(tell).toHaveBeenLastCalledWith(
+      'Link copied. Your recordings stay on this phone, so the web studio plays drums in their place.',
+    );
+  });
+
   it('shares the song as a MIDI file', async () => {
     const { result } = await renderExport();
     await act(() => result.current.shareMidi());

@@ -14,6 +14,7 @@ import {
   PATTERN_PLAY,
   SHORT_PLAY,
 } from './parse/readPatternStatements';
+import { RECORDING_ASSIGNMENT } from './parse/readRecording';
 import { SETTING_ASSIGNMENT, SONG_PLAY } from './parse/readSetting';
 import { SONG_DECLARATION } from './parse/readSongDeclaration';
 import { splitStatements } from './statements';
@@ -50,6 +51,7 @@ const STATEMENT_READERS: readonly StatementReader[] = [
   PATTERN_PLAY,
   SHORT_PLAY,
   ARRANGE,
+  RECORDING_ASSIGNMENT,
   SETTING_ASSIGNMENT,
   SONG_PLAY,
 ];

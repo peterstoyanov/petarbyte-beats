@@ -1,4 +1,5 @@
 import { takenNames } from '@/domain/csharp/names';
+import { withoutRecording } from '@/domain/song/channels';
 import { isCodeName, requireChannelId, type ChannelId } from '@/domain/song/ids';
 import type { Range } from '@/domain/song/limits';
 import { SETTING_RANGES } from '@/domain/song/settingRanges';
@@ -131,15 +132,18 @@ export const renameChannel = (song: Song, channelId: ChannelId, text: string): C
 /**
  * Gives a channel another sound of its kind: a drum another drum, an instrument another
  * instrument. An instrument's notes move by octaves into the new sound's range and its release
- * becomes the new sound's own, as in the web studio. The same song for a sound of the other kind.
+ * becomes the new sound's own, as in the web studio. A drum that played a recording plays the drum
+ * picked instead. The same song for a sound of the other kind.
  */
 export const changeSound = (song: Song, channelId: ChannelId, sound: SoundId): Song => {
   const target = song.channels.find((channel) => channel.id === channelId);
-  if (target === undefined || target.sound === sound) return song;
+  if (target === undefined) return song;
   if (target.kind === 'drum') {
-    if (!isDrumId(sound)) return song;
-    return replaceChannel(song, target, { ...target, sound });
+    // Picking a drum, even the stand-in it has, means the drum itself, not the recording.
+    if (!isDrumId(sound) || (target.sound === sound && target.recording === undefined)) return song;
+    return replaceChannel(song, target, { ...withoutRecording(target), sound });
   }
+  if (target.sound === sound) return song;
   if (isDrumId(sound)) return song;
   const { lowest, highest, releaseSeconds } = INSTRUMENTS[sound];
   const changed: Channel = { ...target, sound, releaseSeconds };

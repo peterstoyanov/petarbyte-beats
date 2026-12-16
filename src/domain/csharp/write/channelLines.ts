@@ -1,3 +1,4 @@
+import { RECORDING_SETTING } from '@/domain/csharp/parse/readRecording';
 import {
   CSHARP_SOUND_NAMES,
   isBooleanSetting,
@@ -20,12 +21,22 @@ export const declarationLine = (channel: Channel): string => {
     : `var ${channel.id} = ${SONG_VARIABLE}.Instrument(Instruments.${sound});`;
 };
 
-/** The channel's settings that differ from their defaults, in the order the code lists them. */
-export const settingLines = (channel: Channel): string[] =>
-  settingsOf(channel.kind).flatMap((setting) => {
+/**
+ * The channel's settings that differ from their defaults, in the order the code lists them, and
+ * last the recording a drum plays, if any.
+ */
+export const settingLines = (channel: Channel): string[] => [
+  ...settingsOf(channel.kind).flatMap((setting) => {
     const line = settingLine(channel, setting);
     return line === undefined ? [] : [line];
-  });
+  }),
+  ...recordingLines(channel),
+];
+
+const recordingLines = (channel: Channel): string[] =>
+  channel.kind === 'drum' && channel.recording !== undefined
+    ? [`${channel.id}.${RECORDING_SETTING} = "${channel.recording}";`]
+    : [];
 
 const settingLine = (channel: Channel, setting: ChannelSettingEntry): string | undefined => {
   if (isBooleanSetting(setting)) {

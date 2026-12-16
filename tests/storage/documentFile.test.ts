@@ -58,6 +58,15 @@ describe('documentFile', () => {
   });
 });
 
+describe('documentFile in a folder', () => {
+  it('makes the folder on the first write, and keeps bytes as they are', async () => {
+    const file = documentFile('beat.wav', 'sounds');
+    await file.write(new Uint8Array([1, 2, 3]));
+    expect(documents.get('documents/sounds/beat.wav')).toEqual(new Uint8Array([1, 2, 3]));
+    expect(file.uri()).toBe('file:///documents/sounds/beat.wav');
+  });
+});
+
 describe('parseJson', () => {
   it('reads JSON', () => {
     expect(parseJson('{"a": [1, 2]}')).toEqual({ a: [1, 2] });

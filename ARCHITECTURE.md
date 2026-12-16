@@ -176,6 +176,23 @@ flowchart LR
 
 The README lists where this differs from the web studio and why.
 
+### Sounds recorded on the phone
+
+A person can record a knock, a clap and a tick, and the app makes a first beat of them. A take is
+trimmed to its hit in `domain/recording/shapeTake.ts`, saved as a WAV file in the app's documents,
+and named in the song as a drum's recording:
+
+```csharp
+var low = song.Drum(Drums.Kick808, "x.......x.x.....");
+low.Recording = "low-1";
+```
+
+The drum stays in the song as a stand-in. It plays wherever the recording cannot: in a MIDI file,
+in the web studio, and on a phone whose recording was deleted. So a song with recordings is still
+a whole song everywhere, and a link to the web studio leaves the recordings out, as they never
+leave the phone. The player plays a recording through the drum's channel, with its pitch as the
+playback rate and its decay cutting it short.
+
 ## Errors
 
 - **Code the user types** is expected to be wrong often. `parseSongCode` does not throw. It returns

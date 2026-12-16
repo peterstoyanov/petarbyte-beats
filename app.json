@@ -36,8 +36,9 @@
         "react-native-audio-api",
         {
           "iosBackgroundMode": false,
+          "iosMicrophonePermission": "PetarByte Beats records the sounds you make, such as a knock or a clap, to build a beat from them. The recordings stay on this phone.",
           "androidForegroundService": false,
-          "androidPermissions": []
+          "androidPermissions": ["android.permission.RECORD_AUDIO"]
         }
       ],
       "expo-router",
