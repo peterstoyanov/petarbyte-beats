@@ -41,6 +41,9 @@ import { useStudioStart } from './useStudioStart';
 import { useStudioTaps } from './useStudioTaps';
 import { useStudioView } from './useStudioView';
 
+/** How long a message about an edit, such as "Code copied.", stays on screen. */
+const NOTICE_MS = 3000;
+
 type StudioProps = {
   readonly initialSong: Song;
   /** Opens a built-in song in a studio of its own, when the coach is asked to. */
@@ -63,7 +66,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
     onPatternPlaying: editor.showPattern,
     mode,
   });
-  const editNotice = useNotice();
+  const editNotice = useNotice({ hideAfterMs: NOTICE_MS });
   const { tell } = editNotice;
   const notice = playback.notice ?? editNotice.notice;
   const patternActions = usePatternActions({ editor, notice: editNotice });
@@ -168,16 +171,6 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
         onOpenCoach={coach.open}
       />
       <LessonBanner lesson={coach.lesson} context={coachContext} />
-      {notice !== undefined && (
-        <Text
-          selectable
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          style={styles.notice}
-        >
-          {notice}
-        </Text>
-      )}
       <StudioTabs view={studioView.view} hasCode={showsCode(path)} onChange={studioView.showView} />
       {isPatternStripShown && (
         <PatternStrip
@@ -294,20 +287,43 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           onClose={closePanel}
         />
       )}
+      {notice !== undefined && (
+        // Over the studio, not in its flow, so a message coming and going moves nothing.
+        <View style={styles.noticeLayer}>
+          <View style={styles.noticeBox}>
+            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
+              {notice}
+            </Text>
+          </View>
+        </View>
+      )}
     </View>
   );
 };
 
-const useStyles = themedStyles(({ colors, typography }: Theme) =>
+const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
   StyleSheet.create({
     studio: {
       flex: 1,
       backgroundColor: colors.screen,
     },
+    noticeLayer: {
+      position: 'absolute',
+      left: spacing.lg,
+      right: spacing.lg,
+      bottom: spacing.xl,
+      alignItems: 'center',
+      // It only says something; taps go through it to the studio.
+      pointerEvents: 'none',
+    },
+    noticeBox: {
+      ...surfaces.panel,
+      ...surfaces.glow,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.sm,
+    },
     notice: {
       ...typography.subhead,
-      paddingHorizontal: spacing.lg,
-      paddingTop: spacing.sm,
       color: colors.label,
     },
   }),
