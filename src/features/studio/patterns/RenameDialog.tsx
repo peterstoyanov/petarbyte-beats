@@ -1,6 +1,7 @@
 import { useState, type FC } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { EVERY_ORIENTATION } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -35,7 +36,12 @@ export const RenameDialog: FC<RenameDialogProps> = ({ current, fieldLabel, onRen
   };
 
   return (
-    <Modal transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      supportedOrientations={EVERY_ORIENTATION}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
       <View style={styles.backdrop}>
         <View style={styles.dialog}>
           <Text accessibilityRole="header" style={styles.title}>

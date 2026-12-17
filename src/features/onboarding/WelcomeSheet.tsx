@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { EVERY_ORIENTATION } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
@@ -67,6 +68,7 @@ export const WelcomeSheet: FC<WelcomeSheetProps> = ({
   const styles = useStyles();
   return (
     <Modal
+      supportedOrientations={EVERY_ORIENTATION}
       visible={isVisible}
       animationType="slide"
       presentationStyle="pageSheet"

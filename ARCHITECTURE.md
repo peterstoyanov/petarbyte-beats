@@ -132,6 +132,24 @@ SOLID applies to both halves:
 The other rules the code keeps, and the lint rules that check them, are in
 [CONTRIBUTING.md](./CONTRIBUTING.md#code).
 
+## Screen sizes
+
+The app turns with the screen and sizes itself by its width, in the classes Android names
+(`widthClassOf` in `src/theme/layout.ts`): compact below 600pt, medium to 840pt, expanded beyond.
+The studio decides its layout in one pure function, `studioLayout`:
+
+| Width                                                                   | Views                | Code                      |
+| ----------------------------------------------------------------------- | -------------------- | ------------------------- |
+| Compact: a phone upright                                                | Tabs at the bottom   | A tab of its own          |
+| Medium: an unfolded phone, a tablet upright                             | A rail down the left | A tab of its own          |
+| Expanded, 600pt tall or more: a tablet on its side, a large one upright | A rail down the left | Open beside the music     |
+| Expanded, shorter: a phone on its side                                  | A rail down the left | A tab: too short for both |
+
+The beat and the notes size their steps to the room left in the middle, which `StageWidthProvider`
+gives them, not to the window. Lists and text keep `READABLE_COLUMN`, 640pt in the middle of a
+wide screen. Every `Modal` names `EVERY_ORIENTATION`, because on iOS a modal allows only upright
+by default and would turn the app upright as it opened.
+
 ## State
 
 There is no state library. React state and context cover what the app needs:

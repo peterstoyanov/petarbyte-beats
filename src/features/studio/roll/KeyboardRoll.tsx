@@ -6,7 +6,6 @@ import {
   StyleSheet,
   Switch,
   Text,
-  useWindowDimensions,
   View,
   type AccessibilityActionEvent,
 } from 'react-native';
@@ -18,6 +17,7 @@ import { STEPS_PER_BAR, stepCount, type Steps } from '@/domain/song/limits';
 import type { InstrumentChannel, Note, Pattern, Song } from '@/domain/song/types';
 import { INSTRUMENTS, soundGroup } from '@/domain/sounds/catalog';
 import { BarPicker, useShownBar } from '@/features/studio/BarPicker';
+import { useStageWidth } from '@/features/studio/StageWidth';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { feelTick } from '@/platform/haptics';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
@@ -89,8 +89,8 @@ export const KeyboardRoll: FC<KeyboardRollProps> = memo(
   ({ song, channel, pattern, playhead, draw, fixedLength, onEdit, onHear, onPressKey }) => {
     const styles = useStyles();
     const theme = useTheme();
-    const { width: windowWidth } = useWindowDimensions();
-    const columns = columnsFor(windowWidth);
+    const stageWidth = useStageWidth();
+    const columns = columnsFor(stageWidth);
     const { lowest, highest } = INSTRUMENTS[channel.sound];
     const range = useMemo(() => ({ lowest, highest }), [lowest, highest]);
     const songKey = useMemo(() => parseKey(song.key), [song.key]);

@@ -1,5 +1,5 @@
 import { memo, useCallback, useMemo, useState, type FC } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 // The gesture handler's scroll views work with its gestures, so scrolling does not cut a drag short.
 import { GestureDetector, ScrollView } from 'react-native-gesture-handler';
 
@@ -10,6 +10,7 @@ import { stepCount, type Steps } from '@/domain/song/limits';
 import type { InstrumentChannel, Note, Pattern, Song } from '@/domain/song/types';
 import { INSTRUMENTS, soundGroup } from '@/domain/sounds/catalog';
 import { stepWidth as stepWidthFor } from '@/features/studio/rack/rackLayout';
+import { useStageWidth } from '@/features/studio/StageWidth';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import type { Theme } from '@/theme/theme';
 import { soundColorIn } from '@/theme/theme';
@@ -80,14 +81,14 @@ export const PianoRoll: FC<PianoRollProps> = memo(
   }) => {
     const styles = useStyles();
     const theme = useTheme();
-    const { width: windowWidth } = useWindowDimensions();
+    const roomWidth = useStageWidth();
     const [lastLength, setLastLength] = useState<Steps>(FIRST_DRAW_LENGTH);
     const drawLength = fixedLength ?? lastLength;
     const { lowest, highest } = INSTRUMENTS[channel.sound];
     const range = useMemo(() => ({ lowest, highest }), [lowest, highest]);
     const songKey = useMemo(() => parseKey(song.key), [song.key]);
     const steps = stepCount(pattern.bars);
-    const stepWidth = stepWidthFor(windowWidth, steps);
+    const stepWidth = stepWidthFor(roomWidth, steps);
     const notes = pattern.notes[channel.id] ?? EMPTY_NOTES;
     const ghosts = useMemo(() => otherNotes(song, pattern, channel), [song, pattern, channel]);
     const playingStep = playhead?.patternName === pattern.name ? playhead.step : undefined;

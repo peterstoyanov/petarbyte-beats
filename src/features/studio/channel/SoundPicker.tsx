@@ -11,6 +11,7 @@ import {
   type SoundId,
 } from '@/domain/sounds/catalog';
 import { PanelSection } from '@/features/studio/PanelSection';
+import { EVERY_ORIENTATION } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
@@ -65,6 +66,7 @@ export const SoundPicker: FC<SoundPickerProps> = ({
 
   return (
     <Modal
+      supportedOrientations={EVERY_ORIENTATION}
       animationType="slide"
       presentationStyle="pageSheet"
       onRequestClose={onClose}

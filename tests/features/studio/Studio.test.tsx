@@ -15,6 +15,7 @@ import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
 import { stepWidth } from '@/features/studio/rack/rackLayout';
 import { ROLL_ROW_HEIGHT } from '@/features/studio/roll/rollLayout';
 import { Studio } from '@/features/studio/Studio';
+import { RAIL_WIDTH } from '@/features/studio/studioLayout';
 import { copyText } from '@/platform/clipboard';
 import { shareFile } from '@/platform/shareFile';
 import { NEW_ONBOARDING } from '@/storage/onboardingFile';
@@ -92,6 +93,28 @@ describe('Studio', () => {
     expect(screen.getByRole('tab', { name: 'Mix' })).toBeSelected();
   });
 
+  it('keeps the code open beside the music on a tablet on its side', async () => {
+    const window = Dimensions.get('window');
+    Dimensions.set({ window: { ...window, width: 1194, height: 834 } });
+    try {
+      await renderStudio('code-to-music');
+      await settle();
+      // The code is no tab of its own: the beat takes its place, and the code is beside it.
+      expect(screen.queryByRole('tab', { name: 'Code' })).not.toBeOnTheScreen();
+      expect(screen.getByRole('tab', { name: 'Beat' })).toBeSelected();
+      expect(screen.getByRole('button', { name: 'Edit the code' })).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: /^kick in code: / })).not.toBeOnTheScreen();
+
+      // A step drawn shows in the code beside it.
+      await fireEvent.press(screen.getByLabelText('kick, step 3'));
+      expect(
+        screen.getByRole('button', { name: /^Line \d+: var kick = .*"x\.x\.{13}"/ }),
+      ).toBeOnTheScreen();
+    } finally {
+      Dimensions.set({ window });
+    }
+  });
+
   it('keeps the code out of sight for those who asked for music alone', async () => {
     await renderStudio('music-only');
     await settle();
@@ -150,7 +173,8 @@ describe('Studio', () => {
     expect(screen.getByRole('tab', { name: 'Notes' })).toBeSelected();
 
     // The pluck's top row is C7 (96); tap E4 (64) on step 5.
-    const step = stepWidth(Dimensions.get('window').width, 16);
+    // At the tests' width the views go down a rail, beside the roll.
+    const step = stepWidth(Dimensions.get('window').width - RAIL_WIDTH, 16);
     const point = { x: 4 * step + step / 2, y: (96 - 64) * ROLL_ROW_HEIGHT + 4 };
     const tap = createGestureController('roll-tap');
     await act(() => {

@@ -11,6 +11,7 @@ import { soundLabel, type SoundId } from '@/domain/sounds/catalog';
 import { PanelSection } from '@/features/studio/PanelSection';
 import { RenameDialog, type RenameRefusal } from '@/features/studio/patterns/RenameDialog';
 import type { ChannelSettingChange } from '@/features/studio/useChannelEdits';
+import { EVERY_ORIENTATION } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { soundColorIn } from '@/theme/theme';
@@ -54,7 +55,12 @@ export const ChannelPanel: FC<ChannelPanelProps> = memo(
     const color = soundColorIn(theme, sound);
 
     return (
-      <Modal animationType="slide" presentationStyle="pageSheet" onRequestClose={actions.onClose}>
+      <Modal
+        supportedOrientations={EVERY_ORIENTATION}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={actions.onClose}
+      >
         {/* A modal is a root of its own, where gestures need their own root to work on Android. */}
         <GestureHandlerRootView style={styles.sheet}>
           <SafeAreaView edges={['top', 'bottom']} style={styles.sheet}>

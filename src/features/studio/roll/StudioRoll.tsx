@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type FC } from 'react';
-import { Alert, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import type {
   NoteReplacement,
@@ -14,6 +14,7 @@ import type { Steps } from '@/domain/song/limits';
 import type { InstrumentChannel, Pattern, Song } from '@/domain/song/types';
 import { soundLabel } from '@/domain/sounds/catalog';
 import { useNotice } from '@/features/notice/useNotice';
+import { useStageWidth } from '@/features/studio/StageWidth';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
@@ -68,10 +69,8 @@ export const StudioRoll: FC<StudioRollProps> = ({
   const [snapsToKey, setSnapsToKey] = useState(false);
   const [fixedLength, setFixedLength] = useState<Steps | undefined>(undefined);
   const { notice, tell, clear: clearNotice } = useNotice();
-  const { width: windowWidth } = useWindowDimensions();
-  const [layout, setLayout] = useState<RollLayout>(
-    windowWidth < KEYS_BELOW_WIDTH ? 'keys' : 'roll',
-  );
+  const stageWidth = useStageWidth();
+  const [layout, setLayout] = useState<RollLayout>(stageWidth < KEYS_BELOW_WIDTH ? 'keys' : 'roll');
   const draw = useMemo(() => ({ shape, snapsToKey }), [shape, snapsToKey]);
   const patternName = pattern.name;
   const channelId = channel?.id;

@@ -44,6 +44,10 @@ All notable changes to this project are listed here. The format follows
   the tools, brings back the piano roll, which wider screens open on.
 - Keys over the keyboard for typing code: the symbols the code needs most, and after `Drums.` or
   `Instruments.` the names of the sounds that fit what is typed.
+- Tablets and phones held sideways: the app turns with the screen. From 600pt across, the
+  studio's views go down a rail on the left, so the music gets the height; on a tablet on its
+  side the code stays open beside the beat and the notes. Lists and text keep a readable width in
+  the middle of a wide screen.
 
 ### Fixed
 

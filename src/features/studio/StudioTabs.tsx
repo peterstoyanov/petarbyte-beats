@@ -35,50 +35,62 @@ const MUSIC_VIEWS = VIEWS.filter((view) => view !== 'code');
 const ICON_SIZE = 22;
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
+/** A view on the rail has room for its icon and name, one above the other. */
+const RAIL_TAB_HEIGHT = 56;
 
 type StudioTabsProps = {
   readonly view: StudioView;
   /** Whether the code has a tab; those who asked for music alone are not shown it. */
   readonly hasCode?: boolean;
+  /** Whether the views go down a rail on the left of a wide screen, rather than along the bottom. */
+  readonly isRail?: boolean;
   readonly onChange: (view: StudioView) => void;
 };
 
-/** Switches between the studio's views, from a row of icons at the bottom, where the thumb is. */
-export const StudioTabs: FC<StudioTabsProps> = memo(({ view, hasCode = true, onChange }) => {
-  const styles = useStyles();
-  const { colors } = useTheme();
-  const views = hasCode ? VIEWS : MUSIC_VIEWS;
-  return (
-    <View accessibilityRole="tablist" style={styles.tabs}>
-      {views.map((option) => {
-        const isSelected = option === view;
-        const color = isSelected ? colors.accent : colors.secondaryLabel;
-        return (
-          <Pressable
-            key={option}
-            accessibilityRole="tab"
-            accessibilityLabel={VIEW_LABELS[option]}
-            accessibilityState={{ selected: isSelected }}
-            onPress={() => {
-              feelTick();
-              onChange(option);
-            }}
-            style={({ pressed }) => [styles.tab, IS_IOS && pressed && styles.pressed]}
-          >
-            <Icon name={VIEW_ICONS[option]} color={color} size={ICON_SIZE} />
-            <Text
-              maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
-              numberOfLines={1}
-              style={[styles.label, isSelected && styles.selectedLabel]}
+/**
+ * Switches between the studio's views, from a row of icons at the bottom, where the thumb is, or on
+ * a wide screen from a rail down the left side.
+ */
+export const StudioTabs: FC<StudioTabsProps> = memo(
+  ({ view, hasCode = true, isRail, onChange }) => {
+    const styles = useStyles();
+    const { colors } = useTheme();
+    const views = hasCode ? VIEWS : MUSIC_VIEWS;
+    return (
+      <View accessibilityRole="tablist" style={isRail ? styles.rail : styles.tabs}>
+        {views.map((option) => {
+          const isSelected = option === view;
+          const color = isSelected ? colors.accent : colors.secondaryLabel;
+          return (
+            <Pressable
+              key={option}
+              accessibilityRole="tab"
+              accessibilityLabel={VIEW_LABELS[option]}
+              accessibilityState={{ selected: isSelected }}
+              onPress={() => {
+                feelTick();
+                onChange(option);
+              }}
+              style={({ pressed }) => [
+                isRail ? styles.railTab : styles.tab,
+                IS_IOS && pressed && styles.pressed,
+              ]}
             >
-              {VIEW_LABELS[option]}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-});
+              <Icon name={VIEW_ICONS[option]} color={color} size={ICON_SIZE} />
+              <Text
+                maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+                numberOfLines={1}
+                style={[styles.label, isSelected && styles.selectedLabel]}
+              >
+                {VIEW_LABELS[option]}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    );
+  },
+);
 StudioTabs.displayName = 'StudioTabs';
 
 const useStyles = themedStyles(({ colors, typography }: Theme) =>
@@ -87,6 +99,16 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
       flexDirection: 'row',
       paddingHorizontal: spacing.sm,
       paddingTop: spacing.xs,
+    },
+    rail: {
+      gap: spacing.sm,
+      paddingVertical: spacing.md,
+    },
+    railTab: {
+      minHeight: RAIL_TAB_HEIGHT,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 2,
     },
     tab: {
       flex: 1,

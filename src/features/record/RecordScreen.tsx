@@ -3,6 +3,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GUIDED_TAKES, TAKE_ROLES } from '@/domain/recording/guidedTakes';
+import { READABLE_COLUMN } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE, HEADLINE_MAX_FONT_SCALE } from '@/theme/textScale';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
@@ -122,6 +123,7 @@ const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
       backgroundColor: colors.screen,
     },
     content: {
+      ...READABLE_COLUMN,
       flexGrow: 1,
       justifyContent: 'center',
       gap: spacing.xl,
