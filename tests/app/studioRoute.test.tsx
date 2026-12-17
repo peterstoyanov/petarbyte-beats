@@ -49,5 +49,6 @@ describe('the studio screen', () => {
   it('says so when there is no such song', async () => {
     await openStudio('nothing');
     expect(screen.getByText('There is no song called “nothing”.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Go to the start' })).toBeOnTheScreen();
   });
 });
