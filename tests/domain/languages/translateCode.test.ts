@@ -84,6 +84,47 @@ describe('translateCode', () => {
     );
   });
 
+  it('reads JavaScript written without semicolons, and last arguments with a comma', () => {
+    expect(
+      toCSharp(
+        lines(
+          'const song = new Song({',
+          '  bpm: 90,',
+          '})',
+          'const kick = song.drum(Drums.Kick808, "x...",)',
+          'song.play()',
+        ),
+        'javascript',
+      ),
+    ).toBe(
+      lines(
+        'var song = new Song(',
+        '  bpm: 90',
+        ');',
+        'var kick = song.Drum(Drums.Kick808, "x...");',
+        'song.Play();',
+      ),
+    );
+    expect(toCSharp('song.play(); // done', 'javascript')).toBe('song.Play(); // done');
+  });
+
+  it('reads Python with a comma after the last argument', () => {
+    expect(toCSharp(lines('song = Song(', '    bpm=90,', ')'), 'python')).toBe(
+      lines('var song = new Song(', '    bpm: 90', ');'),
+    );
+  });
+
+  it('spells the methods a comment names the way the language does', () => {
+    const comment = '// Instruments: Play(step, length in steps, notes).';
+    expect(fromCSharp(comment, 'python')).toBe(
+      '# Instruments: play(step, length in steps, notes).',
+    );
+    expect(fromCSharp(comment, 'javascript')).toBe(
+      '// Instruments: play(step, length in steps, notes).',
+    );
+    expect(toCSharp(fromCSharp(comment, 'python'), 'python')).toBe(comment);
+  });
+
   it('keeps every line where it was', () => {
     for (const language of CODE_LANGUAGES) {
       expect(fromCSharp(SHORT, language).split('\n')).toHaveLength(SHORT.split('\n').length);

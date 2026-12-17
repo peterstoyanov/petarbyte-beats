@@ -32,6 +32,13 @@ All notable changes to this project are listed here. The format follows
 
 ### Fixed
 
+- The headings of Your sounds and Your beat no longer sit under the see-through header on iOS 26
+  and later.
+- JavaScript written without semicolons, and code with a comma after the last argument, as
+  Prettier and Black write it, now read. Comments and messages name the members as the language
+  spells them, such as `play(` and `volume`, and the welcome names all three languages.
+- A message in the studio, such as "Code copied.", shows over the studio and goes after three
+  seconds, where before it pushed the studio down and stayed.
 - A save is all or nothing: an app the system ends in the middle of a save keeps the last song
   whole, where before the draft could be cut short and lost.
 - The native packages match the versions Expo SDK 58 was tested with.

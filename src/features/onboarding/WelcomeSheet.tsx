@@ -16,7 +16,7 @@ const IS_IOS = Platform.OS === 'ios';
 const MARK_SIZE = 40;
 const BOOK_TITLE = 'Make music with code';
 
-/** The web's four starts, with C# as the one language here. */
+/** The web's four starts. */
 const CHOICES = [
   {
     choice: 'listen',
@@ -34,7 +34,7 @@ const CHOICES = [
     choice: 'code',
     mark: '{ }',
     title: 'Write music with code',
-    about: 'Type a beat in C# and hear it play',
+    about: 'Type a beat in C#, JavaScript or Python and hear it play',
   },
   {
     choice: 'producer',
