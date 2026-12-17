@@ -77,7 +77,7 @@ describe('the beat screen', () => {
     await openBeat();
     expect(screen.getByText('BEAT 1')).toBeOnTheScreen();
     expect(STYLE_NAMES).toContain(screen.getByRole('header').props.children);
-    expect(screen.getByText(/\d+ BPM · swing \d+%/)).toBeOnTheScreen();
+    expect(screen.getByText(/\d+ BPM · swing \d+% · [A-G]#? (major|minor)/)).toBeOnTheScreen();
     expect(screen.getByLabelText(/^The beat: low \d+ hits/)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Stop' })).toBeOnTheScreen();
   });

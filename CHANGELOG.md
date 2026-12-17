@@ -29,9 +29,20 @@ All notable changes to this project are listed here. The format follows
 - The code in C#, JavaScript or Python: chips over the code pick the language, which is kept on the
   phone. The code is read, edited, lit as it plays, copied and explained by the coach in the
   language picked, line for line. The draft and the link to the web studio stay C#.
+- Every beat made of your sounds is a whole song: a bass on the kick or on bars of its own, chords
+  and a lead hook, in a key and a chord progression picked for the beat. Each style has its own
+  band, such as an upright bass, a grand piano and an electric piano for boom bap, an 808 and a
+  bell for trap, and a choir for drill. A tune hummed or whistled takes the lead's place, and the
+  bass and chords move to its key. The beat shows its key next to its tempo.
+- Hear a sound before picking it: every row of the sound browser has a play button. A drum plays a
+  hit, and an instrument climbs the song's key, through the channel's own settings when a sound
+  is changed. Hear in a channel's settings plays the same climb.
 
 ### Fixed
 
+- The electric piano, organ, bell, flute, strings, choir and the other sounds whose notes wobble
+  or ring no longer close the app in a development build. The audio library is updated to 1.0.2,
+  which allows the connection these sounds make.
 - The headings of Your sounds and Your beat no longer sit under the see-through header on iOS 26
   and later.
 - JavaScript written without semicolons, and code with a comma after the last argument, as

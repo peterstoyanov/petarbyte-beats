@@ -290,9 +290,12 @@ describe('useStudioPlayback', () => {
     await settle();
 
     expect(player.audition).toHaveBeenCalledWith({ song: LOOP, channel: kick, velocity: 0.8 });
-    expect(player.auditionNote.mock.calls.map(([call]) => [call.midi, call.velocity])).toEqual([
-      [36, 0.75],
-      [60, 0.75],
+    // An instrument climbs the song's key, C major here: a bass low, the rest in the middle.
+    expect(player.auditionNote.mock.calls.map(([call]) => call.midi)).toEqual([
+      36, 40, 43, 48, 60, 64, 67, 72,
+    ]);
+    expect(player.auditionNote.mock.calls.map(([call]) => call.delaySeconds)).toEqual([
+      0, 0.14, 0.28, 0.42, 0, 0.14, 0.28, 0.42,
     ]);
     // The bass is not in the song playing, so it goes in for the desk to set it up.
     expect(player.auditionNote.mock.calls[0]?.[0].song.channels).toContain(bass);

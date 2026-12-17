@@ -54,7 +54,7 @@ describe('videoScene', () => {
   });
 
   it('shows the tune where its notes start', () => {
-    const melodyRow = song.channels.findIndex((channel) => channel.kind === 'instrument');
+    const melodyRow = song.channels.findIndex((channel) => channel.id === 'melody');
     const values = scene.cellValue.slice(melodyRow * 16, melodyRow * 16 + 16);
     expect(values[0]).toBe(1);
     expect(values.every((value) => value === 0 || value === 1)).toBe(true);
@@ -77,7 +77,9 @@ describe('videoScene', () => {
   it('writes the style, the words and a label for each channel', () => {
     const texts = scene.texts.map((line) => line.text);
     expect(texts).toEqual(expect.arrayContaining(['House', '124 BPM', 'Made of my own sounds']));
-    expect(texts).toEqual(expect.arrayContaining(['LOW', 'SNAP', 'TICK', 'MELODY']));
+    expect(texts).toEqual(
+      expect.arrayContaining(['LOW', 'SNAP', 'TICK', 'BASS', 'CHORDS', 'MELODY']),
+    );
     expect(scene.texts.find((line) => line.text === 'House')?.isCentered).toBe(true);
   });
 

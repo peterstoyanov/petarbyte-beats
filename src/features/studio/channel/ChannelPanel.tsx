@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { channelSettingValue } from '@/domain/editing/channelSettingsEdits';
+import { createChannel } from '@/domain/song/channels';
 import type { ChannelId } from '@/domain/song/ids';
 import type { Channel } from '@/domain/song/types';
 import { soundLabel, type SoundId } from '@/domain/sounds/catalog';
@@ -125,6 +126,7 @@ export const ChannelPanel: FC<ChannelPanelProps> = memo(
               actions.onChangeSound(id, picked);
               setDialog(undefined);
             }}
+            onHear={(picked) => actions.onHear(createChannel(id, picked))}
             onClose={() => setDialog(undefined)}
           />
         )}

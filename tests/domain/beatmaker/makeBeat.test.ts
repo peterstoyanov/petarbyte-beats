@@ -1,11 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { keyName } from '@/domain/beatmaker/beatParts';
 import { BEAT_STYLE_IDS, BEAT_STYLES, isBeatStyleId } from '@/domain/beatmaker/beatStyles';
 import { BEAT_BARS, beatFingerprint, beatSong, planBeat } from '@/domain/beatmaker/makeBeat';
 import { parseSongCode } from '@/domain/csharp/parseSongCode';
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import { TAKE_ROLES } from '@/domain/recording/guidedTakes';
-import { requireRecordingName } from '@/domain/song/ids';
+import { requireChannelId, requireRecordingName } from '@/domain/song/ids';
 import { SONG_LIMITS, stepCount, STEPS_PER_BAR } from '@/domain/song/limits';
 
 const RECORDINGS = {
@@ -13,6 +14,9 @@ const RECORDINGS = {
   snap: requireRecordingName('snap-2'),
   tick: requireRecordingName('tick-1'),
 };
+/** What trap seed 5 played before beats had a bass, chords and a lead, which must not change it. */
+const TRAP_5_DRUMS =
+  'X......X..X.....|X......X..X...../........X......x|........X...x.../x.x.x.x.xxx.x.x.|xxx.x.x.xxx.x.x.';
 const SEEDS = Array.from({ length: 40 }, (_, index) => index * 7919);
 
 describe('BEAT_STYLES', () => {
@@ -90,7 +94,7 @@ describe('beatSong', () => {
   const plan = planBeat({ style: 'boomBap', seed: 11 });
 
   it('plays each recording on a drum named after its sound, tuned as planned', () => {
-    expect(beatSong(plan, RECORDINGS).channels).toMatchObject([
+    expect(beatSong(plan, RECORDINGS).channels.slice(0, TAKE_ROLES.length)).toMatchObject([
       { id: 'low', recording: 'low-1', pitch: plan.tuning.low },
       { id: 'snap', recording: 'snap-2', pitch: plan.tuning.snap },
       { id: 'tick', recording: 'tick-1', pitch: plan.tuning.tick },
@@ -115,22 +119,36 @@ describe('beatSong', () => {
     expect(song.channels.at(-1)).toMatchObject({
       kind: 'instrument',
       id: 'melody',
-      sound: BEAT_STYLES.boomBap.lead,
+      sound: BEAT_STYLES.boomBap.parts.lead.sound,
     });
     expect(Object.values(song.patterns[0].notes).flat().length).toBeGreaterThan(0);
     expect(parseSongCode(writeSongCode(song))).toMatchObject({ status: 'parsed', song });
   });
 
-  it('has no lead without a tune', () => {
+  it('plays a bass, chords and a lead of its own over the drums, in its planned key', () => {
     const song = beatSong(plan, RECORDINGS);
-    expect(song.channels.every((channel) => channel.kind === 'drum')).toBe(true);
-    expect(song.key).toBe('C major');
+    const { parts } = BEAT_STYLES.boomBap;
+    expect(song.channels.slice(TAKE_ROLES.length)).toMatchObject([
+      { kind: 'instrument', id: 'bass', sound: parts.bass.sound },
+      { kind: 'instrument', id: 'chords', sound: parts.chords.sound },
+      { kind: 'instrument', id: 'melody', sound: parts.lead.sound },
+    ]);
+    expect(song.key).toBe(keyName(plan.harmony.key));
+    for (const id of ['bass', 'chords', 'melody']) {
+      expect(song.patterns[0].notes[requireChannelId(id)]?.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('plays the same drums from a recipe as before it had parts', () => {
+    expect(beatFingerprint(planBeat({ style: 'trap', seed: 5 }))).toBe(TRAP_5_DRUMS);
   });
 
   it('writes code that reads back as the same song', () => {
     for (const style of BEAT_STYLE_IDS) {
-      const song = beatSong(planBeat({ style, seed: 3 }), RECORDINGS);
-      expect(parseSongCode(writeSongCode(song))).toMatchObject({ status: 'parsed', song });
+      for (const seed of SEEDS.slice(0, 5)) {
+        const song = beatSong(planBeat({ style, seed }), RECORDINGS);
+        expect(parseSongCode(writeSongCode(song))).toMatchObject({ status: 'parsed', song });
+      }
     }
   });
 });

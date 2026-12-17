@@ -266,6 +266,24 @@ describe('Studio', () => {
     );
   });
 
+  it('lets a sound be heard before it is added, without adding it', async () => {
+    const player = await renderStudio();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add channel' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Hear Sub Bass' }));
+    await settle();
+    expect(player.auditionNote).toHaveBeenCalledTimes(4);
+    expect(player.auditionNote).toHaveBeenCalledWith(
+      expect.objectContaining({ channel: expect.objectContaining({ sound: 'sub' }), midi: 36 }),
+    );
+    expect(screen.getByTestId('sound-picker')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Hear Clap' }));
+    await settle();
+    expect(player.audition).toHaveBeenLastCalledWith(
+      expect.objectContaining({ channel: expect.objectContaining({ sound: 'clap' }) }),
+    );
+  });
+
   it("opens an instrument's notes once it is added", async () => {
     await renderStudio();
     await fireEvent.press(screen.getByRole('button', { name: 'Add channel' }));
@@ -283,8 +301,15 @@ describe('Studio', () => {
     expect(screen.getByRole('header', { name: 'boom' })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Change the sound of boom' }));
-    // A drum changes only to another drum.
+    // A drum changes only to another drum, heard through the channel before it changes.
     expect(screen.queryByRole('button', { name: 'Grand Piano' })).not.toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Hear 909 Kick' }));
+    await settle();
+    expect(player.audition).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        channel: expect.objectContaining({ id: 'boom', sound: 'kick909' }),
+      }),
+    );
     await fireEvent.press(screen.getByRole('button', { name: '909 Kick' }));
     expect(screen.getByRole('button', { name: 'boom, 909 Kick' })).toBeOnTheScreen();
 

@@ -312,6 +312,20 @@ describe('SongPlayer auditions notes', () => {
     expect(playNoteStart.mock.calls[0]?.[0].note).toMatchObject({ midi: 60, velocity: 0.75 });
   });
 
+  it('starts a note later on the audio clock when asked, so a phrase keeps time', async () => {
+    const { player, advanceTo } = playerOnClock();
+    const playNoteStart = jest.spyOn(instrumentRack, 'playNoteStart');
+    advanceTo(2);
+    await player.auditionNote({
+      song: INSTRUMENTS_SONG,
+      channel: channel('lead'),
+      midi: 64,
+      velocity: 0.75,
+      delaySeconds: 0.25,
+    });
+    expect(playNoteStart.mock.calls[0]?.[0].time).toBeCloseTo(2.26);
+  });
+
   it('starts loading the piano for a piano note, and only then', async () => {
     const { player } = playerOnClock();
     const load = jest.spyOn(PianoSampler.prototype, 'load').mockResolvedValue();

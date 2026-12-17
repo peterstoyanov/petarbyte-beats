@@ -6,7 +6,7 @@ import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { SongPlayer } from '@/audio/player/songPlayer';
 import { startTake } from '@/audio/recordings/microphone';
 import { NO_TASTE, type BeatTaste } from '@/domain/beatmaker/beatTaste';
-import { beatFingerprint } from '@/domain/beatmaker/makeBeat';
+import { beatFingerprint, beatSong } from '@/domain/beatmaker/makeBeat';
 import { seededRandom } from '@/domain/beatmaker/seededRandom';
 import type { Take } from '@/domain/recording/shapeTake';
 import { requireRecordingName } from '@/domain/song/ids';
@@ -81,7 +81,7 @@ describe('useBeatMaker', () => {
     expect(beat?.number).toBe(1);
     expect(
       beat?.song.channels.map((channel) => channel.kind === 'drum' && channel.recording),
-    ).toEqual(['low-1', 'snap-1', 'tick-1']);
+    ).toEqual(['low-1', 'snap-1', 'tick-1', false, false, false]);
     expect(result.current.isPlaying).toBe(true);
     expect(play).toHaveBeenCalledWith(
       expect.objectContaining({ song: beat?.song, mode: 'pattern' }),
@@ -216,9 +216,8 @@ describe('useBeatMaker', () => {
       await recordTune(result);
       await act(() => result.current.tune.clear());
       expect(result.current.tune.status).toBe('none');
-      expect(result.current.beat?.song.channels.map((channel) => channel.id)).not.toContain(
-        'melody',
-      );
+      const beat = result.current.beat;
+      expect(beat?.song).toEqual(beat && beatSong(beat.plan, RECORDINGS));
     });
 
     it('says so when it hears no notes', async () => {

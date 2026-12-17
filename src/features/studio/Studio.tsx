@@ -257,6 +257,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           title="Add a channel"
           choice="any"
           onPick={soundPicking.pick}
+          onHear={playback.hearSound}
           onClose={soundPicking.cancel}
         />
       )}

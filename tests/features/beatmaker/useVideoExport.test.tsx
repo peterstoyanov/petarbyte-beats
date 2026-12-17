@@ -58,7 +58,7 @@ describe('useVideoExport', () => {
     expect(writeToCache).toHaveBeenCalledWith('petarbyte-beat-video.wav', expect.any(Uint8Array));
     const [scene, audioUri, outputUri] = jest.mocked(encodeVideo).mock.lastCall ?? [];
     expect((scene as VideoScene).texts.map((line) => line.text)).toEqual(
-      expect.arrayContaining(['Lo-fi', `${SONG.bpm} BPM · C major`]),
+      expect.arrayContaining(['Lo-fi', `${SONG.bpm} BPM · ${SONG.key}`]),
     );
     expect([audioUri, outputUri]).toEqual([
       'file:///cache/petarbyte-beat-video.wav',
