@@ -29,7 +29,6 @@ export const VIBES_SAMPLES: InstrumentSamples = {
     { midi: 84, asset: c6 },
     { midi: 88, asset: e6 },
   ],
-  skipSeconds: 0,
   level: 0.54,
   releaseShare: 1,
 };

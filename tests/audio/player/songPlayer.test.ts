@@ -4,6 +4,7 @@ import { AnalyserNode, AudioContext } from 'react-native-audio-api';
 import * as metronome from '@/audio/metronome';
 import { MixingDesk } from '@/audio/mixingDesk';
 import { SongPlayer, type PlaybackSettings } from '@/audio/player/songPlayer';
+import { DrumSampler } from '@/audio/samples/drumSampler';
 import { InstrumentSampler } from '@/audio/samples/instrumentSampler';
 import * as drumKit from '@/audio/sounds/drums/drumKit';
 import * as instrumentRack from '@/audio/sounds/instruments/instrumentRack';
@@ -270,6 +271,21 @@ describe('SongPlayer auditions', () => {
     player.dispose();
     await expect(player.audition(audition)).rejects.toThrow('disposed');
   });
+
+  it('plays a drum from its recording the first time it is tapped, as the song plays it', async () => {
+    const tambourine = songFrom(
+      'var song = new Song();',
+      'var tamb = song.Drum(Drums.Tambourine);',
+    );
+    const { player } = playerOnClock();
+    const recorded = jest.spyOn(DrumSampler.prototype, 'play');
+    const synthesized = jest.spyOn(drumKit, 'playDrumHit');
+
+    await player.audition({ song: tambourine, channel: kickOf(tambourine), velocity: 0.75 });
+
+    expect(recorded).toHaveBeenCalledTimes(1);
+    expect(synthesized).not.toHaveBeenCalled();
+  });
 });
 
 /** A song with nothing in it, so a play of it sounds nothing. */
@@ -333,6 +349,30 @@ describe('SongPlayer auditions notes', () => {
     expect(load).not.toHaveBeenCalled();
     await hear(player, 'keys');
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('plays a recorded instrument from its recordings the first time it is tried out', async () => {
+    const marimba = songFrom(
+      'var song = new Song();',
+      'var keys = song.Instrument(Instruments.Marimba);',
+    );
+    const keys = marimba.channels[0];
+    if (keys?.kind !== 'instrument') throw new Error('The song has an instrument first.');
+    const { player } = playerOnClock();
+    let letThrough = () => {};
+    jest.spyOn(InstrumentSampler.prototype, 'load').mockReturnValue(
+      new Promise<void>((resolve) => {
+        letThrough = resolve;
+      }),
+    );
+    const playNoteStart = jest.spyOn(instrumentRack, 'playNoteStart');
+
+    const note = player.auditionNote({ song: marimba, channel: keys, midi: 60, velocity: 0.75 });
+    await Promise.resolve();
+    expect(playNoteStart).not.toHaveBeenCalled();
+    letThrough();
+    await note;
+    expect(playNoteStart).toHaveBeenCalledTimes(1);
   });
 
   it('is not stopped by a piano that fails to load', async () => {

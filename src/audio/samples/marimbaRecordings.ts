@@ -27,7 +27,6 @@ export const MARIMBA_SAMPLES: InstrumentSamples = {
     { midi: 89, asset: f6 },
     { midi: 96, asset: c7 },
   ],
-  skipSeconds: 0,
   level: 0.32,
   releaseShare: 1,
 };

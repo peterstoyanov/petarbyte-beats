@@ -28,7 +28,6 @@ export const UPRIGHT_SAMPLES: InstrumentSamples = {
     { midi: 52, asset: e3 },
     { midi: 56, asset: gs3 },
   ],
-  skipSeconds: 0,
   level: 0.45,
   releaseShare: 1,
 };

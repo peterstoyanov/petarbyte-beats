@@ -45,10 +45,9 @@ export const PIANO_RECORDINGS = [
   { midi: 96, asset: c7 },
 ] as const satisfies InstrumentSamples['recordings'];
 
-/** The grand piano: its recordings start a moment before the hammer, and they are loud. */
+/** The grand piano: its recordings are loud, so they play a little softer. */
 export const PIANO_SAMPLES: InstrumentSamples = {
   recordings: PIANO_RECORDINGS,
-  skipSeconds: 0.008,
   level: 0.95,
   // The damper lets part of the channel's release ring on after the key.
   releaseShare: 0.4,

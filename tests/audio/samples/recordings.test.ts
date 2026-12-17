@@ -51,8 +51,7 @@ describe.each([
     expect(widestGap(id, notes)).toBeLessThanOrEqual(furthest);
   });
 
-  it('start at their attack, quieter than the piano', () => {
-    expect(samples.skipSeconds).toBe(0);
+  it('have a level that matches them to the other instruments', () => {
     expect(samples.level).toBeGreaterThan(0);
     expect(samples.level).toBeLessThanOrEqual(1);
   });

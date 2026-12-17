@@ -1,6 +1,6 @@
 import type { BaseAudioContext } from 'react-native-audio-api';
 
-import type { Song } from '@/domain/song/types';
+import type { DrumChannel, Song } from '@/domain/song/types';
 import type { InstrumentId } from '@/domain/sounds/catalog';
 
 import { DrumSampler, isSampledDrum, type SampledDrumId } from './drumSampler';
@@ -60,6 +60,22 @@ export class SampleBank {
       this.drums.load(drums),
     ]);
     return hasPiano;
+  }
+
+  /**
+   * Loads the recordings of one instrument, if it has any, so a note tried out sounds as the song
+   * plays it. One that fails leaves the piano silent and any other instrument to its recipe.
+   */
+  async loadInstrument(id: InstrumentId): Promise<void> {
+    await this.samplerOf(id)
+      ?.load()
+      .catch(() => {});
+  }
+
+  /** Loads the recording of one drum, if it has one and plays no sound recorded on the phone. */
+  async loadDrum(channel: DrumChannel): Promise<void> {
+    if (channel.recording !== undefined || !isSampledDrum(channel.sound)) return;
+    await this.drums.load([channel.sound]);
   }
 
   /** Starts loading what the song needs and is not loaded, without waiting for it. */
