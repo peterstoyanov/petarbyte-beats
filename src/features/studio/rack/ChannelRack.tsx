@@ -1,10 +1,11 @@
 import { memo, type FC } from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { ChannelId } from '@/domain/song/ids';
 import { STEPS_PER_BAR } from '@/domain/song/limits';
 import type { Channel, Pattern } from '@/domain/song/types';
 import { BarPicker, useShownBar } from '@/features/studio/BarPicker';
+import { useStageWidth } from '@/features/studio/StageWidth';
 import type { StepTap } from '@/features/studio/useSongEditor';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { spacing } from '@/theme/spacing';
@@ -54,8 +55,8 @@ export const ChannelRack: FC<ChannelRackProps> = ({
   onAddChannel,
 }) => {
   const styles = useStyles();
-  const { width: windowWidth } = useWindowDimensions();
-  const { perRow, stepWidth } = beatGrid(windowWidth);
+  const stageWidth = useStageWidth();
+  const { perRow, stepWidth } = beatGrid(stageWidth);
   const playingStep = playhead?.patternName === pattern.name ? playhead.step : undefined;
   const bar = useShownBar(pattern, playingStep);
 

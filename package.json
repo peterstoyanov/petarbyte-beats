@@ -85,7 +85,8 @@
     "setupFiles": [
       "react-native-gesture-handler/jestSetup",
       "<rootDir>/tests/setup/audioApiMock.ts",
-      "<rootDir>/tests/setup/workletsMock.ts"
+      "<rootDir>/tests/setup/workletsMock.ts",
+      "<rootDir>/tests/setup/safeAreaMock.ts"
     ],
     "resolver": "react-native-reanimated/jest/resolver.js",
     "collectCoverageFrom": [
