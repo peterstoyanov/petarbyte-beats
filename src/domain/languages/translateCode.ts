@@ -29,9 +29,22 @@ export const fromCSharp = (code: string, language: CodeLanguage): string => {
   const tokens = tokenize(code, 'csharp');
   const translated =
     language === 'javascript' ? csharpToJavaScript(tokens) : csharpToPython(tokens);
-  return joinTokens(
-    renameInComments(translated, CSHARP_CODE, `${LANGUAGE_DETAILS[language].label} code`),
+  const comments = renameInComments(
+    translated,
+    CSHARP_CODE,
+    `${LANGUAGE_DETAILS[language].label} code`,
+  ).map((token) =>
+    token.kind === 'comment'
+      ? {
+          ...token,
+          text: token.text.replace(
+            METHOD_CALL,
+            (_call, name: string) => `${memberIn(name, language)}(`,
+          ),
+        }
+      : token,
   );
+  return joinTokens(comments);
 };
 
 /** A song's code in C#, for the app to read, from code in any language. */
@@ -40,12 +53,34 @@ export const toCSharp = (code: string, language: CodeLanguage): string => {
   const tokens = tokenize(code, language);
   const translated =
     language === 'javascript' ? javaScriptToCSharp(tokens) : pythonToCSharp(tokens);
-  return joinTokens(
-    renameInComments(translated, `${LANGUAGE_DETAILS[language].label} code`, CSHARP_CODE),
+  const comments = renameInComments(
+    translated,
+    `${LANGUAGE_DETAILS[language].label} code`,
+    CSHARP_CODE,
+  ).map((token) =>
+    token.kind === 'comment'
+      ? { ...token, text: token.text.replace(methodCallIn(language), (call) => upperFirst(call)) }
+      : token,
   );
+  return joinTokens(comments);
 };
 
 const CSHARP_CODE = 'C# code';
+
+/** The song's methods, which the comments the studio writes name, such as `Play(step, ...)`. */
+const METHODS = ['Drum', 'Instrument', 'Pattern', 'Hits', 'Play', 'Arrange'];
+const METHOD_CALL = new RegExp(String.raw`\b(${METHODS.join('|')})\(`, 'g');
+
+/** The song's methods called in a comment, as the language spells them, such as `play(`. */
+const methodCallIn = (language: CodeLanguage): RegExp =>
+  new RegExp(String.raw`\b(${METHODS.map((name) => memberIn(name, language)).join('|')})\(`, 'g');
+
+/** A member of the song or a channel, `Play` or `Volume` in C#, as the language spells it. */
+export const memberIn = (name: string, language: CodeLanguage): string => {
+  if (language === 'javascript') return lowerFirst(name);
+  if (language === 'python') return snakeCase(name);
+  return name;
+};
 
 const renameInComments = (tokens: readonly Token[], from: string, to: string): Token[] =>
   tokens.map((token) =>
@@ -154,10 +189,10 @@ const wrapNamedArguments = (tokens: readonly Token[]): Token[] => {
 
 const javaScriptToCSharp = (source: readonly Token[]): Token[] => {
   const renamed = renameMembers(
-    replaceName(replaceName(source, 'const', 'var'), 'let', 'var'),
+    replaceName(replaceName(dropTrailingCommas(source), 'const', 'var'), 'let', 'var'),
     upperFirst,
   );
-  return unwrapNamedArguments(renamed);
+  return terminateStatements(unwrapNamedArguments(renamed));
 };
 
 /** The object of named arguments opened again into the call's own arguments. */
@@ -222,21 +257,14 @@ const renameWord = (token: Token, words: ReadonlyMap<string, string>): Token =>
   token.kind === 'name' ? { ...token, text: words.get(token.text) ?? token.text } : token;
 
 const pythonToCSharp = (source: readonly Token[]): Token[] => {
-  const tokens = renameMembers(source, pascalCase);
+  const tokens = renameMembers(dropTrailingCommas(source), pascalCase);
   const result: Token[] = [];
   let depth = 0;
-  /** Whether the statement now open has any code yet, so it needs a semicolon to end it. */
-  let isStatementOpen = false;
-
-  const endStatement = () => {
-    if (!isStatementOpen || depth > 0) return;
-    // The semicolon goes straight after the statement's last piece, before any space or comment.
-    result.splice(previousSolid(result, result.length) + 1, 0, { kind: 'other', text: ';' });
-    isStatementOpen = false;
-  };
+  /** Whether no code has come yet in the statement now starting, where `var` may go. */
+  let isStatementStart = true;
 
   tokens.forEach((token, index) => {
-    if (token.kind === 'newline') endStatement();
+    if (token.kind === 'newline' && depth === 0) isStatementStart = true;
     if (token.kind === 'comment') {
       result.push({ kind: 'comment', text: `//${token.text.slice(1)}` });
       return;
@@ -245,10 +273,10 @@ const pythonToCSharp = (source: readonly Token[]): Token[] => {
       result.push(token);
       return;
     }
-    if (!isStatementOpen && depth === 0 && isNewVariable(tokens, index)) {
+    if (isStatementStart && isNewVariable(tokens, index)) {
       result.push({ kind: 'name', text: 'var' }, { kind: 'space', text: ' ' });
     }
-    isStatementOpen = true;
+    isStatementStart = false;
     if (token.text === '(') depth += 1;
     if (token.text === ')') depth = Math.max(0, depth - 1);
 
@@ -266,6 +294,46 @@ const pythonToCSharp = (source: readonly Token[]): Token[] => {
       result.push(renameWord(token, CSHARP_WORDS));
     }
   });
+  return terminateStatements(result);
+};
+
+/**
+ * A comma just before a closing bracket, as Prettier and Black write the last argument, left out:
+ * C# allows none there.
+ */
+const dropTrailingCommas = (tokens: readonly Token[]): Token[] =>
+  tokens.filter(
+    (token, index) =>
+      token.text !== ',' || !CLOSING_BRACKETS.has(tokens[nextSolid(tokens, index + 1)]?.text ?? ''),
+  );
+
+const CLOSING_BRACKETS: ReadonlySet<string> = new Set([')', '}']);
+
+/**
+ * A semicolon after every statement that has none, as Python never writes them and JavaScript
+ * need not: a statement ends with its line, unless a bracket is still open.
+ */
+const terminateStatements = (tokens: readonly Token[]): Token[] => {
+  const result: Token[] = [];
+  let depth = 0;
+  /** Whether the statement now open has any code yet, so it needs a semicolon to end it. */
+  let isStatementOpen = false;
+
+  const endStatement = () => {
+    if (!isStatementOpen || depth > 0) return;
+    // The semicolon goes straight after the statement's last piece, before any space or comment.
+    result.splice(previousSolid(result, result.length) + 1, 0, { kind: 'other', text: ';' });
+    isStatementOpen = false;
+  };
+
+  for (const token of tokens) {
+    if (token.kind === 'newline') endStatement();
+    result.push(token);
+    if (isBlank(token)) continue;
+    if (token.text === '(') depth += 1;
+    if (token.text === ')') depth = Math.max(0, depth - 1);
+    isStatementOpen = token.text !== ';';
+  }
   endStatement();
   return result;
 };

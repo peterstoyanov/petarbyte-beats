@@ -51,6 +51,32 @@ describe('parseCodeIn', () => {
     }
   });
 
+  it('reads JavaScript and Python laid out as formatters lay them out', () => {
+    const javaScript = [
+      'const song = new Song({',
+      '  bpm: 90,',
+      '})',
+      'const kick = song.drum(Drums.Kick808, "x...x...x...x...")',
+      'song.play()',
+    ].join('\n');
+    const python = [
+      'song = Song(',
+      '    bpm=90,',
+      ')',
+      'kick = song.drum(Drums.Kick808, "x...x...x...x...")',
+      'song.play()',
+    ].join('\n');
+    for (const [text, language] of [
+      [javaScript, 'javascript'],
+      [python, 'python'],
+    ] as const) {
+      const read = parseCodeIn(text, language);
+      if (read.status !== 'parsed') throw new Error(read.problem.message);
+      expect(read.song.bpm).toBe(90);
+      expect(stepsAt(text, read.lines)).toEqual(['x...x...x...x...']);
+    }
+  });
+
   it('says what is wrong on the same line, with its code in the language', () => {
     const python = codeIn(CODE, 'python').text.replace('song.play()', 'song.play(1)');
     const read = parseCodeIn(python, 'python');
@@ -62,6 +88,13 @@ describe('parseCodeIn', () => {
 });
 
 describe('messageIn', () => {
+  it('spells the settings a message names the way the language does', () => {
+    expect(messageIn('Volume goes from 0 to 1.', 'python')).toBe('volume goes from 0 to 1.');
+    expect(messageIn('Mute is true or false.', 'python')).toBe('mute is True or False.');
+    expect(messageIn('Volume goes from 0 to 1.', 'javascript')).toBe('volume goes from 0 to 1.');
+    expect(messageIn('Volume goes from 0 to 1.', 'csharp')).toBe('Volume goes from 0 to 1.');
+  });
+
   it('writes the code in a message in the language, and leaves the words alone', () => {
     const message = 'There is already a song. Make it once: var intro = song.Pattern(bars: 1);';
     expect(messageIn(message, 'python')).toBe(

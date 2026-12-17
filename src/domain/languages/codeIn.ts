@@ -1,12 +1,14 @@
+import { RECORDING_SETTING } from '@/domain/csharp/parse/readRecording';
 import {
   parseSongCode,
   type LineInfo,
   type ParseResult,
   type SongCode,
 } from '@/domain/csharp/parseSongCode';
+import { CHANNEL_SETTINGS, MASTER_SETTINGS } from '@/domain/csharp/vocabulary';
 
 import type { CodeLanguage } from './codeLanguages';
-import { fromCSharp, toCSharp } from './translateCode';
+import { fromCSharp, memberIn, toCSharp } from './translateCode';
 
 /**
  * The song's code as shown in a language. The lines stay where they were; a line's steps may
@@ -30,9 +32,23 @@ export const parseCodeIn = (text: string, language: CodeLanguage): ParseResult =
   return { ...parsed, lines: moveStepColumns(parsed.lines, csharp, text) };
 };
 
-/** A message about the code, with the code in it written in the language. */
+/**
+ * A message about the code, with the code in it written in the language, and the settings it
+ * names, such as `Volume`, spelt as the language spells them.
+ */
 export const messageIn = (message: string, language: CodeLanguage): string =>
-  fromCSharp(message, language);
+  fromCSharp(message, language).replace(SETTING_WORD, (name) => memberIn(name, language));
+
+const SETTING_WORD = new RegExp(
+  String.raw`\b(${[
+    ...new Set([
+      ...CHANNEL_SETTINGS.map((setting) => setting.name),
+      ...MASTER_SETTINGS.map((setting) => setting.name),
+      RECORDING_SETTING,
+    ]),
+  ].join('|')})\b`,
+  'g',
+);
 
 /** How far a line's steps moved between two languages, for every line that has steps. */
 const moveStepColumns = (
