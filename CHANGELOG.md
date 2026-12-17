@@ -50,6 +50,12 @@ All notable changes to this project are listed here. The format follows
   explanations still grow all the way.
 - Telling the same message twice in the studio gives it its full three seconds again.
 - For those who came for the music alone, Floppy and the coach no longer offer the code.
+- JavaScript and Python read strings in single quotes, `'x...'`, and the curly ones the phone's
+  keyboard types, and color them as strings. A message about a pattern's steps reads the same in
+  every language, and a message about the song's arguments shows them as the language writes them.
+- An edit undone back to how the song opened is saved, where before the draft kept the edit; an
+  edit undone before it was saved no longer replaces the draft.
+- Floppy waits while you type, where before his offer could cover the code being edited.
 
 ### Changed
 
