@@ -152,6 +152,35 @@ describe('SongPlayer', () => {
     expect(player.isPlaying).toBe(false);
   });
 
+  it('plays a step with its recorded sounds loaded, as the song plays it', async () => {
+    const marimba = songFrom(
+      'var song = new Song();',
+      'var keys = song.Instrument(Instruments.Marimba);',
+      'keys.Play(4, 1, "C4");',
+    );
+    const { player } = playerOnClock();
+    let letThrough = () => {};
+    const load = jest.spyOn(InstrumentSampler.prototype, 'load').mockReturnValue(
+      new Promise<void>((resolve) => {
+        letThrough = resolve;
+      }),
+    );
+    const playNoteStart = jest.spyOn(instrumentRack, 'playNoteStart');
+
+    const step = player.playStep({
+      song: marimba,
+      pattern: marimba.patterns[0],
+      step: 4,
+      isMetronomeOn: false,
+    });
+    await Promise.resolve();
+    expect(load).toHaveBeenCalled();
+    expect(playNoteStart).not.toHaveBeenCalled();
+    letThrough();
+    await step;
+    expect(playNoteStart).toHaveBeenCalledTimes(1);
+  });
+
   it('moves up to the clock after the app was in the background', async () => {
     const { player, advanceTo, hits } = playerOnClock();
     await player.play(settingsFor(KICKS));

@@ -176,14 +176,17 @@ export class SongPlayer {
   }
 
   /**
-   * Plays one step of a pattern at once: its drums, notes and the metronome's click. A play or
-   * stop that comes while the context wakes wins, so no stray step sounds before the song.
+   * Plays one step of a pattern at once: its drums, notes and the metronome's click. Its recorded
+   * sounds load first, so the step sounds as it does in the song. A play or stop that comes while
+   * the context wakes or the sounds load wins, so no stray step sounds before the song.
    */
   async playStep({ song, pattern, step, isMetronomeOn }: SingleStep): Promise<void> {
     const thisStep = this.playCount;
     if (!(await this.wakeForAudition()) || this.isOvertaken(thisStep)) return;
-    this.instruments.samples.startLoadingFor(song);
-    await this.instruments.recordings.loadFor(song);
+    await Promise.all([
+      this.instruments.samples.loadFor(song),
+      this.instruments.recordings.loadFor(song),
+    ]);
     if (this.isOvertaken(thisStep)) return;
     this.applyMix(song);
     const time = this.context.currentTime + AUDITION_DELAY_SECONDS;
