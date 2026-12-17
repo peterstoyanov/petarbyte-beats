@@ -24,9 +24,35 @@ type BeatStyle = {
   readonly fills: readonly [Bar, ...Bar[]];
   /** Semitones each sound can be tuned up or down by, so the same takes sound new. */
   readonly tuning: Readonly<Record<TakeRole, Range>>;
-  /** What plays a tune hummed or whistled over the beat. */
-  readonly lead: InstrumentId;
+  /** The bass, the chords and the lead that play over the drums, so a beat is a whole song. */
+  readonly parts: BeatParts;
 };
+
+/**
+ * The chords a beat plays in turn, each as the degree of the key it is built on: 0 is the key's
+ * own chord. Two or four chords share the loop evenly.
+ */
+export type Progression = readonly [number, number] | readonly [number, number, number, number];
+
+/** How one part plays: a sound, its bars, and the longest a note of it lasts, in steps. */
+type Part<Rhythm> = {
+  readonly sound: InstrumentId;
+  readonly rhythm: Rhythm;
+  readonly hold: number;
+};
+
+export type BeatParts = {
+  readonly scale: 'major' | 'minor';
+  readonly progressions: readonly [Progression, ...Progression[]];
+  /** The bass plays the root of each chord, on the kick or on bars of its own. */
+  readonly bass: Part<'kick' | readonly [Bar, ...Bar[]]>;
+  readonly chords: Part<readonly [Bar, ...Bar[]]> & { readonly hasSeventh: boolean };
+  /** Also what plays a tune hummed or whistled over the beat, in place of its own. */
+  readonly lead: Part<readonly [Bar, ...Bar[]]>;
+};
+
+/** A chord held through the bar. */
+const HELD = 'X...............';
 
 const EVEN_TUNING = {
   low: { min: -3, max: 0 },
@@ -51,7 +77,23 @@ export const BEAT_STYLES = {
     ghosts: { low: 0.04, snap: 0.05, tick: 0.08 },
     fills: ['x.xx', '.xxx', 'X.x.'],
     tuning: EVEN_TUNING,
-    lead: 'epiano',
+    parts: {
+      scale: 'minor',
+      progressions: [
+        [0, 5],
+        [0, 3],
+        [0, 3, 5, 4],
+        [5, 4, 0, 0],
+      ],
+      bass: { sound: 'upright', rhythm: 'kick', hold: 6 },
+      chords: {
+        sound: 'piano',
+        rhythm: ['X.........x.....', 'X.......x.......', HELD],
+        hold: 10,
+        hasSeventh: true,
+      },
+      lead: { sound: 'epiano', rhythm: ['x..x..x.....x...', '..x.x.x...x.....'], hold: 3 },
+    },
   },
   trap: {
     name: 'Trap',
@@ -65,7 +107,22 @@ export const BEAT_STYLES = {
     ghosts: { low: 0.03, snap: 0, tick: 0.1 },
     fills: ['xxxx', 'XxXx', 'x.xx'],
     tuning: { low: { min: -5, max: -1 }, snap: { min: 0, max: 2 }, tick: { min: 1, max: 4 } },
-    lead: 'bell',
+    parts: {
+      scale: 'minor',
+      progressions: [
+        [0, 5],
+        [0, 6],
+        [0, 3, 5, 6],
+        [0, 0, 5, 4],
+      ],
+      bass: { sound: 'bass808', rhythm: 'kick', hold: 12 },
+      chords: { sound: 'pad', rhythm: [HELD], hold: 16, hasSeventh: false },
+      lead: {
+        sound: 'bell',
+        rhythm: ['x..x..x...x.x...', 'x...x..x..x..x..', 'x.x...x.x...x...'],
+        hold: 3,
+      },
+    },
   },
   house: {
     name: 'House',
@@ -79,7 +136,22 @@ export const BEAT_STYLES = {
     ghosts: { low: 0, snap: 0.03, tick: 0.06 },
     fills: ['x.xx', '.x.x'],
     tuning: EVEN_TUNING,
-    lead: 'pluck',
+    parts: {
+      scale: 'minor',
+      progressions: [
+        [0, 5, 3, 4],
+        [0, 3],
+        [0, 6, 5, 6],
+      ],
+      bass: { sound: 'synthbass', rhythm: ['..X...X...X...X.', '..X..xX...X..xX.'], hold: 2 },
+      chords: {
+        sound: 'organ',
+        rhythm: ['..X..x....X..x..', 'X..x..x...x..x..'],
+        hold: 2,
+        hasSeventh: true,
+      },
+      lead: { sound: 'pluck', rhythm: ['x..x..x.x..x..x.', 'x.x...x...x.x...'], hold: 2 },
+    },
   },
   dembow: {
     name: 'Dembow',
@@ -93,7 +165,17 @@ export const BEAT_STYLES = {
     ghosts: { low: 0, snap: 0.02, tick: 0.05 },
     fills: ['.xxx', 'x.xx'],
     tuning: EVEN_TUNING,
-    lead: 'marimba',
+    parts: {
+      scale: 'minor',
+      progressions: [
+        [0, 5, 2, 6],
+        [0, 3, 4, 0],
+        [0, 6],
+      ],
+      bass: { sound: 'synthbass', rhythm: 'kick', hold: 3 },
+      chords: { sound: 'guitar', rhythm: ['X..x..x.X..x..x.'], hold: 3, hasSeventh: false },
+      lead: { sound: 'marimba', rhythm: ['x.x..x.x..x.x...', 'x..x..x.x.x.....'], hold: 2 },
+    },
   },
   lofi: {
     name: 'Lo-fi',
@@ -107,7 +189,23 @@ export const BEAT_STYLES = {
     ghosts: { low: 0.04, snap: 0.06, tick: 0.1 },
     fills: ['x.x.', '..xx'],
     tuning: { low: { min: -4, max: -1 }, snap: { min: -2, max: 0 }, tick: { min: -1, max: 1 } },
-    lead: 'flute',
+    parts: {
+      scale: 'major',
+      progressions: [
+        [1, 4, 0, 5],
+        [3, 2, 1, 4],
+        [0, 5, 3, 4],
+        [3, 0],
+      ],
+      bass: { sound: 'upright', rhythm: 'kick', hold: 6 },
+      chords: {
+        sound: 'epiano',
+        rhythm: [HELD, 'X.........x.....'],
+        hold: 12,
+        hasSeventh: true,
+      },
+      lead: { sound: 'flute', rhythm: ['x...x.x.....x...', '..x.x...x.x.....'], hold: 4 },
+    },
   },
   drill: {
     name: 'Drill',
@@ -121,7 +219,17 @@ export const BEAT_STYLES = {
     ghosts: { low: 0.02, snap: 0.04, tick: 0.06 },
     fills: ['x.xx', 'xxx.'],
     tuning: { low: { min: -5, max: -2 }, snap: { min: 0, max: 2 }, tick: { min: 0, max: 3 } },
-    lead: 'strings',
+    parts: {
+      scale: 'minor',
+      progressions: [
+        [0, 5],
+        [0, 3, 5, 4],
+        [0, 6, 5, 4],
+      ],
+      bass: { sound: 'bass808', rhythm: 'kick', hold: 10 },
+      chords: { sound: 'choir', rhythm: [HELD], hold: 16, hasSeventh: false },
+      lead: { sound: 'strings', rhythm: ['x.x.....x.x.x...', 'x..x..x.....x...'], hold: 3 },
+    },
   },
 } as const satisfies Record<BeatStyleId, BeatStyle>;
 

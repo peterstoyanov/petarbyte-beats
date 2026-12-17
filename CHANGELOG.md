@@ -29,6 +29,11 @@ All notable changes to this project are listed here. The format follows
 - The code in C#, JavaScript or Python: chips over the code pick the language, which is kept on the
   phone. The code is read, edited, lit as it plays, copied and explained by the coach in the
   language picked, line for line. The draft and the link to the web studio stay C#.
+- Every beat made of your sounds is a whole song: a bass on the kick or on bars of its own, chords
+  and a lead hook, in a key and a chord progression picked for the beat. Each style has its own
+  band, such as an upright bass, a grand piano and an electric piano for boom bap, an 808 and a
+  bell for trap, and a choir for drill. A tune hummed or whistled takes the lead's place, and the
+  bass and chords move to its key. The beat shows its key next to its tempo.
 
 ### Fixed
 

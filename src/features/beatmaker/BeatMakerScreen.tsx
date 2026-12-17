@@ -20,7 +20,7 @@ const IS_IOS = Platform.OS === 'ios';
 
 /** What the screen says about the tune, but for one kept, which names its key. */
 const TUNE_MESSAGES = {
-  none: 'Hum or whistle a few notes, and every beat plays them.',
+  none: 'Hum or whistle a few notes, and every beat plays them as its lead.',
   recording: 'Listening. Hum or whistle now.',
   'no-tune': 'No notes were heard. Hum or whistle a little longer, and clearly.',
   'no-microphone': 'The app cannot hear you. Let it use the microphone in Settings.',
@@ -64,7 +64,7 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpen
             {BEAT_STYLES[plan.recipe.style].name}
           </Text>
           <Text style={styles.detail}>
-            {plan.bpm} BPM · swing {plan.swing}%
+            {plan.bpm} BPM · swing {plan.swing}% · {beat.song.key}
           </Text>
         </View>
 
