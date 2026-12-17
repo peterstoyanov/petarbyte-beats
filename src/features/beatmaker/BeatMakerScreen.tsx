@@ -52,7 +52,7 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpen
   const { plan } = beat;
   return (
     <SafeAreaView edges={['bottom']} style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <View style={styles.about}>
           <Text style={styles.kicker}>BEAT {beat.number}</Text>
           <Text accessibilityRole="header" style={styles.title}>

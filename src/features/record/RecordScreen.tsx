@@ -41,7 +41,7 @@ export const RecordScreen: FC<RecordScreenProps> = ({ recording, onOpenSettings 
 
   return (
     <SafeAreaView edges={['bottom']} style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <View style={styles.asked}>
           <Text style={styles.kicker}>YOUR SOUNDS</Text>
           <Text accessibilityRole="header" style={styles.title}>
