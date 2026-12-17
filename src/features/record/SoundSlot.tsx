@@ -76,6 +76,8 @@ const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
       color: colors.accent,
     },
     title: {
+      // Wraps under large text instead of running past the card.
+      flexShrink: 1,
       ...typography.callout,
       color: colors.label,
     },

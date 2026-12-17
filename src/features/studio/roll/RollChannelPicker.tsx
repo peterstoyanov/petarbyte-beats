@@ -6,6 +6,7 @@ import type { InstrumentChannel } from '@/domain/song/types';
 import { soundLabel } from '@/domain/sounds/catalog';
 import { SIDEWAYS_ROW } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { soundColorIn } from '@/theme/theme';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
@@ -49,7 +50,12 @@ export const RollChannelPicker: FC<RollChannelPickerProps> = memo(
                 IS_IOS && pressed && styles.pressed,
               ]}
             >
-              <Text style={[styles.label, isSelected && styles.selectedLabel]}>{channel.id}</Text>
+              <Text
+                maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+                style={[styles.label, isSelected && styles.selectedLabel]}
+              >
+                {channel.id}
+              </Text>
             </Pressable>
           );
         })}

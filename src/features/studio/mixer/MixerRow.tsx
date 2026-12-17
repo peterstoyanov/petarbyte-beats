@@ -9,6 +9,7 @@ import { SettingSlider } from '@/features/studio/channel/SettingSlider';
 import type { ChannelSettingChange } from '@/features/studio/useChannelEdits';
 import { MUTE_COLOR, SOLO_COLOR } from '@/theme/soundColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { soundColorIn } from '@/theme/theme';
 import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
@@ -59,10 +60,18 @@ export const MixerRow: FC<MixerRowProps> = memo(
             onPress={() => onOpenSettings(id)}
             style={({ pressed }) => [styles.name, IS_IOS && pressed && styles.pressed]}
           >
-            <Text numberOfLines={1} style={styles.id}>
+            <Text
+              maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+              numberOfLines={1}
+              style={styles.id}
+            >
               {id}
             </Text>
-            <Text numberOfLines={1} style={styles.sound}>
+            <Text
+              maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+              numberOfLines={1}
+              style={styles.sound}
+            >
               {label}
             </Text>
           </Pressable>
@@ -129,7 +138,12 @@ const ToggleButton: FC<ToggleButtonProps> = ({ label, spoken, isOn, onColor, onP
         IS_IOS && pressed && styles.pressed,
       ]}
     >
-      <Text style={[styles.toggleLabel, isOn && styles.toggleLabelOn]}>{label}</Text>
+      <Text
+        maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+        style={[styles.toggleLabel, isOn && styles.toggleLabelOn]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 };

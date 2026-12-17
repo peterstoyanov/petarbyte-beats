@@ -3,6 +3,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useRipples } from '@/theme/ThemeProvider';
@@ -85,7 +86,10 @@ export const TransportBar: FC<TransportBarProps> = memo(
               IS_IOS && pressed && styles.pressed,
             ]}
           >
-            <Text style={[styles.playLabel, isPlaying && styles.stopLabel]}>
+            <Text
+              maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+              style={[styles.playLabel, isPlaying && styles.stopLabel]}
+            >
               {isPlaying ? `■${AS_TEXT} Stop` : `▶${AS_TEXT} Play`}
             </Text>
           </Pressable>
@@ -103,7 +107,10 @@ export const TransportBar: FC<TransportBarProps> = memo(
                   IS_IOS && pressed && styles.pressed,
                 ]}
               >
-                <Text style={[styles.modeLabel, option === mode && styles.modeLabelSelected]}>
+                <Text
+                  maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+                  style={[styles.modeLabel, option === mode && styles.modeLabelSelected]}
+                >
                   {MODE_LABELS[option]}
                 </Text>
               </Pressable>
@@ -138,7 +145,12 @@ const HistoryButton: FC<HistoryButtonProps> = ({ label, isDisabled, onPress }) =
       onPress={onPress}
       style={({ pressed }) => [styles.history, IS_IOS && pressed && styles.pressed]}
     >
-      <Text style={[styles.historyLabel, isDisabled && styles.disabled]}>{label}</Text>
+      <Text
+        maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+        style={[styles.historyLabel, isDisabled && styles.disabled]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 };

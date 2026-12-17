@@ -13,6 +13,7 @@ import type { Channel } from '@/domain/song/types';
 import { soundLabel } from '@/domain/sounds/catalog';
 import { SOLO_COLOR } from '@/theme/soundColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { soundColorIn } from '@/theme/theme';
 import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
@@ -88,10 +89,14 @@ export const ChannelLabel: FC<ChannelLabelProps> = memo(
             IS_IOS && pressed && styles.pressed,
           ]}
         >
-          <Text numberOfLines={1} style={styles.id}>
+          <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} numberOfLines={1} style={styles.id}>
             {id}
           </Text>
-          <Text numberOfLines={1} style={styles.sound}>
+          <Text
+            maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+            numberOfLines={1}
+            style={styles.sound}
+          >
             {soundLabel(sound)}
           </Text>
         </Pressable>

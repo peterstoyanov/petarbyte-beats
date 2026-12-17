@@ -6,6 +6,7 @@ import type { Pattern } from '@/domain/song/types';
 import { SIDEWAYS_ROW } from '@/theme/layout';
 import { patternColor } from '@/theme/patternColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
@@ -56,7 +57,9 @@ export const PatternStrip: FC<PatternStripProps> = memo(
                 IS_IOS && pressed && styles.pressed,
               ]}
             >
-              <Text style={styles.label}>{pattern.name}</Text>
+              <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.label}>
+                {pattern.name}
+              </Text>
             </Pressable>
           );
         })}
@@ -66,7 +69,9 @@ export const PatternStrip: FC<PatternStripProps> = memo(
           onPress={onAdd}
           style={({ pressed }) => [styles.chip, styles.add, IS_IOS && pressed && styles.pressed]}
         >
-          <Text style={styles.label}>+ New</Text>
+          <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.label}>
+            + New
+          </Text>
         </Pressable>
       </ScrollView>
     );

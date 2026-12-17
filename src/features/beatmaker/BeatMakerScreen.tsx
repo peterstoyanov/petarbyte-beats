@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BEAT_STYLES } from '@/domain/beatmaker/beatStyles';
 import { spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE, HEADLINE_MAX_FONT_SCALE } from '@/theme/textScale';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
@@ -55,7 +56,11 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpen
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <View style={styles.about}>
           <Text style={styles.kicker}>BEAT {beat.number}</Text>
-          <Text accessibilityRole="header" style={styles.title}>
+          <Text
+            maxFontSizeMultiplier={HEADLINE_MAX_FONT_SCALE}
+            accessibilityRole="header"
+            style={styles.title}
+          >
             {BEAT_STYLES[plan.recipe.style].name}
           </Text>
           <Text style={styles.detail}>
@@ -75,7 +80,10 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpen
             IS_IOS && pressed && styles.pressed,
           ]}
         >
-          <Text style={[styles.playLabel, isPlaying && styles.onPlaying]}>
+          <Text
+            maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+            style={[styles.playLabel, isPlaying && styles.onPlaying]}
+          >
             {isPlaying ? 'STOP' : 'PLAY'}
           </Text>
         </Pressable>

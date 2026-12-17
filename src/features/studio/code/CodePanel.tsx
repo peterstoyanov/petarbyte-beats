@@ -13,6 +13,7 @@ import type { Song } from '@/domain/song/types';
 import { ChoiceChips, type Choice } from '@/features/studio/ChoiceChips';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
@@ -109,7 +110,9 @@ export const CodePanel: FC<CodePanelProps> = ({
             onSelect={onChooseLanguage}
           />
           <View style={styles.bar}>
-            <Text style={styles.hint}>Draw on the grid or edit the code: they stay in sync.</Text>
+            <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.hint}>
+              Draw on the grid or edit the code: they stay in sync.
+            </Text>
             <Button label="Copy" spoken="Copy the code" onPress={onCopyCode} />
             <Button label="Edit" spoken="Edit the code" onPress={startEditing} />
           </View>

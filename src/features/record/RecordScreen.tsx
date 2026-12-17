@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GUIDED_TAKES, TAKE_ROLES } from '@/domain/recording/guidedTakes';
 import { spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE, HEADLINE_MAX_FONT_SCALE } from '@/theme/textScale';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
@@ -44,7 +45,11 @@ export const RecordScreen: FC<RecordScreenProps> = ({ recording, onOpenSettings 
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <View style={styles.asked}>
           <Text style={styles.kicker}>YOUR SOUNDS</Text>
-          <Text accessibilityRole="header" style={styles.title}>
+          <Text
+            maxFontSizeMultiplier={HEADLINE_MAX_FONT_SCALE}
+            accessibilityRole="header"
+            style={styles.title}
+          >
             Make any sound
           </Text>
           <Text style={styles.hint}>
@@ -62,7 +67,10 @@ export const RecordScreen: FC<RecordScreenProps> = ({ recording, onOpenSettings 
             IS_IOS && pressed && styles.pressed,
           ]}
         >
-          <Text style={[styles.recordLabel, isRecording && styles.onRecording]}>
+          <Text
+            maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+            style={[styles.recordLabel, isRecording && styles.onRecording]}
+          >
             {isRecording ? 'STOP' : 'REC'}
           </Text>
         </Pressable>

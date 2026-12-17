@@ -2,6 +2,7 @@ import { type FC } from 'react';
 import { StyleSheet, Text, View, type AccessibilityActionEvent } from 'react-native';
 
 import { SONG_LIMITS } from '@/domain/song/limits';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -43,8 +44,12 @@ export const SwingControl: FC<SwingControlProps> = ({ swing, onChange }) => {
         onAccessibilityAction={onAction}
         style={styles.value}
       >
-        <Text style={styles.caption}>SWING</Text>
-        <Text style={styles.number}>{swing}%</Text>
+        <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.caption}>
+          SWING
+        </Text>
+        <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.number}>
+          {swing}%
+        </Text>
       </View>
       <StepperButton
         symbol="+"
