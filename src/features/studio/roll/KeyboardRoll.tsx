@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import type { DrawSettings } from '@/domain/editing/noteDrag';
+import { isInKey } from '@/domain/music/chords';
 import { noteName, pitchClassOf, type MidiNote } from '@/domain/music/notes';
 import { parseKey } from '@/domain/music/scales';
 import { STEPS_PER_BAR, stepCount, type Steps } from '@/domain/song/limits';
@@ -96,7 +97,14 @@ export const KeyboardRoll: FC<KeyboardRollProps> = memo(
     const songKey = useMemo(() => parseKey(song.key), [song.key]);
     const notes = pattern.notes[channel.id] ?? EMPTY_NOTES;
     const steps = stepCount(pattern.bars);
-    const [isChromatic, setChromatic] = useState(false);
+    const [isChromaticChosen, setChromatic] = useState(false);
+    // A note out of the key has no column of the key, so while there is one all twelve show, and
+    // no note is out of sight or out of reach.
+    const hasNotesOutOfKey = useMemo(
+      () => songKey !== undefined && notes.some((note) => !isInKey(note.midi, songKey)),
+      [notes, songKey],
+    );
+    const isChromatic = isChromaticChosen || hasNotesOutOfKey;
     const [lowestShown, setLowestShown] = useState(() =>
       openingNote(notes, soundGroup(channel.sound) === 'Bass'),
     );
@@ -192,8 +200,13 @@ export const KeyboardRoll: FC<KeyboardRollProps> = memo(
             </Text>
             <Switch
               accessibilityLabel="All twelve notes"
-              accessibilityHint="Off, only the notes of the song's key are shown."
+              accessibilityHint={
+                hasNotesOutOfKey
+                  ? 'On while this pattern has notes out of the key, so they stay in sight.'
+                  : "Off, only the notes of the song's key are shown."
+              }
               value={isChromatic}
+              disabled={hasNotesOutOfKey}
               onValueChange={setChromatic}
             />
           </View>

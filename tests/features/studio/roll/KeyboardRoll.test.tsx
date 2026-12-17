@@ -50,6 +50,18 @@ describe('KeyboardRoll', () => {
     expect(screen.getByLabelText('C#4, step 1')).toBeOnTheScreen();
   });
 
+  it('shows all twelve notes while the pattern has a note out of the key', async () => {
+    const song = songFrom(
+      'var song = new Song(key: "D minor");',
+      'var guitar = song.Instrument(Instruments.NylonGuitar);',
+      'guitar.Play(0, 2, "C#3 E3 G3 A3");',
+    );
+    await renderKeys({ song });
+    expect(screen.getByLabelText('C#3, step 1')).toHaveAccessibilityValue({ text: 'note' });
+    expect(screen.getByLabelText('All twelve notes')).toHaveProp('disabled', true);
+    expect(screen.getByLabelText('All twelve notes')).toHaveProp('value', true);
+  });
+
   it('draws a note on a tap of an empty step and lets it be heard', async () => {
     const { onEdit, onHear } = await renderKeys();
     await fireEvent.press(screen.getByLabelText('D4, step 3'));
