@@ -73,7 +73,7 @@ flowchart TD
     theme --> storage
     theme --> platform
     storage["storage/<br/>files on the device"] --> domain
-    platform["platform/<br/>clipboard, links, sharing"]
+    platform["platform/<br/>clipboard, links, sharing, haptics"]
     domain["domain/<br/>pure TypeScript"]
 
     classDef pure fill:#0b3d2e,stroke:#3ddc97,color:#e6fff4
@@ -85,7 +85,7 @@ flowchart TD
 | Layer       | Holds                                                                                    | May import                                     |
 | ----------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | `domain/`   | The song model, the C# parser and writer, editing, music theory, MIDI and WAV, theme ids | `domain` only. No React, React Native or Expo. |
-| `platform/` | Thin wrappers over Expo modules: clipboard, links, file sharing                          | Nothing in `src/`                              |
+| `platform/` | Thin wrappers over Expo modules: clipboard, links, file sharing, haptics                 | Nothing in `src/`                              |
 | `presets/`  | The 27 built-in songs as `.cs` files, and the catalog that lists them                    | `domain`                                       |
 | `audio/`    | The sound engine: synthesized drums and instruments, the piano, the mixer                | `domain`                                       |
 | `storage/`  | What the app keeps between launches: the draft, theme, lessons, onboarding               | `domain`                                       |
