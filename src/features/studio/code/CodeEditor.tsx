@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { tokenizeLine } from '@/domain/csharp/codeTokens';
 import type { CodeProblem } from '@/domain/csharp/parseSongCode';
+import type { CodeLanguage } from '@/domain/languages/codeLanguages';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -14,6 +15,7 @@ const PROBLEM_BORDER_WIDTH = 1;
 
 type CodeEditorProps = {
   readonly text: string;
+  readonly language: CodeLanguage;
   readonly problem: CodeProblem | undefined;
   readonly onChange: (text: string) => void;
 };
@@ -22,7 +24,7 @@ type CodeEditorProps = {
  * The song's code to edit, colored as it is typed. What is wrong with it, if anything, shows
  * above it, as the web studio's "Line 3: ..." does.
  */
-export const CodeEditor: FC<CodeEditorProps> = memo(({ text, problem, onChange }) => {
+export const CodeEditor: FC<CodeEditorProps> = memo(({ text, language, problem, onChange }) => {
   const styles = useStyles();
   const lines = useMemo(() => text.split('\n'), [text]);
 
@@ -58,7 +60,7 @@ export const CodeEditor: FC<CodeEditorProps> = memo(({ text, problem, onChange }
           {lines.map((line, index) => (
             <Fragment key={index}>
               {index > 0 && '\n'}
-              <ColoredLine line={line} />
+              <ColoredLine line={line} language={language} />
             </Fragment>
           ))}
         </Text>
@@ -70,11 +72,12 @@ CodeEditor.displayName = 'CodeEditor';
 
 type ColoredLineProps = {
   readonly line: string;
+  readonly language: CodeLanguage;
 };
 
 /** A line of the code being edited; only a line that changed is colored again. */
-const ColoredLine: FC<ColoredLineProps> = memo(({ line }) => {
-  const tokens = useMemo(() => tokenizeLine(line), [line]);
+const ColoredLine: FC<ColoredLineProps> = memo(({ line, language }) => {
+  const tokens = useMemo(() => tokenizeLine(line, language), [line, language]);
   return <TokenText tokens={tokens} />;
 });
 ColoredLine.displayName = 'ColoredLine';

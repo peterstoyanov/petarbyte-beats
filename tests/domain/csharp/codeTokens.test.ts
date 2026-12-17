@@ -6,6 +6,20 @@ const kinds = (tokens: readonly CodeToken[]) =>
   tokens.filter(({ kind }) => kind !== 'plain').map(({ kind, text }) => `${kind}:${text}`);
 
 describe('tokenizeLine', () => {
+  it("colors Python's comments and words, and keeps # as text in C#", () => {
+    expect(tokenizeLine('kick.mute = True # quiet', 'python')).toContainEqual({
+      kind: 'comment',
+      text: '# quiet',
+    });
+    expect(tokenizeLine('kick.mute = True', 'python')).toContainEqual({
+      kind: 'keyword',
+      text: 'True',
+    });
+    expect(tokenizeLine('const kick = 1; # not a comment', 'javascript')).not.toContainEqual(
+      expect.objectContaining({ kind: 'comment' }),
+    );
+  });
+
   it('colors a channel declaration as the web studio does', () => {
     expect(kinds(tokenizeLine('var kick = song.Drum(Drums.Kick808, "x...x...");'))).toEqual([
       'keyword:var',

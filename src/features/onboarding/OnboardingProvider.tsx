@@ -10,6 +10,8 @@ import {
   type PropsWithChildren,
 } from 'react';
 
+import type { CodeLanguage } from '@/domain/languages/codeLanguages';
+import type { MakerPath } from '@/domain/start/makerPath';
 import { reportProblem } from '@/platform/reportProblem';
 import {
   fileOnboardingStore,
@@ -22,8 +24,10 @@ import {
 export type OnboardingState = Onboarding & {
   /** Whether what was shown before has been read, before which nothing is offered. */
   readonly isLoaded: boolean;
-  readonly markWelcomed: () => void;
+  /** Keeps what the person came to make; none asks them again. */
+  readonly choosePath: (path: MakerPath | undefined) => void;
   readonly answerHelper: (answer: HelperAnswer) => void;
+  readonly chooseLanguage: (language: CodeLanguage) => void;
 };
 
 const OnboardingContext = createContext<OnboardingState | undefined>(undefined);
@@ -34,9 +38,9 @@ type OnboardingProviderProps = PropsWithChildren<{
 }>;
 
 /**
- * What the person has been shown once, as the web studio remembers it in the browser: the welcome,
- * and Floppy's offer. Nothing is offered until it is read, so nothing shows twice. What happens
- * while it is read is kept along with what was saved, and saved once it is in.
+ * What the person has answered: what they came to make, the language of the code, and Floppy's
+ * offer. Nothing is offered until it is read, so nothing shows twice. What happens while it is
+ * read is kept along with what was saved, and saved once it is in.
  */
 export const OnboardingProvider: FC<OnboardingProviderProps> = ({
   store = fileOnboardingStore,
@@ -77,15 +81,17 @@ export const OnboardingProvider: FC<OnboardingProviderProps> = ({
     hasUnsavedChange.current = true;
     setOnboarding((current) => ({ ...current, ...change }));
   }, []);
-  const markWelcomed = useCallback(() => change({ isWelcomed: true }), [change]);
+  const choosePath = useCallback((path: MakerPath | undefined) => change({ path }), [change]);
   const answerHelper = useCallback(
     (answer: HelperAnswer) => change({ helperAnswer: answer }),
     [change],
   );
 
+  const chooseLanguage = useCallback((language: CodeLanguage) => change({ language }), [change]);
+
   const value = useMemo(
-    () => ({ ...onboarding, isLoaded, markWelcomed, answerHelper }),
-    [onboarding, isLoaded, markWelcomed, answerHelper],
+    () => ({ ...onboarding, isLoaded, choosePath, answerHelper, chooseLanguage }),
+    [onboarding, isLoaded, choosePath, answerHelper, chooseLanguage],
   );
   return <OnboardingContext value={value}>{children}</OnboardingContext>;
 };

@@ -2,6 +2,7 @@ import { memo, useMemo, type FC } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { splitTokensAt, tokenizeLine, type CodeToken } from '@/domain/csharp/codeTokens';
+import type { CodeLanguage } from '@/domain/languages/codeLanguages';
 import { CODE_COLORS, NOTE_LINE_OPACITY } from '@/theme/codeColors';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -17,6 +18,7 @@ type CodeLineProps = {
   /** From 1, as the coach numbers it. */
   readonly lineNumber: number;
   readonly text: string;
+  readonly language: CodeLanguage;
   readonly light: LineLight | undefined;
   /** The color of the channel a lit note line plays on. */
   readonly noteColor: string | undefined;
@@ -25,8 +27,8 @@ type CodeLineProps = {
 
 /** One line of the code, colored, lit while what it plays sounds, and explained on a long press. */
 export const CodeLine: FC<CodeLineProps> = memo(
-  ({ lineNumber, text, light, noteColor, onExplain }) => {
-    const tokens = useMemo(() => tokenizeLine(text), [text]);
+  ({ lineNumber, text, language, light, noteColor, onExplain }) => {
+    const tokens = useMemo(() => tokenizeLine(text, language), [text, language]);
     const explain = () => onExplain(text, lineNumber);
     return (
       <Pressable

@@ -6,6 +6,8 @@ import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import { midiFile } from '@/domain/export/midiFile';
 import { shareLink } from '@/domain/export/shareLink';
 import { wavFile } from '@/domain/export/wavFile';
+import type { CodeLanguage } from '@/domain/languages/codeLanguages';
+import { toCSharp } from '@/domain/languages/translateCode';
 import { hasRecordings, withoutRecordings } from '@/domain/song/channels';
 import type { Song } from '@/domain/song/types';
 import { copyText } from '@/platform/clipboard';
@@ -41,6 +43,8 @@ type ExportSpec = {
   readonly editedPatternIndex: number;
   /** The code as shown, the user's own if they typed it, which the code and the link carry. */
   readonly code: string;
+  /** The language the code is in; the link to the web studio carries it as C#. */
+  readonly language: CodeLanguage;
   readonly tell: (message: string) => void;
 };
 
@@ -58,7 +62,13 @@ export type Export = {
  * link to the web studio with the beat inside go to the clipboard, and the files to the system's
  * share sheet, to be saved to Files or sent.
  */
-export const useExport = ({ song, editedPatternIndex, code, tell }: ExportSpec): Export => {
+export const useExport = ({
+  song,
+  editedPatternIndex,
+  code,
+  language,
+  tell,
+}: ExportSpec): Export => {
   const recordingSource = useRecordingSource();
   const [isRendering, setIsRendering] = useState(false);
   // A second tap lands before the disabled button redraws, so the guard cannot wait for state.
@@ -87,8 +97,8 @@ export const useExport = ({ song, editedPatternIndex, code, tell }: ExportSpec):
     () =>
       hasRecordings(song)
         ? copy(shareLink(writeSongCode(withoutRecordings(song))), MESSAGES.linkCopiedWithDrums)
-        : copy(shareLink(code), MESSAGES.linkCopied),
-    [copy, code, song],
+        : copy(shareLink(toCSharp(code, language)), MESSAGES.linkCopied),
+    [copy, code, language, song],
   );
 
   const share = useCallback(

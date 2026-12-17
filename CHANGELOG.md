@@ -22,6 +22,13 @@ All notable changes to this project are listed here. The format follows
   on the style's lead. The sound of the tune is never saved, only its notes.
 - A video of the beat for reels: an upright 1080 by 1920 MP4 of the beat's steps lit as it plays,
   with its sound, encoded on the phone and shared from the share sheet.
+- The first screen asks what you want to make: code that makes music, music with the code beside
+  it, only music, only code, or beats from your own sounds. The answer is kept on the phone and
+  orders the start screen; the code paths open the studio on the code, and music alone hides the
+  Code tab. "Path" on the start screen asks again.
+- The code in C#, JavaScript or Python: chips over the code pick the language, which is kept on the
+  phone. The code is read, edited, lit as it plays, copied and explained by the coach in the
+  language picked, line for line. The draft and the link to the web studio stay C#.
 
 ### Fixed
 
@@ -31,6 +38,8 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- The welcome to the lessons no longer opens by itself the first time; the path question takes its
+  place, and Learn opens the welcome as before.
 - The theme ids live in the domain, so the storage and theme layers no longer depend on each
   other. ESLint refuses a config whose layers form a cycle.
 - Imports reach other folders through `@/` and are kept in order by ESLint.

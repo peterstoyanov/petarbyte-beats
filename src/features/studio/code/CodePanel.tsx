@@ -3,7 +3,14 @@ import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-na
 
 import type { SongCode } from '@/domain/csharp/parseSongCode';
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
+import {
+  CODE_LANGUAGES,
+  LANGUAGE_DETAILS,
+  type CodeLanguage,
+} from '@/domain/languages/codeLanguages';
+import { toCSharp } from '@/domain/languages/translateCode';
 import type { Song } from '@/domain/song/types';
+import { ChoiceChips, type Choice } from '@/features/studio/ChoiceChips';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
@@ -31,26 +38,40 @@ type CodePanelProps = SongCodeState & {
   /** Puts in a song read from the code; songs with one merging kind undo as one. */
   readonly onSongFromCode: (song: Song, mergingKind: string) => void;
   readonly onCopyCode: () => void;
-  /** Asks the coach what a line does, as the web studio's "?" beside a line. */
+  /** Asks the coach what a line does, as the web studio's "?" beside a line, given in C#. */
   readonly onExplainLine: (line: string, lineNumber: number) => void;
+  readonly onChooseLanguage: (language: CodeLanguage) => void;
 };
 
+const LANGUAGE_CHOICES: readonly Choice<CodeLanguage>[] = CODE_LANGUAGES.map((language) => ({
+  value: language,
+  label: LANGUAGE_DETAILS[language].label,
+}));
+
 /**
- * The song as C# code, as the web studio's code panel: it lights up as the song plays, and Edit
- * turns it into an editor whose code changes the beat. An edit made elsewhere while the code is
- * open, such as a tempo change or an undo, gives the editor the song's code anew.
+ * The song as code, as the web studio's code panel, in the language the person picks: it lights
+ * up as the song plays, and Edit turns it into an editor whose code changes the beat. An edit made
+ * elsewhere while the code is open, such as a tempo change or an undo, gives the editor the song's
+ * code anew.
  */
 export const CodePanel: FC<CodePanelProps> = ({
   song,
   code,
+  language,
   keepTyped,
   nextSessionKind,
   playhead,
   onSongFromCode,
   onCopyCode,
   onExplainLine,
+  onChooseLanguage,
 }) => {
   const styles = useStyles();
+  // The coach knows the code as C#, so a line in another language is put back into it to ask.
+  const explainLine = useCallback(
+    (line: string, lineNumber: number) => onExplainLine(toCSharp(line, language), lineNumber),
+    [onExplainLine, language],
+  );
   const [session, setSession] = useState<Session | undefined>(undefined);
   if (session !== undefined && session.song !== song) {
     setSession({ ...session, song, restarts: session.restarts + 1 });
@@ -81,6 +102,12 @@ export const CodePanel: FC<CodePanelProps> = ({
     <View style={styles.panel}>
       {session === undefined ? (
         <>
+          <ChoiceChips
+            name="Language"
+            choices={LANGUAGE_CHOICES}
+            selected={language}
+            onSelect={onChooseLanguage}
+          />
           <View style={styles.bar}>
             <Text style={styles.hint}>Draw on the grid or edit the code: they stay in sync.</Text>
             <Button label="Copy" spoken="Copy the code" onPress={onCopyCode} />
@@ -88,15 +115,17 @@ export const CodePanel: FC<CodePanelProps> = ({
           </View>
           <CodeView
             code={code}
+            language={language}
             channels={song.channels}
             playhead={playhead}
-            onExplainLine={onExplainLine}
+            onExplainLine={explainLine}
           />
         </>
       ) : (
         <EditingSession
           key={`${session.mergingKind}:${session.restarts}`}
           initialText={code.text}
+          language={language}
           onRead={onRead}
           onDone={stopEditing}
         />
@@ -107,14 +136,15 @@ export const CodePanel: FC<CodePanelProps> = ({
 
 type EditingSessionProps = {
   readonly initialText: string;
+  readonly language: CodeLanguage;
   readonly onRead: (song: Song, code: SongCode) => void;
   readonly onDone: () => void;
 };
 
 /** The editor and its bar, kept clear of the keyboard. */
-const EditingSession: FC<EditingSessionProps> = ({ initialText, onRead, onDone }) => {
+const EditingSession: FC<EditingSessionProps> = ({ initialText, language, onRead, onDone }) => {
   const styles = useStyles();
-  const editing = useCodeEditing({ initialText, onRead });
+  const editing = useCodeEditing({ initialText, language, onRead });
   const { tryFinish } = editing;
   const { setNode, keyboardOffset, measure } = useKeyboardOffset();
 
@@ -142,7 +172,12 @@ const EditingSession: FC<EditingSessionProps> = ({ initialText, onRead, onDone }
           )}
           <Button label="Done" spoken="Done editing the code" onPress={done} />
         </View>
-        <CodeEditor text={editing.text} problem={editing.problem} onChange={editing.change} />
+        <CodeEditor
+          text={editing.text}
+          language={language}
+          problem={editing.problem}
+          onChange={editing.change}
+        />
       </KeyboardAvoidingView>
     </View>
   );

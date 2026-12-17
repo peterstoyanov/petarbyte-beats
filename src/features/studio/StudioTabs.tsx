@@ -20,6 +20,7 @@ const VIEW_LABELS = {
   code: 'Code',
 } as const satisfies Record<StudioView, string>;
 const VIEWS = ['rack', 'roll', 'song', 'mixer', 'code'] as const satisfies readonly StudioView[];
+const MUSIC_VIEWS = VIEWS.filter((view) => view !== 'code');
 const PRESSED_SCALE = 0.96;
 const LED_SIZE = 8;
 /** On a narrow phone a long label shrinks this far before it is cut. */
@@ -28,15 +29,18 @@ const IS_IOS = Platform.OS === 'ios';
 
 type StudioTabsProps = {
   readonly view: StudioView;
+  /** Whether the code has a tab; those who asked for music alone are not shown it. */
+  readonly hasCode?: boolean;
   readonly onChange: (view: StudioView) => void;
 };
 
 /** Switches between the studio's views. */
-export const StudioTabs: FC<StudioTabsProps> = memo(({ view, onChange }) => {
+export const StudioTabs: FC<StudioTabsProps> = memo(({ view, hasCode = true, onChange }) => {
   const styles = useStyles();
+  const views = hasCode ? VIEWS : MUSIC_VIEWS;
   return (
     <View accessibilityRole="tablist" style={styles.tabs}>
-      {VIEWS.map((option) => {
+      {views.map((option) => {
         const isSelected = option === view;
         return (
           <Pressable

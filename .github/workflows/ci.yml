@@ -95,6 +95,9 @@ jobs:
       # The app's own Kotlin, in modules/beat-video, is compiled against the Android SDK the
       # runner has, so a mistake in it fails here rather than in a release build.
       - run: npx expo prebuild --platform android --no-install
+      # Gradle and its plugins come from the cache that main's runs keep, so a moment when the
+      # plugin portal does not answer no longer fails the build.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - run: ./gradlew :beat-video:compileDebugKotlin --no-daemon
         working-directory: android
         env:

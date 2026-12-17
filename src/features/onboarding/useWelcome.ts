@@ -5,7 +5,6 @@ import { CODE_LESSON, FIRST_LESSON } from '@/domain/coach/lessons';
 import { useOpenLink } from '@/features/links/useOpenLink';
 import type { StudioStart } from '@/features/studio/studioStart';
 
-import { useOnboarding } from './OnboardingProvider';
 import type { WelcomeChoice } from './WelcomeSheet';
 
 /** Where each start of the welcome opens, as the web studio's welcome does. */
@@ -29,18 +28,13 @@ export type Welcome = {
 };
 
 /**
- * The welcome, shown by itself the first time the app opens and again whenever Learn is pressed on
- * the start screen. Any way out of it counts as seen.
+ * The welcome to the lessons, shown whenever Learn is pressed on the start screen. The first time
+ * the app opens, the start screen asks what the person came to make instead.
  */
 export const useWelcome = ({ openSong }: WelcomeSpec): Welcome => {
-  const { isLoaded, isWelcomed, markWelcomed } = useOnboarding();
-  const [isAsked, setIsAsked] = useState(false);
-  const isShown = isAsked || (isLoaded && !isWelcomed);
+  const [isShown, setIsShown] = useState(false);
 
-  const close = useCallback(() => {
-    setIsAsked(false);
-    if (!isWelcomed) markWelcomed();
-  }, [isWelcomed, markWelcomed]);
+  const close = useCallback(() => setIsShown(false), []);
   // A quick second tap on the closing welcome opens nothing more.
   const choose = useCallback(
     (choice: WelcomeChoice) => {
@@ -51,7 +45,7 @@ export const useWelcome = ({ openSong }: WelcomeSpec): Welcome => {
     },
     [isShown, close, openSong],
   );
-  const show = useCallback(() => setIsAsked(true), []);
+  const show = useCallback(() => setIsShown(true), []);
   const openLink = useOpenLink();
   const openBook = useCallback(() => openLink(BOOK_URL), [openLink]);
 

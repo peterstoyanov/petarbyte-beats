@@ -5,7 +5,7 @@ import StartScreen from '@/app/index';
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
-import type { Onboarding } from '@/storage/onboardingFile';
+import { NEW_ONBOARDING, type Onboarding } from '@/storage/onboardingFile';
 
 import { memoryDraftStore } from '../support/memoryDraftStore';
 import { memoryOnboardingStore } from '../support/memoryOnboardingStore';
@@ -19,10 +19,11 @@ jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
 }));
 
-const WELCOMED: Onboarding = { isWelcomed: true, helperAnswer: undefined };
+const ANSWERED: Onboarding = { ...NEW_ONBOARDING, path: 'music-and-code' };
+const NEW: Onboarding = NEW_ONBOARDING;
 
 const openStart = async ({
-  onboarding = WELCOMED,
+  onboarding = ANSWERED,
   draft,
 }: { onboarding?: Onboarding; draft?: string } = {}) => {
   const { store, saved } = memoryOnboardingStore(onboarding);
@@ -46,29 +47,52 @@ afterEach(() => {
 });
 
 describe('the start screen', () => {
-  it('welcomes the first time, and starts the first lesson from it', async () => {
-    const saved = await openStart({ onboarding: { isWelcomed: false, helperAnswer: undefined } });
-    expect(screen.getByText('Make music. Read it as code.')).toBeOnTheScreen();
-    await press(/^Make my first beat/);
+  it('asks what the person wants to make the first time, and keeps the answer', async () => {
+    const saved = await openStart({ onboarding: NEW });
+    expect(screen.getByRole('header')).toHaveTextContent('What do you want to make?');
+    expect(screen.queryByTestId('welcome')).not.toBeOnTheScreen();
 
+    await press(/^Beats from my sounds\./);
+    expect(saved.at(-1)).toMatchObject({ path: 'own-sounds' });
+    expect(screen.getByRole('header')).toHaveTextContent(/Your sounds\./);
+    await press(/^Your sounds\./);
+    expect(mockPush).toHaveBeenCalledWith('/record');
+  });
+
+  it('draws nothing until it knows whether to ask', async () => {
+    const store = { load: () => new Promise<Onboarding>(() => {}), save: async () => {} };
+    await render(
+      <PlayerProvider>
+        <DraftProvider store={memoryDraftStore().store}>
+          <OnboardingProvider store={store}>
+            <StartScreen />
+          </OnboardingProvider>
+        </DraftProvider>
+      </PlayerProvider>,
+    );
+    expect(screen.queryByRole('header')).not.toBeOnTheScreen();
+  });
+
+  it('asks again when the path is to be changed', async () => {
+    const saved = await openStart();
+    await press('Change what you want to make');
+    expect(screen.getByRole('header')).toHaveTextContent('What do you want to make?');
+    await press(/^Only code\./);
+    expect(saved.at(-1)).toMatchObject({ path: 'code-only' });
+    expect(screen.getByRole('header')).toHaveTextContent(/Music as code\./);
+  });
+
+  it('welcomes to the lessons only when Learn is pressed', async () => {
+    await openStart();
+    expect(screen.queryByTestId('welcome')).not.toBeOnTheScreen();
+
+    await press(/^Learn\./);
+    await press(/^Make my first beat/);
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/studio/[id]',
       params: { id: 'empty', start: 'lesson-0' },
     });
     expect(screen.queryByTestId('welcome')).not.toBeOnTheScreen();
-    expect(saved.at(-1)).toMatchObject({ isWelcomed: true });
-  });
-
-  it('welcomes again only when Learn is pressed', async () => {
-    await openStart();
-    expect(screen.queryByTestId('welcome')).not.toBeOnTheScreen();
-
-    await press(/^Learn\./);
-    await press(/^Listen first/);
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/studio/[id]',
-      params: { id: 'neon-rooftop', start: 'listen' },
-    });
   });
 
   it('starts a new beat on the empty song', async () => {

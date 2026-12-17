@@ -1,3 +1,5 @@
+import type { CodeLanguage } from '@/domain/languages/codeLanguages';
+
 /** What a piece of a code line is, for the code view to color it as the web studio does. */
 export type TokenKind = 'comment' | 'string' | 'number' | 'keyword' | 'type' | 'function' | 'plain';
 
@@ -21,6 +23,12 @@ const KEYWORDS: ReadonlySet<string> = new Set([
   'void',
   'public',
   'string',
+  // JavaScript and Python
+  'const',
+  'let',
+  'True',
+  'False',
+  'None',
 ]);
 const TYPES: ReadonlySet<string> = new Set(['Song', 'Drums', 'Instruments']);
 
@@ -31,10 +39,21 @@ const TYPES: ReadonlySet<string> = new Set(['Song', 'Drums', 'Instruments']);
  */
 const TOKEN_PATTERN =
   /(\/\/.*$)|("(?:[^"\\]|\\.)*"?)|('(?:[^'\\]|\\.)')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)|(\s+)|(.)/g;
+/** The same, for Python, whose comments start with #. */
+const PYTHON_TOKEN_PATTERN = new RegExp(
+  TOKEN_PATTERN.source.replace(String.raw`(\/\/.*$)`, '(#.*$)'),
+  TOKEN_PATTERN.flags,
+);
 
-/** A line of C# code split into the pieces the code view colors. */
-export const tokenizeLine = (line: string): readonly CodeToken[] =>
-  Array.from(line.matchAll(TOKEN_PATTERN), tokenOf).reduce(mergePlain, []);
+/** A line of code split into the pieces the code view colors. */
+export const tokenizeLine = (
+  line: string,
+  language: CodeLanguage = 'csharp',
+): readonly CodeToken[] =>
+  Array.from(
+    line.matchAll(language === 'python' ? PYTHON_TOKEN_PATTERN : TOKEN_PATTERN),
+    tokenOf,
+  ).reduce(mergePlain, []);
 
 const tokenOf = (match: RegExpMatchArray): CodeToken => {
   const [text, comment, string, char, number, called, name] = match;
