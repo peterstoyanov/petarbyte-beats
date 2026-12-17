@@ -3,6 +3,7 @@ import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { ThemeId } from '@/domain/look/themeIds';
+import { EVERY_ORIENTATION } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
@@ -25,6 +26,7 @@ export const ThemeSheet: FC<ThemeSheetProps> = ({ isVisible, currentId, onPick, 
   const styles = useStyles();
   return (
     <Modal
+      supportedOrientations={EVERY_ORIENTATION}
       visible={isVisible}
       animationType="slide"
       presentationStyle="pageSheet"

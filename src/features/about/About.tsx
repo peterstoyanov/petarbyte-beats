@@ -10,6 +10,7 @@ import {
   WEB_STUDIO_URL,
 } from '@/domain/about/credits';
 import { ForgetRecordings } from '@/features/record/ForgetRecordings';
+import { READABLE_COLUMN } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
@@ -73,6 +74,7 @@ export const About: FC = () => {
 const useStyles = themedStyles(({ colors, typography }: Theme) =>
   StyleSheet.create({
     content: {
+      ...READABLE_COLUMN,
       gap: spacing.xl,
       padding: spacing.lg,
     },

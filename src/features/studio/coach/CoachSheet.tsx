@@ -16,7 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { CoachAction } from '@/domain/coach/coachCommands';
 import { plainTextOf } from '@/domain/coach/coachText';
 import { ChoiceChips, type Choice } from '@/features/studio/ChoiceChips';
-import { SIDEWAYS_ROW } from '@/theme/layout';
+import { EVERY_ORIENTATION, SIDEWAYS_ROW } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
@@ -64,6 +64,7 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, lessonsDone, onAction, o
 
   return (
     <Modal
+      supportedOrientations={EVERY_ORIENTATION}
       animationType="slide"
       presentationStyle="pageSheet"
       onRequestClose={onClose}

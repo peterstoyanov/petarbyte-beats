@@ -2,6 +2,7 @@ import { useCallback, type FC } from 'react';
 import { SectionList, StyleSheet, Text, type SectionListRenderItem } from 'react-native';
 
 import { PRESET_GROUPS, presetsIn, type Preset } from '@/presets/catalog';
+import { READABLE_COLUMN } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -116,6 +117,7 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
       backgroundColor: colors.screen,
     },
     content: {
+      ...READABLE_COLUMN,
       padding: spacing.lg,
       gap: spacing.sm,
     },

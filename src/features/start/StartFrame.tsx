@@ -2,6 +2,7 @@ import type { FC, PropsWithChildren } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { READABLE_COLUMN } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import { HEADLINE_MAX_FONT_SCALE } from '@/theme/textScale';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
@@ -42,6 +43,7 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
       backgroundColor: colors.screen,
     },
     content: {
+      ...READABLE_COLUMN,
       flexGrow: 1,
       justifyContent: 'center',
       gap: spacing.xl,
