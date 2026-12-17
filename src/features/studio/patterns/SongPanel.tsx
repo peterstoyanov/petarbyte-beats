@@ -13,6 +13,7 @@ import { ShareSection } from '@/features/studio/share/ShareSection';
 import type { Export } from '@/features/studio/share/useExport';
 import { patternColor } from '@/theme/patternColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
@@ -139,13 +140,13 @@ const Arrangement: FC<ArrangementProps> = ({ song, onRemove, onMove }) => {
   );
   return (
     <View style={styles.arrangement}>
-      <Text style={styles.summary}>
+      <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.summary}>
         {bars} bars, {formatDuration(songSeconds(song))}
       </Text>
       {arrangement.map((name, position) => (
         <View key={`${name}-${position}`} style={styles.entry}>
           <View style={[styles.entryChip, entryColors(indexOfName(song, name))]}>
-            <Text style={styles.entryName}>
+            <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.entryName}>
               {position + 1}. {name}
             </Text>
           </View>

@@ -7,6 +7,7 @@ import type { Channel, Pattern } from '@/domain/song/types';
 import type { StepTap } from '@/features/studio/useSongEditor';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
@@ -118,7 +119,9 @@ export const ChannelRack: FC<ChannelRackProps> = ({
       <View style={styles.footer}>
         <Button label="Add channel" onPress={onAddChannel} />
       </View>
-      <Text style={styles.hint}>{RACK_HINT}</Text>
+      <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.hint}>
+        {RACK_HINT}
+      </Text>
     </ScrollView>
   );
 };

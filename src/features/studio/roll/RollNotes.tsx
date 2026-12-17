@@ -7,6 +7,7 @@ import type { Steps } from '@/domain/song/limits';
 import type { Note } from '@/domain/song/types';
 import { glowOf } from '@/theme/glow';
 import { spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
@@ -136,7 +137,11 @@ const RollNote: FC<RollNoteProps> = memo(
         ]}
       >
         {box.width >= NAMED_NOTE_WIDTH && (
-          <Text numberOfLines={1} style={styles.name}>
+          <Text
+            maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+            numberOfLines={1}
+            style={styles.name}
+          >
             {noteName(note.midi)}
           </Text>
         )}

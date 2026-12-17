@@ -2,6 +2,7 @@ import { memo, type FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { HEADLINE_MAX_FONT_SCALE } from '@/theme/textScale';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles, useRipples } from '@/theme/ThemeProvider';
 
@@ -38,7 +39,12 @@ export const StartCard: FC<StartCardProps> = memo(
           IS_IOS && pressed && styles.pressed,
         ]}
       >
-        <Text style={[styles.number, isMain && styles.onMain]}>{number}</Text>
+        <Text
+          maxFontSizeMultiplier={HEADLINE_MAX_FONT_SCALE}
+          style={[styles.number, isMain && styles.onMain]}
+        >
+          {number}
+        </Text>
         <View style={styles.texts}>
           <Text style={[styles.title, isMain && styles.onMain]}>{title}</Text>
           <Text style={[styles.about, isMain && styles.onMain]}>{about}</Text>

@@ -16,20 +16,21 @@ type NoticeSpec = {
 
 /** A short message about what just happened, such as a song that stopped because of an error. */
 export const useNotice = ({ hideAfterMs }: NoticeSpec = {}): Notice => {
-  const [notice, setNotice] = useState<string | undefined>(undefined);
+  // A new object each time a message is told, so telling the same words again starts its time over.
+  const [shown, setShown] = useState<{ readonly message: string } | undefined>(undefined);
 
   useEffect(() => {
-    if (notice === undefined || hideAfterMs === undefined) return undefined;
-    const timer = setTimeout(() => setNotice(undefined), hideAfterMs);
+    if (shown === undefined || hideAfterMs === undefined) return undefined;
+    const timer = setTimeout(() => setShown(undefined), hideAfterMs);
     return () => clearTimeout(timer);
-  }, [notice, hideAfterMs]);
+  }, [shown, hideAfterMs]);
 
   const tell = useCallback((message: string) => {
-    setNotice(message);
+    setShown({ message });
     AccessibilityInfo.announceForAccessibility(message);
   }, []);
 
-  const clear = useCallback(() => setNotice(undefined), []);
+  const clear = useCallback(() => setShown(undefined), []);
 
-  return { notice, tell, clear };
+  return { notice: shown?.message, tell, clear };
 };

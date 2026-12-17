@@ -4,6 +4,7 @@ import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SONG_LIMITS } from '@/domain/song/limits';
 import { Scanlines } from '@/features/look/Scanlines';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -51,7 +52,9 @@ export const TempoControl: FC<TempoControlProps> = ({ bpm, onChange }) => {
         onPress={() => onChange(bpm - 1)}
       />
       <View style={styles.lcd}>
-        <Text style={styles.caption}>{'BPM\nTEMPO'}</Text>
+        <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.caption}>
+          {'BPM\nTEMPO'}
+        </Text>
         <TextInput
           accessibilityLabel="Tempo in beats per minute"
           value={draft ?? String(bpm)}

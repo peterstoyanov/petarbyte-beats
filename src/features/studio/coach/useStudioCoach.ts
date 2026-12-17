@@ -23,6 +23,8 @@ type StudioCoachSpec = Omit<CoachReach, 'hearChords' | 'startLesson'> & {
   readonly auditionNote: (channel: InstrumentChannel, midi: MidiNote, velocity: number) => void;
   /** Puts in a lesson's beat; a change of one kind undoes as one. */
   readonly replaceSong: (song: Song, mergingKind: string) => void;
+  /** Whether the person is shown the code; those who came for the music alone are not. */
+  readonly hasCode: boolean;
 };
 
 export type StudioCoach = {
@@ -47,6 +49,7 @@ export const useStudioCoach = ({
   isPlaying,
   auditionNote,
   replaceSong,
+  hasCode,
   ...reach
 }: StudioCoachSpec): StudioCoach => {
   const [isOpen, setIsOpen] = useState(false);
@@ -80,7 +83,7 @@ export const useStudioCoach = ({
     },
     [runInStudio],
   );
-  const chat = useCoachChat({ context, songs: SONG_TITLES, run });
+  const chat = useCoachChat({ context, songs: SONG_TITLES, run, hasCode });
   const { greet } = chat;
 
   const open = useCallback(() => {

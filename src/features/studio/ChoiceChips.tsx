@@ -3,6 +3,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native'
 
 import { SIDEWAYS_ROW } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
@@ -53,7 +54,12 @@ export const ChoiceChips = <Value extends string | number | undefined>({
               IS_IOS && pressed && styles.pressed,
             ]}
           >
-            <Text style={[styles.label, isSelected && styles.selectedLabel]}>{choice.label}</Text>
+            <Text
+              maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+              style={[styles.label, isSelected && styles.selectedLabel]}
+            >
+              {choice.label}
+            </Text>
           </Pressable>
         );
       })}

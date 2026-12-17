@@ -2,6 +2,7 @@ import { type FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useRipples } from '@/theme/ThemeProvider';
 
@@ -34,7 +35,12 @@ export const StepperButton: FC<StepperButtonProps> = ({
       onPress={onPress}
       style={({ pressed }) => [styles.button, IS_IOS && pressed && styles.pressed]}
     >
-      <Text style={[styles.symbol, isDisabled && styles.disabled]}>{symbol}</Text>
+      <Text
+        maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+        style={[styles.symbol, isDisabled && styles.disabled]}
+      >
+        {symbol}
+      </Text>
     </Pressable>
   );
 };

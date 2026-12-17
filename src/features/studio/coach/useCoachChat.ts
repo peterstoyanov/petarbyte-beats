@@ -33,9 +33,13 @@ type CoachChatSpec = {
   /** The songs the coach can open by title. */
   readonly songs: readonly SongTitle[];
   readonly run: (command: CoachCommand) => void;
+  /** Whether the person is shown the code; those who came for the music alone are not. */
+  readonly hasCode: boolean;
 };
 
 export type CoachChat = Chat & {
+  /** What the coach can be asked about, as the field to ask in says. */
+  readonly askHint: string;
   readonly ask: (question: string) => void;
   /** Says hello, if nothing has been said yet. */
   readonly greet: () => void;
@@ -54,6 +58,7 @@ const STARTERS: readonly Suggestion[] = [
   { label: 'What is sidechain?', question: 'What is sidechain?' },
   { label: 'How does the code play the beat?', question: 'loop' },
 ];
+const MUSIC_STARTERS = STARTERS.filter(({ question }) => question !== 'loop');
 const GREETING: NewMessage = {
   from: 'coach',
   title: 'Hi, I am the coach.',
@@ -61,6 +66,12 @@ const GREETING: NewMessage = {
     'Ask me anything about the beat or the code, in plain words: "what is a chord", "make it faster", "add a flute", "open warehouse". Tap a button under an answer to try it.',
   ],
   actions: [],
+};
+const MUSIC_GREETING: NewMessage = {
+  ...GREETING,
+  text: [
+    'Ask me anything about the beat, in plain words: "what is a chord", "make it faster", "add a flute", "open warehouse". Tap a button under an answer to try it.',
+  ],
 };
 const UNKNOWN: NewMessage = {
   from: 'coach',
@@ -74,8 +85,11 @@ const UNKNOWN: NewMessage = {
  * The coach's chat, as the web studio's: a command in words is carried out, a question gets the
  * topic it asks about, with buttons to try it and related questions to ask next.
  */
-export const useCoachChat = ({ context, songs, run }: CoachChatSpec): CoachChat => {
-  const [chat, setChat] = useState<Chat>({ messages: [], suggestions: STARTERS });
+export const useCoachChat = ({ context, songs, run, hasCode }: CoachChatSpec): CoachChat => {
+  const starters = hasCode ? STARTERS : MUSIC_STARTERS;
+  const greeting = hasCode ? GREETING : MUSIC_GREETING;
+  const askHint = hasCode ? 'Ask about the beat or the code' : 'Ask about the beat';
+  const [chat, setChat] = useState<Chat>({ messages: [], suggestions: starters });
   // Answers read the song as it is when asked, without remaking the chat at every edit.
   const latestContext = useRef(context);
   useEffect(() => {
@@ -101,37 +115,40 @@ export const useCoachChat = ({ context, songs, run }: CoachChatSpec): CoachChat 
       const spoken = readCommand(asked, { song: context.song, songs });
       if (spoken !== undefined) {
         run(spoken.command);
-        add([mine, { from: 'coach', text: [spoken.reply], actions: [] }], STARTERS);
+        add([mine, { from: 'coach', text: [spoken.reply], actions: [] }], starters);
         return;
       }
       const topic = findTopic(asked, TOPICS);
       if (topic === undefined) {
-        add([mine, UNKNOWN], STARTERS);
+        add([mine, UNKNOWN], starters);
         return;
       }
-      add([mine, answerOf(topic, context)], suggestionsAfter(topic));
+      add([mine, answerOf(topic, context)], suggestionsAfter(topic, starters));
     },
-    [songs, run, add],
+    [songs, run, add, starters],
   );
 
   const greet = useCallback(() => {
     setChat((previous) =>
       previous.messages.length > 0
         ? previous
-        : { messages: [{ ...GREETING, id: 0 }], suggestions: STARTERS },
+        : { messages: [{ ...greeting, id: 0 }], suggestions: starters },
     );
-  }, []);
+  }, [greeting, starters]);
 
   const explain = useCallback(
     (line: string, lineNumber: number) =>
       add(
         [{ from: 'coach', title: `Line ${lineNumber}`, text: explainLine(line), actions: [] }],
-        STARTERS,
+        starters,
       ),
-    [add],
+    [add, starters],
   );
 
-  return useMemo(() => ({ ...chat, ask, greet, explain }), [chat, ask, greet, explain]);
+  return useMemo(
+    () => ({ ...chat, askHint, ask, greet, explain }),
+    [chat, askHint, ask, greet, explain],
+  );
 };
 
 const answerOf = (topic: Topic, context: CoachContext): NewMessage => ({
@@ -142,13 +159,13 @@ const answerOf = (topic: Topic, context: CoachContext): NewMessage => ({
 });
 
 /** Up to two topics that share a keyword with the one answered, then the starters. */
-const suggestionsAfter = (answered: Topic): Suggestion[] => {
+const suggestionsAfter = (answered: Topic, starters: readonly Suggestion[]): Suggestion[] => {
   const related = TOPICS.filter(
     (topic) =>
       topic !== answered && topic.keywords.some((keyword) => answered.keywords.includes(keyword)),
   )
     .slice(0, MAX_RELATED)
     .map((topic) => ({ label: topic.title, question: topic.keywords[0] ?? topic.title }));
-  const starters = STARTERS.filter((starter) => !related.some((r) => r.label === starter.label));
-  return [...related, ...starters].slice(0, MAX_SUGGESTIONS);
+  const others = starters.filter((starter) => !related.some((r) => r.label === starter.label));
+  return [...related, ...others].slice(0, MAX_SUGGESTIONS);
 };

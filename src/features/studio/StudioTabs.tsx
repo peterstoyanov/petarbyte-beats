@@ -3,6 +3,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { StudioPlace } from '@/domain/coach/coachCommands';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
@@ -56,6 +57,7 @@ export const StudioTabs: FC<StudioTabsProps> = memo(({ view, hasCode = true, onC
           >
             <View style={[styles.led, isSelected && styles.ledOn]} />
             <Text
+              maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={MIN_LABEL_SCALE}

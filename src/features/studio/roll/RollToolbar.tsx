@@ -5,6 +5,7 @@ import type { ChordShape } from '@/domain/music/chords';
 import type { Steps } from '@/domain/song/limits';
 import { ChoiceChips, type Choice } from '@/features/studio/ChoiceChips';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
@@ -78,8 +79,14 @@ export const RollToolbar: FC<RollToolbarProps> = memo((tools) => {
         onPress={toggle}
         style={({ pressed }) => [styles.fold, IS_IOS && pressed && styles.pressed]}
       >
-        <Text style={styles.foldLabel}>{isOpen ? 'Tools ▴' : 'Tools ▾'}</Text>
-        <Text numberOfLines={1} style={styles.summary}>
+        <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.foldLabel}>
+          {isOpen ? 'Tools ▴' : 'Tools ▾'}
+        </Text>
+        <Text
+          maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+          numberOfLines={1}
+          style={styles.summary}
+        >
           {summary}
         </Text>
       </Pressable>
@@ -125,7 +132,9 @@ const OpenTools: FC<RollToolbarProps> = ({
       <ChoiceChips name="Length" choices={LENGTH_CHOICES} selected={length} onSelect={onLength} />
       <View style={styles.row}>
         <View style={styles.snap}>
-          <Text style={styles.snapLabel}>Snap to scale</Text>
+          <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.snapLabel}>
+            Snap to scale
+          </Text>
           <Switch accessibilityLabel="Snap to scale" value={snapsToKey} onValueChange={onSnap} />
         </View>
         <View accessibilityRole="toolbar" accessibilityLabel="Transpose" style={styles.buttons}>
@@ -163,7 +172,12 @@ const ToolButton: FC<ToolButtonProps> = ({ label, spoken, isDisabled, onPress })
       onPress={onPress}
       style={({ pressed }) => [styles.button, IS_IOS && pressed && styles.pressed]}
     >
-      <Text style={[styles.buttonLabel, isDisabled && styles.disabled]}>{label}</Text>
+      <Text
+        maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+        style={[styles.buttonLabel, isDisabled && styles.disabled]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 };

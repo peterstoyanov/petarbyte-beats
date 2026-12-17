@@ -27,7 +27,8 @@ type FloppyHelperProps = {
   readonly floppy: Floppy;
   readonly onFirstBeat: () => void;
   readonly onAsk: () => void;
-  readonly onWriteCode: () => void;
+  /** Left out for those who came for the music alone, who are not shown the code. */
+  readonly onWriteCode?: (() => void) | undefined;
   readonly onOpenBook: () => void;
 };
 
@@ -79,7 +80,9 @@ export const FloppyHelper: FC<FloppyHelperProps> = ({
               <>
                 <Button label="Make my first beat" onPress={andHush(onFirstBeat)} />
                 <Button label="Ask a question" onPress={andHush(onAsk)} />
-                <Button label="Write it in code" onPress={andHush(onWriteCode)} />
+                {onWriteCode !== undefined && (
+                  <Button label="Write it in code" onPress={andHush(onWriteCode)} />
+                )}
                 <Button label="Read the book" onPress={andHush(onOpenBook)} />
               </>
             )}

@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { parseSongCode } from '@/domain/csharp/parseSongCode';
 import { useDraftActions, useDraftState } from '@/features/draft/DraftProvider';
+import { MissingScreen } from '@/features/missing/MissingScreen';
 import { useOpenSong } from '@/features/songs/useOpenSong';
 import { Studio } from '@/features/studio/Studio';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
@@ -43,7 +44,12 @@ const DraftScreen: FC = () => {
     );
   }
   if (result === undefined) {
-    return <Message text="There is no song in progress. Open one to start." />;
+    return (
+      <>
+        <Stack.Screen options={{ title: TITLE }} />
+        <MissingScreen message="There is no song in progress. Open one to start." />
+      </>
+    );
   }
   if (result.status !== 'parsed') {
     return (

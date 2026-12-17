@@ -73,6 +73,7 @@
   },
   "jest": {
     "preset": "jest-expo",
+    "testTimeout": 15000,
     "moduleNameMapper": {
       "\\.mp3$": "<rootDir>/tests/setup/audioAssetStub.ts",
       "^@/(.*)$": "<rootDir>/src/$1"

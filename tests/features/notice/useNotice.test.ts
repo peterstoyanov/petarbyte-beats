@@ -43,6 +43,23 @@ describe('useNotice', () => {
     }
   });
 
+  it('gives the same message told again its full time', async () => {
+    jest.useFakeTimers();
+    try {
+      const { result } = await renderHook(() => useNotice({ hideAfterMs: 3000 }));
+      await act(() => result.current.tell('Code copied.'));
+      await act(() => jest.advanceTimersByTime(2000));
+      await act(() => result.current.tell('Code copied.'));
+      await act(() => jest.advanceTimersByTime(2000));
+      expect(result.current.notice).toBe('Code copied.');
+
+      await act(() => jest.advanceTimersByTime(1000));
+      expect(result.current.notice).toBeUndefined();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('keeps a message until it is replaced, unless asked otherwise', async () => {
     jest.useFakeTimers();
     try {

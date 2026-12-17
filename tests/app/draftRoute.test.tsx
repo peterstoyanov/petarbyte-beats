@@ -13,12 +13,13 @@ import { memoryLessonsStore } from '../support/memoryLessonsStore';
 import { memoryOnboardingStore } from '../support/memoryOnboardingStore';
 
 const mockBack = jest.fn();
+const mockDismissTo = jest.fn();
 
 // The screen is rendered on its own, without its header or a stack to go back in.
 jest.mock('expo-router', () => ({
   ...jest.requireActual<typeof import('expo-router')>('expo-router'),
   Stack: { Screen: () => null },
-  useRouter: () => ({ back: mockBack }),
+  useRouter: () => ({ back: mockBack, dismissTo: mockDismissTo }),
 }));
 
 const openDraft = async (code?: string) => {
@@ -47,9 +48,12 @@ describe('the draft screen', () => {
     expect(await screen.findByLabelText('snare, Clap')).toBeOnTheScreen();
   });
 
-  it('says so when there is no song in progress', async () => {
+  it('says so when there is no song in progress, and leads back to the start', async () => {
     await openDraft();
     expect(await screen.findByText(/There is no song in progress/)).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Go to the start' }));
+    expect(mockDismissTo).toHaveBeenCalledWith('/');
   });
 
   it('says why a saved song cannot be opened, and lets it be discarded', async () => {

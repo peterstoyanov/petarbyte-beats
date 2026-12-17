@@ -26,6 +26,12 @@ import { FONTS } from '@/theme/fonts';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, ThemeProvider, useIsThemeRead, useTheme } from '@/theme/ThemeProvider';
 
+/**
+ * The start screen is always at the bottom of the stack, so a link that opens the app on another
+ * screen, such as a song, still has the way back to it.
+ */
+export const unstable_settings = { anchor: 'index' };
+
 /** The launch screen fades into the app rather than cutting to it. */
 const SPLASH_FADE_MS = 200;
 

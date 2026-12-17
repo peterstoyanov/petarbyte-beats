@@ -4,6 +4,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { NoteRange } from '@/domain/editing/noteDrag';
 import { noteName, pitchClassOf, type MidiNote } from '@/domain/music/notes';
 import { spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useRipples } from '@/theme/ThemeProvider';
 
@@ -47,7 +48,11 @@ export const RollKeys: FC<RollKeysProps> = memo(({ range, keyRoot, onPressKey })
             {keyRoot === pitchClassOf(midi) && <View testID="key-root" style={styles.root} />}
           </View>
           <View style={[styles.key, isBlackKey(midi) ? styles.black : styles.white]}>
-            {pitchClassOf(midi) === 0 && <Text style={styles.name}>{noteName(midi)}</Text>}
+            {pitchClassOf(midi) === 0 && (
+              <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.name}>
+                {noteName(midi)}
+              </Text>
+            )}
           </View>
         </Pressable>
       ))}

@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { spacing } from '@/theme/spacing';
+import { HEADLINE_MAX_FONT_SCALE } from '@/theme/textScale';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
@@ -19,7 +20,11 @@ export const StartFrame: FC<StartFrameProps> = ({ headline, lead, children }) =>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.hero}>
           <Text style={styles.kicker}>PETARBYTE BEATS</Text>
-          <Text accessibilityRole="header" style={styles.headline}>
+          <Text
+            maxFontSizeMultiplier={HEADLINE_MAX_FONT_SCALE}
+            accessibilityRole="header"
+            style={styles.headline}
+          >
             {headline}
           </Text>
           <Text style={styles.lead}>{lead}</Text>

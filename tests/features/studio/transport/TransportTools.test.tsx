@@ -11,7 +11,7 @@ const renderTools = async (state = { isMetronomeOn: false, isRecording: false })
     onTempoChange: jest.fn(),
     onOpenCoach: jest.fn(),
   };
-  await render(<TransportTools {...state} {...handlers} />);
+  await render(<TransportTools {...state} {...handlers} coachHint="Ask about the beat" />);
   return handlers;
 };
 
@@ -27,6 +27,10 @@ describe('TransportTools', () => {
     const { onOpenCoach } = await renderTools();
     await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
     expect(onOpenCoach).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Coach' })).toHaveProp(
+      'accessibilityHint',
+      'Ask about the beat.',
+    );
   });
 
   it('switches the metronome and recording, showing whether each is on', async () => {
