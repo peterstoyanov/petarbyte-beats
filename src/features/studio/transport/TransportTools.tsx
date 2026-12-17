@@ -10,6 +10,7 @@ import {
 
 import type { StepMove } from '@/domain/playback/stepping';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
+import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useRipples } from '@/theme/ThemeProvider';
 
@@ -31,6 +32,8 @@ type TransportToolsProps = {
   /** Tempos set by one round of tapping carry the same gesture number. */
   readonly onTempoChange: (bpm: number, gesture: number) => void;
   readonly onOpenCoach: () => void;
+  /** What the coach can be asked about, read out with its button. */
+  readonly coachHint: string;
 };
 
 /**
@@ -46,6 +49,7 @@ export const TransportTools: FC<TransportToolsProps> = memo(
     onStep,
     onTempoChange,
     onOpenCoach,
+    coachHint,
   }) => {
     const styles = useStyles();
     const tap = useTapTempo(onTempoChange);
@@ -85,12 +89,7 @@ export const TransportTools: FC<TransportToolsProps> = memo(
             onPressIn={tapIn}
           />
         </View>
-        <ToolButton
-          label="Coach"
-          spoken="Coach"
-          hint="Ask about the beat or the code."
-          onPress={onOpenCoach}
-        />
+        <ToolButton label="Coach" spoken="Coach" hint={`${coachHint}.`} onPress={onOpenCoach} />
       </View>
     );
   },
@@ -118,7 +117,9 @@ const ToolButton: FC<ToolButtonProps> = ({ label, spoken, hint, onPress, onPress
       onPressIn={onPressIn}
       style={({ pressed }) => [styles.tool, IS_IOS && pressed && styles.pressed]}
     >
-      <Text style={styles.label}>{label}</Text>
+      <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.label}>
+        {label}
+      </Text>
     </Pressable>
   );
 };
@@ -148,7 +149,12 @@ const ToolToggle: FC<ToolToggleProps> = ({ label, spoken, tone, isOn, onPress })
         IS_IOS && pressed && styles.pressed,
       ]}
     >
-      <Text style={[styles.label, isOn && styles.labelOn]}>{label}</Text>
+      <Text
+        maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
+        style={[styles.label, isOn && styles.labelOn]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 };

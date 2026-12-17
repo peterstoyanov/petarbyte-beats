@@ -82,6 +82,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
     language,
     tell,
   });
+  const hasCode = showsCode(path);
   const studioView = useStudioView(editor.song.channels, firstStudioView(path));
   const { openInRoll, closePanel, followRename } = studioView;
 
@@ -134,6 +135,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
     openSong: openAnotherSong,
     showView: studioView.showView,
     auditionNote: playback.auditionNote,
+    hasCode,
   });
   useStudioStart(start, { play: playback.play, startLesson: coach.lesson.start });
   const helper = useStudioHelper({
@@ -169,9 +171,10 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
         onStep={coach.stepBy}
         onTempoChange={editor.setTempo}
         onOpenCoach={coach.open}
+        coachHint={coach.chat.askHint}
       />
       <LessonBanner lesson={coach.lesson} context={coachContext} />
-      <StudioTabs view={studioView.view} hasCode={showsCode(path)} onChange={studioView.showView} />
+      <StudioTabs view={studioView.view} hasCode={hasCode} onChange={studioView.showView} />
       {isPatternStripShown && (
         <PatternStrip
           patterns={editor.song.patterns}
@@ -262,7 +265,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           floppy={helper.floppy}
           onFirstBeat={helper.firstBeat}
           onAsk={coach.open}
-          onWriteCode={helper.writeCode}
+          onWriteCode={hasCode ? helper.writeCode : undefined}
           onOpenBook={helper.openBook}
         />
       )}

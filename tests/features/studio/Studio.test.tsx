@@ -88,6 +88,10 @@ describe('Studio', () => {
     await settle();
     expect(screen.getByRole('tab', { name: 'Rack' })).toBeSelected();
     expect(screen.queryByRole('tab', { name: 'Code' })).not.toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Floppy, the helper: ask for help' }));
+    expect(screen.getByRole('button', { name: 'Make my first beat' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Write it in code' })).not.toBeOnTheScreen();
   });
 
   it('sets a hit where a step is tapped, and lets it be heard', async () => {

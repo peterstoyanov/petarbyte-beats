@@ -10,9 +10,11 @@ const SONG = songFrom('var song = new Song(bpm: 100);');
 const CONTEXT = { song: SONG, pattern: SONG.patterns[0] };
 const SONGS = [{ id: 'warehouse', title: 'Warehouse' }];
 
-const renderChat = async () => {
+const renderChat = async ({ hasCode = true } = {}) => {
   const run = jest.fn<(command: CoachCommand) => void>();
-  const view = await renderHook(() => useCoachChat({ context: CONTEXT, songs: SONGS, run }));
+  const view = await renderHook(() =>
+    useCoachChat({ context: CONTEXT, songs: SONGS, run, hasCode }),
+  );
   return { ...view, run };
 };
 
@@ -24,6 +26,27 @@ describe('useCoachChat', () => {
     expect(result.current.messages.map((message) => message.title)).toEqual([
       'Hi, I am the coach.',
     ]);
+  });
+
+  it('speaks of the beat alone to those who came for the music, who are not shown the code', async () => {
+    const { result } = await renderChat({ hasCode: false });
+    await act(() => result.current.greet());
+    expect(result.current.messages[0]?.text.join(' ')).not.toMatch(/code/);
+    expect(result.current.suggestions.map(({ label }) => label).join(' ')).not.toMatch(/code/);
+
+    await act(() => result.current.ask('What is swing?'));
+    expect(result.current.suggestions.map(({ label }) => label).join(' ')).not.toMatch(/code/);
+    expect(result.current.askHint).toBe('Ask about the beat');
+  });
+
+  it('offers the code to everyone else', async () => {
+    const { result } = await renderChat();
+    await act(() => result.current.greet());
+    expect(result.current.messages[0]?.text.join(' ')).toMatch(/code/);
+    expect(result.current.suggestions.map(({ label }) => label)).toContain(
+      'How does the code play the beat?',
+    );
+    expect(result.current.askHint).toBe('Ask about the beat or the code');
   });
 
   it('answers a question with its topic, buttons and related questions', async () => {
