@@ -1,4 +1,4 @@
-import type { PianoSampler } from '@/audio/piano/pianoSampler';
+import type { SampleBank } from '@/audio/samples/sampleBank';
 import type { NoteStart } from '@/domain/playback/stepEvents';
 import type { InstrumentId } from '@/domain/sounds/catalog';
 
@@ -46,32 +46,31 @@ export const INSTRUMENT_RECIPES = {
   sawlead,
 } as const satisfies Record<SynthesizedInstrumentId, InstrumentRecipe>;
 
-/** The piano's damper lets part of the channel's release ring on after the key. */
-const PIANO_RELEASE_SHARE = 0.4;
-/** The recordings are loud; this matches them to the synthesized instruments. */
-const PIANO_LEVEL = 0.95;
-
 type PlayNoteSpec = Pick<NoteSpec, 'context' | 'output' | 'time' | 'bpm'> & {
   readonly note: NoteStart;
-  readonly piano: PianoSampler;
+  readonly samples: SampleBank;
 };
 
 /**
- * Plays a note on its channel's instrument, with the channel's release and resonance. The grand
- * piano plays its recordings, and stays silent until they are loaded, as in the web studio.
+ * Plays a note on its channel's instrument, with the channel's release and resonance. An
+ * instrument with recordings plays them once they are loaded, and its recipe until then. The
+ * grand piano has no recipe: it stays silent until they are loaded, as in the web studio.
  */
-export const playNoteStart = ({ context, output, time, bpm, note, piano }: PlayNoteSpec): void => {
+export const playNoteStart = ({
+  context,
+  output,
+  time,
+  bpm,
+  note,
+  samples,
+}: PlayNoteSpec): void => {
   const { channel, midi, velocity, seconds } = note;
-  if (channel.sound === 'piano') {
-    piano.play({
-      output,
-      midi,
-      time,
-      seconds: seconds + channel.releaseSeconds * PIANO_RELEASE_SHARE,
-      velocity: velocity * PIANO_LEVEL,
-    });
+  const sampler = samples.samplerOf(channel.sound);
+  if (sampler?.isReady === true) {
+    sampler.play({ output, midi, time, seconds, release: channel.releaseSeconds, velocity });
     return;
   }
+  if (channel.sound === 'piano') return;
   INSTRUMENT_RECIPES[channel.sound]({
     context,
     output,

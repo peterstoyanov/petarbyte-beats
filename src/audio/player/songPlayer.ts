@@ -1,8 +1,8 @@
 import type { AudioContext } from 'react-native-audio-api';
 
 import { MixingDesk } from '@/audio/mixingDesk';
-import { PianoSampler } from '@/audio/piano/pianoSampler';
 import { RecordingBank, type RecordingSource } from '@/audio/recordings/recordingBank';
+import { SampleBank } from '@/audio/samples/sampleBank';
 import { HiHatChoke } from '@/audio/sounds/hiHatChoke';
 import type { MidiNote } from '@/domain/music/notes';
 import {
@@ -102,7 +102,7 @@ export class SongPlayer {
     this.instruments = {
       context,
       desk: new MixingDesk(context),
-      piano: new PianoSampler(context),
+      samples: new SampleBank(context),
       recordings: new RecordingBank(context, recordingSource),
       hiHatChoke: new HiHatChoke(),
     };
@@ -113,8 +113,9 @@ export class SongPlayer {
   }
 
   /**
-   * Starts the song from the top. A song with a piano waits for its recordings first; if they fail
-   * to load, the song plays without them, as in the web studio. A song with sounds recorded on the
+   * Starts the song from the top. A song with a piano or another recorded sound waits for its
+   * recordings first; if the piano's fail to load, the song plays without it, as in the web studio,
+   * and any other recorded sound plays its synthesized recipe. A song with sounds recorded on the
    * phone waits for them too, and a drum whose recording is gone plays its own sound. A stop, or
    * another play, while it waits wins, and this one ends as 'stopped'.
    */
@@ -126,7 +127,7 @@ export class SongPlayer {
     // A context starts suspended on some phones until the app first plays sound.
     if (this.context.state === 'suspended') await this.context.resume();
     const [hasPiano, missingRecordings] = await Promise.all([
-      this.loadPianoFor(settings.song),
+      this.instruments.samples.loadFor(settings.song),
       this.instruments.recordings.loadFor(settings.song),
     ]);
     if (thisPlay !== this.playCount) return 'stopped';
@@ -146,7 +147,7 @@ export class SongPlayer {
   update(settings: PlaybackSettings): void {
     if (this.settings !== undefined && settings.song !== this.settings.song) {
       this.applyMix(settings.song);
-      this.loadPianoIfNeeded(settings.song);
+      this.instruments.samples.startLoadingFor(settings.song);
       // A drum given a recording while the song plays keeps its own sound until it is in.
       this.instruments.recordings.loadFor(settings.song).catch(() => {});
     }
@@ -176,7 +177,7 @@ export class SongPlayer {
   async playStep({ song, pattern, step, isMetronomeOn }: SingleStep): Promise<void> {
     const thisStep = this.playCount;
     if (!(await this.wakeForAudition()) || this.isOvertaken(thisStep)) return;
-    this.loadPianoIfNeeded(song);
+    this.instruments.samples.startLoadingFor(song);
     await this.instruments.recordings.loadFor(song);
     if (this.isOvertaken(thisStep)) return;
     this.applyMix(song);
@@ -206,8 +207,9 @@ export class SongPlayer {
   }
 
   /**
-   * Plays one note at once through its channel. The piano starts loading its recordings if it has
-   * not yet, and stays silent until they are in, as in the web studio.
+   * Plays one note at once through its channel. An instrument played from recordings starts
+   * loading them if it has not yet. Until they are in, the piano is silent, as in the web studio,
+   * and any other plays its synthesized recipe.
    */
   async auditionNote({
     song,
@@ -217,9 +219,10 @@ export class SongPlayer {
     delaySeconds = 0,
   }: NoteAudition): Promise<void> {
     if (!(await this.wakeForAudition())) return;
-    if (channel.sound === 'piano' && !this.instruments.piano.isReady) {
-      // A failed load is tried again next time; this note is silent either way.
-      this.instruments.piano.load().catch(() => {});
+    const sampler = this.instruments.samples.samplerOf(channel.sound);
+    if (sampler !== undefined && !sampler.isReady) {
+      // A failed load is tried again next time.
+      sampler.load().catch(() => {});
     }
     if (!this.isPlaying) this.applyMix(song);
     const seconds =
@@ -275,26 +278,6 @@ export class SongPlayer {
     if (this.isDisposed) throw new Error('This player has been disposed of.');
     if (this.context.state === 'suspended') await this.context.resume();
     return !this.isDisposed;
-  }
-
-  /**
-   * Starts loading the piano's recordings for a song that has gained a piano while it plays; it is
-   * silent until they are in, as in the web studio. A failed load is tried again on the next play.
-   */
-  private loadPianoIfNeeded(song: Song): void {
-    const { piano } = this.instruments;
-    if (piano.isReady || !song.channels.some((channel) => channel.sound === 'piano')) return;
-    piano.load().catch(() => {});
-  }
-
-  private async loadPianoFor(song: Song): Promise<boolean> {
-    if (!song.channels.some((channel) => channel.sound === 'piano')) return true;
-    try {
-      await this.instruments.piano.load();
-      return true;
-    } catch {
-      return false;
-    }
   }
 
   private applyMix(song: Song): void {

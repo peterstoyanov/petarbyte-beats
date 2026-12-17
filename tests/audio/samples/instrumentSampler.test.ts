@@ -1,13 +1,13 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { AudioContext, type AudioBufferSourceNode } from 'react-native-audio-api';
 
-import { PianoSampler } from '@/audio/piano/pianoSampler';
-import { PIANO_SAMPLES } from '@/audio/piano/pianoSamples';
+import { InstrumentSampler } from '@/audio/samples/instrumentSampler';
+import { PIANO_SAMPLES } from '@/audio/samples/pianoRecordings';
 
 /** A sampler, loaded unless told otherwise, and the nodes it makes when it plays. */
 const watchedSampler = async ({ isLoaded = true } = {}) => {
   const context = new AudioContext();
-  const piano = new PianoSampler(context);
+  const piano = new InstrumentSampler(context, PIANO_SAMPLES);
   if (isLoaded) await piano.load();
 
   const sources: AudioBufferSourceNode[] = [];
@@ -22,9 +22,14 @@ const watchedSampler = async ({ isLoaded = true } = {}) => {
     return source;
   });
   const damperFalls: [target: number, start: number, timeConstant: number][] = [];
+  const levels: number[] = [];
   const createGain = context.createGain.bind(context);
   jest.spyOn(context, 'createGain').mockImplementation(() => {
     const level = createGain();
+    jest.spyOn(level.gain, 'setValueAtTime').mockImplementation((value) => {
+      levels.push(value);
+      return level.gain;
+    });
     jest.spyOn(level.gain, 'setTargetAtTime').mockImplementation((target, start, timeConstant) => {
       damperFalls.push([target, start, timeConstant]);
       return level.gain;
@@ -32,12 +37,12 @@ const watchedSampler = async ({ isLoaded = true } = {}) => {
     return level;
   });
 
-  const play = (midi: number, seconds = 0.5) =>
-    piano.play({ output: context.destination, midi, time: 1, seconds, velocity: 0.8 });
-  return { piano, sources, stopTimes, damperFalls, play };
+  const play = (midi: number, seconds = 0.5, release = 0) =>
+    piano.play({ output: context.destination, midi, time: 1, seconds, release, velocity: 0.8 });
+  return { piano, sources, stopTimes, damperFalls, levels, play };
 };
 
-describe('PianoSampler', () => {
+describe('InstrumentSampler', () => {
   it('stays silent until its recordings are loaded', async () => {
     const { piano, sources, play } = await watchedSampler({ isLoaded: false });
     play(60);
@@ -48,13 +53,13 @@ describe('PianoSampler', () => {
   it('decodes every recording once, however often it is asked to load', async () => {
     const context = new AudioContext();
     const decode = jest.spyOn(context, 'decodeAudioData');
-    const piano = new PianoSampler(context);
+    const piano = new InstrumentSampler(context, PIANO_SAMPLES);
 
     await Promise.all([piano.load(), piano.load()]);
     await piano.load();
 
     expect(piano.isReady).toBe(true);
-    expect(decode).toHaveBeenCalledTimes(PIANO_SAMPLES.length);
+    expect(decode).toHaveBeenCalledTimes(PIANO_SAMPLES.recordings.length);
   });
 
   it('can load again after a failure', async () => {
@@ -63,7 +68,7 @@ describe('PianoSampler', () => {
     const spy = jest
       .spyOn(context, 'decodeAudioData')
       .mockRejectedValueOnce(new Error('No such file'));
-    const piano = new PianoSampler(context);
+    const piano = new InstrumentSampler(context, PIANO_SAMPLES);
 
     await expect(piano.load()).rejects.toThrow('No such file');
     spy.mockImplementation(decode);
@@ -93,10 +98,23 @@ describe('PianoSampler', () => {
     expect(sources[0]?.playbackRate.value).toBeCloseTo(2 ** (-6 / 12));
   });
 
+  it('plays as loud as the velocity, matched to the other instruments by its level', async () => {
+    const { levels, play } = await watchedSampler();
+    play(60);
+    expect(levels[0]).toBeCloseTo(0.8 * PIANO_SAMPLES.level);
+  });
+
   it('lets the damper fall when the key is let go', async () => {
     const { damperFalls, play } = await watchedSampler();
     play(60, 0.5);
     expect(damperFalls).toEqual([[0, 1.5, 0.12]]);
+  });
+
+  it("lets the instrument's share of the channel's release ring on after the key", async () => {
+    const { damperFalls, play } = await watchedSampler();
+    // The piano lets 40% of the release ring.
+    play(60, 0.5, 1);
+    expect(damperFalls[0]?.[1]).toBeCloseTo(1 + 0.5 + 0.4);
   });
 
   it('stops a note a second after the key is let go', async () => {

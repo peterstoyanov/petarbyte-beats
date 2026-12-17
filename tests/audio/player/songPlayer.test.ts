@@ -3,8 +3,8 @@ import { AnalyserNode, AudioContext } from 'react-native-audio-api';
 
 import * as metronome from '@/audio/metronome';
 import { MixingDesk } from '@/audio/mixingDesk';
-import { PianoSampler } from '@/audio/piano/pianoSampler';
 import { SongPlayer, type PlaybackSettings } from '@/audio/player/songPlayer';
+import { InstrumentSampler } from '@/audio/samples/instrumentSampler';
 import * as drumKit from '@/audio/sounds/drums/drumKit';
 import * as instrumentRack from '@/audio/sounds/instruments/instrumentRack';
 import { parseSongCode } from '@/domain/csharp/parseSongCode';
@@ -328,7 +328,7 @@ describe('SongPlayer auditions notes', () => {
 
   it('starts loading the piano for a piano note, and only then', async () => {
     const { player } = playerOnClock();
-    const load = jest.spyOn(PianoSampler.prototype, 'load').mockResolvedValue();
+    const load = jest.spyOn(InstrumentSampler.prototype, 'load').mockResolvedValue();
     await hear(player, 'lead');
     expect(load).not.toHaveBeenCalled();
     await hear(player, 'keys');
@@ -337,7 +337,7 @@ describe('SongPlayer auditions notes', () => {
 
   it('is not stopped by a piano that fails to load', async () => {
     const { player } = playerOnClock();
-    jest.spyOn(PianoSampler.prototype, 'load').mockRejectedValue(new Error('No file'));
+    jest.spyOn(InstrumentSampler.prototype, 'load').mockRejectedValue(new Error('No file'));
     await expect(hear(player, 'keys')).resolves.toBeUndefined();
   });
 
@@ -397,7 +397,7 @@ describe('SongPlayer and the piano', () => {
 
   it('starts loading the piano when a piano comes into the song while it plays', async () => {
     const { player } = playerOnClock();
-    const load = jest.spyOn(PianoSampler.prototype, 'load').mockResolvedValue();
+    const load = jest.spyOn(InstrumentSampler.prototype, 'load').mockResolvedValue();
     await player.play(settingsFor(KICKS));
     expect(load).not.toHaveBeenCalled();
 
