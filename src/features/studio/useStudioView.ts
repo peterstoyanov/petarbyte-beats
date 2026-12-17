@@ -18,7 +18,10 @@ export type StudioViewState = {
   readonly panelChannel: Channel | undefined;
   readonly openPanel: (channelId: ChannelId) => void;
   readonly closePanel: () => void;
-  /** Keeps the piano roll and the panel on a channel that has been renamed. */
+  /** The channel whose line of code shows under the beat: the one touched last, or the first. */
+  readonly focusedId: ChannelId | undefined;
+  readonly focus: (channelId: ChannelId) => void;
+  /** Keeps the piano roll, the panel and the code under the beat on a renamed channel. */
   readonly followRename: (from: ChannelId, to: ChannelId) => void;
 };
 
@@ -40,6 +43,8 @@ export const useStudioView = (
   const rollChannel = instruments.find((channel) => channel.id === pickedId) ?? instruments[0];
   const [panelId, setPanelId] = useState<ChannelId | undefined>(undefined);
   const panelChannel = channels.find((channel) => channel.id === panelId);
+  const [touchedId, setTouchedId] = useState<ChannelId | undefined>(undefined);
+  const focusedId = (channels.find((channel) => channel.id === touchedId) ?? channels[0])?.id;
 
   const openInRoll = useCallback((channel: Channel) => {
     if (channel.kind !== 'instrument') return;
@@ -51,6 +56,7 @@ export const useStudioView = (
   const followRename = useCallback((from: ChannelId, to: ChannelId) => {
     setPickedId((picked) => (picked === from ? to : picked));
     setPanelId((open) => (open === from ? to : open));
+    setTouchedId((touched) => (touched === from ? to : touched));
   }, []);
 
   return {
@@ -63,6 +69,8 @@ export const useStudioView = (
     panelChannel,
     openPanel: setPanelId,
     closePanel,
+    focusedId,
+    focus: setTouchedId,
     followRename,
   };
 };

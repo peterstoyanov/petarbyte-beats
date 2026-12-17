@@ -1,11 +1,11 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Dimensions } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { requireChannelId, requirePatternName } from '@/domain/song/ids';
 import type { Song } from '@/domain/song/types';
 import { ChannelRack } from '@/features/studio/rack/ChannelRack';
-import { stepWidth } from '@/features/studio/rack/rackLayout';
+import { beatGrid } from '@/features/studio/rack/rackLayout';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 
 import { songFrom } from '../../../domain/editing/songFrom';
@@ -136,13 +136,92 @@ describe('ChannelRack', () => {
     expect(screen.getByLabelText('lead, 2 notes in this pattern')).toBeOnTheScreen();
   });
 
-  it('lights up the step playing in the pattern on screen only', async () => {
+  it('lights up the step playing on every channel, in the pattern on screen only', async () => {
     const name = SONG.patterns[0].name;
+    const { perRow, stepWidth } = beatGrid(Dimensions.get('window').width);
     await renderRack({ playhead: { patternName: name, step: 4 } });
-    const width = stepWidth(Dimensions.get('window').width, 16);
-    expect(screen.getByTestId('playhead')).toHaveStyle({ left: 4 * width, width });
+    const marks = screen.getAllByTestId('playhead');
+    expect(marks).toHaveLength(SONG.channels.length);
+    expect(marks[0]).toHaveStyle({ left: 4 * stepWidth, top: 0, width: stepWidth });
+
+    // The second half of the bar starts a row of its own where a row holds half a bar.
+    await renderRack({ playhead: { patternName: name, step: 8 } });
+    expect(screen.getAllByTestId('playhead')[0]).toHaveStyle(
+      perRow === 8 ? { left: 0, top: 46 } : { left: 8 * stepWidth, top: 0 },
+    );
 
     await renderRack({ playhead: { patternName: requirePatternName('other'), step: 4 } });
     expect(screen.queryByTestId('playhead')).not.toBeOnTheScreen();
+  });
+
+  it('shows a longer pattern a bar at a time, the bar picked', async () => {
+    const song = songFrom(
+      'var song = new Song();',
+      'var kick = song.Drum(Drums.Kick808);',
+      'var main = song.Pattern(bars: 2);',
+      'main.Hits(kick, "x...............x.x.............");',
+    );
+    await renderRack({ song });
+    expect(screen.getByLabelText('kick, step 1')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('kick, step 17')).not.toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Bar 2' }));
+    expect(screen.queryByLabelText('kick, step 1')).not.toBeOnTheScreen();
+    expect(screen.getByLabelText('kick, step 19')).toHaveAccessibilityValue({ text: 'hit' });
+
+    // Another pattern opens on its first bar.
+    const other = { ...song.patterns[0], name: requirePatternName('other') };
+    await screen.rerender(
+      <ChannelRack
+        channels={song.channels}
+        pattern={other}
+        playhead={undefined}
+        onTapStep={jest.fn()}
+        onToggleMute={jest.fn()}
+        onToggleSolo={jest.fn()}
+        onTapName={jest.fn()}
+        onOpenSettings={jest.fn()}
+        onAddChannel={jest.fn()}
+      />,
+    );
+    expect(screen.getByRole('radio', { name: 'Bar 1' })).toBeChecked();
+  });
+
+  it('follows the bar playing, and lights the step within it', async () => {
+    const song = songFrom(
+      'var song = new Song();',
+      'var kick = song.Drum(Drums.Kick808);',
+      'var main = song.Pattern(bars: 2);',
+    );
+    const patternName = song.patterns[0].name;
+    const { stepWidth } = beatGrid(Dimensions.get('window').width);
+    await renderRack({ song, playhead: { patternName, step: 20 } });
+    expect(screen.getByRole('radio', { name: 'Bar 2' })).toBeChecked();
+    expect(screen.getByTestId('playhead')).toHaveStyle({ left: 4 * stepWidth, top: 0 });
+  });
+
+  it('shows no bar picker for a one-bar pattern', async () => {
+    await renderRack();
+    expect(screen.queryByRole('radio', { name: 'Bar 1' })).not.toBeOnTheScreen();
+  });
+
+  it('marks the channel whose code shows under the beat', async () => {
+    await render(
+      <ChannelRack
+        channels={SONG.channels}
+        pattern={SONG.patterns[0]}
+        playhead={undefined}
+        focusedId={requireChannelId('lead')}
+        onTapStep={jest.fn()}
+        onToggleMute={jest.fn()}
+        onToggleSolo={jest.fn()}
+        onTapName={jest.fn()}
+        onOpenSettings={jest.fn()}
+        onAddChannel={jest.fn()}
+      />,
+    );
+    const borderOf = (label: string): unknown =>
+      StyleSheet.flatten(screen.getByLabelText(label).props.style).borderColor;
+    expect(borderOf('lead, Pluck')).not.toEqual(borderOf('kick, 808 Kick'));
   });
 });

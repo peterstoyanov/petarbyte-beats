@@ -2,30 +2,38 @@ import { memo, type FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { StudioPlace } from '@/domain/coach/coachCommands';
+import { feelTick } from '@/platform/haptics';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
-import { themedStyles } from '@/theme/ThemeProvider';
+import { themedStyles, useTheme } from '@/theme/ThemeProvider';
+import { Icon, type IconName } from '@/ui/Icon';
 
 /**
- * The studio's views: the channel rack, the piano roll, the song's patterns and key, the mixer,
- * and the song as code.
+ * The studio's views: the beat (every channel's steps), the notes of an instrument in the piano
+ * roll, the song's patterns and key, the mix, and the song as code.
  */
 export type StudioView = StudioPlace;
 
+/** Plain words for each view, so someone who has never used a studio knows where to look. */
 const VIEW_LABELS = {
-  rack: 'Rack',
-  roll: 'Piano roll',
+  rack: 'Beat',
+  roll: 'Notes',
   song: 'Song',
-  mixer: 'Mixer',
+  mixer: 'Mix',
   code: 'Code',
 } as const satisfies Record<StudioView, string>;
+const VIEW_ICONS = {
+  rack: 'beat',
+  roll: 'notes',
+  song: 'song',
+  mixer: 'mix',
+  code: 'code',
+} as const satisfies Record<StudioView, IconName>;
 const VIEWS = ['rack', 'roll', 'song', 'mixer', 'code'] as const satisfies readonly StudioView[];
 const MUSIC_VIEWS = VIEWS.filter((view) => view !== 'code');
+const ICON_SIZE = 22;
 const PRESSED_SCALE = 0.96;
-const LED_SIZE = 8;
-/** On a narrow phone a long label shrinks this far before it is cut. */
-const MIN_LABEL_SCALE = 0.75;
 const IS_IOS = Platform.OS === 'ios';
 
 type StudioTabsProps = {
@@ -35,32 +43,32 @@ type StudioTabsProps = {
   readonly onChange: (view: StudioView) => void;
 };
 
-/** Switches between the studio's views. */
+/** Switches between the studio's views, from a row of icons at the bottom, where the thumb is. */
 export const StudioTabs: FC<StudioTabsProps> = memo(({ view, hasCode = true, onChange }) => {
   const styles = useStyles();
+  const { colors } = useTheme();
   const views = hasCode ? VIEWS : MUSIC_VIEWS;
   return (
     <View accessibilityRole="tablist" style={styles.tabs}>
       {views.map((option) => {
         const isSelected = option === view;
+        const color = isSelected ? colors.accent : colors.secondaryLabel;
         return (
           <Pressable
             key={option}
             accessibilityRole="tab"
+            accessibilityLabel={VIEW_LABELS[option]}
             accessibilityState={{ selected: isSelected }}
-            onPress={() => onChange(option)}
-            style={({ pressed }) => [
-              styles.tab,
-              isSelected && styles.selected,
-              IS_IOS && pressed && styles.pressed,
-            ]}
+            onPress={() => {
+              feelTick();
+              onChange(option);
+            }}
+            style={({ pressed }) => [styles.tab, IS_IOS && pressed && styles.pressed]}
           >
-            <View style={[styles.led, isSelected && styles.ledOn]} />
+            <Icon name={VIEW_ICONS[option]} color={color} size={ICON_SIZE} />
             <Text
               maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
               numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={MIN_LABEL_SCALE}
               style={[styles.label, isSelected && styles.selectedLabel]}
             >
               {VIEW_LABELS[option]}
@@ -73,49 +81,30 @@ export const StudioTabs: FC<StudioTabsProps> = memo(({ view, hasCode = true, onC
 });
 StudioTabs.displayName = 'StudioTabs';
 
-const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
+const useStyles = themedStyles(({ colors, typography }: Theme) =>
   StyleSheet.create({
     tabs: {
       flexDirection: 'row',
-      gap: spacing.xs,
-      marginHorizontal: spacing.lg,
-      marginTop: spacing.sm,
+      paddingHorizontal: spacing.sm,
+      paddingTop: spacing.xs,
     },
-    // The web studio's View buttons: a light that is lit for the view on screen.
     tab: {
       flex: 1,
-      flexDirection: 'row',
-      gap: spacing.xs,
       minHeight: MIN_TOUCH_TARGET,
       alignItems: 'center',
       justifyContent: 'center',
-      paddingHorizontal: spacing.xs,
-      ...surfaces.button,
-    },
-    selected: {
-      borderStyle: 'solid',
-      borderColor: colors.accent,
-      backgroundColor: colors.raised,
-    },
-    led: {
-      width: LED_SIZE,
-      height: LED_SIZE,
-      borderRadius: LED_SIZE / 2,
-      backgroundColor: colors.track,
-    },
-    ledOn: {
-      backgroundColor: colors.accent,
-      ...surfaces.glow,
+      gap: 2,
     },
     pressed: {
       transform: [{ scale: PRESSED_SCALE }],
     },
     label: {
-      ...typography.subhead,
+      ...typography.caption,
       color: colors.secondaryLabel,
     },
     selectedLabel: {
-      color: colors.label,
+      color: colors.accent,
+      fontWeight: '600',
     },
   }),
 );

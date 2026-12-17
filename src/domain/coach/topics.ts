@@ -122,7 +122,7 @@ export const TOPICS: readonly Topic[] = [
     ],
     title: 'The arrangement',
     answer: () => [
-      'The arrangement is the order the patterns play in: the whole song. A typical one: intro, verse, hook, verse, hook, break, hook, outro. Pick **Song** to play it all, **Pattern** to loop only the pattern you edit. In the code it is one call that takes the patterns as a list:',
+      'The arrangement is the order the patterns play in: the whole song. A typical one: intro, verse, hook, verse, hook, break, hook, outro. Tap the tempo beside Play: **Play the song** plays it all, **Loop the pattern** loops only the pattern you edit. In the code it is one call that takes the patterns as a list:',
       { code: 'song.Arrange(intro, verse, hook, verse, hook, outro);' },
     ],
     actions: () => [action('Show me the song', { kind: 'show', place: 'song' })],
@@ -360,7 +360,7 @@ export const TOPICS: readonly Topic[] = [
     keywords: ['mute', 'solo', 'silence', 'only one'],
     title: 'Mute and solo',
     answer: () => [
-      'Mute silences a channel: tap its light in the rack, or M in the mixer. Solo plays only the soloed channels: long-press the light, or S. In the code they are true or false: `hat.Mute = true;`',
+      'Mute silences a channel: tap its light in the Beat tab, or M in the mixer. Solo plays only the soloed channels: long-press the light, or S. In the code they are true or false: `hat.Mute = true;`',
     ],
   },
   // Styles
@@ -470,9 +470,9 @@ export const TOPICS: readonly Topic[] = [
     ],
     title: 'The sounds',
     answer: () => [
-      `There are ${Object.keys(DRUMS).length} drums and ${Object.keys(INSTRUMENTS).length} instruments: keys and mallets (grand piano, electric piano, organ, marimba, vibraphone, music box), guitars (nylon, electric, harp, kalimba), synths (super saw, saw lead, pad, strings, pluck, 8-bit), winds and voices (flute, brass, sax, choir) and basses (808, sub, 303, reese, upright, wobble). Add channel in the rack lists them all.`,
+      `There are ${Object.keys(DRUMS).length} drums and ${Object.keys(INSTRUMENTS).length} instruments: keys and mallets (grand piano, electric piano, organ, marimba, vibraphone, music box), guitars (nylon, electric, harp, kalimba), synths (super saw, saw lead, pad, strings, pluck, 8-bit), winds and voices (flute, brass, sax, choir) and basses (808, sub, 303, reese, upright, wobble). Add channel under the beat lists them all, and ▶ beside each lets you hear it first.`,
     ],
-    actions: () => [action('Show me the rack', { kind: 'show', place: 'rack' })],
+    actions: () => [action('Show me the beat', { kind: 'show', place: 'rack' })],
   },
   {
     keywords: ['synth', 'synthesizer', 'how are sounds made', 'synthesis', 'oscillator', 'wave'],
@@ -588,7 +588,7 @@ export const TOPICS: readonly Topic[] = [
     keywords: ['add', 'add channel', 'new sound', 'new instrument', 'add drum'],
     title: 'Adding a sound',
     answer: () => [
-      'Press **Add channel** in the rack. Drums get a row of steps; instruments get notes in the piano roll. You can also just type it in the code:',
+      'Press **Add channel** under the beat. Drums get a row of steps; instruments get notes in the piano roll. You can also just type it in the code:',
       { code: 'var conga = song.Drum(Drums.Conga, "..x...x...x.x...");' },
     ],
     actions: () => [action('Show me', { kind: 'show', place: 'rack' })],
@@ -605,7 +605,7 @@ export const TOPICS: readonly Topic[] = [
     ],
     title: 'The piano roll',
     answer: () => [
-      'Pick an instrument channel, then in the piano roll: tap to add a note, drag it to move, drag its right edge to make it longer, tap it again to remove it. Draw: Chord in key lays down a whole chord. The velocity lane under it sets how loud each note is.',
+      'Pick an instrument channel, then in the piano roll (the Notes tab): tap to add a note, drag it to move, drag its right edge to make it longer, tap it again to remove it. Draw: Chord in key lays down a whole chord. The velocity lane under it sets how loud each note is.',
     ],
     actions: () => [action('Open the piano roll', { kind: 'show', place: 'roll' }, true)],
   },
@@ -613,7 +613,7 @@ export const TOPICS: readonly Topic[] = [
     keywords: ['record', 'play live', 'live'],
     title: 'Playing live',
     answer: () => [
-      "Press record (●), then Play, and tap a drum's name in the rack or the keys of the piano roll: what you play is written into the pattern, on the nearest step. A whole take undoes as one.",
+      "Press record (●), then Play, and tap a drum's name in the Beat tab or the keys in Notes: what you play is written into the pattern, on the nearest step. A whole take undoes as one.",
     ],
   },
   {
@@ -635,7 +635,7 @@ export const TOPICS: readonly Topic[] = [
     keywords: ['step by step', 'one step', 'explain', 'what happens'],
     title: 'Step by step',
     answer: () => [
-      'The two arrow buttons next to Play play one step at a time: the step on its own, so you hear which drums hit and which notes start on it.',
+      'Tap the tempo beside Play for the two step buttons, which play one step at a time: the step on its own, so you hear which drums hit and which notes start on it.',
     ],
     actions: () => [action('Try it', { kind: 'stepForward' }, true)],
   },
