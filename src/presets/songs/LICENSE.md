@@ -20,10 +20,17 @@ You may share and adapt them for non-commercial purposes, as long as you credit
 "Petar Stoyanov, PetarByte Beats (https://pstoyanov.net/studio/beats/)" and say what you changed.
 Any commercial use needs written permission from the author.
 
-## Classical pieces and the empty song
+## Classical pieces, the empty song and the starting points
 
-The classical pieces are public-domain compositions. Their files here, and `empty.cs`, are
-covered by the repository's [MIT License](../../../LICENSE) like the code:
+The classical pieces are public-domain compositions. Their files here, `empty.cs` and the
+starting points are covered by the repository's [MIT License](../../../LICENSE) like the code.
+The starting points are made to be built on, so a beat made from one belongs to whoever made it,
+to share or sell:
+
+`bossa-nights.cs`, `island-steel.cs`, `funk-machine.cs`, `bass-pressure.cs`, `cathedral.cs`,
+`music-box-dreams.cs`
+
+The classical pieces and the empty song:
 
 `fur-elise.cs`, `bach-prelude-in-c.cs`, `canon-in-d.cs`, `minuet-in-g.cs`, `ode-to-joy.cs`,
 `new-world-largo.cs`, `mountain-king.cs`, `greensleeves.cs`, `gymnopedie-1.cs`,

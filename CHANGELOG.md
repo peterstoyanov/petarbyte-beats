@@ -48,6 +48,12 @@ All notable changes to this project are listed here. The format follows
   studio's views go down a rail on the left, so the music gets the height; on a tablet on its
   side the code stays open beside the beat and the notes. Lists and text keep a readable width in
   the middle of a wide screen.
+- Recorded sounds: the marimba, vibraphone, harp and upright bass, and the tambourine, triangle,
+  claves, wood block and bongo play public-domain recordings in place of their synthesized
+  sound. Until a recording is loaded, the synthesized sound plays.
+- Six starting points among the songs, one style for each sound no other song played: bossa nova,
+  calypso, funk, dubstep, gospel and a lo-fi lullaby. They are under the MIT License, so a beat
+  made from one is yours.
 
 ### Fixed
 

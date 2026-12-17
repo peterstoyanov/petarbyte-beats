@@ -3,6 +3,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from '@jest/globals';
 
+import { parseSongCode } from '@/domain/csharp/parseSongCode';
+import { SOUND_IDS } from '@/domain/sounds/catalog';
 import { findPreset, PRESET_GROUPS, PRESETS, presetsIn } from '@/presets/catalog';
 
 const SONGS_FOLDER = join(__dirname, '..', '..', 'src', 'presets', 'songs');
@@ -40,9 +42,20 @@ describe('presetsIn', () => {
     ]);
   });
 
-  it('has 11 songs, 10 classical pieces and 6 loops', () => {
+  it('has 11 songs, 10 classical pieces, 6 loops and 6 starting points', () => {
     const counts = PRESET_GROUPS.map((group) => presetsIn(group.id).length);
-    expect(counts).toEqual([11, 10, 6]);
+    expect(counts).toEqual([11, 10, 6, 6]);
+  });
+
+  it('plays every sound of the studio in at least one song', () => {
+    const played = new Set(
+      PRESETS.flatMap((preset) => {
+        const result = parseSongCode(preset.code);
+        if (result.status !== 'parsed') throw new Error(result.problem.message);
+        return result.song.channels.map((channel) => channel.sound);
+      }),
+    );
+    expect(SOUND_IDS.filter((id) => !played.has(id))).toEqual([]);
   });
 });
 

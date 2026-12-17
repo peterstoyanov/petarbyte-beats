@@ -2,10 +2,14 @@ import acidRain from './songs/acid-rain.cs';
 import acid from './songs/acid.cs';
 import afroSun from './songs/afro-sun.cs';
 import bachPreludeInC from './songs/bach-prelude-in-c.cs';
+import bassPressure from './songs/bass-pressure.cs';
 import boomBap from './songs/boom-bap.cs';
+import bossaNights from './songs/bossa-nights.cs';
 import brahmsLullaby from './songs/brahms-lullaby.cs';
 import canonInD from './songs/canon-in-d.cs';
+import cathedral from './songs/cathedral.cs';
 import empty from './songs/empty.cs';
+import funkMachine from './songs/funk-machine.cs';
 import furElise from './songs/fur-elise.cs';
 import goldenHour from './songs/golden-hour.cs';
 import grayStreets from './songs/gray-streets.cs';
@@ -13,9 +17,11 @@ import greensleeves from './songs/greensleeves.cs';
 import gymnopedie1 from './songs/gymnopedie-1.cs';
 import highway86 from './songs/highway-86.cs';
 import house from './songs/house.cs';
+import islandSteel from './songs/island-steel.cs';
 import lateNightStudy from './songs/late-night-study.cs';
 import minuetInG from './songs/minuet-in-g.cs';
 import mountainKing from './songs/mountain-king.cs';
+import musicBoxDreams from './songs/music-box-dreams.cs';
 import neonRooftop from './songs/neon-rooftop.cs';
 import newWorldLargo from './songs/new-world-largo.cs';
 import odeToJoy from './songs/ode-to-joy.cs';
@@ -31,6 +37,7 @@ export const PRESET_GROUPS = [
   { id: 'songs', label: 'Songs (about 1:30, also on the radio)' },
   { id: 'classical', label: 'Classical piano (public domain)' },
   { id: 'loops', label: 'Short loops' },
+  { id: 'starters', label: 'Starting points: a style for every sound' },
 ] as const;
 
 export type PresetGroupId = (typeof PRESET_GROUPS)[number]['id'];
@@ -230,6 +237,48 @@ export const PRESETS = [
     code: acid,
   },
   { id: 'empty', title: 'Empty', note: 'Start from nothing', group: 'loops', code: empty },
+  {
+    id: 'bossa-nights',
+    title: 'Bossa Nights',
+    note: 'Bossa nova, 128 BPM: nylon guitar, upright bass, flute and claves',
+    group: 'starters',
+    code: bossaNights,
+  },
+  {
+    id: 'island-steel',
+    title: 'Island Steel',
+    note: 'Calypso, 110 BPM: steel drum, marimba, bongo, tambourine, wood block',
+    group: 'starters',
+    code: islandSteel,
+  },
+  {
+    id: 'funk-machine',
+    title: 'Funk Machine',
+    note: 'Funk, 104 BPM: clavinet, electric guitar, brass, sax and cowbell',
+    group: 'starters',
+    code: funkMachine,
+  },
+  {
+    id: 'bass-pressure',
+    title: 'Bass Pressure',
+    note: 'Dubstep, 140 BPM: wobble and Reese bass, a hard kick, a riser, a saw lead',
+    group: 'starters',
+    code: bassPressure,
+  },
+  {
+    id: 'cathedral',
+    title: 'Cathedral',
+    note: 'Gospel, 72 BPM: organ, choir, harp and triangle',
+    group: 'starters',
+    code: cathedral,
+  },
+  {
+    id: 'music-box-dreams',
+    title: 'Music Box Dreams',
+    note: 'Lo-fi lullaby, 84 BPM: music box, kalimba and vibraphone',
+    group: 'starters',
+    code: musicBoxDreams,
+  },
 ] as const satisfies readonly Preset[];
 
 /** The presets in one section of the song menu, in menu order. */
