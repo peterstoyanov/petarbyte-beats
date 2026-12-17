@@ -15,6 +15,7 @@ import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
+import { PlayIcon } from '@/ui/PlayIcon';
 
 const STRIPE_WIDTH = 4;
 const IS_IOS = Platform.OS === 'ios';
@@ -37,11 +38,20 @@ type SoundPickerProps = {
   /** The sound the channel plays now, marked in the list. */
   readonly selected?: SoundId;
   readonly onPick: (sound: SoundId) => void;
+  /** Plays a sound without picking it. */
+  readonly onHear: (sound: SoundId) => void;
   readonly onClose: () => void;
 };
 
 /** The sound browser: every sound the studio has, by group, as the web studio's. */
-export const SoundPicker: FC<SoundPickerProps> = ({ title, choice, selected, onPick, onClose }) => {
+export const SoundPicker: FC<SoundPickerProps> = ({
+  title,
+  choice,
+  selected,
+  onPick,
+  onHear,
+  onClose,
+}) => {
   const styles = useStyles();
   const theme = useTheme();
   // A second row tapped before the browser closes would add a second channel.
@@ -80,6 +90,7 @@ export const SoundPicker: FC<SoundPickerProps> = ({ title, choice, selected, onP
                     color={theme.soundGroupColors[group]}
                     isSelected={sound === selected}
                     onPick={pickOnce}
+                    onHear={onHear}
                   />
                 ))}
               </View>
@@ -96,27 +107,41 @@ type SoundRowProps = {
   readonly color: string;
   readonly isSelected: boolean;
   readonly onPick: (sound: SoundId) => void;
+  readonly onHear: (sound: SoundId) => void;
 };
 
-const SoundRow: FC<SoundRowProps> = ({ sound, color, isSelected, onPick }) => {
+/** A row picks its sound; the button at its end only plays it, so sounds can be tried first. */
+const SoundRow: FC<SoundRowProps> = ({ sound, color, isSelected, onPick, onHear }) => {
   const styles = useStyles();
   const ripples = useRipples();
+  const label = soundLabel(sound);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: isSelected }}
-      android_ripple={ripples.over}
-      onPress={() => onPick(sound)}
-      style={({ pressed }) => [styles.row, IS_IOS && pressed && styles.pressed]}
-    >
-      <View style={[styles.stripe, { backgroundColor: color }]} />
-      <Text style={[styles.label, isSelected && styles.selected]}>{soundLabel(sound)}</Text>
-      {isSelected && (
-        <Text accessibilityElementsHidden importantForAccessibility="no" style={styles.check}>
-          ✓
-        </Text>
-      )}
-    </Pressable>
+    <View style={styles.rowFrame}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected: isSelected }}
+        android_ripple={ripples.over}
+        onPress={() => onPick(sound)}
+        style={({ pressed }) => [styles.row, IS_IOS && pressed && styles.pressed]}
+      >
+        <View style={[styles.stripe, { backgroundColor: color }]} />
+        <Text style={[styles.label, isSelected && styles.selected]}>{label}</Text>
+        {isSelected && (
+          <Text accessibilityElementsHidden importantForAccessibility="no" style={styles.check}>
+            ✓
+          </Text>
+        )}
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Hear ${label}`}
+        android_ripple={ripples.over}
+        onPress={() => onHear(sound)}
+        style={({ pressed }) => [styles.hear, IS_IOS && pressed && styles.pressed]}
+      >
+        <PlayIcon color={color} />
+      </Pressable>
+    </View>
   );
 };
 
@@ -140,7 +165,13 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
       gap: spacing.xl,
       paddingBottom: spacing.xxl,
     },
+    rowFrame: {
+      flexDirection: 'row',
+      alignItems: 'stretch',
+      backgroundColor: colors.row,
+    },
     row: {
+      flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.md,
@@ -150,6 +181,12 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
     },
     pressed: {
       opacity: PRESSED_OPACITY,
+    },
+    hear: {
+      width: MIN_TOUCH_TARGET,
+      minHeight: MIN_TOUCH_TARGET,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     stripe: {
       width: STRIPE_WIDTH,

@@ -6,7 +6,9 @@ import type { PlaybackSettings, PlayOutcome } from '@/audio/player/songPlayer';
 import type { MidiNote } from '@/domain/music/notes';
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
 import { steppedTo, type PatternStep, type StepMove } from '@/domain/playback/stepping';
+import { createChannel } from '@/domain/song/channels';
 import type { ChannelId, PatternName } from '@/domain/song/ids';
+import { requireChannelId } from '@/domain/song/ids';
 import { stepCount } from '@/domain/song/limits';
 import { editedPattern } from '@/domain/song/timing';
 import type {
@@ -17,7 +19,8 @@ import type {
   Pattern,
   Song,
 } from '@/domain/song/types';
-import { soundGroup } from '@/domain/sounds/catalog';
+import type { SoundId } from '@/domain/sounds/catalog';
+import { previewPhrase } from '@/domain/sounds/previewPhrase';
 import { useNotice } from '@/features/notice/useNotice';
 import { reportProblem } from '@/platform/reportProblem';
 
@@ -37,7 +40,8 @@ const AUDITION_VELOCITY = { 1: 0.75, 2: 1 } as const satisfies Record<Exclude<Dr
 const HEAR_DRUM_VELOCITY = 0.8;
 const HEAR_NOTE_VELOCITY = 0.75;
 /** The note Hear plays: C2 for a bass, middle C for anything else. */
-const HEAR_NOTE = { bass: 36, other: 60 } as const satisfies Record<string, MidiNote>;
+/** The channel a sound plays on before it is picked: it is in no song. */
+const PREVIEW_CHANNEL = requireChannelId('preview');
 
 /** The step sounding now, for the rack to light up. */
 export type PlayingStep = PatternStep;
@@ -66,7 +70,10 @@ export type StudioPlayback = {
   /** Plays a note once, as a tapped key or note of the piano roll does. */
   readonly auditionNote: (channel: InstrumentChannel, midi: MidiNote, velocity: number) => void;
   /** Plays a channel's sound once, as the channel panel's Hear does: a drum hit, or one note. */
+  /** A drum's hit, or a short climb up the song's key on an instrument. */
   readonly hear: (channel: Channel) => void;
+  /** How a sound sounds, before it is any channel's. */
+  readonly hearSound: (sound: SoundId) => void;
   readonly isMetronomeOn: boolean;
   readonly toggleMetronome: () => void;
   /**
@@ -257,10 +264,27 @@ export const useStudioPlayback = ({
   const hear = useCallback(
     (channel: Channel) => {
       if (channel.kind === 'drum') return playDrum(channel, HEAR_DRUM_VELOCITY);
-      const midi = soundGroup(channel.sound) === 'Bass' ? HEAR_NOTE.bass : HEAR_NOTE.other;
-      auditionNote(channel, midi, HEAR_NOTE_VELOCITY);
+      const song = withChannel(latestSettings.current.song, channel);
+      for (const { midi, delaySeconds } of previewPhrase(channel.sound, song.key)) {
+        playQuietly(
+          () =>
+            getPlayer().auditionNote({
+              song,
+              channel,
+              midi,
+              velocity: HEAR_NOTE_VELOCITY,
+              delaySeconds,
+            }),
+          'A sound could not be played.',
+        );
+      }
     },
-    [playDrum, auditionNote],
+    [getPlayer, playDrum],
+  );
+
+  const hearSound = useCallback(
+    (sound: SoundId) => hear(createChannel(PREVIEW_CHANNEL, sound)),
+    [hear],
   );
 
   // Before the studio plays there is nothing to hear, and no audio context to start for it.
@@ -288,6 +312,7 @@ export const useStudioPlayback = ({
     audition,
     auditionNote,
     hear,
+    hearSound,
     levelOf,
     masterLevel,
   };

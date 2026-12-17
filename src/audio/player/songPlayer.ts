@@ -59,6 +59,8 @@ export type NoteAudition = {
   readonly channel: InstrumentChannel;
   readonly midi: MidiNote;
   readonly velocity: number;
+  /** How long after now the note starts, so a phrase keeps the audio clock's time. */
+  readonly delaySeconds?: number;
 };
 
 /** One step of a pattern to hear on its own, as the web studio's step by step plays it. */
@@ -207,7 +209,13 @@ export class SongPlayer {
    * Plays one note at once through its channel. The piano starts loading its recordings if it has
    * not yet, and stays silent until they are in, as in the web studio.
    */
-  async auditionNote({ song, channel, midi, velocity }: NoteAudition): Promise<void> {
+  async auditionNote({
+    song,
+    channel,
+    midi,
+    velocity,
+    delaySeconds = 0,
+  }: NoteAudition): Promise<void> {
     if (!(await this.wakeForAudition())) return;
     if (channel.sound === 'piano' && !this.instruments.piano.isReady) {
       // A failed load is tried again next time; this note is silent either way.
@@ -221,7 +229,7 @@ export class SongPlayer {
     playEvent({
       instruments: this.instruments,
       event: { kind: 'note', channel, midi, velocity, seconds },
-      time: this.context.currentTime + AUDITION_DELAY_SECONDS,
+      time: this.context.currentTime + AUDITION_DELAY_SECONDS + delaySeconds,
       bpm: song.bpm,
     });
   }
