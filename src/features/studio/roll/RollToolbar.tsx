@@ -42,6 +42,13 @@ const TRANSPOSITIONS = [
   { semitones: 12, label: '+12', spoken: 'An octave up' },
 ] as const;
 
+/** How the notes are laid out: the keyboard with time running down, or the classic roll. */
+export type RollLayout = 'keys' | 'roll';
+const LAYOUT_CHOICES: readonly Choice<RollLayout>[] = [
+  { value: 'keys', label: 'Keys' },
+  { value: 'roll', label: 'Roll' },
+];
+
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
 
@@ -56,11 +63,13 @@ type RollToolbarProps = {
   readonly onTranspose: (semitones: number) => void;
   readonly onClear: () => void;
   readonly hasNotes: boolean;
+  readonly layout: RollLayout;
+  readonly onLayoutChange: (layout: RollLayout) => void;
 };
 
 /**
- * The piano roll's tools, as the web studio's bar above its roll: what a tap draws, how long,
- * whether notes snap to the key, transposing, and clearing the channel.
+ * The piano roll's tools, as the web studio's bar above its roll: the layout, what a tap draws,
+ * how long, whether notes snap to the key, transposing, and clearing the channel.
  *
  * On a phone the tools would leave the roll a sliver of the screen, so they fold into one line
  * that says what a tap draws, and open when asked.
@@ -124,10 +133,18 @@ const OpenTools: FC<RollToolbarProps> = ({
   onTranspose,
   onClear,
   hasNotes,
+  layout,
+  onLayoutChange,
 }) => {
   const styles = useStyles();
   return (
     <>
+      <ChoiceChips
+        name="Layout"
+        choices={LAYOUT_CHOICES}
+        selected={layout}
+        onSelect={onLayoutChange}
+      />
       <ChoiceChips name="Draw" choices={SHAPE_CHOICES} selected={shape} onSelect={onShape} />
       <ChoiceChips name="Length" choices={LENGTH_CHOICES} selected={length} onSelect={onLength} />
       <View style={styles.row}>

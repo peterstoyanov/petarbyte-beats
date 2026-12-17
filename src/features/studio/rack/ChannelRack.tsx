@@ -1,10 +1,10 @@
-import { memo, useState, type FC } from 'react';
+import { memo, type FC } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type { ChannelId } from '@/domain/song/ids';
 import { STEPS_PER_BAR } from '@/domain/song/limits';
 import type { Channel, Pattern } from '@/domain/song/types';
-import { ChoiceChips, type Choice } from '@/features/studio/ChoiceChips';
+import { BarPicker, useShownBar } from '@/features/studio/BarPicker';
 import type { StepTap } from '@/features/studio/useSongEditor';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { spacing } from '@/theme/spacing';
@@ -61,14 +61,7 @@ export const ChannelRack: FC<ChannelRackProps> = ({
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      {pattern.bars > 1 && (
-        <ChoiceChips
-          name="Bar"
-          choices={barChoices(pattern.bars)}
-          selected={bar.shown}
-          onSelect={bar.pick}
-        />
-      )}
+      <BarPicker bars={pattern.bars} bar={bar} />
       {channels.map((channel) => (
         <View key={channel.id} style={styles.lane}>
           <ChannelLabel
@@ -107,38 +100,6 @@ export const ChannelRack: FC<ChannelRackProps> = ({
     </ScrollView>
   );
 };
-
-type ShownBar = {
-  /** Counted from 0. */
-  readonly shown: number;
-  readonly pick: (bar: number) => void;
-};
-
-/**
- * The bar the beat shows: the one picked last, and while the pattern plays, the bar playing, so the
- * beat follows the music. A bar picked while it plays holds until the pattern stops. Another
- * pattern opens on its first bar.
- */
-const useShownBar = (pattern: Pattern, playingStep: number | undefined): ShownBar => {
-  const [picked, setPicked] = useState({ pattern: pattern.name, bar: 0 });
-  const [isHeld, setHeld] = useState(false);
-  // Another pattern opens on its first bar.
-  const pickedBar = picked.pattern === pattern.name ? picked.bar : 0;
-  const playingBar =
-    playingStep === undefined ? undefined : Math.floor(playingStep / STEPS_PER_BAR);
-  if (playingBar === undefined && isHeld) setHeld(false);
-  if (playingBar !== undefined && !isHeld && playingBar !== pickedBar) {
-    setPicked({ pattern: pattern.name, bar: playingBar });
-  }
-  const pick = (bar: number) => {
-    setPicked({ pattern: pattern.name, bar });
-    if (playingBar !== undefined) setHeld(true);
-  };
-  return { shown: Math.min(pickedBar, pattern.bars - 1), pick };
-};
-
-const barChoices = (bars: number): Choice<number>[] =>
-  Array.from({ length: bars }, (_, bar) => ({ value: bar, label: `Bar ${bar + 1}` }));
 
 type PlayingMarkProps = {
   readonly step: number;

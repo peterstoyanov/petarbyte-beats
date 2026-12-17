@@ -605,7 +605,7 @@ export const TOPICS: readonly Topic[] = [
     ],
     title: 'The piano roll',
     answer: () => [
-      'Pick an instrument channel, then in the piano roll (the Notes tab): tap to add a note, drag it to move, drag its right edge to make it longer, tap it again to remove it. Draw: Chord in key lays down a whole chord. The velocity lane under it sets how loud each note is.',
+      'Pick an instrument channel in the Notes tab. On a phone the notes of the key stand in columns and time runs down: tap a step to add a note, tap it again to remove it, hold a step below a note to make it end there, and play the keys at the bottom. Roll, in the tools, is the classic piano roll: drag a note to move it, drag its right edge to make it longer, and set how loud each note is in the velocity lane under it. Draw: Chord in key lays down a whole chord in either.',
     ],
     actions: () => [action('Open the piano roll', { kind: 'show', place: 'roll' }, true)],
   },

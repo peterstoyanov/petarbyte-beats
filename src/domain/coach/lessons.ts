@@ -294,7 +294,7 @@ export const LESSONS: readonly Lesson[] = [
       },
       {
         say: () => [
-          'In Notes, the piano roll, set **Draw** to **Chord in key**, then tap **A3** at step 0. You get A minor: A, C and E together.',
+          'In Notes, the piano roll, set **Draw** to **Chord in key**, then tap **A3** on the first step. You get A minor: A, C and E together.',
         ],
         show: 'roll',
         goal: {
@@ -406,7 +406,7 @@ export const LESSONS: readonly Lesson[] = [
     steps: [
       {
         say: () => [
-          'Add a **Sub Bass** or a **Synth Bass**, then draw a few low notes in the piano roll (F2 is home in F minor).',
+          'Add a **Sub Bass** or a **Synth Bass**, then draw a few low notes in Notes (F2 is home in F minor).',
         ],
         show: 'rack',
         goal: {

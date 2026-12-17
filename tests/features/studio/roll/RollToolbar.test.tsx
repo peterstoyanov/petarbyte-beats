@@ -11,6 +11,7 @@ const renderToolbar = async (hasNotes = true) => {
     onSnap: jest.fn(),
     onTranspose: jest.fn(),
     onClear: jest.fn(),
+    onLayoutChange: jest.fn(),
   };
   await render(
     <RollToolbar
@@ -18,6 +19,7 @@ const renderToolbar = async (hasNotes = true) => {
       length={undefined}
       snapsToKey={false}
       hasNotes={hasNotes}
+      layout="keys"
       {...handlers}
     />,
   );
@@ -38,6 +40,8 @@ describe('RollToolbar', () => {
         onSnap={() => {}}
         onTranspose={() => {}}
         onClear={() => {}}
+        layout="roll"
+        onLayoutChange={() => {}}
       />,
     );
     const fold = screen.getByRole('button', { name: 'Tools: Chord in key · 1/4 · Snap to scale' });
@@ -88,5 +92,12 @@ describe('RollToolbar', () => {
     await renderToolbar(false);
     expect(screen.getByLabelText('An octave up')).toBeDisabled();
     expect(screen.getByLabelText('Clear')).toBeDisabled();
+  });
+
+  it('switches between the keys and the roll', async () => {
+    const { onLayoutChange } = await renderToolbar();
+    expect(screen.getByRole('radio', { name: 'Keys' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Roll' }));
+    expect(onLayoutChange).toHaveBeenCalledWith('roll');
   });
 });
