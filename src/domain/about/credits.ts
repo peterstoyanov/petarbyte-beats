@@ -34,12 +34,15 @@ export const CONTENT_LICENSE: License = {
   url: 'https://creativecommons.org/licenses/by-nc/4.0/',
 };
 
-/** Every work by someone else in the app. The same words are in assets/audio/piano/LICENSE.md. */
+/**
+ * Every work by someone else in the app. The same words are in the LICENSE.md beside each set of
+ * recordings in assets/audio/.
+ */
 export const CREDITS: readonly Credit[] = [
   {
     work: 'Salamander Grand Piano V3',
     author: 'Alexander Holm',
-    role: 'The grand piano, a Yamaha C5. Every other sound is synthesized.',
+    role: 'The grand piano, a Yamaha C5.',
     sourceUrl: 'https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html',
     license: {
       name: 'CC BY 3.0',
@@ -47,5 +50,29 @@ export const CREDITS: readonly Credit[] = [
     },
     changes:
       'One note every three semitones from C2 to C7 was taken, shortened to three seconds, mixed down to mono and encoded as MP3.',
+  },
+  {
+    work: 'Versilian Community Sample Library',
+    author: 'Versilian Studios',
+    role: 'The marimba, the vibraphone, the harp, and the tambourine, triangle, claves, wood block and bongo.',
+    sourceUrl: 'https://github.com/sgossner/VCSL',
+    license: {
+      name: 'CC0 1.0',
+      url: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    },
+    changes:
+      'Each recording was cut to start at its attack, shortened, mixed down to mono, faded out and brought to one peak level.',
+  },
+  {
+    work: 'VS Chamber Orchestra 2: Community Edition',
+    author: 'Versilian Studios and Ivy Audio',
+    role: 'The upright bass, a double bass played pizzicato.',
+    sourceUrl: 'https://github.com/sgossner/VSCO-2-CE',
+    license: {
+      name: 'CC0 1.0',
+      url: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    },
+    changes:
+      'Each recording was cut to start at its attack, shortened, mixed down to mono, faded out and brought to one peak level.',
   },
 ];

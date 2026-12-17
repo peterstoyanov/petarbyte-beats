@@ -1,5 +1,4 @@
-import type { MidiNote } from '@/domain/music/notes';
-
+import type { InstrumentSamples } from './sampleTypes';
 import a2 from '../../../assets/audio/piano/A2.mp3';
 import a3 from '../../../assets/audio/piano/A3.mp3';
 import a4 from '../../../assets/audio/piano/A4.mp3';
@@ -22,17 +21,7 @@ import fs4 from '../../../assets/audio/piano/Fs4.mp3';
 import fs5 from '../../../assets/audio/piano/Fs5.mp3';
 import fs6 from '../../../assets/audio/piano/Fs6.mp3';
 
-export type PianoSample = {
-  /** The note the recording was made at. */
-  readonly midi: MidiNote;
-  readonly asset: number;
-};
-
-/**
- * Recordings of a Yamaha C5 grand, one every three semitones from C2 to C7, so every note of the
- * piano's range is within a semitone of one. See assets/audio/piano/LICENSE.md.
- */
-export const PIANO_SAMPLES: readonly PianoSample[] = [
+export const PIANO_RECORDINGS = [
   { midi: 36, asset: c2 },
   { midi: 39, asset: ds2 },
   { midi: 42, asset: fs2 },
@@ -54,4 +43,13 @@ export const PIANO_SAMPLES: readonly PianoSample[] = [
   { midi: 90, asset: fs6 },
   { midi: 93, asset: a6 },
   { midi: 96, asset: c7 },
-];
+] as const satisfies InstrumentSamples['recordings'];
+
+/** The grand piano: its recordings start a moment before the hammer, and they are loud. */
+export const PIANO_SAMPLES: InstrumentSamples = {
+  recordings: PIANO_RECORDINGS,
+  skipSeconds: 0.008,
+  level: 0.95,
+  // The damper lets part of the channel's release ring on after the key.
+  releaseShare: 0.4,
+};

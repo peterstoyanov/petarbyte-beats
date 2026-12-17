@@ -87,7 +87,7 @@ flowchart TD
 | `domain/`   | The song model, the C# parser and writer, editing, music theory, MIDI and WAV, theme ids | `domain` only. No React, React Native or Expo. |
 | `platform/` | Thin wrappers over Expo modules: clipboard, links, file sharing, haptics                 | Nothing in `src/`                              |
 | `presets/`  | The 27 built-in songs as `.cs` files, and the catalog that lists them                    | `domain`                                       |
-| `audio/`    | The sound engine: synthesized drums and instruments, the piano, the mixer                | `domain`                                       |
+| `audio/`    | The sound engine: synthesized drums and instruments, the recordings, the mixer           | `domain`                                       |
 | `storage/`  | What the app keeps between launches: the draft, theme, lessons, onboarding               | `domain`                                       |
 | `theme/`    | Seven themes as design tokens, the provider, spacing and fonts                           | `domain`, `platform`, `storage`                |
 | `ui/`       | Components more than one feature uses, such as `Button`                                  | `theme`                                        |
@@ -116,7 +116,7 @@ ever needs the domain.
 The code is a functional core with an object-oriented shell. Songs, patterns and every edit are
 immutable values and pure functions, because a value that cannot change needs no defensive copies,
 makes undo a list, and tests without setup. Classes appear only where something has state and a
-lifetime the code must manage: the audio graph (`SongPlayer`, `MixingDesk`, `PianoSampler`,
+lifetime the code must manage: the audio graph (`SongPlayer`, `MixingDesk`, `InstrumentSampler`,
 `HiHatChoke`) and the errors (`CodeError`, `SharingUnavailableError`).
 
 SOLID applies to both halves:
@@ -169,7 +169,23 @@ saves does not re-render when the draft changes. Every edit is a pure function i
 
 The sound engine runs on [React Native Audio API](https://docs.swmansion.com/react-native-audio-api/),
 a native implementation of the Web Audio API. Every sound is built from oscillators, noise,
-filters and envelopes at play time, except the grand piano, which plays 21 sampled recordings.
+filters and envelopes at play time, except the sounds played from recordings.
+
+### Recordings
+
+`audio/samples/` holds the recorded sounds: the grand piano (Salamander, CC BY 3.0), and the
+marimba, vibraphone, harp, upright bass and five hand drums (Versilian Studios, CC0). Only sounds
+no song of the web studio plays were given recordings, so every one of its songs sounds the same in
+both. `SampleBank` loads what a song plays the first time it plays it. A song waits for its
+recordings before it starts; until they are in, the piano is silent, as in the web studio, and
+every other recorded sound plays its synthesized recipe.
+
+An instrument plays the recording nearest the note, faster or slower. A drum is tuned and cut
+short as the sounds recorded on the phone are. The new recordings are WAV, not MP3: an MP3 starts
+with a few milliseconds of silence that each platform's decoder skips differently, and a hit
+that lands late on one platform is out of time. Every recording was cut to its attack, brought to
+one peak level and checked for its pitch; the library names some instruments an octave lower.
+Each set's loudness is matched to the piano's by the level in its file in `audio/samples/`.
 
 ### Scheduling
 

@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { AudioContext, type BiquadFilterNode } from 'react-native-audio-api';
 
-import { PianoSampler } from '@/audio/piano/pianoSampler';
+import { SampleBank } from '@/audio/samples/sampleBank';
 import {
   INSTRUMENT_RECIPES,
   playNoteStart,
@@ -53,14 +53,14 @@ const recordInstrument = (id: SynthesizedInstrumentId) => {
 
 type PlayOptions = {
   readonly resonance?: number;
-  readonly piano?: PianoSampler;
+  readonly samples?: SampleBank;
 };
 
 /** Plays one note on a channel with the given instrument. */
 const playNote = (
   context: AudioContext,
   sound: 'piano' | SynthesizedInstrumentId,
-  { resonance = 0, piano = new PianoSampler(context) }: PlayOptions = {},
+  { resonance = 0, samples = new SampleBank(context) }: PlayOptions = {},
 ) => {
   const base = createInstrumentChannel(requireChannelId('lead'), sound);
   const channel = { ...base, mixer: { ...base.mixer, resonance } };
@@ -70,7 +70,7 @@ const playNote = (
     time: 0,
     bpm: 120,
     note: { kind: 'note', channel, midi: 48, velocity: 0.8, seconds: 0.5 },
-    piano,
+    samples,
   });
 };
 
@@ -107,16 +107,39 @@ describe('playNoteStart', () => {
     expect(filters[0]?.Q.value).toBe(15);
   });
 
-  it('plays the grand piano from its recordings, a little longer and softer', () => {
+  it('plays an instrument from its recordings once they are in, with its release', async () => {
     const context = new AudioContext();
-    const piano = new PianoSampler(context);
-    const play = jest.spyOn(piano, 'play').mockReturnValue();
+    const samples = new SampleBank(context);
+    const marimba = samples.samplerOf('marimba');
+    if (marimba === undefined) throw new Error('The marimba plays recordings.');
+    await marimba.load();
+    const play = jest.spyOn(marimba, 'play').mockReturnValue();
+    const recipe = jest.spyOn(INSTRUMENT_RECIPES, 'marimba');
 
-    playNote(context, 'piano', { piano });
+    playNote(context, 'marimba', { samples });
 
-    const release = INSTRUMENTS.piano.releaseSeconds;
     expect(play).toHaveBeenCalledWith(
-      expect.objectContaining({ midi: 48, seconds: 0.5 + release * 0.4, velocity: 0.8 * 0.95 }),
+      expect.objectContaining({
+        midi: 48,
+        seconds: 0.5,
+        release: INSTRUMENTS.marimba.releaseSeconds,
+        velocity: 0.8,
+      }),
     );
+    expect(recipe).not.toHaveBeenCalled();
+  });
+
+  it('plays the recipe of a recorded instrument until its recordings are in', () => {
+    const context = new AudioContext();
+    const recipe = jest.spyOn(INSTRUMENT_RECIPES, 'harp');
+    playNote(context, 'harp');
+    expect(recipe).toHaveBeenCalled();
+  });
+
+  it('keeps the grand piano silent until its recordings are in', () => {
+    const context = new AudioContext();
+    const { sources } = recordSounds(context);
+    playNote(context, 'piano');
+    expect(sources).toHaveLength(0);
   });
 });

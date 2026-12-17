@@ -47,10 +47,12 @@ keys.Play(0, 12, "A3 C4 E4 G4", velocity: 0.7);
 - **A video for reels.** Make an upright 9:16 video of the beat, its steps lighting up as it plays,
   and share it straight to Instagram or TikTok. It is encoded on the phone by the app's own native
   module, with no video library.
-- **Channel rack and step sequencer** with swing, accents and 57 synthesized drums: 808 and 909
-  kits, lo-fi kits, cymbals and hand percussion.
+- **Channel rack and step sequencer** with swing, accents and 27 drums: 808 and 909
+  kits, lo-fi kits, cymbals and hand percussion, five of them recorded: tambourine, triangle,
+  claves, wood block and bongo.
 - **Piano roll** with scales, chords, note dragging and a velocity lane, for 30 instruments: a
-  sampled grand piano and synthesized keys, mallets, plucked strings, synths, basses and winds.
+  grand piano, marimba, vibraphone, harp and upright bass played from recordings, and synthesized
+  keys, mallets, plucked strings, synths, basses and winds.
 - **Mixer** with volume, pan, filter, reverb and delay sends, sidechain ducking and level meters.
 - **Patterns and arrangement.** Up to 16 patterns, laid out into a song.
 - **Live code view.** Every edit on the grid rewrites the code, and every edit in the code redraws
@@ -60,7 +62,9 @@ keys.Play(0, 12, "A3 C4 E4 G4", velocity: 0.7);
 - **Export** to MIDI and WAV, or share a link that opens the beat in the web studio.
 - **A coach** that answers questions about the code and teaches nine lessons, from the first kick
   to a full arrangement.
-- **27 built-in songs**, original beats and public-domain classics.
+- **33 built-in songs**: original beats, public-domain classics, and six starting points, one
+  style for each sound no other song plays, under the MIT License so what you make from them is
+  yours.
 - **Seven themes.** Two look like an old CRT monitor, with scanlines and curved glass, and two
   paint an animated scene behind the studio.
 
@@ -198,7 +202,7 @@ src/
   features/   screens, components and hooks, one folder per feature
   audio/      sound engine: drums, instruments, piano, mixer, player
   domain/     song model, C# parser and writer, editing, music theory, export
-  presets/    the 27 built-in songs as .cs files
+  presets/    the 33 built-in songs as .cs files
   storage/    what the app keeps between launches
   theme/      design tokens for seven themes
   ui/         components more than one feature uses
@@ -223,6 +227,12 @@ The app mirrors the web studio. Where it differs, it is on purpose:
   back up for a moment before it is cut off.
 - **A bell rings out before it stops.** The web studio stops every bell note after 2.6 seconds,
   which cuts off a bell with a long release while it can still be heard.
+- **Some sounds are recordings.** The marimba, vibraphone, harp, upright bass, tambourine,
+  triangle, claves, wood block and bongo play public-domain (CC0) recordings, which the web studio
+  synthesizes. No song built into the web studio uses them, so those songs sound the same in both.
+  Until a recording is loaded, its sound plays the synthesized recipe.
+- **The starting points are the app's own.** The six songs of that group are not in the web
+  studio's menu; their code opens there like any other.
 - **Durations round before they are split**, so 59.6 seconds reads 1:00, not 0:60.
 
 ## Roadmap

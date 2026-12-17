@@ -1,9 +1,9 @@
 import { OfflineAudioContext } from 'react-native-audio-api';
 
 import { MixingDesk } from '@/audio/mixingDesk';
-import { PianoSampler } from '@/audio/piano/pianoSampler';
 import { playEvent, type Instruments } from '@/audio/player/playEvent';
 import { RecordingBank, type RecordingSource } from '@/audio/recordings/recordingBank';
+import { SampleBank } from '@/audio/samples/sampleBank';
 import { HiHatChoke } from '@/audio/sounds/hiHatChoke';
 import { renderPlan } from '@/domain/export/renderPlan';
 import type { RenderedSound } from '@/domain/export/wavFile';
@@ -16,8 +16,8 @@ const STEREO = 2;
 
 /**
  * Renders the song to sound, faster than it plays, through the same mixing desk, drums and
- * instruments as playback, as the web studio's WAV export does. The piano's recordings load
- * first; if they fail to, the piano is silent, as it is when the song plays. The sounds recorded
+ * instruments as playback, as the web studio's WAV export does. The recorded sounds load first;
+ * if they fail to, the piano is silent and any other plays its recipe, as when the song plays. The sounds recorded
  * on the phone play in place of their drums, as they do when the song plays.
  */
 export const renderSong = async (
@@ -61,13 +61,11 @@ const instrumentsFor = async (
   const desk = new MixingDesk(context);
   desk.applySong(song);
   desk.applyChannels(song.channels);
-  const piano = new PianoSampler(context);
-  if (song.channels.some((channel) => channel.sound === 'piano')) {
-    // A piano that fails to load is silent in the file, as it is when the song plays.
-    await piano.load().catch(() => {});
-  }
+  const samples = new SampleBank(context);
+  // A piano that fails to load is silent in the file, as it is when the song plays.
+  await samples.loadFor(song);
   const recordings = new RecordingBank(context, recordingSource);
   // A recording that is gone leaves its drum playing, as it does when the song plays.
   await recordings.loadFor(song);
-  return { context, desk, piano, recordings, hiHatChoke: new HiHatChoke() };
+  return { context, desk, samples, recordings, hiHatChoke: new HiHatChoke() };
 };

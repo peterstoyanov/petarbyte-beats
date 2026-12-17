@@ -2,8 +2,8 @@ import type { BaseAudioContext } from 'react-native-audio-api';
 
 import { playClick } from '@/audio/metronome';
 import type { MixingDesk } from '@/audio/mixingDesk';
-import type { PianoSampler } from '@/audio/piano/pianoSampler';
 import type { RecordingBank } from '@/audio/recordings/recordingBank';
+import type { SampleBank } from '@/audio/samples/sampleBank';
 import { playDrumHit } from '@/audio/sounds/drums/drumKit';
 import type { HiHatChoke } from '@/audio/sounds/hiHatChoke';
 import { playNoteStart } from '@/audio/sounds/instruments/instrumentRack';
@@ -13,7 +13,8 @@ import type { PlaybackEvent } from '@/domain/playback/scheduleSteps';
 export type Instruments = {
   readonly context: BaseAudioContext;
   readonly desk: MixingDesk;
-  readonly piano: PianoSampler;
+  /** The instruments and drums played from recordings. */
+  readonly samples: SampleBank;
   /** The sounds recorded on the phone, which play in place of their drums. */
   readonly recordings: RecordingBank;
   readonly hiHatChoke: HiHatChoke;
@@ -29,11 +30,20 @@ type PlayEventSpec = {
 
 /** Sends one event to what makes its sound: a drum, an instrument, the desk or the metronome. */
 export const playEvent = ({ instruments, event, time, bpm }: PlayEventSpec): void => {
-  const { context, desk, piano, recordings, hiHatChoke } = instruments;
+  const { context, desk, samples, recordings, hiHatChoke } = instruments;
   switch (event.kind) {
     case 'hit':
       if (recordings.canPlay(event.channel)) {
         recordings.play({
+          channel: event.channel,
+          output: desk.inputFor(event.channel.id),
+          time,
+          velocity: event.velocity,
+        });
+        return;
+      }
+      if (samples.drums.canPlay(event.channel)) {
+        samples.drums.play({
           channel: event.channel,
           output: desk.inputFor(event.channel.id),
           time,
@@ -56,7 +66,7 @@ export const playEvent = ({ instruments, event, time, bpm }: PlayEventSpec): voi
         time,
         output: desk.inputFor(event.channel.id),
         bpm,
-        piano,
+        samples,
       });
       return;
     case 'duck':
