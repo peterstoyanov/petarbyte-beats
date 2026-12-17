@@ -38,6 +38,12 @@ All notable changes to this project are listed here. The format follows
   hit, and an instrument climbs the song's key, through the channel's own settings when a sound
   is changed. Hear in a channel's settings plays the same climb.
 - A light tap is felt as a step is set, a view is picked or Play is pressed, on iOS and Android.
+- Notes as keys on a phone: the notes of the song's key stand in columns, time runs down a bar
+  at a time, and keys at the bottom play and, while recording, record. A tap adds or removes a
+  note, holding a step ends the note above there, and a switch shows all twelve notes. Roll, in
+  the tools, brings back the piano roll, which wider screens open on.
+- Keys over the keyboard for typing code: the symbols the code needs most, and after `Drums.` or
+  `Instruments.` the names of the sounds that fit what is typed.
 
 ### Fixed
 

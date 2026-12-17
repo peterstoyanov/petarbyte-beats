@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type FC } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type {
   NoteReplacement,
@@ -19,10 +19,14 @@ import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
+import { KeyboardRoll } from './KeyboardRoll';
 import { PianoRoll } from './PianoRoll';
 import { RollChannelPicker } from './RollChannelPicker';
 import type { RollEdit } from './rollDrag';
-import { RollToolbar } from './RollToolbar';
+import { RollToolbar, type RollLayout } from './RollToolbar';
+
+/** Below this width the keys suit the screen better than the roll, as on a phone held upright. */
+const KEYS_BELOW_WIDTH = 600;
 
 type StudioRollProps = {
   readonly song: Song;
@@ -41,7 +45,10 @@ type StudioRollProps = {
   readonly onPressKey: (channel: InstrumentChannel, midi: MidiNote) => void;
 };
 
-/** The studio's piano roll view: the instrument to edit, the roll's tools, and the roll. */
+/**
+ * The studio's notes view: the instrument to edit, the tools, and its notes, on a phone as keys
+ * with time running down, on a wider screen as the piano roll; the tools switch between them.
+ */
 export const StudioRoll: FC<StudioRollProps> = ({
   song,
   pattern,
@@ -61,6 +68,10 @@ export const StudioRoll: FC<StudioRollProps> = ({
   const [snapsToKey, setSnapsToKey] = useState(false);
   const [fixedLength, setFixedLength] = useState<Steps | undefined>(undefined);
   const { notice, tell, clear: clearNotice } = useNotice();
+  const { width: windowWidth } = useWindowDimensions();
+  const [layout, setLayout] = useState<RollLayout>(
+    windowWidth < KEYS_BELOW_WIDTH ? 'keys' : 'roll',
+  );
   const draw = useMemo(() => ({ shape, snapsToKey }), [shape, snapsToKey]);
   const patternName = pattern.name;
   const channelId = channel?.id;
@@ -138,6 +149,8 @@ export const StudioRoll: FC<StudioRollProps> = ({
         onTranspose={transpose}
         onClear={confirmClear}
         hasNotes={hasNotes}
+        layout={layout}
+        onLayoutChange={setLayout}
       />
       {notice !== undefined && (
         <Text
@@ -149,18 +162,34 @@ export const StudioRoll: FC<StudioRollProps> = ({
           {notice}
         </Text>
       )}
-      <PianoRoll
-        song={song}
-        channel={channel}
-        pattern={pattern}
-        playhead={playhead}
-        draw={draw}
-        fixedLength={fixedLength}
-        onEdit={onEdit}
-        onHear={onHear}
-        onPressKey={pressKey}
-        onVelocity={onVelocity}
-      />
+      {layout === 'keys' ? (
+        <KeyboardRoll
+          // Each instrument opens on its own notes.
+          key={channel.id}
+          song={song}
+          channel={channel}
+          pattern={pattern}
+          playhead={playhead}
+          draw={draw}
+          fixedLength={fixedLength}
+          onEdit={onEdit}
+          onHear={onHear}
+          onPressKey={pressKey}
+        />
+      ) : (
+        <PianoRoll
+          song={song}
+          channel={channel}
+          pattern={pattern}
+          playhead={playhead}
+          draw={draw}
+          fixedLength={fixedLength}
+          onEdit={onEdit}
+          onHear={onHear}
+          onPressKey={pressKey}
+          onVelocity={onVelocity}
+        />
+      )}
     </View>
   );
 };

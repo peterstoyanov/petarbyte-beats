@@ -1,13 +1,22 @@
-import { Fragment, memo, useMemo, type FC } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Fragment, memo, useCallback, useMemo, useRef, useState, type FC } from 'react';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type TextInputInstance,
+  type TextInputSelectionChangeEvent,
+} from 'react-native';
 
 import { tokenizeLine } from '@/domain/csharp/codeTokens';
 import type { CodeProblem } from '@/domain/csharp/parseSongCode';
 import type { CodeLanguage } from '@/domain/languages/codeLanguages';
+import { insertText, soundSuggestions, type TextSelection } from '@/domain/languages/typingHelp';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
+import { CodeKeys } from './CodeKeys';
 import { CODE_LINE_HEIGHT, CODE_MAX_FONT_SCALE } from './codeText';
 import { TokenText } from './TokenText';
 
@@ -22,11 +31,36 @@ type CodeEditorProps = {
 
 /**
  * The song's code to edit, colored as it is typed. What is wrong with it, if anything, shows
- * above it, as the web studio's "Line 3: ..." does.
+ * above it, as the web studio's "Line 3: ..." does. Under it, over the keyboard, are keys for the
+ * code's symbols and the names of the sounds.
  */
 export const CodeEditor: FC<CodeEditorProps> = memo(({ text, language, problem, onChange }) => {
   const styles = useStyles();
   const lines = useMemo(() => text.split('\n'), [text]);
+  const field = useRef<TextInputInstance>(null);
+  const [selection, setSelection] = useState<TextSelection>({
+    start: text.length,
+    end: text.length,
+  });
+  const onSelectionChange = useCallback(
+    (event: TextInputSelectionChangeEvent) => setSelection(event.nativeEvent.selection),
+    [],
+  );
+  const suggestions = useMemo(
+    () => soundSuggestions(text.slice(0, selection.start)),
+    [text, selection.start],
+  );
+  const insert = useCallback(
+    (inserted: string, replacing = 0) => {
+      const after = insertText(text, selection, inserted, replacing);
+      onChange(after.text);
+      const cursor = { start: after.cursor, end: after.cursor };
+      setSelection(cursor);
+      // The field takes the new text on its next draw; the cursor goes after the insert then.
+      requestAnimationFrame(() => field.current?.setSelection(cursor.start, cursor.end));
+    },
+    [text, selection, onChange],
+  );
 
   return (
     <View style={styles.editor}>
@@ -41,6 +75,7 @@ export const CodeEditor: FC<CodeEditorProps> = memo(({ text, language, problem, 
         </Text>
       )}
       <TextInput
+        ref={field}
         testID="code-editor"
         accessibilityLabel="Song code"
         accessibilityHint="Edit it and the beat changes."
@@ -53,6 +88,7 @@ export const CodeEditor: FC<CodeEditorProps> = memo(({ text, language, problem, 
         textAlignVertical="top"
         maxFontSizeMultiplier={CODE_MAX_FONT_SCALE}
         onChangeText={onChange}
+        onSelectionChange={onSelectionChange}
         style={[styles.field, problem !== undefined && styles.wrong]}
       >
         {/* A TextInput takes styled text as one Text, which holds every line in its colors. */}
@@ -65,6 +101,10 @@ export const CodeEditor: FC<CodeEditorProps> = memo(({ text, language, problem, 
           ))}
         </Text>
       </TextInput>
+      {/* As wide as the screen, right over the keyboard. */}
+      <View style={styles.keys}>
+        <CodeKeys language={language} suggestions={suggestions} onInsert={insert} />
+      </View>
     </View>
   );
 });
@@ -88,7 +128,9 @@ const useStyles = themedStyles(({ colors, typography, radius, codeFont }: Theme)
       flex: 1,
       gap: spacing.sm,
       paddingHorizontal: spacing.lg,
-      paddingBottom: spacing.lg,
+    },
+    keys: {
+      marginHorizontal: -spacing.lg,
     },
     problem: {
       ...typography.subhead,
