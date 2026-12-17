@@ -32,6 +32,9 @@ All notable changes to this project are listed here. The format follows
 
 ### Fixed
 
+- The electric piano, organ, bell, flute, strings, choir and the other sounds whose notes wobble
+  or ring no longer close the app in a development build. The audio library is updated to 1.0.2,
+  which allows the connection these sounds make.
 - The headings of Your sounds and Your beat no longer sit under the see-through header on iOS 26
   and later.
 - JavaScript written without semicolons, and code with a comma after the last argument, as
