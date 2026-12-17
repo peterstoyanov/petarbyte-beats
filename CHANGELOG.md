@@ -42,6 +42,14 @@ All notable changes to this project are listed here. The format follows
 - A save is all or nothing: an app the system ends in the middle of a save keeps the last song
   whole, where before the draft could be cut short and lost.
 - The native packages match the versions Expo SDK 58 was tested with.
+- A link to a song or screen the app does not have, and an empty song in progress, show what is
+  missing with a way to the start, where before they were a dead end. A link that opens the app on
+  a song keeps the start screen under it.
+- At the largest text sizes headlines no longer break words in two, and the studio's controls, the
+  record button and the sound cards no longer cover one another or run past the screen. Words and
+  explanations still grow all the way.
+- Telling the same message twice in the studio gives it its full three seconds again.
+- For those who came for the music alone, Floppy and the coach no longer offer the code.
 
 ### Changed
 
