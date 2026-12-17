@@ -13,6 +13,7 @@ import { COMMENT_START, LANGUAGE_DETAILS, type CodeLanguage } from './codeLangua
  * - members are `Drum` in C#, `drum` in JavaScript and Python, and `release_seconds` in Python
  *   for a longer one;
  * - Python leaves out `new` and the semicolons, writes `True` and `False`, and comments with `#`;
+ * - JavaScript and Python may put a string in single quotes, which C# reads in double quotes;
  * - a comment that names C# code names the language it is now in.
  */
 
@@ -50,7 +51,7 @@ export const fromCSharp = (code: string, language: CodeLanguage): string => {
 /** A song's code in C#, for the app to read, from code in any language. */
 export const toCSharp = (code: string, language: CodeLanguage): string => {
   if (language === 'csharp') return code;
-  const tokens = tokenize(code, language);
+  const tokens = tokenize(code, language).map(doubleQuoted);
   const translated =
     language === 'javascript' ? javaScriptToCSharp(tokens) : pythonToCSharp(tokens);
   const comments = renameInComments(
@@ -89,10 +90,15 @@ const renameInComments = (tokens: readonly Token[], from: string, to: string): T
 
 const ENUMS: ReadonlySet<string> = new Set(['Drums', 'Instruments']);
 
+const DOUBLE_QUOTED = String.raw`"(?:[^"\\\n]|\\.)*"?`;
+const SINGLE_QUOTED = String.raw`'(?:[^'\\\n]|\\.)*'?`;
+
 const tokenize = (code: string, language: CodeLanguage): Token[] => {
   const comment = COMMENT_START[language] === '#' ? '#' : String.raw`\/\/`;
+  // In C# a single quote holds one character, which a song has no use for.
+  const string = language === 'csharp' ? DOUBLE_QUOTED : `${DOUBLE_QUOTED}|${SINGLE_QUOTED}`;
   const pattern = new RegExp(
-    String.raw`(${comment}[^\n]*)|("(?:[^"\\\n]|\\.)*"?)|([A-Za-z_]\w*)|(\n)|([ \t\r]+)|(.)`,
+    String.raw`(${comment}[^\n]*)|(${string})|([A-Za-z_]\w*)|(\n)|([ \t\r]+)|(.)`,
     'g',
   );
   return Array.from(code.matchAll(pattern), (match): Token => {
@@ -104,6 +110,17 @@ const tokenize = (code: string, language: CodeLanguage): Token[] => {
     if (isSpace !== undefined) return { kind: 'space', text };
     return { kind: 'other', text };
   });
+};
+
+/** A string in single quotes, `'x...'`, in the double quotes C# reads, `"x..."`. */
+const doubleQuoted = (token: Token): Token => {
+  if (token.kind !== 'string' || !token.text.startsWith("'")) return token;
+  const isClosed = token.text.length > 1 && /(?<!\\)(?:\\\\)*'$/.test(token.text);
+  const inside = token.text.slice(1, isClosed ? -1 : undefined);
+  const text = inside.replace(/\\(.)|"/g, (found, escaped?: string) =>
+    escaped === undefined ? '\\"' : escaped === "'" ? "'" : found,
+  );
+  return { ...token, text: `"${text}${isClosed ? '"' : ''}` };
 };
 
 const joinTokens = (tokens: readonly Token[]): string => tokens.map((token) => token.text).join('');

@@ -108,6 +108,26 @@ describe('translateCode', () => {
     expect(toCSharp('song.play(); // done', 'javascript')).toBe('song.Play(); // done');
   });
 
+  it('reads strings in single quotes, as JavaScript and Python people write them', () => {
+    expect(toCSharp("const kick = song.drum(Drums.Kick808, 'x...')", 'javascript')).toBe(
+      'var kick = song.Drum(Drums.Kick808, "x...");',
+    );
+    expect(toCSharp("kick = song.drum(Drums.Kick808, 'x...')", 'python')).toBe(
+      'var kick = song.Drum(Drums.Kick808, "x...");',
+    );
+    expect(toCSharp("lead.play(0, 4, 'C#4')", 'python')).toBe('lead.Play(0, 4, "C#4");');
+    expect(toCSharp(String.raw`intro = song.pattern('it\'s "x"')`, 'python')).toBe(
+      String.raw`var intro = song.Pattern("it's \"x\"");`,
+    );
+    expect(toCSharp("intro = song.pattern('open", 'python')).toBe('var intro = song.Pattern("open');
+  });
+
+  it('leaves single quotes alone in C#', () => {
+    expect(toCSharp("var kick = song.Drum(Drums.Kick808, 'x...');", 'csharp')).toBe(
+      "var kick = song.Drum(Drums.Kick808, 'x...');",
+    );
+  });
+
   it('reads Python with a comma after the last argument', () => {
     expect(toCSharp(lines('song = Song(', '    bpm=90,', ')'), 'python')).toBe(
       lines('var song = new Song(', '    bpm: 90', ');'),
