@@ -38,7 +38,7 @@ const readArguments = (context: ReadContext, text: string): ArgumentValues => {
 
   for (const [position, argument] of argumentTexts.entries()) {
     const parsed = ARGUMENT.exec(argument);
-    if (!parsed) fail(context, `I can't read "${argument}". Write it like bpm: 120.`);
+    if (!parsed) fail(context, `I can't read "${argument}". Write it like Song(bpm: 120).`);
 
     const [, givenName, rawValue = ''] = parsed;
     const name = givenName ?? ARGUMENT_NAMES[position];

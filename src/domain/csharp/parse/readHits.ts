@@ -30,8 +30,10 @@ export const readHits = (
   const symbols = text.replace(STEP_SEPARATORS, '');
   const count = stepCount(pattern.bars);
   if (symbols.length !== count) {
-    const bars = pattern.bars > 1 ? `${pattern.bars} bars` : '1 bar';
-    fail(context, `This pattern has ${symbols.length} steps; ${bars} need ${count}.`);
+    // No semicolon in it: the message is also shown in Python, which leaves semicolons out.
+    const steps = symbols.length === 1 ? '1 step' : `${symbols.length} steps`;
+    const bars = pattern.bars > 1 ? `${pattern.bars} bars need` : '1 bar needs';
+    fail(context, `This pattern has ${steps}, but ${bars} ${count}.`);
   }
 
   pattern.hits.set(channel, fitDrumSteps(symbols, count));

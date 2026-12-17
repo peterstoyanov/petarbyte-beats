@@ -39,7 +39,7 @@ describe('readHits', () => {
 
   it('rejects steps that do not fill the pattern exactly', () => {
     expect(() => read('x...x...')).toThrow(
-      new CodeError(1, 'This pattern has 8 steps; 1 bar need 16.'),
+      new CodeError(1, 'This pattern has 8 steps, but 1 bar needs 16.'),
     );
   });
 });
