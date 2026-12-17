@@ -15,9 +15,10 @@ import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
-import { PlayIcon } from '@/ui/PlayIcon';
+import { Icon } from '@/ui/Icon';
 
 const STRIPE_WIDTH = 4;
+const HEAR_ICON_SIZE = 18;
 const IS_IOS = Platform.OS === 'ios';
 /** A list row dims while pressed on iOS, where it has no ripple. */
 const PRESSED_OPACITY = 0.6;
@@ -139,7 +140,7 @@ const SoundRow: FC<SoundRowProps> = ({ sound, color, isSelected, onPick, onHear 
         onPress={() => onHear(sound)}
         style={({ pressed }) => [styles.hear, IS_IOS && pressed && styles.pressed]}
       >
-        <PlayIcon color={color} />
+        <Icon name="play" color={color} size={HEAR_ICON_SIZE} />
       </Pressable>
     </View>
   );

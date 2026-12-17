@@ -37,6 +37,7 @@ All notable changes to this project are listed here. The format follows
 - Hear a sound before picking it: every row of the sound browser has a play button. A drum plays a
   hit, and an instrument climbs the song's key, through the channel's own settings when a sound
   is changed. Hear in a channel's settings plays the same climb.
+- A light tap is felt as a step is set, a view is picked or Play is pressed, on iOS and Android.
 
 ### Fixed
 
@@ -70,6 +71,14 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- The studio is laid out for a phone held in one hand. The views (Beat, Notes, Song, Mix, Code)
+  and the transport sit at the bottom: undo and redo, the tempo, a large Play, record and help.
+  The tempo opens the swing, the metronome, TAP, step by step and whether Play loops the pattern
+  or plays the song. The beat shows each channel's name above a whole bar of its steps, half a bar
+  to a row, at a finger's width; a longer pattern is shown a bar at a time and follows the bar
+  playing. Under the beat runs the line of code of the channel touched last, and a tap opens the
+  code. Icons are drawn, so they look the same on every phone. Floppy no longer stands over the
+  music: he offers the first lesson once, and otherwise speaks when Help is pressed.
 - The welcome to the lessons no longer opens by itself the first time; the path question takes its
   place, and Learn opens the welcome as before.
 - The theme ids live in the domain, so the storage and theme layers no longer depend on each

@@ -20,10 +20,11 @@ const renderTaps = async (stepAfterTap: DrumStep = 1) => {
     recordDrum: jest.fn(),
     recordKey: jest.fn(),
     openInRoll: jest.fn(),
+    focus: jest.fn(),
   };
-  const { tapStep, audition, recordDrum, recordKey, openInRoll } = spies;
+  const { tapStep, audition, recordDrum, recordKey, openInRoll, focus } = spies;
   const view = await renderHook(() =>
-    useStudioTaps({ tapStep, audition, recording: { recordDrum, recordKey }, openInRoll }),
+    useStudioTaps({ tapStep, audition, recording: { recordDrum, recordKey }, openInRoll, focus }),
   );
   return { ...view, ...spies };
 };
@@ -54,6 +55,14 @@ describe('useStudioTaps', () => {
     result.current.onTapName(KEYS);
     expect(openInRoll).toHaveBeenCalledWith(KEYS);
     expect(recordDrum).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the code of the channel a step or a name was tapped on', async () => {
+    if (KICK === undefined || KEYS === undefined) throw new Error('The song has two channels.');
+    const { result, focus } = await renderTaps();
+    result.current.onTapStep({ channelId: KICK.id, step: 0, isLoud: false }, KICK);
+    result.current.onTapName(KEYS);
+    expect(focus.mock.calls).toEqual([[KICK.id], [KEYS.id]]);
   });
 
   it('records a key pressed on the roll as a note of its channel', async () => {

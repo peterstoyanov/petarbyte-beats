@@ -66,6 +66,15 @@ const renderStudio = async (path?: MakerPath) => {
 
 const settle = () => act(async () => {});
 
+/** Opens the tempo's settings, tucked behind the tempo beside Play. */
+const openPlaySettings = () => fireEvent.press(screen.getByRole('button', { name: /^Tempo, / }));
+
+/** Opens the coach from Help, as someone with no lesson running does. */
+const openCoach = async () => {
+  await fireEvent.press(screen.getByRole('button', { name: 'Help' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Ask a question' }));
+};
+
 afterEach(() => {
   jest.restoreAllMocks();
   onOpenSong.mockClear();
@@ -74,22 +83,23 @@ afterEach(() => {
 describe('Studio', () => {
   it('opens on the rack, or on the code for those who came for it', async () => {
     await renderStudio();
-    expect(screen.getByRole('tab', { name: 'Rack' })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'Beat' })).toBeSelected();
 
     await renderStudio('code-to-music');
     await settle();
     expect(screen.getByRole('tab', { name: 'Code' })).toBeSelected();
-    await fireEvent.press(screen.getByRole('tab', { name: 'Mixer' }));
-    expect(screen.getByRole('tab', { name: 'Mixer' })).toBeSelected();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Mix' }));
+    expect(screen.getByRole('tab', { name: 'Mix' })).toBeSelected();
   });
 
   it('keeps the code out of sight for those who asked for music alone', async () => {
     await renderStudio('music-only');
     await settle();
-    expect(screen.getByRole('tab', { name: 'Rack' })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'Beat' })).toBeSelected();
     expect(screen.queryByRole('tab', { name: 'Code' })).not.toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^kick in code: / })).not.toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Floppy, the helper: ask for help' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Help' }));
     expect(screen.getByRole('button', { name: 'Make my first beat' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Write it in code' })).not.toBeOnTheScreen();
   });
@@ -120,6 +130,7 @@ describe('Studio', () => {
     await settle();
     expect(player.play).toHaveBeenCalledWith(expect.objectContaining({ mode: 'pattern' }));
 
+    await openPlaySettings();
     await fireEvent.press(screen.getByLabelText('Faster'));
     expect(player.update).toHaveBeenLastCalledWith(
       expect.objectContaining({ song: expect.objectContaining({ bpm: 121 }) }),
@@ -136,7 +147,7 @@ describe('Studio', () => {
   it("opens an instrument's notes in the piano roll from its name, and draws into the song", async () => {
     const player = await renderStudio();
     await fireEvent.press(screen.getByLabelText('lead, Pluck'));
-    expect(screen.getByRole('tab', { name: 'Piano roll' })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'Notes' })).toBeSelected();
 
     // The pluck's top row is C7 (96); tap E4 (64) on step 5.
     const step = stepWidth(Dimensions.get('window').width, 16);
@@ -150,13 +161,13 @@ describe('Studio', () => {
     await settle();
     expect(player.auditionNote).toHaveBeenCalledWith(expect.objectContaining({ midi: 64 }));
 
-    await fireEvent.press(screen.getByRole('tab', { name: 'Rack' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Beat' }));
     expect(screen.getByLabelText('lead, 2 notes in this pattern')).toBeOnTheScreen();
   });
 
   it('transposes the roll until a note would leave the instrument, and says so', async () => {
     await renderStudio();
-    await fireEvent.press(screen.getByRole('tab', { name: 'Piano roll' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Notes' }));
     await fireEvent.press(screen.getByRole('button', { name: /^Tools/ }));
     // C4 up three octaves is C7, the pluck's top note; a fourth would be past it.
     for (let octave = 0; octave < 4; octave++) {
@@ -169,14 +180,14 @@ describe('Studio', () => {
   it('leaves the patterns out of the mixer, which sets whole channels', async () => {
     await renderStudio();
     expect(screen.getByLabelText('Patterns')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('tab', { name: 'Mixer' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Mix' }));
     expect(screen.queryByLabelText('Patterns')).not.toBeOnTheScreen();
   });
 
   it('clears the roll once asked to', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await renderStudio();
-    await fireEvent.press(screen.getByRole('tab', { name: 'Piano roll' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Notes' }));
     await fireEvent.press(screen.getByRole('button', { name: /^Tools/ }));
     await fireEvent.press(screen.getByLabelText('Clear'));
 
@@ -185,6 +196,18 @@ describe('Studio', () => {
     await act(() => clear?.onPress?.());
     expect(screen.queryByLabelText(/^C4, /)).not.toBeOnTheScreen();
     expect(screen.getByLabelText('Clear')).toBeDisabled();
+  });
+
+  it('shows the code of the channel tapped under the beat, as it changes, and opens it', async () => {
+    await renderStudio();
+    await fireEvent.press(screen.getByLabelText('kick, step 5'));
+    const strip = screen.getByRole('button', { name: /^kick in code: / });
+    expect(strip).toHaveProp(
+      'accessibilityLabel',
+      'kick in code: var kick = song.Drum(Drums.Kick808, "x...x...........");',
+    );
+    await fireEvent.press(strip);
+    expect(screen.getByRole('tab', { name: 'Code' })).toBeSelected();
   });
 
   it('undoes a tapped step', async () => {
@@ -203,7 +226,8 @@ describe('Studio', () => {
     expect(screen.getByRole('tab', { name: 'part, 1 bar' })).toBeSelected();
     expect(screen.getByLabelText('kick, step 1')).toHaveAccessibilityValue({ text: 'rest' });
 
-    await fireEvent.press(screen.getByRole('radio', { name: 'Song' }));
+    await openPlaySettings();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Play the song' }));
     await fireEvent.press(screen.getByLabelText('Play'));
     await settle();
     expect(player.play).toHaveBeenLastCalledWith(
@@ -288,7 +312,7 @@ describe('Studio', () => {
     await renderStudio();
     await fireEvent.press(screen.getByRole('button', { name: 'Add channel' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Sub Bass' }));
-    expect(screen.getByRole('tab', { name: 'Piano roll' })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'Notes' })).toBeSelected();
   });
 
   it('renames, resounds, mixes and deletes a channel from its settings', async () => {
@@ -335,16 +359,16 @@ describe('Studio', () => {
 
   it('mixes the channels and the master in the Mixer tab', async () => {
     await renderStudio();
-    await fireEvent.press(screen.getByRole('tab', { name: 'Mixer' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Mix' }));
 
     await fireEvent.press(screen.getByRole('switch', { name: 'Mute kick' }));
     expect(screen.getByRole('switch', { name: 'Mute kick' })).toBeChecked();
     await fireEvent.press(screen.getByRole('switch', { name: 'Solo lead' }));
     expect(screen.getByRole('switch', { name: 'Solo lead' })).toBeChecked();
     // The rack shows the same mute.
-    await fireEvent.press(screen.getByRole('tab', { name: 'Rack' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Beat' }));
     expect(screen.getByRole('switch', { name: 'Mute kick' })).toBeChecked();
-    await fireEvent.press(screen.getByRole('tab', { name: 'Mixer' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Mix' }));
 
     // Each slider says whose it is, among the other channels'.
     const kickVolume = screen.getByRole('adjustable', { name: 'kick Volume' });
@@ -381,7 +405,7 @@ describe('Studio', () => {
     const slower = writeSongCode(SONG).replace('bpm: 120', 'bpm: 90');
     await fireEvent.changeText(editor, slower.replace('"x...............', '"x...x...........'));
     await fireEvent.press(screen.getByRole('button', { name: 'Done editing the code' }));
-    await fireEvent.press(screen.getByRole('tab', { name: 'Rack' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Beat' }));
     expect(screen.getByLabelText('kick, step 5')).toHaveAccessibilityValue({ text: 'hit' });
 
     await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
@@ -425,7 +449,7 @@ describe('Studio', () => {
     );
     await fireEvent.press(screen.getByRole('button', { name: 'Done editing the code' }));
     expect(screen.getByText(/bpm=90/)).toBeOnTheScreen();
-    expect(screen.getByText('90')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Tempo, 90 BPM' })).toBeOnTheScreen();
   });
 
   it('gives the open code editor the song anew after an undo made outside it', async () => {
@@ -457,13 +481,15 @@ describe('Studio', () => {
 
   it('steps through the pattern, lighting the step and playing it with the metronome', async () => {
     const player = await renderStudio();
+    await openPlaySettings();
     await fireEvent.press(screen.getByRole('switch', { name: 'Metronome' }));
     await fireEvent.press(screen.getByRole('button', { name: 'One step forward' }));
     await settle();
     expect(player.playStep).toHaveBeenLastCalledWith(
       expect.objectContaining({ step: 0, isMetronomeOn: true }),
     );
-    expect(screen.getByTestId('playhead')).toBeOnTheScreen();
+    // The step is lit on every channel.
+    expect(screen.getAllByTestId('playhead')).toHaveLength(SONG.channels.length);
   });
 
   it('records a tapped drum on the step sounding while the song plays', async () => {
@@ -481,12 +507,13 @@ describe('Studio', () => {
     await fireEvent.press(screen.getByLabelText('kick, step 5'));
     await fireEvent.press(screen.getByRole('tab', { name: 'Song' }));
     await fireEvent.press(screen.getByRole('radio', { name: '2 bars' }));
-    await fireEvent.press(screen.getByRole('tab', { name: 'Rack' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Beat' }));
     await fireEvent(screen.getByRole('button', { name: 'kick, 808 Kick' }), 'longPress');
     await fireEvent.press(
       screen.getByRole('button', { name: 'Copy bar 1 of kick into every bar' }),
     );
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Bar 2' }));
     expect(screen.getByLabelText('kick, step 21')).toHaveAccessibilityValue({ text: 'hit' });
   });
 
@@ -512,37 +539,37 @@ describe('Studio', () => {
 
   it('asks the coach, which answers and carries out its buttons', async () => {
     await renderStudio();
-    await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
+    await openCoach();
     expect(screen.getByText('Hi, I am the coach.')).toBeOnTheScreen();
 
     await fireEvent.changeText(screen.getByLabelText('Your question'), 'What is BPM?');
     await fireEvent.press(screen.getByRole('button', { name: 'Ask' }));
     expect(screen.getByText('Tempo (BPM)')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Set 90 BPM' }));
-    expect(screen.getByLabelText('Tempo in beats per minute')).toHaveDisplayValue('90');
+    expect(screen.getByRole('button', { name: 'Tempo, 90 BPM' })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'What is sidechain?' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Show me the mixer' }));
     expect(screen.queryByTestId('coach')).not.toBeOnTheScreen();
-    expect(screen.getByRole('tab', { name: 'Mixer' })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'Mix' })).toBeSelected();
   });
 
   it('opens a song the coach is asked for, stepping aside, and keeps its chat', async () => {
     await renderStudio();
-    await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
+    await openCoach();
     await fireEvent.changeText(screen.getByLabelText('Your question'), 'open warehouse');
     await fireEvent(screen.getByLabelText('Your question'), 'submitEditing');
     expect(onOpenSong).toHaveBeenCalledWith('warehouse');
     expect(screen.queryByTestId('coach')).not.toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
+    await openCoach();
     expect(screen.getByText('open warehouse')).toBeOnTheScreen();
     expect(screen.getAllByText('Hi, I am the coach.')).toHaveLength(1);
   });
 
   it('takes a lesson from the coach, step by step, until it is done', async () => {
     await renderStudio();
-    await fireEvent.press(screen.getByRole('button', { name: 'Coach' }));
+    await openCoach();
     await fireEvent.press(screen.getByRole('radio', { name: 'Lessons' }));
     expect(screen.getByText('0 of 9 done')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: /^Lesson 1: The pulse/ }));
@@ -588,18 +615,19 @@ describe('Studio', () => {
 
   it('asks Floppy, who opens the coach or starts a lesson', async () => {
     await renderStudio();
-    await fireEvent.press(screen.getByRole('button', { name: 'Floppy, the helper: ask for help' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Help' }));
     expect(screen.getByText('What shall we do?', { exact: false })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Ask a question' }));
     expect(screen.getByTestId('coach')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Close the coach' }));
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Floppy, the helper: ask for help' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Help' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Write it in code' }));
     expect(screen.getByText('Lesson 8 of 9, step 1 of 2')).toBeOnTheScreen();
-    expect(
-      screen.queryByRole('button', { name: 'Floppy, the helper: ask for help' }),
-    ).not.toBeOnTheScreen();
+    // During a lesson Floppy steps aside, and Help goes straight to the coach.
+    await fireEvent.press(screen.getByRole('button', { name: 'Help' }));
+    expect(screen.queryByText('What shall we do?', { exact: false })).not.toBeOnTheScreen();
+    expect(screen.getByTestId('coach')).toBeOnTheScreen();
   });
 
   it('has the coach explain a line of the code on a long press', async () => {

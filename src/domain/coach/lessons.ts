@@ -108,7 +108,7 @@ export const LESSONS: readonly Lesson[] = [
     steps: [
       {
         say: () => [
-          'Every song starts with a pulse. In the rack, tap the **first square of each group of four** in the kick row: steps 0, 4, 8 and 12. That is a kick on every beat, called **four on the floor**.',
+          'Every song starts with a pulse. In the Beat tab, tap the **first square of each group of four** in the kick row: steps 0, 4, 8 and 12. That is a kick on every beat, called **four on the floor**.',
         ],
         show: 'rack',
         goal: {
@@ -153,7 +153,7 @@ export const LESSONS: readonly Lesson[] = [
     steps: [
       {
         say: () => [
-          'A kick alone is a heartbeat. Songs add the **backbeat**: a clap or snare on beats 2 and 4. Add a **clap**: press Add channel in the rack.',
+          'A kick alone is a heartbeat. Songs add the **backbeat**: a clap or snare on beats 2 and 4. Add a **clap**: press Add channel under the beat.',
         ],
         show: 'rack',
         goal: { kind: 'beat', isMet: ({ song }) => drumWith(song, isClapOrSnare) !== undefined },
@@ -177,7 +177,7 @@ export const LESSONS: readonly Lesson[] = [
           {
             code: `var ${drumWith(song, isClapOrSnare)?.id ?? 'clap'} = song.Drum(Drums.Clap, "....x.......x...");`,
           },
-          'That is a **variable**: a name for a thing. Now the code can say `clap.Volume = 0.6;` and mean this clap. Rename it: long-press its name in the rack, press Rename and type a new name. The code follows.',
+          'That is a **variable**: a name for a thing. Now the code can say `clap.Volume = 0.6;` and mean this clap. Rename it: long-press its name in the Beat tab, press Rename and type a new name. The code follows.',
         ],
         show: 'code',
         goal: GOT_IT,
@@ -213,7 +213,7 @@ export const LESSONS: readonly Lesson[] = [
       },
       {
         say: () => [
-          'How does the computer play this? With a **loop**. Press **one step forward** (▶|, next to Play) four times and listen to each step on its own.',
+          'How does the computer play this? With a **loop**. Tap the tempo beside Play, then press **one step forward** (▶|) four times and listen to each step on its own.',
         ],
         goal: { kind: 'event', event: 'step', times: LESSON_STEPS_TO_WATCH },
         help: () => ({
@@ -248,7 +248,7 @@ export const LESSONS: readonly Lesson[] = [
     steps: [
       {
         say: () => [
-          'This beat runs at 120 BPM. Hip-hop sits lower. Set the tempo to **about 90**: press − or +, or type it.',
+          'This beat runs at 120 BPM. Hip-hop sits lower. Set the tempo to **about 90**: tap the tempo beside Play, then press − or +, or type it.',
         ],
         goal: { kind: 'beat', isMet: ({ song }) => song.bpm >= 85 && song.bpm <= 95 },
         help: ({ song }) => edit(setTempo(song, 90)),
@@ -294,7 +294,7 @@ export const LESSONS: readonly Lesson[] = [
       },
       {
         say: () => [
-          'In the piano roll, set **Draw** to **Chord in key**, then tap **A3** at step 0. You get A minor: A, C and E together.',
+          'In Notes, the piano roll, set **Draw** to **Chord in key**, then tap **A3** at step 0. You get A minor: A, C and E together.',
         ],
         show: 'roll',
         goal: {
@@ -431,7 +431,7 @@ export const LESSONS: readonly Lesson[] = [
       },
       {
         say: () => [
-          'Now make the bass **dip under the kick**: long-press its name in the rack for its settings, and turn **Sidechain** up past 50%. Play it and listen to it pump.',
+          'Now make the bass **dip under the kick**: long-press its name in the Beat tab for its settings, and turn **Sidechain** up past 50%. Play it and listen to it pump.',
         ],
         show: 'rack',
         goal: {
@@ -536,7 +536,7 @@ export const LESSONS: readonly Lesson[] = [
       },
       {
         say: ({ pattern }) => [
-          `Add the patterns to the song with **Add ${pattern.name}** (it adds the one you are editing) until the song has at least **four** parts, then pick **Song** and press Play.`,
+          `Add the patterns to the song with **Add ${pattern.name}** (it adds the one you are editing) until the song has at least **four** parts, then tap the tempo beside Play, pick **Play the song** and press Play.`,
         ],
         show: 'song',
         goal: { kind: 'beat', isMet: ({ song }) => song.arrangement.length >= MIN_ARRANGEMENT },

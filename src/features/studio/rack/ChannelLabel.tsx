@@ -18,7 +18,7 @@ import type { Theme } from '@/theme/theme';
 import { soundColorIn } from '@/theme/theme';
 import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
 
-import { LABEL_WIDTH, ROW_HEIGHT } from './rackLayout';
+import { ROW_HEIGHT } from './rackLayout';
 
 const LIGHT_SIZE = 12;
 const SOLO_RING_WIDTH = 2;
@@ -30,6 +30,8 @@ const NAME_ACTIONS = [{ name: 'activate' }, { name: 'longpress', label: 'Setting
 
 type ChannelLabelProps = {
   readonly channel: Channel;
+  /** Whether its line of code is the one shown under the beat. */
+  readonly isFocused?: boolean;
   readonly onToggleMute: (channelId: ChannelId) => void;
   readonly onToggleSolo: (channelId: ChannelId) => void;
   /** A tap on the name plays a drum once, as in the web studio. */
@@ -39,11 +41,11 @@ type ChannelLabelProps = {
 };
 
 /**
- * The start of a channel's row: its light, lit while it can be heard (tap to mute, long press to
+ * The head of a channel's steps: its light, lit while it can be heard (tap to mute, long press to
  * solo), and its name with the sound it plays (long press for its settings).
  */
 export const ChannelLabel: FC<ChannelLabelProps> = memo(
-  ({ channel, onToggleMute, onToggleSolo, onTapName, onOpenSettings }) => {
+  ({ channel, isFocused = false, onToggleMute, onToggleSolo, onTapName, onOpenSettings }) => {
     const styles = useStyles();
     const theme = useTheme();
     const ripples = useRipples();
@@ -85,6 +87,7 @@ export const ChannelLabel: FC<ChannelLabelProps> = memo(
           onLongPress={() => onOpenSettings(id)}
           style={({ pressed }) => [
             styles.name,
+            isFocused && styles.focused,
             { borderLeftColor: color },
             IS_IOS && pressed && styles.pressed,
           ]}
@@ -109,7 +112,6 @@ ChannelLabel.displayName = 'ChannelLabel';
 const useStyles = themedStyles(({ colors, surfaces, typography, radius }: Theme) =>
   StyleSheet.create({
     label: {
-      width: LABEL_WIDTH,
       height: ROW_HEIGHT,
       flexDirection: 'row',
       alignItems: 'center',
@@ -140,7 +142,9 @@ const useStyles = themedStyles(({ colors, surfaces, typography, radius }: Theme)
     name: {
       flex: 1,
       height: ROW_HEIGHT - spacing.sm,
-      justifyContent: 'center',
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
       paddingHorizontal: spacing.sm,
       borderWidth: 1,
       borderColor: colors.separator,
@@ -148,14 +152,19 @@ const useStyles = themedStyles(({ colors, surfaces, typography, radius }: Theme)
       borderLeftWidth: NAME_STRIPE_WIDTH,
       backgroundColor: colors.row,
     },
+    focused: {
+      borderColor: colors.accent,
+    },
     pressed: {
       transform: [{ scale: PRESSED_SCALE }],
     },
     id: {
       ...typography.footnote,
+      fontWeight: '600',
       color: colors.label,
     },
     sound: {
+      flexShrink: 1,
       ...typography.caption,
       color: colors.tertiaryLabel,
     },

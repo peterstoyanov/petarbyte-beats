@@ -1,5 +1,6 @@
-import { useCallback, useMemo, type FC } from 'react';
+import { useCallback, useMemo, useState, type FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { Song } from '@/domain/song/types';
 import { firstStudioView, showsCode } from '@/domain/start/makerPath';
@@ -18,6 +19,7 @@ import { CoachSheet } from './coach/CoachSheet';
 import { LessonBanner } from './coach/LessonBanner';
 import { useStudioCoach } from './coach/useStudioCoach';
 import { CodePanel } from './code/CodePanel';
+import { CodeStrip } from './code/CodeStrip';
 import { useSongCode } from './code/useSongCode';
 import { FloppyHelper } from './helper/FloppyHelper';
 import { useStudioHelper } from './helper/useStudioHelper';
@@ -30,8 +32,8 @@ import { StudioRoll } from './roll/StudioRoll';
 import { useExport } from './share/useExport';
 import type { StudioStart } from './studioStart';
 import { StudioTabs } from './StudioTabs';
+import { PlaySettings } from './transport/PlaySettings';
 import { TransportBar } from './transport/TransportBar';
-import { TransportTools } from './transport/TransportTools';
 import { usePlayMode } from './transport/usePlayMode';
 import { useAutosave } from './useAutosave';
 import { useRecording } from './useRecording';
@@ -53,8 +55,10 @@ type StudioProps = {
 };
 
 /**
- * The studio: the transport on top, the patterns, and below them one of its views: the channel
- * rack, the piano roll, the song's settings, the mixer or the code.
+ * The studio: the patterns on top, one of its views below them (the beat, an instrument's notes,
+ * the song's settings, the mix or the code), and at the bottom, where the thumb is, the views to
+ * switch between and the transport. Under the beat runs the line of code of the channel touched
+ * last.
  */
 export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
   const styles = useStyles();
@@ -106,7 +110,11 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
     audition: playback.audition,
     recording,
     openInRoll,
+    focus: studioView.focus,
   });
+  const [isTempoOpen, setTempoOpen] = useState(false);
+  const toggleTempo = useCallback(() => setTempoOpen((open) => !open), []);
+  const openCode = useCallback(() => studioView.showView('code'), [studioView]);
 
   // Another song opens over this studio, which stays open beneath it, so its song stops first.
   const { stop } = playback;
@@ -144,37 +152,16 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
     lessonsDoneCount: lessonsDone.size,
   });
 
+  // During a lesson Floppy steps aside, and Help opens the coach.
+  const help = helper.isShown ? helper.floppy.tap : coach.open;
+
   // The mixer's settings hold in every pattern, so it has no use for the pattern strip.
   const isPatternStripShown = studioView.view !== 'mixer';
+  const focusedId = studioView.focusedId;
 
   return (
     <View style={styles.studio}>
-      <TransportBar
-        isPlaying={playback.isPlaying}
-        mode={mode}
-        onModeChange={chooseMode}
-        bpm={editor.song.bpm}
-        swing={editor.song.swing}
-        onTogglePlay={playback.togglePlay}
-        onTempoChange={editor.setTempo}
-        onSwingChange={editor.setSwing}
-        canUndo={editor.canUndo}
-        canRedo={editor.canRedo}
-        onUndo={editor.undo}
-        onRedo={editor.redo}
-      />
-      <TransportTools
-        isMetronomeOn={playback.isMetronomeOn}
-        isRecording={recording.isRecording}
-        onToggleMetronome={playback.toggleMetronome}
-        onToggleRecording={recording.toggleRecording}
-        onStep={coach.stepBy}
-        onTempoChange={editor.setTempo}
-        onOpenCoach={coach.open}
-        coachHint={coach.chat.askHint}
-      />
       <LessonBanner lesson={coach.lesson} context={coachContext} />
-      <StudioTabs view={studioView.view} hasCode={hasCode} onChange={studioView.showView} />
       {isPatternStripShown && (
         <PatternStrip
           patterns={editor.song.patterns}
@@ -184,74 +171,139 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           onAdd={patternActions.add}
         />
       )}
-      {studioView.view === 'rack' && (
-        <ChannelRack
-          channels={editor.song.channels}
-          pattern={editor.pattern}
-          playhead={playback.playhead}
-          onTapStep={taps.onTapStep}
-          onToggleMute={editor.toggleMute}
-          onToggleSolo={editor.toggleSolo}
-          onTapName={taps.onTapName}
-          onOpenSettings={studioView.openPanel}
-          onAddChannel={soundPicking.start}
+      <View style={styles.stage}>
+        {studioView.view === 'rack' && (
+          <ChannelRack
+            channels={editor.song.channels}
+            pattern={editor.pattern}
+            playhead={playback.playhead}
+            focusedId={focusedId}
+            onTapStep={taps.onTapStep}
+            onToggleMute={editor.toggleMute}
+            onToggleSolo={editor.toggleSolo}
+            onTapName={taps.onTapName}
+            onOpenSettings={studioView.openPanel}
+            onAddChannel={soundPicking.start}
+          />
+        )}
+        {studioView.view === 'roll' && (
+          <StudioRoll
+            song={editor.song}
+            pattern={editor.pattern}
+            instruments={studioView.instruments}
+            channel={studioView.rollChannel}
+            playhead={playback.playhead}
+            onPickChannel={studioView.pickRollChannel}
+            onReplaceNotes={editor.replaceNotes}
+            onTranspose={editor.transposeNotes}
+            onClear={editor.clearNotes}
+            onSetVelocity={editor.setVelocityAt}
+            onHearNote={playback.auditionNote}
+            onPressKey={taps.onPressKey}
+          />
+        )}
+        {studioView.view === 'song' && (
+          <SongPanel
+            song={editor.song}
+            pattern={editor.pattern}
+            onBars={editor.setPatternBars}
+            onRename={patternActions.rename}
+            onDuplicate={patternActions.duplicate}
+            onDelete={editor.deletePattern}
+            onKey={editor.setKey}
+            onAppend={editor.appendToArrangement}
+            onRemove={editor.removeFromArrangement}
+            onMove={editor.moveInArrangement}
+            exporting={exporting}
+          />
+        )}
+        {studioView.view === 'mixer' && (
+          <Mixer
+            song={editor.song}
+            isPlaying={playback.isPlaying}
+            levelOf={playback.levelOf}
+            masterLevel={playback.masterLevel}
+            onToggleMute={editor.toggleMute}
+            onToggleSolo={editor.toggleSolo}
+            onOpenSettings={studioView.openPanel}
+            onSetting={editor.setChannelSetting}
+            onMasterValue={editor.setMasterValue}
+          />
+        )}
+        {studioView.view === 'code' && (
+          <CodePanel
+            {...songCode}
+            song={editor.song}
+            playhead={playback.playhead}
+            onSongFromCode={editor.replaceSong}
+            onCopyCode={exporting.copyCode}
+            onExplainLine={coach.explainLine}
+            onChooseLanguage={chooseLanguage}
+          />
+        )}
+        {helper.isShown && (
+          <FloppyHelper
+            floppy={helper.floppy}
+            onFirstBeat={helper.firstBeat}
+            onAsk={coach.open}
+            onWriteCode={hasCode ? helper.writeCode : undefined}
+            onOpenBook={helper.openBook}
+          />
+        )}
+        {notice !== undefined && (
+          // Over the studio, not in its flow, so a message coming and going moves nothing.
+          <View style={styles.noticeLayer}>
+            <View style={styles.noticeBox}>
+              <Text
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+                style={styles.notice}
+              >
+                {notice}
+              </Text>
+            </View>
+          </View>
+        )}
+      </View>
+      {studioView.view === 'rack' && hasCode && focusedId !== undefined && (
+        <CodeStrip
+          code={songCode.code}
+          language={language}
+          channel={focusedId}
+          pattern={editor.pattern.name}
+          onOpen={openCode}
         />
       )}
-      {studioView.view === 'roll' && (
-        <StudioRoll
-          song={editor.song}
-          pattern={editor.pattern}
-          instruments={studioView.instruments}
-          channel={studioView.rollChannel}
-          playhead={playback.playhead}
-          onPickChannel={studioView.pickRollChannel}
-          onReplaceNotes={editor.replaceNotes}
-          onTranspose={editor.transposeNotes}
-          onClear={editor.clearNotes}
-          onSetVelocity={editor.setVelocityAt}
-          onHearNote={playback.auditionNote}
-          onPressKey={taps.onPressKey}
-        />
-      )}
-      {studioView.view === 'song' && (
-        <SongPanel
-          song={editor.song}
-          pattern={editor.pattern}
-          onBars={editor.setPatternBars}
-          onRename={patternActions.rename}
-          onDuplicate={patternActions.duplicate}
-          onDelete={editor.deletePattern}
-          onKey={editor.setKey}
-          onAppend={editor.appendToArrangement}
-          onRemove={editor.removeFromArrangement}
-          onMove={editor.moveInArrangement}
-          exporting={exporting}
-        />
-      )}
-      {studioView.view === 'mixer' && (
-        <Mixer
-          song={editor.song}
+      <SafeAreaView edges={['bottom']} style={styles.bottom}>
+        {isTempoOpen && (
+          <PlaySettings
+            mode={mode}
+            onModeChange={chooseMode}
+            bpm={editor.song.bpm}
+            swing={editor.song.swing}
+            onTempoChange={editor.setTempo}
+            onSwingChange={editor.setSwing}
+            isMetronomeOn={playback.isMetronomeOn}
+            onToggleMetronome={playback.toggleMetronome}
+            onStep={coach.stepBy}
+          />
+        )}
+        <StudioTabs view={studioView.view} hasCode={hasCode} onChange={studioView.showView} />
+        <TransportBar
           isPlaying={playback.isPlaying}
-          levelOf={playback.levelOf}
-          masterLevel={playback.masterLevel}
-          onToggleMute={editor.toggleMute}
-          onToggleSolo={editor.toggleSolo}
-          onOpenSettings={studioView.openPanel}
-          onSetting={editor.setChannelSetting}
-          onMasterValue={editor.setMasterValue}
+          onTogglePlay={playback.togglePlay}
+          bpm={editor.song.bpm}
+          isTempoOpen={isTempoOpen}
+          onToggleTempo={toggleTempo}
+          canUndo={editor.canUndo}
+          canRedo={editor.canRedo}
+          onUndo={editor.undo}
+          onRedo={editor.redo}
+          isRecording={recording.isRecording}
+          onToggleRecording={recording.toggleRecording}
+          onHelp={help}
         />
-      )}
-      {studioView.view === 'code' && (
-        <CodePanel
-          {...songCode}
-          song={editor.song}
-          playhead={playback.playhead}
-          onSongFromCode={editor.replaceSong}
-          onCopyCode={exporting.copyCode}
-          onExplainLine={coach.explainLine}
-          onChooseLanguage={chooseLanguage}
-        />
-      )}
+      </SafeAreaView>
       {soundPicking.isPicking && (
         <SoundPicker
           title="Add a channel"
@@ -259,15 +311,6 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           onPick={soundPicking.pick}
           onHear={playback.hearSound}
           onClose={soundPicking.cancel}
-        />
-      )}
-      {helper.isShown && (
-        <FloppyHelper
-          floppy={helper.floppy}
-          onFirstBeat={helper.firstBeat}
-          onAsk={coach.open}
-          onWriteCode={hasCode ? helper.writeCode : undefined}
-          onOpenBook={helper.openBook}
         />
       )}
       {coach.isOpen && (
@@ -291,16 +334,6 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           onClose={closePanel}
         />
       )}
-      {notice !== undefined && (
-        // Over the studio, not in its flow, so a message coming and going moves nothing.
-        <View style={styles.noticeLayer}>
-          <View style={styles.noticeBox}>
-            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
-              {notice}
-            </Text>
-          </View>
-        </View>
-      )}
     </View>
   );
 };
@@ -311,11 +344,19 @@ const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
       flex: 1,
       backgroundColor: colors.screen,
     },
+    stage: {
+      flex: 1,
+    },
+    bottom: {
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.separator,
+      backgroundColor: colors.bar,
+    },
     noticeLayer: {
       position: 'absolute',
       left: spacing.lg,
       right: spacing.lg,
-      bottom: spacing.xl,
+      bottom: spacing.lg,
       alignItems: 'center',
       // It only says something; taps go through it to the studio.
       pointerEvents: 'none',

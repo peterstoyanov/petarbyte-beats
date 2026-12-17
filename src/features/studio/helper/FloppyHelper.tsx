@@ -12,9 +12,9 @@ import { Button } from '@/ui/Button';
 import { FloppyArt } from './FloppyArt';
 import type { Floppy, FloppySpeech } from './useFloppy';
 
-/** He is as large as on the web on a phone. */
-const ART_WIDTH = 60;
-const ART_HEIGHT = 66;
+/** He sits beside his name, small enough to leave the words the room. */
+const ART_WIDTH = 36;
+const ART_HEIGHT = 40;
 const BUBBLE_WIDTH = 280;
 const NAME = 'Floppy';
 
@@ -32,7 +32,10 @@ type FloppyHelperProps = {
   readonly onOpenBook: () => void;
 };
 
-/** Floppy in the corner of the studio, and what he says above him. */
+/**
+ * What Floppy says, over the corner of the studio above the transport. He no longer stands on the
+ * music: he speaks up once with his offer, and otherwise only when Help is pressed.
+ */
 export const FloppyHelper: FC<FloppyHelperProps> = ({
   floppy,
   onFirstBeat,
@@ -54,49 +57,43 @@ export const FloppyHelper: FC<FloppyHelperProps> = ({
     action();
   };
 
+  if (speech === undefined) return null;
   return (
     <View pointerEvents="box-none" style={styles.corner}>
-      {speech !== undefined && (
-        <View style={styles.bubble}>
-          <View style={styles.bubbleHeader}>
+      <View style={styles.bubble}>
+        <View style={styles.bubbleHeader}>
+          <View style={styles.who}>
+            <FloppyArt width={ART_WIDTH} height={ART_HEIGHT} />
             <Text style={styles.name}>{NAME.toUpperCase()}</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-              onPress={close}
-              style={styles.closeTarget}
-            >
-              <Text style={styles.close}>×</Text>
-            </Pressable>
           </View>
-          <CoachWords text={WORDS[speech]} />
-          <View style={styles.buttons}>
-            {speech === 'offer' ? (
-              <>
-                <Button label="Show me" onPress={() => floppy.answer(true)} />
-                <Button label="Not now" onPress={() => floppy.answer(false)} />
-              </>
-            ) : (
-              <>
-                <Button label="Make my first beat" onPress={andHush(onFirstBeat)} />
-                <Button label="Ask a question" onPress={andHush(onAsk)} />
-                {onWriteCode !== undefined && (
-                  <Button label="Write it in code" onPress={andHush(onWriteCode)} />
-                )}
-                <Button label="Read the book" onPress={andHush(onOpenBook)} />
-              </>
-            )}
-          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            onPress={close}
+            style={styles.closeTarget}
+          >
+            <Text style={styles.close}>×</Text>
+          </Pressable>
         </View>
-      )}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${NAME}, the helper: ask for help`}
-        onPress={floppy.tap}
-        style={styles.floppy}
-      >
-        <FloppyArt width={ART_WIDTH} height={ART_HEIGHT} />
-      </Pressable>
+        <CoachWords text={WORDS[speech]} />
+        <View style={styles.buttons}>
+          {speech === 'offer' ? (
+            <>
+              <Button label="Show me" onPress={() => floppy.answer(true)} />
+              <Button label="Not now" onPress={() => floppy.answer(false)} />
+            </>
+          ) : (
+            <>
+              <Button label="Make my first beat" onPress={andHush(onFirstBeat)} />
+              <Button label="Ask a question" onPress={andHush(onAsk)} />
+              {onWriteCode !== undefined && (
+                <Button label="Write it in code" onPress={andHush(onWriteCode)} />
+              )}
+              <Button label="Read the book" onPress={andHush(onOpenBook)} />
+            </>
+          )}
+        </View>
+      </View>
     </View>
   );
 };
@@ -106,9 +103,8 @@ const useStyles = themedStyles(({ colors, surfaces, typography, radius }: Theme)
     corner: {
       position: 'absolute',
       right: spacing.sm,
-      bottom: spacing.lg,
+      bottom: spacing.sm,
       alignItems: 'flex-end',
-      gap: spacing.sm,
     },
     bubble: {
       width: BUBBLE_WIDTH,
@@ -123,6 +119,11 @@ const useStyles = themedStyles(({ colors, surfaces, typography, radius }: Theme)
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
+    },
+    who: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
     },
     name: {
       ...typography.caption,
@@ -143,10 +144,6 @@ const useStyles = themedStyles(({ colors, surfaces, typography, radius }: Theme)
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: spacing.sm,
-    },
-    floppy: {
-      minWidth: MIN_TOUCH_TARGET,
-      minHeight: MIN_TOUCH_TARGET,
     },
   }),
 );
