@@ -5,6 +5,7 @@ import { CODE_LESSON, FIRST_LESSON } from '@/domain/coach/lessons';
 import type { StudioCoach } from '@/features/studio/coach/useStudioCoach';
 
 import { useFloppy, type Floppy } from './useFloppy';
+import { useIsKeyboardShown } from './useIsKeyboardShown';
 
 type StudioHelperSpec = {
   readonly coach: StudioCoach;
@@ -23,7 +24,8 @@ export type StudioHelper = {
 
 /**
  * Floppy in the studio, as the web's: he offers the first lesson only to someone who has done none
- * while the studio is quiet, and his buttons start lessons, open the coach or the book.
+ * while the studio is quiet, and not while they type, and his buttons start lessons, open the
+ * coach or the book.
  */
 export const useStudioHelper = ({
   coach,
@@ -34,8 +36,9 @@ export const useStudioHelper = ({
   const isLessonOn = coach.lesson.state.kind !== 'off';
   const firstBeat = useCallback(() => startLesson(FIRST_LESSON), [startLesson]);
   const writeCode = useCallback(() => startLesson(CODE_LESSON), [startLesson]);
+  const isTyping = useIsKeyboardShown();
   const floppy = useFloppy({
-    canOffer: !coach.isOpen && !isLessonOn && !isPlaying && lessonsDoneCount === 0,
+    canOffer: !coach.isOpen && !isLessonOn && !isPlaying && !isTyping && lessonsDoneCount === 0,
     startFirstLesson: firstBeat,
   });
   const { act } = coach;

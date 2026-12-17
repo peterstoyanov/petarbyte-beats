@@ -20,6 +20,21 @@ describe('tokenizeLine', () => {
     );
   });
 
+  it('colors a string in single quotes in JavaScript and Python, and a char in C#', () => {
+    for (const language of ['javascript', 'python'] as const) {
+      expect(tokenizeLine("song.drum(Drums.Clap, '..x.')", language)).toContainEqual({
+        kind: 'string',
+        text: "'..x.'",
+      });
+      expect(tokenizeLine("p = 'x..", language)).toContainEqual({ kind: 'string', text: "'x.." });
+    }
+    expect(tokenizeLine("var c = 'x';", 'csharp')).toContainEqual({ kind: 'string', text: "'x'" });
+    expect(tokenizeLine("var c = 'x..';", 'csharp')).not.toContainEqual({
+      kind: 'string',
+      text: "'x..'",
+    });
+  });
+
   it('colors a channel declaration as the web studio does', () => {
     expect(kinds(tokenizeLine('var kick = song.Drum(Drums.Kick808, "x...x...");'))).toEqual([
       'keyword:var',

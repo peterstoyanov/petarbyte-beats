@@ -57,7 +57,7 @@ describe('parseSongCode: problems with the song', () => {
       'an argument it cannot read',
       'var song = new Song(bpm = 120);',
       1,
-      'I can\'t read "bpm = 120". Write it like bpm: 120.',
+      'I can\'t read "bpm = 120". Write it like Song(bpm: 120).',
     ],
   ])('%s', (...errorCase) => expectProblem(errorCase));
 });
@@ -109,7 +109,7 @@ describe('parseSongCode: problems with hits and notes', () => {
       'steps that do not fill the bar',
       `${SONG}\nvar kick = song.Drum(Drums.Kick808, "x...x...");`,
       2,
-      'This pattern has 8 steps; 1 bar need 16.',
+      'This pattern has 8 steps, but 1 bar needs 16.',
     ],
     [
       'a character that is not a step',

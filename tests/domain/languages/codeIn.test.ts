@@ -77,6 +77,26 @@ describe('parseCodeIn', () => {
     }
   });
 
+  it('reads steps typed in single or curly quotes, as the phone keyboard writes them', () => {
+    const typed = (quote: string) =>
+      [
+        'song = Song(bpm=120)',
+        `kick = song.drum(Drums.Kick808, ${quote}x...x...x...x...${quote})`,
+      ].join('\n');
+    for (const quote of ["'", '"']) {
+      const read = parseCodeIn(typed(quote), 'python');
+      expect(read.status === 'parsed' && read.song.channels.map(({ id }) => id)).toEqual(['kick']);
+    }
+  });
+
+  it('says how many steps a pattern is missing in words that read in every language', () => {
+    const python = ['song = Song(bpm=120)', 'kick = song.drum(Drums.Kick808, "x...")'].join('\n');
+    const read = parseCodeIn(python, 'python');
+    expect(read.status === 'failed' && read.problem.message).toBe(
+      'This pattern has 4 steps, but 1 bar needs 16.',
+    );
+  });
+
   it('says what is wrong on the same line, with its code in the language', () => {
     const python = codeIn(CODE, 'python').text.replace('song.play()', 'song.play(1)');
     const read = parseCodeIn(python, 'python');
@@ -102,6 +122,16 @@ describe('messageIn', () => {
     );
     expect(messageIn(message, 'javascript')).toBe(
       'There is already a song. Make it once: const intro = song.pattern({ bars: 1 });',
+    );
+  });
+
+  it('shows how to give the song an argument in the language', () => {
+    const message = 'I can\'t read "bpm 120". Write it like Song(bpm: 120).';
+    expect(messageIn(message, 'python')).toBe(
+      'I can\'t read "bpm 120". Write it like Song(bpm=120).',
+    );
+    expect(messageIn(message, 'javascript')).toBe(
+      'I can\'t read "bpm 120". Write it like Song({ bpm: 120 }).',
     );
   });
 });

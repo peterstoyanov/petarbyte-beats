@@ -39,21 +39,28 @@ const TYPES: ReadonlySet<string> = new Set(['Song', 'Drums', 'Instruments']);
  */
 const TOKEN_PATTERN =
   /(\/\/.*$)|("(?:[^"\\]|\\.)*"?)|('(?:[^'\\]|\\.)')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)|(\s+)|(.)/g;
-/** The same, for Python, whose comments start with #. */
-const PYTHON_TOKEN_PATTERN = new RegExp(
-  TOKEN_PATTERN.source.replace(String.raw`(\/\/.*$)`, '(#.*$)'),
+/** The same, for JavaScript, where single quotes hold a whole string, as double quotes do. */
+const JAVASCRIPT_TOKEN_PATTERN = new RegExp(
+  TOKEN_PATTERN.source.replace(String.raw`('(?:[^'\\]|\\.)')`, String.raw`('(?:[^'\\]|\\.)*'?)`),
   TOKEN_PATTERN.flags,
 );
+/** The same, for Python, whose comments start with #. */
+const PYTHON_TOKEN_PATTERN = new RegExp(
+  JAVASCRIPT_TOKEN_PATTERN.source.replace(String.raw`(\/\/.*$)`, '(#.*$)'),
+  TOKEN_PATTERN.flags,
+);
+const TOKEN_PATTERNS: Readonly<Record<CodeLanguage, RegExp>> = {
+  csharp: TOKEN_PATTERN,
+  javascript: JAVASCRIPT_TOKEN_PATTERN,
+  python: PYTHON_TOKEN_PATTERN,
+};
 
 /** A line of code split into the pieces the code view colors. */
 export const tokenizeLine = (
   line: string,
   language: CodeLanguage = 'csharp',
 ): readonly CodeToken[] =>
-  Array.from(
-    line.matchAll(language === 'python' ? PYTHON_TOKEN_PATTERN : TOKEN_PATTERN),
-    tokenOf,
-  ).reduce(mergePlain, []);
+  Array.from(line.matchAll(TOKEN_PATTERNS[language]), tokenOf).reduce(mergePlain, []);
 
 const tokenOf = (match: RegExpMatchArray): CodeToken => {
   const [text, comment, string, char, number, called, name] = match;

@@ -51,6 +51,24 @@ describe('useAutosave', () => {
     expect(saved).toEqual([writeSongCode(FASTEST)]);
   });
 
+  it('saves an edit undone back to the song as it opened', async () => {
+    const { rerender, saved } = await renderAutosave();
+    await rerender({ song: FASTER });
+    await act(() => jest.advanceTimersByTime(AUTOSAVE_DELAY_MS));
+    await rerender({ song: OPENED });
+    await act(() => jest.advanceTimersByTime(AUTOSAVE_DELAY_MS));
+    expect(saved.at(-1)).toBe(writeSongCode(OPENED));
+  });
+
+  it('saves nothing for an edit undone before it was saved', async () => {
+    const { rerender, saved } = await renderAutosave();
+    await rerender({ song: FASTER });
+    await act(() => jest.advanceTimersByTime(AUTOSAVE_DELAY_MS / 2));
+    await rerender({ song: OPENED });
+    await act(() => jest.advanceTimersByTime(AUTOSAVE_DELAY_MS * 2));
+    expect(saved).toEqual([]);
+  });
+
   it('saves an edit still waiting when the studio closes', async () => {
     const { rerender, unmount, saved } = await renderAutosave();
     await rerender({ song: FASTER });

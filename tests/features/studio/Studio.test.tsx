@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert, Dimensions } from 'react-native';
+import { Alert, Dimensions, Keyboard } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { createGestureController } from 'react-native-gesture-handler/jest-utils';
 
@@ -541,6 +541,24 @@ describe('Studio', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Stop the lesson' }));
     expect(screen.queryByText(/^Lesson 2 of 9/)).not.toBeOnTheScreen();
+  });
+
+  it('has Floppy offer the first lesson once the studio is quiet, but not while typing', async () => {
+    jest.useFakeTimers();
+    try {
+      const keyboard = jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true);
+      await renderStudio();
+      await act(() => jest.advanceTimersByTime(10_000));
+      expect(screen.queryByRole('button', { name: 'Show me' })).not.toBeOnTheScreen();
+      await screen.unmount();
+
+      keyboard.mockReturnValue(false);
+      await renderStudio();
+      await act(() => jest.advanceTimersByTime(10_000));
+      expect(screen.getByRole('button', { name: 'Show me' })).toBeOnTheScreen();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('asks Floppy, who opens the coach or starts a lesson', async () => {
