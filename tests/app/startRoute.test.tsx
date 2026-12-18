@@ -73,6 +73,21 @@ describe('the start screen', () => {
     expect(screen.queryByRole('header')).not.toBeOnTheScreen();
   });
 
+  it('draws nothing until the song in progress is read, so no card arrives late', async () => {
+    const draftStore = { ...memoryDraftStore().store, load: () => new Promise<string>(() => {}) };
+    await render(
+      <PlayerProvider>
+        <DraftProvider store={draftStore}>
+          <OnboardingProvider store={memoryOnboardingStore(ANSWERED).store}>
+            <StartScreen />
+          </OnboardingProvider>
+        </DraftProvider>
+      </PlayerProvider>,
+    );
+    await act(async () => {});
+    expect(screen.queryByRole('header')).not.toBeOnTheScreen();
+  });
+
   it('asks again when the path is to be changed', async () => {
     const saved = await openStart();
     await press('Change what you want to make');

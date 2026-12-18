@@ -29,8 +29,11 @@ const StartScreen: FC = () => {
   const openAbout = useCallback(() => router.push('/about'), [router]);
   const askPathAgain = useCallback(() => choosePath(undefined), [choosePath]);
 
-  // Until the answer is read, nothing is drawn, so the question never flashes past.
-  if (!isLoaded) return <Stack.Screen options={{ title: 'Start', headerShown: false }} />;
+  // Until the answer and the song in progress are read, nothing is drawn, so the question never
+  // flashes past and no card arrives after the others.
+  if (!isLoaded || draft.status === 'loading') {
+    return <Stack.Screen options={{ title: 'Start', headerShown: false }} />;
+  }
   if (path === undefined) {
     return (
       <>
@@ -46,7 +49,7 @@ const StartScreen: FC = () => {
       <Stack.Screen options={{ title: 'Start', headerShown: false }} />
       <StartMenu
         path={path}
-        hasDraft={draft.status === 'ready' && draft.code !== undefined}
+        hasDraft={draft.code !== undefined}
         onContinue={openDraft}
         onRecord={openRecord}
         onNewBeat={openNewBeat}
