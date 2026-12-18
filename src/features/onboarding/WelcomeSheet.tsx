@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { LANGUAGE_NAMES } from '@/domain/languages/codeLanguages';
 import { EVERY_ORIENTATION } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
@@ -35,7 +36,7 @@ const CHOICES = [
     choice: 'code',
     mark: '{ }',
     title: 'Write music with code',
-    about: 'Type a beat in C#, JavaScript or Python and hear it play',
+    about: `Type a beat in ${LANGUAGE_NAMES} and hear it play`,
   },
   {
     choice: 'producer',

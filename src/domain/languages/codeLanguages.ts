@@ -28,6 +28,11 @@ export const LANGUAGE_DETAILS = {
   cpp: { label: 'C++', extension: 'cpp' },
 } as const satisfies Record<CodeLanguage, { label: string; extension: string }>;
 
+const LABELS = CODE_LANGUAGES.map((language) => LANGUAGE_DETAILS[language].label);
+
+/** Every language by name, for a sentence: `C#, JavaScript, ... or C++`. */
+export const LANGUAGE_NAMES = `${LABELS.slice(0, -1).join(', ')} or ${LABELS.at(-1) ?? ''}`;
+
 /** What starts a comment that runs to the end of the line. */
 export const COMMENT_START = {
   csharp: '//',

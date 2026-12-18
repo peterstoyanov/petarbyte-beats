@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import { parseSongCode } from '@/domain/csharp/parseSongCode';
 import { CSHARP_SOUND_NAMES } from '@/domain/csharp/vocabulary';
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
-import { CODE_LANGUAGES, isCodeLanguage } from '@/domain/languages/codeLanguages';
+import { CODE_LANGUAGES, isCodeLanguage, LANGUAGE_NAMES } from '@/domain/languages/codeLanguages';
 import { fromCSharp, toCSharp } from '@/domain/languages/translateCode';
 
 import { PRESET_CODES } from '../../support/presets';
@@ -331,5 +331,9 @@ describe('isCodeLanguage', () => {
   it('knows its languages and nothing else', () => {
     expect(CODE_LANGUAGES.every(isCodeLanguage)).toBe(true);
     expect(isCodeLanguage('ruby')).toBe(false);
+  });
+
+  it('names every language for a sentence', () => {
+    expect(LANGUAGE_NAMES).toBe('C#, JavaScript, TypeScript, Python, Java or C++');
   });
 });
