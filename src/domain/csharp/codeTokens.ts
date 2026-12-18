@@ -56,6 +56,8 @@ const TOKEN_PATTERNS: Readonly<Record<CodeLanguage, RegExp>> = {
   javascript: JAVASCRIPT_TOKEN_PATTERN,
   typescript: JAVASCRIPT_TOKEN_PATTERN,
   python: PYTHON_TOKEN_PATTERN,
+  // Java writes strings and chars as C# does.
+  java: TOKEN_PATTERN,
 };
 
 /** A line of code split into the pieces the code view colors. */

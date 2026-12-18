@@ -3,6 +3,7 @@ import {
   isBlank,
   isNamedArgument,
   isSongMade,
+  keepName,
   nextSolid,
   pascalCase,
   previousSolid,
@@ -23,6 +24,7 @@ export const PYTHON: Translator = {
   fromCSharp: (source) => csharpToPython(source),
   toCSharp: (source) => pythonToCSharp(source),
   member: snakeCase,
+  sound: keepName,
 };
 
 /** Words Python spells its own way. */

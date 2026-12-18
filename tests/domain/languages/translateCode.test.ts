@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { parseSongCode } from '@/domain/csharp/parseSongCode';
+import { CSHARP_SOUND_NAMES } from '@/domain/csharp/vocabulary';
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import { CODE_LANGUAGES, isCodeLanguage } from '@/domain/languages/codeLanguages';
 import { fromCSharp, toCSharp } from '@/domain/languages/translateCode';
@@ -80,6 +81,85 @@ describe('translateCode', () => {
     expect(toCSharp('const steps = 4;', 'typescript')).toBe('var steps = 4;');
     expect(fromCSharp('var steps = 4;', 'typescript')).toBe('const steps = 4;');
     expect(fromCSharp('var made = song.Make(1);', 'typescript')).toBe('const made = song.make(1);');
+  });
+
+  it('writes the code in Java, with named arguments chained as a builder takes them', () => {
+    expect(fromCSharp(SHORT, 'java')).toBe(
+      lines(
+        '// PetarByte Beats: this beat, written as Java code.',
+        'var song = new Song().bpm(120).bars(1).swing(0).key("A minor");',
+        'var kick = song.drum(Drums.KICK_808, "x...x...x...x...");',
+        'kick.volume = 0.7;',
+        'kick.mute = true;',
+        'var lead = song.instrument(Instruments.PLUCK);',
+        'lead.play(0, 2, "C4 E4").velocity(0.5); // a chord',
+        'var intro = song.pattern().bars(2);',
+        'song.arrange(intro, intro);',
+        'song.play();',
+      ),
+    );
+  });
+
+  it('keeps the steps of drums written in a column lined up in Java', () => {
+    const column = lines(
+      'var kick    = song.Drum(Drums.Kick808,    "x...");',
+      'var clap    = song.Drum(Drums.Clap,       "....");',
+      'var openhat = song.Drum(Drums.OpenHat808, "..x.");',
+      '',
+      'var hat = song.Drum(Drums.Hat909, "x.x.");',
+    );
+    const java = lines(
+      'var kick    = song.drum(Drums.KICK_808,     "x...");',
+      'var clap    = song.drum(Drums.CLAP,         "....");',
+      'var openhat = song.drum(Drums.OPEN_HAT_808, "..x.");',
+      '',
+      'var hat = song.drum(Drums.HAT_909, "x.x.");',
+    );
+    expect(fromCSharp(column, 'java')).toBe(java);
+    expect(toCSharp(java, 'java')).toBe(column);
+  });
+
+  it('spells every sound as a Java constant, and back', () => {
+    for (const name of Object.values(CSHARP_SOUND_NAMES)) {
+      const code = `var a = song.Drum(Drums.${name}, "x");`;
+      expect(fromCSharp(code, 'java')).toMatch(/Drums\.[A-Z][A-Z0-9_]*,/);
+      expect(toCSharp(fromCSharp(code, 'java'), 'java')).toBe(code);
+    }
+    expect(fromCSharp('song.Instrument(Instruments.Acid303);', 'java')).toBe(
+      'song.instrument(Instruments.ACID_303);',
+    );
+  });
+
+  it('reads Java written its own way', () => {
+    // A builder over several lines, as Java people break a long one.
+    expect(
+      toCSharp(lines('var song = new Song()', '    .bpm(90)', '    .swing(10);'), 'java'),
+    ).toBe(lines('var song = new Song(', '    bpm: 90,', '    swing: 10);'));
+    expect(toCSharp('lead.play(0, 2, "C4") .velocity(0.5);', 'java')).toBe(
+      'lead.Play(0, 2, "C4", velocity: 0.5);',
+    );
+    // A sound named as C# names it, which is no constant, is read as it is.
+    expect(toCSharp('var kick = song.drum(Drums.Kick808);', 'java')).toBe(
+      'var kick = song.Drum(Drums.Kick808);',
+    );
+    expect(toCSharp('song.play(); // done', 'java')).toBe('song.Play(); // done');
+  });
+
+  it('keeps named arguments on the lines they were on in Java', () => {
+    const java = fromCSharp(
+      lines('var song = new Song(', '    bpm: 90,', '    swing: 10', ');'),
+      'java',
+    );
+    expect(java).toBe(lines('var song = new Song()', '    .bpm(90)', '    .swing(10)', ';'));
+    expect(toCSharp(java, 'java')).toBe(
+      lines('var song = new Song(', '    bpm: 90,', '    swing: 10)', ';'),
+    );
+    // A call with named arguments inside another's arguments keeps its own chain.
+    const nested = 'intro.Play(lead, song.Notes(0, bars: 2), velocity: 0.5);';
+    expect(fromCSharp(nested, 'java')).toBe(
+      'intro.play(lead, song.notes(0).bars(2)).velocity(0.5);',
+    );
+    expect(toCSharp(fromCSharp(nested, 'java'), 'java')).toBe(nested);
   });
 
   it('writes the code in Python', () => {

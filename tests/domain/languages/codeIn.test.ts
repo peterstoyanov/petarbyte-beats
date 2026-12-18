@@ -123,6 +123,20 @@ describe('messageIn', () => {
     expect(messageIn(message, 'javascript')).toBe(
       'There is already a song. Make it once: const intro = song.pattern({ bars: 1 });',
     );
+    expect(messageIn(message, 'typescript')).toBe(
+      'There is already a song. Make it once: const intro: Pattern = song.pattern({ bars: 1 });',
+    );
+    expect(messageIn(message, 'java')).toBe(
+      'There is already a song. Make it once: var intro = song.pattern().bars(1);',
+    );
+  });
+
+  it('names the sounds in a message as the language does', () => {
+    const message = 'There is no Drums.Kick9. Try Drums.Kick808, Drums.OpenHat808 and more.';
+    expect(messageIn(message, 'java')).toBe(
+      'There is no Drums.KICK_9. Try Drums.KICK_808, Drums.OPEN_HAT_808 and more.',
+    );
+    expect(messageIn(message, 'python')).toBe(message);
   });
 
   it('shows how to give the song an argument in the language', () => {
@@ -132,6 +146,9 @@ describe('messageIn', () => {
     );
     expect(messageIn(message, 'javascript')).toBe(
       'I can\'t read "bpm 120". Write it like Song({ bpm: 120 }).',
+    );
+    expect(messageIn(message, 'java')).toBe(
+      'I can\'t read "bpm 120". Write it like Song().bpm(120).',
     );
   });
 });

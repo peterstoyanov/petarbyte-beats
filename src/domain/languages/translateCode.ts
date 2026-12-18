@@ -1,4 +1,5 @@
 import { LANGUAGE_DETAILS, type CodeLanguage } from './codeLanguages';
+import { JAVA } from './translate/java';
 import { JAVASCRIPT, TYPESCRIPT } from './translate/javaScript';
 import { PYTHON } from './translate/python';
 import {
@@ -26,6 +27,7 @@ const TRANSLATORS: Readonly<Record<OtherLanguage, Translator>> = {
   javascript: JAVASCRIPT,
   typescript: TYPESCRIPT,
   python: PYTHON,
+  java: JAVA,
 };
 
 /** A song's code in another language, from the C# the app keeps. */
@@ -62,6 +64,10 @@ export const toCSharp = (code: string, language: CodeLanguage): string => {
 /** A member of the song or a channel, `Play` or `Volume` in C#, as the language spells it. */
 export const memberIn = (name: string, language: CodeLanguage): string =>
   language === 'csharp' ? name : TRANSLATORS[language].member(name);
+
+/** A sound of Drums or Instruments, `Kick808` in C#, as the language spells it. */
+export const soundIn = (name: string, language: CodeLanguage): string =>
+  language === 'csharp' ? name : TRANSLATORS[language].sound(name);
 
 const CSHARP_CODE = 'C# code';
 

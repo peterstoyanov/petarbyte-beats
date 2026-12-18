@@ -1,6 +1,7 @@
 import {
   dropTrailingCommas,
   isNamedArgument,
+  keepName,
   lowerFirst,
   nextSolid,
   previousSolid,
@@ -28,6 +29,7 @@ export const JAVASCRIPT: Translator = {
     return terminateStatements(unwrapNamedArguments(renamed));
   },
   member: lowerFirst,
+  sound: keepName,
 };
 
 /**
@@ -72,6 +74,7 @@ export const TYPESCRIPT: Translator = {
   fromCSharp: (source) => annotate(JAVASCRIPT.fromCSharp(source)),
   toCSharp: (source) => JAVASCRIPT.toCSharp(dropAnnotations(source)),
   member: lowerFirst,
+  sound: keepName,
 };
 
 /** The type of what each of the song's makers makes: `song.drum(...)` makes a Drum. */

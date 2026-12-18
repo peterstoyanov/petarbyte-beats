@@ -2,6 +2,7 @@ import { CSHARP_SOUND_NAMES } from '@/domain/csharp/vocabulary';
 import { isDrumId, isInstrumentId } from '@/domain/sounds/catalog';
 
 import type { CodeLanguage } from './codeLanguages';
+import { soundIn } from './translateCode';
 
 /** A cursor or a selection in a text, as start and end offsets. */
 export type TextSelection = {
@@ -48,21 +49,23 @@ export type SoundSuggestions = {
 };
 
 const MOST_SUGGESTIONS = 12;
-const SOUND_MEMBER = /\b(Drums|Instruments)\.(\w*)$/;
+/** A list of sounds and the start of a sound's name: `Drums.Kick`, or `Drums::Kick` in C++. */
+const SOUND_MEMBER = /\b(Drums|Instruments)(?:\.|::)(\w*)$/;
 
 /**
  * After `Drums.` or `Instruments.`, the names of the sounds that start with what is typed of one,
- * as every language spells them the same. Nothing anywhere else.
+ * as the language spells them. Nothing anywhere else.
  */
-export const soundSuggestions = (before: string): SoundSuggestions => {
+export const soundSuggestions = (before: string, language: CodeLanguage): SoundSuggestions => {
   const match = SOUND_MEMBER.exec(before);
   if (match === null) return { names: [], typed: 0 };
   const [, list, typed = ''] = match;
   const isWanted = list === 'Drums' ? isDrumId : isInstrumentId;
   const start = typed.toLowerCase();
   const names = Object.entries(CSHARP_SOUND_NAMES)
-    .filter(([id, name]) => isWanted(id) && name.toLowerCase().startsWith(start))
-    .map(([, name]) => name)
+    .filter(([id]) => isWanted(id))
+    .map(([, name]) => soundIn(name, language))
+    .filter((name) => name.toLowerCase().startsWith(start))
     .slice(0, MOST_SUGGESTIONS);
   return { names, typed: typed.length };
 };

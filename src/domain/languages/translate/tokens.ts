@@ -18,6 +18,8 @@ export type Translator = {
   readonly toCSharp: (tokens: readonly Token[]) => Token[];
   /** A member of the song or a channel, `Play` or `ReleaseSeconds` in C#, in the language. */
   readonly member: (name: string) => string;
+  /** A sound of Drums or Instruments, `Kick808` in C#, in the language. */
+  readonly sound: (name: string) => string;
 };
 
 /** The lists of sounds, whose members are named as the sounds are. */
@@ -102,6 +104,7 @@ const isRenamedMember = (tokens: readonly Token[], index: number): boolean =>
 export const isNamedArgument = (tokens: readonly Token[], index: number, sign: string): boolean =>
   tokens[index]?.kind === 'name' && tokens[nextSolid(tokens, index + 1)]?.text === sign;
 
+export const keepName = (name: string): string => name;
 export const lowerFirst = (name: string): string => name.charAt(0).toLowerCase() + name.slice(1);
 export const upperFirst = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
 export const snakeCase = (name: string): string =>
