@@ -6,8 +6,7 @@
  *
  * It needs Google Chrome installed; it does not download a browser.
  */
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { createServer, type Server } from 'node:http';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +16,7 @@ import { chromium, type Page } from 'playwright-core';
 import { PNG } from 'pngjs';
 
 import { downsampleByTwo } from './downsample.ts';
+import { serve } from './serve.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -30,8 +30,6 @@ const FONT = join(
 );
 /** Long enough for a software renderer to compile every shader, short enough to notice a hang. */
 const READY_TIMEOUT_MS = 60_000;
-
-type ServedFile = { readonly path: string; readonly type: string };
 
 /** The page's script, bundled with three.js and the app modules it reads the beat from. */
 const bundle = async (outDir: string): Promise<string> => {
@@ -48,31 +46,6 @@ const bundle = async (outDir: string): Promise<string> => {
     logLevel: 'warning',
   });
   return outfile;
-};
-
-/**
- * Serves exactly these files on 127.0.0.1, at a free port: nothing else on the machine can be
- * asked for, and nothing outside it can ask.
- */
-const serve = async (files: Readonly<Record<string, ServedFile>>) => {
-  const server: Server = createServer((request, response) => {
-    const file = files[new URL(request.url ?? '/', 'http://127.0.0.1').pathname];
-    if (file === undefined) {
-      response.writeHead(404).end();
-      return;
-    }
-    readFile(file.path).then(
-      (body) => response.writeHead(200, { 'content-type': file.type }).end(body),
-      () => response.writeHead(500).end(),
-    );
-  });
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const address = server.address();
-  if (address === null || typeof address === 'string') throw new Error('The server has no port.');
-  return {
-    url: `http://127.0.0.1:${address.port}`,
-    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
-  };
 };
 
 /** Waits for the page to say it is drawn, or fails with what went wrong in it. */
@@ -105,9 +78,11 @@ const main = async () => {
   const outDir = await mkdtemp(join(tmpdir(), 'store-art-'));
   const script = await bundle(outDir);
   const server = await serve({
-    '/': { path: join(HERE, 'index.html'), type: 'text/html; charset=utf-8' },
-    '/main.js': { path: script, type: 'text/javascript; charset=utf-8' },
-    '/share-tech-mono.ttf': { path: FONT, type: 'font/ttf' },
+    files: {
+      '/': { path: join(HERE, 'index.html'), type: 'text/html; charset=utf-8' },
+      '/main.js': { path: script, type: 'text/javascript; charset=utf-8' },
+      '/share-tech-mono.ttf': { path: FONT, type: 'font/ttf' },
+    },
   });
   const browser = await chromium.launch({ channel: 'chrome', headless: !isLive });
   try {

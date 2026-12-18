@@ -87,3 +87,6 @@ GEMINI.md
 
 # test coverage
 coverage/
+
+# What the store tools record and render: footage and the promo video, made again on demand
+store/out/
