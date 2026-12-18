@@ -13,15 +13,15 @@ All notable changes to this project are listed here. The format follows
 - Beats from your own sounds: record a low thump, a sharp crack and a short tick, and they become
   a first beat in the studio. A drum plays its recording in place of its own sound, and the code
   names it with `Recording`. The recordings stay on the phone and can be deleted from About.
-- Beats made of your sounds: after recording, the app makes beat after beat in six styles. Each
+- Beats made of your sounds: after recording, the app makes beat after beat in 26 genres. Each
   can be played, liked, turned down so it never comes back, or opened in the studio. The taste is
-  kept on the phone, so liked styles come more often and nothing heard of late comes back soon.
+  kept on the phone, so liked genres come more often and nothing heard of late comes back soon.
 - Record sounds in any order: each take is sorted into the low, the snap or the tick by how it
   sounds, and can be moved if it lands wrong. One sound is enough for beats; drums play the rest.
-- Hum or whistle a tune over the beats: its notes and key are heard, fitted to the beat and played
-  on the style's lead. The sound of the tune is never saved, only its notes.
-- A video of the beat for reels: an upright 1080 by 1920 MP4 of the beat's steps lit as it plays,
-  with its sound, encoded on the phone and shared from the share sheet.
+- Hum or whistle a tune over the beats: its notes and key are heard, and it becomes the hook of
+  every chorus, the song moving to its key. The sound of the tune is never saved, only its notes.
+- A video of the beat for reels: an upright 1080 by 1920 MP4 of the hook's steps lit as it plays,
+  with its sound, in the genre's own colors, encoded on the phone and shared from the share sheet.
 - The first screen asks what you want to make: code that makes music, music with the code beside
   it, only music, only code, or beats from your own sounds. The answer is kept on the phone and
   orders the start screen; the code paths open the studio on the code, and music alone hides the
@@ -29,11 +29,13 @@ All notable changes to this project are listed here. The format follows
 - The code in C#, JavaScript or Python: chips over the code pick the language, which is kept on the
   phone. The code is read, edited, lit as it plays, copied and explained by the coach in the
   language picked, line for line. The draft and the link to the web studio stay C#.
-- Every beat made of your sounds is a whole song: a bass on the kick or on bars of its own, chords
-  and a lead hook, in a key and a chord progression picked for the beat. Each style has its own
-  band, such as an upright bass, a grand piano and an electric piano for boom bap, an 808 and a
-  bell for trap, and a choir for drill. A tune hummed or whistled takes the lead's place, and the
-  bass and chords move to its key. The beat shows its key next to its tempo.
+- Every beat made of your sounds is a whole song by the composer, in any of its 26 genres: the
+  low plays the kick, the snap the snare and the tick the hat, with an intro, verses, a hook and an
+  outro around them. The screen plays the hook first, where your sounds are, or the whole song,
+  and shows its sections and length. A tune hummed or whistled becomes the hook of every chorus,
+  and the song moves to its key. The video for reels loops the hook, in the genre's own colors.
+  The taste learns by genre, and liking one leans a little toward its family; a taste saved before
+  still reads, its dembow as reggaeton.
 - Hear a sound before picking it: every row of the sound browser has a play button. A drum plays a
   hit, and an instrument climbs the song's key, through the channel's own settings when a sound
   is changed. Hear in a channel's settings plays the same climb.
