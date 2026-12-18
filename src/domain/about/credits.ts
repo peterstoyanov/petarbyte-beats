@@ -18,6 +18,8 @@ export type Credit = {
 
 export const REPOSITORY_URL = 'https://github.com/peterstoyanov/petarbyte-beats';
 export const WEB_STUDIO_URL = 'https://pstoyanov.net/studio/beats/';
+/** The privacy policy, which both stores ask to be linked from the app as well as the listing. */
+export const PRIVACY_POLICY_URL = `${REPOSITORY_URL}/blob/main/PRIVACY.md`;
 
 /** The app's own code, and the classical pieces, which are in the public domain as music. */
 export const APP_LICENSE: License = {

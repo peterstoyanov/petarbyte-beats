@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from '@jest/globals';
 
-import { REPOSITORY_URL, WEB_STUDIO_URL } from '@/domain/about/credits';
+import { PRIVACY_POLICY_URL, REPOSITORY_URL, WEB_STUDIO_URL } from '@/domain/about/credits';
 import { LESSONS } from '@/domain/coach/lessons';
 import { GENRE_IDS } from '@/domain/composer/genres';
 import { LANGUAGE_NAMES } from '@/domain/languages/codeLanguages';
@@ -65,7 +65,7 @@ describe('the App Store listing', () => {
     expect(APPLE.title.startsWith(APP_CONFIG.expo.name)).toBe(true);
     expect(APPLE.marketingUrl).toBe(WEB_STUDIO_URL);
     expect(APPLE.supportUrl).toBe(`${REPOSITORY_URL}/issues`);
-    expect(APPLE.privacyPolicyUrl).toBe(`${REPOSITORY_URL}/blob/main/PRIVACY.md`);
+    expect(APPLE.privacyPolicyUrl).toBe(PRIVACY_POLICY_URL);
     expect(existsSync(join(ROOT, 'PRIVACY.md'))).toBe(true);
   });
 

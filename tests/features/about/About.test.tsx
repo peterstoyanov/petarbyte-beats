@@ -35,4 +35,15 @@ describe('About', () => {
       ['https://creativecommons.org/licenses/by-nc/4.0/'],
     ]);
   });
+
+  it('links the privacy policy, as both stores ask of the app itself', async () => {
+    await render(<About />);
+    expect(screen.getByRole('header', { name: 'Your privacy' })).toBeOnTheScreen();
+    expect(screen.getByText('No account, no ads and no tracking.')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('link', { name: 'Privacy policy' }));
+    expect(jest.mocked(openLink)).toHaveBeenCalledWith(
+      'https://github.com/peterstoyanov/petarbyte-beats/blob/main/PRIVACY.md',
+    );
+  });
 });
