@@ -16,7 +16,7 @@ const storeThat = (removeAll: () => Promise<void>): RecordingStore => ({
 /** Presses delete, and the dialog's button the test names. */
 const deleteAnd = async (answer: 'Delete' | 'Cancel') => {
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  await fireEvent.press(screen.getByRole('button', { name: 'Delete my recordings' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Delete my sounds' }));
   const buttons: AlertButton[] = alert.mock.lastCall?.[2] ?? [];
   await act(async () => buttons.find((button) => button.text === answer)?.onPress?.());
 };
@@ -26,27 +26,34 @@ afterEach(() => {
 });
 
 describe('ForgetRecordings', () => {
-  it('deletes every recording once the person says so', async () => {
+  it('deletes every sound of your own once the person says so', async () => {
     const store = storeThat(() => Promise.resolve());
-    await render(<ForgetRecordings store={store} />);
+    const instruments = { removeAll: jest.fn(() => Promise.resolve()) };
+    await render(<ForgetRecordings store={store} instruments={instruments} />);
     expect(screen.getByText(/stay on this phone/)).toBeOnTheScreen();
 
     await deleteAnd('Delete');
     expect(store.removeAll).toHaveBeenCalled();
-    expect(screen.getByText('Your recordings are deleted.')).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Delete my recordings' })).not.toBeOnTheScreen();
+    expect(instruments.removeAll).toHaveBeenCalled();
+    expect(screen.getByText('Your sounds are deleted.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Delete my sounds' })).not.toBeOnTheScreen();
   });
 
   it('keeps them when the person cancels', async () => {
     const store = storeThat(() => Promise.resolve());
-    await render(<ForgetRecordings store={store} />);
+    await render(<ForgetRecordings store={store} instruments={store} />);
     await deleteAnd('Cancel');
     expect(store.removeAll).not.toHaveBeenCalled();
   });
 
   it('says so when they could not be deleted', async () => {
     jest.spyOn(console, 'warn').mockImplementation(() => {});
-    await render(<ForgetRecordings store={storeThat(() => Promise.reject(new Error('Busy')))} />);
+    await render(
+      <ForgetRecordings
+        store={storeThat(() => Promise.reject(new Error('Busy')))}
+        instruments={storeThat(() => Promise.resolve())}
+      />,
+    );
     await deleteAnd('Delete');
     expect(screen.getByText(/could not be deleted/)).toBeOnTheScreen();
   });

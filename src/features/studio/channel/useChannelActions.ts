@@ -4,6 +4,8 @@ import { isCodeName, requireChannelId, type ChannelId } from '@/domain/song/ids'
 import { SONG_LIMITS } from '@/domain/song/limits';
 import type { Channel } from '@/domain/song/types';
 import { soundLabel, type SoundId } from '@/domain/sounds/catalog';
+import type { YourSound } from '@/domain/sounds/yourSound';
+import { yourSoundLabel } from '@/domain/sounds/yourSoundName';
 import type { RenameRefusal } from '@/features/studio/patterns/RenameDialog';
 import type { ChannelEditor } from '@/features/studio/useChannelEdits';
 
@@ -11,7 +13,10 @@ import type { ChannelEditor } from '@/features/studio/useChannelEdits';
 export const CHANNELS_FULL = `${SONG_LIMITS.maxChannels} channels at most.`;
 
 type ChannelActionsSpec = {
-  readonly editor: Pick<ChannelEditor, 'addChannel' | 'renameChannel' | 'deleteChannel'>;
+  readonly editor: Pick<
+    ChannelEditor,
+    'addChannel' | 'addYourSound' | 'renameChannel' | 'deleteChannel'
+  >;
   readonly hear: (channel: Channel) => void;
   readonly openInRoll: (channel: Channel) => void;
   readonly closePanel: () => void;
@@ -22,6 +27,8 @@ type ChannelActionsSpec = {
 export type ChannelActions = {
   /** Adds a channel with a sound, plays it, and opens an instrument's notes, as the web studio. */
   readonly add: (sound: SoundId) => void;
+  /** Adds a channel playing a sound of your own, as add does with one of the app's sounds. */
+  readonly addYours: (sound: YourSound) => void;
   readonly rename: (channelId: ChannelId, text: string) => RenameRefusal | undefined;
   /** Deletes a channel, closes its panel and says that undo brings it back. */
   readonly remove: (channelId: ChannelId) => void;
@@ -36,7 +43,7 @@ export const useChannelActions = ({
   followRename,
   tell,
 }: ChannelActionsSpec): ChannelActions => {
-  const { addChannel, renameChannel, deleteChannel } = editor;
+  const { addChannel, addYourSound, renameChannel, deleteChannel } = editor;
 
   const add = useCallback(
     (sound: SoundId) => {
@@ -47,6 +54,17 @@ export const useChannelActions = ({
       openInRoll(channel);
     },
     [addChannel, hear, tell, openInRoll],
+  );
+
+  const addYours = useCallback(
+    (sound: YourSound) => {
+      const channel = addYourSound(sound);
+      if (channel === undefined) return tell(CHANNELS_FULL);
+      hear(channel);
+      tell(`Added ${yourSoundLabel(sound.name)} as "${channel.id}".`);
+      openInRoll(channel);
+    },
+    [addYourSound, hear, tell, openInRoll],
   );
 
   const rename = useCallback(
@@ -69,5 +87,5 @@ export const useChannelActions = ({
     [deleteChannel, closePanel, tell],
   );
 
-  return useMemo(() => ({ add, rename, remove }), [add, rename, remove]);
+  return useMemo(() => ({ add, addYours, rename, remove }), [add, addYours, rename, remove]);
 };

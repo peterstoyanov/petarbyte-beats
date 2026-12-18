@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { renderHook } from '@testing-library/react-native';
 
-import { requireChannelId } from '@/domain/song/ids';
+import { requireChannelId, requireRecordingName } from '@/domain/song/ids';
 import { CHANNELS_FULL, useChannelActions } from '@/features/studio/channel/useChannelActions';
 import type { ChannelEditor } from '@/features/studio/useChannelEdits';
 
@@ -11,7 +11,7 @@ const [CLAP] = songFrom('var song = new Song();', 'var clap = song.Drum(Drums.Cl
 const CLAP_ID = requireChannelId('clap');
 
 const renderActions = (
-  editor: Pick<ChannelEditor, 'addChannel' | 'renameChannel' | 'deleteChannel'>,
+  editor: Pick<ChannelEditor, 'addChannel' | 'addYourSound' | 'renameChannel' | 'deleteChannel'>,
 ) => {
   const spies = {
     hear: jest.fn(),
@@ -28,6 +28,7 @@ const renderActions = (
 
 const editorWith = (overrides: Partial<ChannelEditor>) => ({
   addChannel: () => undefined,
+  addYourSound: () => undefined,
   renameChannel: () => 'renamed' as const,
   deleteChannel: () => {},
   ...overrides,
@@ -49,6 +50,24 @@ describe('useChannelActions', () => {
     expect(hear).toHaveBeenCalledWith(CLAP);
     expect(openInRoll).toHaveBeenCalledWith(CLAP);
     expect(tell).toHaveBeenCalledWith('Added Clap as "clap".');
+  });
+
+  it('adds a channel playing a sound of your own, and says so by its name', async () => {
+    const sound = { form: 'hit', name: requireRecordingName('door-slam') } as const;
+    const addYourSound = jest.fn<ChannelEditor['addYourSound']>(() => CLAP);
+    const { result, tell, hear, openInRoll } = await renderActions(editorWith({ addYourSound }));
+    result.current.addYours(sound);
+    expect(addYourSound).toHaveBeenCalledWith(sound);
+    expect(hear).toHaveBeenCalledWith(CLAP);
+    expect(openInRoll).toHaveBeenCalledWith(CLAP);
+    expect(tell).toHaveBeenCalledWith('Added Door slam as "clap".');
+  });
+
+  it('says so when there is no room for a sound of your own', async () => {
+    const { result, tell, hear } = await renderActions(editorWith({}));
+    result.current.addYours({ form: 'hit', name: requireRecordingName('door-slam') });
+    expect(tell).toHaveBeenCalledWith(CHANNELS_FULL);
+    expect(hear).not.toHaveBeenCalled();
   });
 
   it('follows a renamed channel, and passes a refusal on', async () => {

@@ -8,6 +8,8 @@ import { createChannel } from '@/domain/song/channels';
 import type { ChannelId } from '@/domain/song/ids';
 import type { Channel } from '@/domain/song/types';
 import { soundLabel, type SoundId } from '@/domain/sounds/catalog';
+import type { YourSound } from '@/domain/sounds/yourSound';
+import { yourSoundLabel } from '@/domain/sounds/yourSoundName';
 import { PanelSection } from '@/features/studio/PanelSection';
 import { RenameDialog, type RenameRefusal } from '@/features/studio/patterns/RenameDialog';
 import type { ChannelSettingChange } from '@/features/studio/useChannelEdits';
@@ -26,7 +28,11 @@ export type ChannelPanelActions = {
   readonly onRename: (channelId: ChannelId, text: string) => RenameRefusal | undefined;
   readonly onChangeSound: (channelId: ChannelId, sound: SoundId) => void;
   readonly onSetting: (change: ChannelSettingChange, gesture: number) => void;
+  /** Makes the channel play a sound of your own. */
+  readonly onPlayYourSound: (channelId: ChannelId, sound: YourSound) => void;
   readonly onHear: (channel: Channel) => void;
+  /** Plays a sound of your own once, before it is picked. */
+  readonly onHearYourSound: (sound: YourSound) => void;
   readonly onDelete: (channelId: ChannelId) => void;
   /** Copies the channel's bar 1 into every bar of the pattern on screen. */
   readonly onCopyFirstBar: (channelId: ChannelId) => void;
@@ -51,7 +57,7 @@ export const ChannelPanel: FC<ChannelPanelProps> = memo(
     const styles = useStyles();
     const theme = useTheme();
     const [dialog, setDialog] = useState<Dialog>(undefined);
-    const { id, sound, kind } = channel;
+    const { id, sound, kind, recording } = channel;
     const color = soundColorIn(theme, sound);
 
     return (
@@ -69,7 +75,9 @@ export const ChannelPanel: FC<ChannelPanelProps> = memo(
                 <Text accessibilityRole="header" style={styles.title}>
                   {id}
                 </Text>
-                <Text style={styles.subtitle}>{soundLabel(sound)}</Text>
+                <Text style={styles.subtitle}>
+                  {recording === undefined ? soundLabel(sound) : yourSoundLabel(recording)}
+                </Text>
               </View>
               <Button label="Done" onPress={actions.onClose} />
             </View>
@@ -127,12 +135,20 @@ export const ChannelPanel: FC<ChannelPanelProps> = memo(
           <SoundPicker
             title={`Sound of ${id}`}
             choice={kind}
-            selected={sound}
+            {...(recording === undefined ? { selected: sound } : {})}
             onPick={(picked) => {
               actions.onChangeSound(id, picked);
               setDialog(undefined);
             }}
             onHear={(picked) => actions.onHear(createChannel(id, picked))}
+            yours={{
+              ...(recording === undefined ? {} : { selected: recording }),
+              onPick: (picked) => {
+                actions.onPlayYourSound(id, picked);
+                setDialog(undefined);
+              },
+              onHear: actions.onHearYourSound,
+            }}
             onClose={() => setDialog(undefined)}
           />
         )}

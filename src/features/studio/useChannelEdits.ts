@@ -1,8 +1,9 @@
 import { useMemo, type RefObject } from 'react';
 
-import { addChannel } from '@/domain/editing/channelEdits';
+import { addChannel, addYourSound } from '@/domain/editing/channelEdits';
 import {
   changeSound,
+  playYourSound,
   deleteChannel,
   renameChannel,
   setChannelSetting,
@@ -12,6 +13,7 @@ import {
 import type { ChannelId } from '@/domain/song/ids';
 import type { Channel, Song } from '@/domain/song/types';
 import type { SoundId } from '@/domain/sounds/catalog';
+import type { YourSound } from '@/domain/sounds/yourSound';
 
 /** A new value for one of a channel's settings. */
 export type ChannelSettingChange = {
@@ -26,6 +28,10 @@ export type ChannelEditor = {
   readonly addChannel: (sound: SoundId) => Channel | undefined;
   readonly renameChannel: (channelId: ChannelId, text: string) => ChannelRenamed['status'];
   readonly changeSound: (channelId: ChannelId, sound: SoundId) => void;
+  /** Adds a channel playing a sound of your own; the channel added, or undefined when full. */
+  readonly addYourSound: (sound: YourSound) => Channel | undefined;
+  /** Makes a channel play a sound of your own in place of its own sound. */
+  readonly playYourSound: (channelId: ChannelId, sound: YourSound) => void;
   readonly deleteChannel: (channelId: ChannelId) => void;
   /** Sets one of a channel's settings; changes made by one gesture undo as one. */
   readonly setChannelSetting: (change: ChannelSettingChange, gesture?: number) => void;
@@ -50,6 +56,24 @@ export const useChannelEdits = (
         });
         return result.song.channels.find((channel: Channel) => channel.id === result.channelId);
       },
+      addYourSound: (sound: YourSound) => {
+        const result = addYourSound(shownSong.current, sound);
+        if (result.status !== 'added') return undefined;
+        setSong((latest) => {
+          const again = addYourSound(latest, sound);
+          return again.status === 'added' ? again.song : latest;
+        });
+        return result.song.channels.find((channel: Channel) => channel.id === result.channelId);
+      },
+      playYourSound: (channelId: ChannelId, sound: YourSound) =>
+        setSong((latest) =>
+          playYourSound(
+            latest,
+            channelId,
+            sound.name,
+            sound.form === 'instrument' ? sound.releaseSeconds : undefined,
+          ),
+        ),
       renameChannel: (channelId: ChannelId, text: string) => {
         const result = renameChannel(shownSong.current, channelId, text);
         if (result.status === 'renamed') {

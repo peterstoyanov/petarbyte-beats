@@ -91,7 +91,7 @@ describe('useExport', () => {
     expect(code).toContain('Drums.Kick808');
     expect(code).not.toContain('Recording');
     expect(tell).toHaveBeenLastCalledWith(
-      'Link copied. Your recordings stay on this phone, so the web studio plays drums in their place.',
+      'Link copied. Your own sounds stay on this phone, so the web studio plays its own in their place.',
     );
   });
 
