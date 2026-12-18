@@ -2,6 +2,7 @@ import { useRef, type FC } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import type { RecordingName } from '@/domain/song/ids';
 import {
   SOUND_GROUP_LABELS,
   SOUND_GROUPS,
@@ -10,13 +11,19 @@ import {
   type SoundGroup,
   type SoundId,
 } from '@/domain/sounds/catalog';
+import type { YourSound } from '@/domain/sounds/yourSound';
+import { yourSoundLabel } from '@/domain/sounds/yourSoundName';
 import { PanelSection } from '@/features/studio/PanelSection';
+import { useBringIn } from '@/features/yourSounds/useBringIn';
+import { useYourSounds } from '@/features/yourSounds/useYourSounds';
 import { EVERY_ORIENTATION } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
+
+import { BringInPanel } from './BringInPanel';
 
 const STRIPE_WIDTH = 4;
 const HEAR_ICON_SIZE = 18;
@@ -34,6 +41,24 @@ const GROUPS_OF = {
   instrument: INSTRUMENT_GROUPS,
 } as const satisfies Record<SoundChoice, readonly SoundGroup[]>;
 
+/** What a sound of your own can be, for the choice the picker was opened with. */
+const YOUR_FORMS_OF = {
+  any: ['hit', 'instrument'],
+  drum: ['hit'],
+  instrument: ['instrument'],
+} as const satisfies Record<SoundChoice, readonly YourSound['form'][]>;
+
+/** The form a sound brought in must take for the channel, when the channel decides it. */
+const FORM_NEEDED = { any: undefined, drum: 'hit', instrument: 'instrument' } as const;
+
+/** The sounds of your own the picker offers, and what picking or hearing one does. */
+export type YourSoundsChoice = {
+  /** The one the channel plays now, marked in the list. */
+  readonly selected?: RecordingName;
+  readonly onPick: (sound: YourSound) => void;
+  readonly onHear: (sound: YourSound) => void;
+};
+
 type SoundPickerProps = {
   readonly title: string;
   readonly choice: SoundChoice;
@@ -42,20 +67,29 @@ type SoundPickerProps = {
   readonly onPick: (sound: SoundId) => void;
   /** Plays a sound without picking it. */
   readonly onHear: (sound: SoundId) => void;
+  /** Offers the sounds of your own too, and bringing more in from a file. */
+  readonly yours?: YourSoundsChoice;
   readonly onClose: () => void;
 };
 
-/** The sound browser: every sound the studio has, by group, as the web studio's. */
+/**
+ * The sound browser: the sounds of your own first, and a way to bring one in from a file, then
+ * every sound the studio has, by group, as the web studio's.
+ */
 export const SoundPicker: FC<SoundPickerProps> = ({
   title,
   choice,
   selected,
   onPick,
   onHear,
+  yours,
   onClose,
 }) => {
   const styles = useStyles();
   const theme = useTheme();
+  const yourSounds = useYourSounds();
+  const bringIn = useBringIn({ form: FORM_NEEDED[choice] });
+  const isBringingIn = bringIn.state.step !== 'closed';
   // A second row tapped before the browser closes would add a second channel.
   const hasPicked = useRef(false);
   const pickOnce = (sound: SoundId) => {
@@ -63,72 +97,110 @@ export const SoundPicker: FC<SoundPickerProps> = ({
     hasPicked.current = true;
     onPick(sound);
   };
+  const pickYoursOnce = (sound: YourSound) => {
+    if (hasPicked.current || yours === undefined) return;
+    hasPicked.current = true;
+    yours.onPick(sound);
+  };
+  const forms: readonly YourSound['form'][] = YOUR_FORMS_OF[choice];
+  const offered = (yourSounds.sounds ?? []).filter((sound) => forms.includes(sound.form));
 
   return (
     <Modal
       supportedOrientations={EVERY_ORIENTATION}
       animationType="slide"
       presentationStyle="pageSheet"
-      onRequestClose={onClose}
+      onRequestClose={isBringingIn ? bringIn.close : onClose}
       testID="sound-picker"
     >
       <SafeAreaView edges={['top', 'bottom']} style={styles.sheet}>
         <View style={styles.header}>
           <Text accessibilityRole="header" style={styles.title}>
-            {title}
+            {isBringingIn ? 'Bring in a sound' : title}
           </Text>
-          <Button label="Cancel" onPress={onClose} />
+          <Button label="Cancel" onPress={isBringingIn ? bringIn.close : onClose} />
         </View>
-        <ScrollView
-          contentInsetAdjustmentBehavior="automatic"
-          contentContainerStyle={styles.groups}
-        >
-          {GROUPS_OF[choice].map((group) => (
-            <PanelSection key={group} title={SOUND_GROUP_LABELS[group]}>
-              <View>
-                {soundsIn(group).map((sound) => (
-                  <SoundRow
-                    key={sound}
-                    sound={sound}
-                    color={theme.soundGroupColors[group]}
-                    isSelected={sound === selected}
-                    onPick={pickOnce}
-                    onHear={onHear}
-                  />
-                ))}
-              </View>
-            </PanelSection>
-          ))}
-        </ScrollView>
+        {isBringingIn ? (
+          <BringInPanel
+            bringIn={bringIn}
+            isFormFixed={FORM_NEEDED[choice] !== undefined}
+            onKept={(sound) => {
+              yourSounds.refresh();
+              pickYoursOnce(sound);
+            }}
+          />
+        ) : (
+          <ScrollView
+            contentInsetAdjustmentBehavior="automatic"
+            contentContainerStyle={styles.groups}
+          >
+            {yours !== undefined && (
+              <PanelSection title="Your sounds">
+                <View>
+                  {offered.map((sound) => (
+                    <SoundRow
+                      key={sound.name}
+                      label={yourSoundLabel(sound.name)}
+                      tag={sound.form === 'hit' ? 'Hit' : 'Instrument'}
+                      color={theme.colors.accent}
+                      isSelected={sound.name === yours.selected}
+                      onPick={() => pickYoursOnce(sound)}
+                      onHear={() => yours.onHear(sound)}
+                    />
+                  ))}
+                  <BringInRow onPress={bringIn.start} />
+                </View>
+              </PanelSection>
+            )}
+            {GROUPS_OF[choice].map((group) => (
+              <PanelSection key={group} title={SOUND_GROUP_LABELS[group]}>
+                <View>
+                  {soundsIn(group).map((sound) => (
+                    <SoundRow
+                      key={sound}
+                      label={soundLabel(sound)}
+                      color={theme.soundGroupColors[group]}
+                      isSelected={sound === selected && yours?.selected === undefined}
+                      onPick={() => pickOnce(sound)}
+                      onHear={() => onHear(sound)}
+                    />
+                  ))}
+                </View>
+              </PanelSection>
+            ))}
+          </ScrollView>
+        )}
       </SafeAreaView>
     </Modal>
   );
 };
 
 type SoundRowProps = {
-  readonly sound: SoundId;
+  readonly label: string;
+  /** A word after the label, as the kind of a sound of your own. */
+  readonly tag?: string;
   readonly color: string;
   readonly isSelected: boolean;
-  readonly onPick: (sound: SoundId) => void;
-  readonly onHear: (sound: SoundId) => void;
+  readonly onPick: () => void;
+  readonly onHear: () => void;
 };
 
 /** A row picks its sound; the button at its end only plays it, so sounds can be tried first. */
-const SoundRow: FC<SoundRowProps> = ({ sound, color, isSelected, onPick, onHear }) => {
+const SoundRow: FC<SoundRowProps> = ({ label, tag, color, isSelected, onPick, onHear }) => {
   const styles = useStyles();
   const ripples = useRipples();
-  const label = soundLabel(sound);
   return (
     <View style={styles.rowFrame}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected: isSelected }}
         android_ripple={ripples.over}
-        onPress={() => onPick(sound)}
+        onPress={onPick}
         style={({ pressed }) => [styles.row, IS_IOS && pressed && styles.pressed]}
       >
         <View style={[styles.stripe, { backgroundColor: color }]} />
         <Text style={[styles.label, isSelected && styles.selected]}>{label}</Text>
+        {tag !== undefined && <Text style={styles.tag}>{tag}</Text>}
         {isSelected && (
           <Text accessibilityElementsHidden importantForAccessibility="no" style={styles.check}>
             ✓
@@ -139,12 +211,32 @@ const SoundRow: FC<SoundRowProps> = ({ sound, color, isSelected, onPick, onHear 
         accessibilityRole="button"
         accessibilityLabel={`Hear ${label}`}
         android_ripple={ripples.over}
-        onPress={() => onHear(sound)}
+        onPress={onHear}
         style={({ pressed }) => [styles.hear, IS_IOS && pressed && styles.pressed]}
       >
         <Icon name="play" color={color} size={HEAR_ICON_SIZE} />
       </Pressable>
     </View>
+  );
+};
+
+/** Opens the system's file picker, to bring a recording or a SoundFont in. */
+const BringInRow: FC<{ readonly onPress: () => void }> = ({ onPress }) => {
+  const styles = useStyles();
+  const ripples = useRipples();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint="Opens Files, to pick a recording or a SoundFont"
+      android_ripple={ripples.over}
+      onPress={onPress}
+      style={({ pressed }) => [styles.bringIn, IS_IOS && pressed && styles.pressed]}
+    >
+      <Text style={styles.bringInTitle}>Bring in a sound</Text>
+      <Text style={styles.bringInAbout}>
+        A recording from Files, or an instrument from a SoundFont (.sf2). It stays on this phone.
+      </Text>
+    </Pressable>
   );
 };
 
@@ -201,6 +293,25 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
       color: colors.label,
     },
     selected: {},
+    tag: {
+      ...typography.caption,
+      textTransform: 'uppercase',
+      color: colors.tertiaryLabel,
+    },
+    bringIn: {
+      gap: spacing.xs,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.md,
+      backgroundColor: colors.row,
+    },
+    bringInTitle: {
+      ...typography.body,
+      color: colors.accent,
+    },
+    bringInAbout: {
+      ...typography.footnote,
+      color: colors.secondaryLabel,
+    },
     check: {
       ...typography.body,
       color: colors.accent,

@@ -2,11 +2,13 @@ import { describe, expect, it } from '@jest/globals';
 
 import {
   GUIDED_TAKES,
+  isTakeName,
   latestTakes,
   nextRecordingName,
   TAKE_ROLES,
   takeChannel,
   takePreview,
+  takeRoleOf,
 } from '@/domain/recording/guidedTakes';
 import { requireRecordingName } from '@/domain/song/ids';
 import { isDrumId } from '@/domain/sounds/catalog';
@@ -23,6 +25,16 @@ describe('GUIDED_TAKES', () => {
       expect(GUIDED_TAKES[role].title.length).toBeGreaterThan(0);
       expect(isDrumId(GUIDED_TAKES[role].standIn)).toBe(true);
     }
+  });
+});
+
+describe('takeRoleOf', () => {
+  it('knows a take by its name, and nothing else as one', () => {
+    expect(takeRoleOf('snap-12')).toBe('snap');
+    expect(takeRoleOf('snap')).toBeUndefined();
+    expect(takeRoleOf('warm-strings')).toBeUndefined();
+    expect(isTakeName('tick-1')).toBe(true);
+    expect(isTakeName('tick-one')).toBe(false);
   });
 });
 

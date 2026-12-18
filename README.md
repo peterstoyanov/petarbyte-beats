@@ -65,6 +65,14 @@ The same song reads line for line in every language. Its first line:
 - **Any song with your sounds.** Play one of the 104 composed songs in the song list and tap
   "Make it with my sounds": the same song comes back with your knock, clap and tick as its
   drums, called by its title, ready for a video.
+- **Your own sounds and instruments.** Bring in any recording from Files, WAV, AIFF, MP3 or
+  M4A, and keep it as a hit a drum plays or as an instrument that plays it on every key, in tune
+  with the pitch the app hears in it. Or open a SoundFont (.sf2), hear its instruments and keep
+  one, a whole piano or string section with every recording, loop and envelope. They play
+  everywhere the app's own sounds do, and the code names them:
+  `strings.Recording = "warm-strings";`. VST plugins cannot run on a phone, and the App Store
+  forbids running code brought in, so SoundFonts are the way to bring an instrument from a
+  desktop studio.
 - **A tune of your own.** Hum or whistle a few notes over the beats. The app hears the notes and
   the key, and the tune becomes the hook of every song, which moves to its key. Only the notes
   are kept.
@@ -101,7 +109,8 @@ The same song reads line for line in every language. Its first line:
   paint an animated scene behind the studio.
 
 Nothing leaves the device unless you share it. The app has no accounts, no analytics and no
-network calls. It asks for the microphone only when you choose to record a sound.
+network calls. It asks for the microphone only when you choose to record a sound. A sound you
+bring in is copied into the app's own storage and read there.
 
 ## How it works
 
@@ -267,6 +276,9 @@ The app mirrors the web studio. Where it differs, it is on purpose:
   triangle, claves, wood block and bongo play public-domain (CC0) recordings, which the web studio
   synthesizes. No song built into the web studio uses them, so those songs sound the same in both.
   Until a recording is loaded, its sound plays the synthesized recipe.
+- **Sounds of your own stay on the phone.** A channel playing a recording or an instrument you
+  brought in keeps one of the app's sounds as its stand-in: the web studio, a shared link and a
+  MIDI file play that one.
 - **The starting points are the app's own.** The six songs of that group are not in the web
   studio's menu; their code opens there like any other.
 - **Durations round before they are split**, so 59.6 seconds reads 1:00, not 0:60.

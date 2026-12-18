@@ -1,6 +1,11 @@
 import { takenNames } from '@/domain/csharp/names';
-import { withoutRecording } from '@/domain/song/channels';
-import { isCodeName, requireChannelId, type ChannelId } from '@/domain/song/ids';
+import { withoutRecording, withoutYourInstrument } from '@/domain/song/channels';
+import {
+  isCodeName,
+  requireChannelId,
+  type ChannelId,
+  type RecordingName,
+} from '@/domain/song/ids';
 import type { Range } from '@/domain/song/limits';
 import { SETTING_RANGES } from '@/domain/song/settingRanges';
 import type { Channel, Master, Mixer, Note, Pattern, Song } from '@/domain/song/types';
@@ -132,8 +137,8 @@ export const renameChannel = (song: Song, channelId: ChannelId, text: string): C
 /**
  * Gives a channel another sound of its kind: a drum another drum, an instrument another
  * instrument. An instrument's notes move by octaves into the new sound's range and its release
- * becomes the new sound's own, as in the web studio. A drum that played a recording plays the drum
- * picked instead. The same song for a sound of the other kind.
+ * becomes the new sound's own, as in the web studio. A channel that played a sound of your own
+ * plays the sound picked instead. The same song for a sound of the other kind.
  */
 export const changeSound = (song: Song, channelId: ChannelId, sound: SoundId): Song => {
   const target = song.channels.find((channel) => channel.id === channelId);
@@ -143,10 +148,14 @@ export const changeSound = (song: Song, channelId: ChannelId, sound: SoundId): S
     if (!isDrumId(sound) || (target.sound === sound && target.recording === undefined)) return song;
     return replaceChannel(song, target, { ...withoutRecording(target), sound });
   }
-  if (target.sound === sound) return song;
   if (isDrumId(sound)) return song;
+  if (target.sound === sound) {
+    return target.recording === undefined
+      ? song
+      : replaceChannel(song, target, withoutYourInstrument(target));
+  }
   const { lowest, highest, releaseSeconds } = INSTRUMENTS[sound];
-  const changed: Channel = { ...target, sound, releaseSeconds };
+  const changed: Channel = { ...withoutYourInstrument(target), sound, releaseSeconds };
   return {
     ...replaceChannel(song, target, changed),
     patterns: mapPatterns(song, (pattern) => {
@@ -156,6 +165,27 @@ export const changeSound = (song: Song, channelId: ChannelId, sound: SoundId): S
       return { ...pattern, notes: { ...pattern.notes, [channelId]: folded } };
     }),
   };
+};
+
+/**
+ * Makes a channel play a sound of your own: a drum a recorded or brought-in hit, an instrument one
+ * of your own instruments, which also gives the channel that instrument's release. The channel's
+ * sound stays as its stand-in. The same song when it already plays it.
+ */
+export const playYourSound = (
+  song: Song,
+  channelId: ChannelId,
+  recording: RecordingName,
+  releaseSeconds?: number,
+): Song => {
+  const target = song.channels.find((channel) => channel.id === channelId);
+  if (target === undefined || target.recording === recording) return song;
+  if (target.kind === 'drum') return replaceChannel(song, target, { ...target, recording });
+  return replaceChannel(song, target, {
+    ...target,
+    recording,
+    ...(releaseSeconds === undefined ? {} : { releaseSeconds }),
+  });
 };
 
 /** Deletes a channel, and its tracks in every pattern. */

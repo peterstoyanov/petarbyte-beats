@@ -4,12 +4,13 @@ import { AnalyserNode, AudioContext } from 'react-native-audio-api';
 import * as metronome from '@/audio/metronome';
 import { MixingDesk } from '@/audio/mixingDesk';
 import { SongPlayer, type PlaybackSettings } from '@/audio/player/songPlayer';
+import { NO_RECORDINGS } from '@/audio/recordings/recordingBank';
 import { DrumSampler } from '@/audio/samples/drumSampler';
 import { InstrumentSampler } from '@/audio/samples/instrumentSampler';
 import * as drumKit from '@/audio/sounds/drums/drumKit';
 import * as instrumentRack from '@/audio/sounds/instruments/instrumentRack';
 import { parseSongCode } from '@/domain/csharp/parseSongCode';
-import { requireChannelId } from '@/domain/song/ids';
+import { requireChannelId, requireRecordingName } from '@/domain/song/ids';
 import type { DrumChannel, InstrumentChannel, Song } from '@/domain/song/types';
 
 const songFrom = (...lines: string[]): Song => {
@@ -38,7 +39,7 @@ const playerOnClock = () => {
   jest.spyOn(context, 'currentTime', 'get').mockImplementation(() => now);
   const noise = jest.spyOn(context, 'createBufferSource');
   const onError = jest.fn();
-  const player = new SongPlayer({ context, onError, recordingSource: () => '' });
+  const player = new SongPlayer({ context, onError, recordingSource: NO_RECORDINGS });
   /** Moves the audio clock and lets the scheduler wake up once. */
   const advanceTo = (seconds: number) => {
     now = seconds;
@@ -501,6 +502,54 @@ describe('SongPlayer and recordings', () => {
     jest.spyOn(context, 'decodeAudioData').mockRejectedValue(new Error('No such file'));
     expect(await player.play(settingsFor(RECORDED))).toBe('playing-without-recordings');
     expect(player.isPlaying).toBe(true);
+  });
+  it('decodes a recording afresh once it is forgotten, as when it is kept anew', async () => {
+    const { context, player } = playerOnClock();
+    const decode = jest.spyOn(context, 'decodeAudioData');
+    await player.play(settingsFor(RECORDED));
+    player.stop();
+    await player.play(settingsFor(RECORDED));
+    expect(decode).toHaveBeenCalledTimes(1);
+
+    player.stop();
+    player.forgetRecording(requireRecordingName('low-1'));
+    await player.play(settingsFor(RECORDED));
+    expect(decode).toHaveBeenCalledTimes(2);
+  });
+
+  it('plays an instrument brought in before it is kept, from its recordings', async () => {
+    const { context, player } = playerOnClock();
+    const sources = jest.spyOn(context, 'createBufferSource');
+    const buffers = jest.spyOn(context, 'createBuffer');
+    await player.auditionInstrument({
+      instrument: {
+        zones: [
+          {
+            file: '0.wav',
+            lowKey: 0,
+            highKey: 127,
+            lowVelocity: 0,
+            highVelocity: 127,
+            rootKey: 60,
+            centsPerKey: 100,
+            cents: 0,
+            gain: 1,
+            pan: 0,
+            attackSeconds: 0,
+            decaySeconds: 0,
+            sustainLevel: 1,
+          },
+        ],
+        releaseSeconds: 0.3,
+      },
+      recordings: new Map([['0.wav', { samples: new Float32Array(100), sampleRate: 44_100 }]]),
+      notes: [
+        { midi: 60, delaySeconds: 0 },
+        { midi: 64, delaySeconds: 0.14, seconds: 0.2 },
+      ],
+    });
+    expect(buffers).toHaveBeenCalledWith(1, 100, 44_100);
+    expect(sources).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -21,12 +21,13 @@ import type {
 } from '@/domain/song/types';
 import type { SoundId } from '@/domain/sounds/catalog';
 import { previewPhrase } from '@/domain/sounds/previewPhrase';
+import { standInFor, type YourSound } from '@/domain/sounds/yourSound';
 import { useNotice } from '@/features/notice/useNotice';
 import { reportProblem } from '@/platform/reportProblem';
 
 const PIANO_MISSING = 'The piano recordings did not load, so the piano is silent.';
 const RECORDINGS_MISSING =
-  'Some of your recordings are no longer on this phone, so their drums play in their place.';
+  'Some of your sounds are no longer on this phone, so the app’s own play in their place.';
 /** What the studio says when a song plays without some of its sounds. */
 const OUTCOME_NOTICES: Partial<Record<PlayOutcome, string>> = {
   'playing-without-piano': PIANO_MISSING,
@@ -74,6 +75,8 @@ export type StudioPlayback = {
   readonly hear: (channel: Channel) => void;
   /** How a sound sounds, before it is any channel's. */
   readonly hearSound: (sound: SoundId) => void;
+  /** How a sound of your own sounds, before it is any channel's. */
+  readonly hearYourSound: (sound: YourSound) => void;
   readonly isMetronomeOn: boolean;
   readonly toggleMetronome: () => void;
   /**
@@ -287,6 +290,18 @@ export const useStudioPlayback = ({
     [hear],
   );
 
+  const hearYourSound = useCallback(
+    (sound: YourSound) => {
+      const channel = createChannel(PREVIEW_CHANNEL, standInFor(sound));
+      hear(
+        channel.kind === 'instrument' && sound.form === 'instrument'
+          ? { ...channel, recording: sound.name, releaseSeconds: sound.releaseSeconds }
+          : { ...channel, recording: sound.name },
+      );
+    },
+    [hear],
+  );
+
   // Before the studio plays there is nothing to hear, and no audio context to start for it.
   const levelOf = useCallback(
     (channelId: ChannelId) => (hasPlayed.current ? getPlayer().levelOf(channelId) : 0),
@@ -313,6 +328,7 @@ export const useStudioPlayback = ({
     auditionNote,
     hear,
     hearSound,
+    hearYourSound,
     levelOf,
     masterLevel,
   };

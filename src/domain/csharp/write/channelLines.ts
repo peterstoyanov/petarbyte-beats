@@ -23,7 +23,7 @@ export const declarationLine = (channel: Channel): string => {
 
 /**
  * The channel's settings that differ from their defaults, in the order the code lists them, and
- * last the recording a drum plays, if any.
+ * last the sound of your own it plays, if any.
  */
 export const settingLines = (channel: Channel): string[] => [
   ...settingsOf(channel.kind).flatMap((setting) => {
@@ -34,7 +34,7 @@ export const settingLines = (channel: Channel): string[] => [
 ];
 
 const recordingLines = (channel: Channel): string[] =>
-  channel.kind === 'drum' && channel.recording !== undefined
+  channel.recording !== undefined
     ? [`${channel.id}.${RECORDING_SETTING} = "${channel.recording}";`]
     : [];
 

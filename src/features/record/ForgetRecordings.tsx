@@ -2,6 +2,7 @@ import { useCallback, useState, type FC } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { reportProblem } from '@/platform/reportProblem';
+import { fileInstrumentStore, type InstrumentStore } from '@/storage/instrumentFiles';
 import { fileRecordingStore, type RecordingStore } from '@/storage/recordingFiles';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
@@ -11,37 +12,41 @@ import { Button } from '@/ui/Button';
 type ForgetState = 'kept' | 'forgotten' | 'failed';
 
 const STATE_MESSAGES = {
-  kept: 'The sounds you record stay on this phone, and are never uploaded.',
-  forgotten: 'Your recordings are deleted.',
-  failed: 'Your recordings could not be deleted. Try again.',
+  kept: 'The sounds you record or bring in stay on this phone, and are never uploaded.',
+  forgotten: 'Your sounds are deleted.',
+  failed: 'Your sounds could not be deleted. Try again.',
 } as const satisfies Record<ForgetState, string>;
 
 type ForgetRecordingsProps = {
-  readonly store?: RecordingStore;
+  readonly store?: Pick<RecordingStore, 'removeAll'>;
+  readonly instruments?: Pick<InstrumentStore, 'removeAll'>;
 };
 
 /**
- * Deletes every sound recorded on the phone, after asking. A beat that played one plays its drum
- * in its place from then on.
+ * Deletes every sound of your own on the phone, recorded or brought in, after asking. A beat that
+ * played one plays the app's own sound in its place from then on.
  */
-export const ForgetRecordings: FC<ForgetRecordingsProps> = ({ store = fileRecordingStore }) => {
+export const ForgetRecordings: FC<ForgetRecordingsProps> = ({
+  store = fileRecordingStore,
+  instruments = fileInstrumentStore,
+}) => {
   const styles = useStyles();
   const [state, setState] = useState<ForgetState>('kept');
 
   const forget = useCallback(() => {
-    store.removeAll().then(
+    Promise.all([store.removeAll(), instruments.removeAll()]).then(
       () => setState('forgotten'),
       (error: unknown) => {
-        reportProblem('The recordings could not be deleted.', error);
+        reportProblem('The sounds of your own could not be deleted.', error);
         setState('failed');
       },
     );
-  }, [store]);
+  }, [store, instruments]);
 
   const confirm = useCallback(() => {
     Alert.alert(
-      'Delete your recordings?',
-      'Every sound you recorded goes. Beats that used them play drums in their place.',
+      'Delete your sounds?',
+      'Every sound you recorded or brought in goes. Beats that used them play the app’s own sounds in their place.',
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Delete', style: 'destructive', onPress: forget },
@@ -56,7 +61,7 @@ export const ForgetRecordings: FC<ForgetRecordingsProps> = ({ store = fileRecord
       </Text>
       {state !== 'forgotten' && (
         <View style={styles.button}>
-          <Button label="Delete my recordings" isDestructive onPress={confirm} />
+          <Button label="Delete my sounds" isDestructive onPress={confirm} />
         </View>
       )}
     </View>

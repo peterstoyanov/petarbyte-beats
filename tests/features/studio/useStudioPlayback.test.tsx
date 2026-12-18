@@ -245,7 +245,7 @@ describe('useStudioPlayback', () => {
     await act(() => result.current.togglePlay());
     await settle();
     expect(result.current.notice).toBe(
-      'Some of your recordings are no longer on this phone, so their drums play in their place.',
+      'Some of your sounds are no longer on this phone, so the app’s own play in their place.',
     );
   });
 

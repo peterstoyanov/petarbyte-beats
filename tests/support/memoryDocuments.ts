@@ -26,33 +26,68 @@ export class Directory {
     this.path = joined(parts);
   }
 
+  get name(): string {
+    return this.path.slice(this.path.lastIndexOf('/') + 1);
+  }
+
   get exists(): boolean {
     return folders.has(this.path);
   }
 
+  /** Makes the folder and every folder it is in, as `intermediates: true` does. */
   create(): void {
-    folders.add(this.path);
+    const parts = this.path.split('/');
+    parts.forEach((_, index) => folders.add(parts.slice(0, index + 1).join('/')));
   }
 
-  list(): File[] {
-    return [...documents.keys()]
-      .filter(
-        (path) =>
-          path.startsWith(`${this.path}/`) && !path.slice(this.path.length + 1).includes('/'),
-      )
-      .map((path) => new File(path));
+  /** The files and folders directly in this folder. */
+  list(): (File | Directory)[] {
+    const isChild = (path: string) =>
+      path.startsWith(`${this.path}/`) && !path.slice(this.path.length + 1).includes('/');
+    return [
+      ...[...folders].filter(isChild).map((path) => new Directory(path)),
+      ...[...documents.keys()].filter(isChild).map((path) => new File(path)),
+    ];
   }
 
   delete(): void {
     folders.delete(this.path);
+    for (const path of [...folders]) {
+      if (path.startsWith(`${this.path}/`)) folders.delete(path);
+    }
     for (const path of [...documents.keys()]) {
       if (path.startsWith(`${this.path}/`)) documents.delete(path);
     }
   }
 }
 
-export const Paths = { document: new Directory('documents') };
+export const Paths = { document: new Directory('documents'), cache: new Directory('cache') };
 folders.add(Paths.document.path);
+folders.add(Paths.cache.path);
+
+/** The answer the file picker gives next: a file at a path, or undefined when cancelled. */
+export const picker: { next: string | undefined } = { next: undefined };
+
+export const FileMode = { ReadOnly: 'r' } as const;
+
+/** A file opened for reading, its place moved by offset, as expo-file-system's FileHandle. */
+export class FileHandle {
+  offset = 0;
+  isOpen = true;
+
+  constructor(private readonly bytes: Uint8Array) {}
+
+  readBytes(length: number): Uint8Array {
+    if (!this.isOpen) throw new Error('The file is closed.');
+    const read = this.bytes.slice(this.offset, this.offset + length);
+    this.offset += read.length;
+    return read;
+  }
+
+  close(): void {
+    this.isOpen = false;
+  }
+}
 
 export class File {
   readonly path: string;
@@ -71,6 +106,36 @@ export class File {
 
   get exists(): boolean {
     return documents.has(this.path);
+  }
+
+  get size(): number {
+    return this.bytes().length;
+  }
+
+  /** Opens the system's file picker, which gives the file `picker.next` names. */
+  static async pickFileAsync(
+    _options?: object,
+  ): Promise<{ canceled: true; result: null } | { canceled: false; result: File }> {
+    const path = picker.next;
+    return path === undefined
+      ? { canceled: true, result: null }
+      : { canceled: false, result: new File(path) };
+  }
+
+  async copy(destination: File): Promise<void> {
+    const content = documents.get(this.path);
+    if (content === undefined) throw new Error(`${this.path} does not exist.`);
+    documents.set(destination.path, content);
+  }
+
+  open(_mode?: string): FileHandle {
+    return new FileHandle(this.bytes());
+  }
+
+  private bytes(): Uint8Array {
+    const content = documents.get(this.path);
+    if (content === undefined) throw new Error(`${this.path} does not exist.`);
+    return typeof content === 'string' ? new TextEncoder().encode(content) : content;
   }
 
   create({ overwrite = false }: { overwrite?: boolean } = {}): void {
@@ -116,4 +181,6 @@ export const clearDocuments = (): void => {
   writesCutShort.clear();
   folders.clear();
   folders.add(Paths.document.path);
+  folders.add(Paths.cache.path);
+  picker.next = undefined;
 };

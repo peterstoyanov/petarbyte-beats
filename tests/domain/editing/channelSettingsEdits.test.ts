@@ -10,8 +10,9 @@ import {
   setMixerValue,
   setChannelSetting,
   setRelease,
+  playYourSound,
 } from '@/domain/editing/channelSettingsEdits';
-import { requireChannelId } from '@/domain/song/ids';
+import { requireChannelId, requireRecordingName } from '@/domain/song/ids';
 import type { Song } from '@/domain/song/types';
 
 import { songFrom } from './songFrom';
@@ -143,6 +144,41 @@ describe('changeSound', () => {
     expect(channel(changeSound(SONG, KICK, 'clap'), 'kick')?.sound).toBe('clap');
     expect(changeSound(SONG, KICK, 'piano')).toBe(SONG);
     expect(changeSound(SONG, LEAD, 'clap')).toBe(SONG);
+  });
+});
+
+describe('playYourSound', () => {
+  const STRINGS = requireRecordingName('warm-strings');
+
+  it("makes an instrument play one of your own, with that instrument's release", () => {
+    const played = playYourSound(SONG, LEAD, STRINGS, 1.5);
+    expect(channel(played, 'lead')).toMatchObject({
+      sound: 'pluck',
+      recording: 'warm-strings',
+      releaseSeconds: 1.5,
+    });
+    // Its notes stay as they were.
+    expect(played.patterns).toBe(SONG.patterns);
+  });
+
+  it('makes a drum play a hit of your own', () => {
+    expect(channel(playYourSound(SONG, KICK, STRINGS), 'kick')).toMatchObject({
+      sound: 'kick808',
+      recording: 'warm-strings',
+    });
+  });
+
+  it('gives back the same song when the channel plays it already, or is gone', () => {
+    const played = playYourSound(SONG, LEAD, STRINGS, 1.5);
+    expect(playYourSound(played, LEAD, STRINGS, 1.5)).toBe(played);
+    expect(playYourSound(SONG, requireChannelId('gone'), STRINGS)).toBe(SONG);
+  });
+
+  it('gives an instrument back its own sound when a built-in one is picked', () => {
+    const played = playYourSound(SONG, LEAD, STRINGS, 1.5);
+    expect(channel(changeSound(played, LEAD, 'pluck'), 'lead')).not.toHaveProperty('recording');
+    expect(channel(changeSound(played, LEAD, 'piano'), 'lead')).toMatchObject({ sound: 'piano' });
+    expect(channel(changeSound(played, LEAD, 'piano'), 'lead')).not.toHaveProperty('recording');
   });
 });
 

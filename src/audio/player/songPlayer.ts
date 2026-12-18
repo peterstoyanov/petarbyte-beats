@@ -2,6 +2,7 @@ import type { AudioContext } from 'react-native-audio-api';
 
 import { MixingDesk } from '@/audio/mixingDesk';
 import { RecordingBank, type RecordingSource } from '@/audio/recordings/recordingBank';
+import { YourInstrumentPlayer } from '@/audio/recordings/yourInstrumentPlayer';
 import { SampleBank } from '@/audio/samples/sampleBank';
 import { HiHatChoke } from '@/audio/sounds/hiHatChoke';
 import type { MidiNote } from '@/domain/music/notes';
@@ -15,10 +16,12 @@ import {
   type ScheduleSpec,
 } from '@/domain/playback/scheduleSteps';
 import { nearestStep, type PatternStep } from '@/domain/playback/stepping';
-import type { ChannelId } from '@/domain/song/ids';
+import type { Take } from '@/domain/recording/shapeTake';
+import type { ChannelId, RecordingName } from '@/domain/song/ids';
 import type { Steps } from '@/domain/song/limits';
 import type { DrumChannel, InstrumentChannel, Pattern, Song } from '@/domain/song/types';
 import { soundGroup } from '@/domain/sounds/catalog';
+import type { YourInstrument } from '@/domain/sounds/yourInstrument';
 
 import { playEvent, type Instruments } from './playEvent';
 
@@ -32,6 +35,8 @@ const START_DELAY_SECONDS = 0.06;
 const AUDITION_DELAY_SECONDS = 0.01;
 /** How long a tried-out note lasts: a bass a little shorter, as in the web studio. */
 const NOTE_AUDITION_SECONDS = { bass: 0.3, other: 0.45 } as const;
+/** How loud a note is heard before its instrument is kept: as a note added on the roll. */
+const AUDITION_VELOCITY = 0.8;
 
 /** What to play and how; it can change while the song plays. */
 export type PlaybackSettings = Pick<
@@ -63,6 +68,21 @@ export type NoteAudition = {
   readonly delaySeconds?: number;
 };
 
+/** An instrument heard before it is kept, as one brought in from a file is, and what it plays. */
+export type InstrumentAudition = {
+  readonly instrument: YourInstrument;
+  /** Its recordings, by the file each zone names. */
+  readonly recordings: ReadonlyMap<string, Take>;
+  readonly notes: readonly AuditionNote[];
+};
+
+/** A note heard on an instrument before it is kept; held as a note on the roll unless told. */
+export type AuditionNote = {
+  readonly midi: MidiNote;
+  readonly delaySeconds: number;
+  readonly seconds?: number;
+};
+
 /** One step of a pattern to hear on its own, as the web studio's step by step plays it. */
 export type SingleStep = {
   readonly song: Song;
@@ -75,7 +95,7 @@ type SongPlayerSpec = {
   readonly context: AudioContext;
   /** Told when playback had to stop because of an error, so the app can say so. */
   readonly onError: (error: unknown) => void;
-  /** Where the sounds recorded on the phone are kept. */
+  /** Where the sounds of your own are kept. */
   readonly recordingSource: RecordingSource;
 };
 
@@ -228,7 +248,10 @@ export class SongPlayer {
   }: NoteAudition): Promise<void> {
     if (!(await this.wakeForAudition())) return;
     // A failed load is tried again next time.
-    await this.instruments.samples.loadInstrument(channel.sound);
+    await Promise.all([
+      this.instruments.samples.loadInstrument(channel.sound),
+      this.instruments.recordings.loadFor(song),
+    ]);
     if (this.isDisposed) return;
     if (!this.isPlaying) this.applyMix(song);
     const seconds =
@@ -241,6 +264,38 @@ export class SongPlayer {
       time: this.context.currentTime + AUDITION_DELAY_SECONDS + delaySeconds,
       bpm: song.bpm,
     });
+  }
+
+  /**
+   * Plays notes on an instrument that is not kept yet, straight to the speakers, as a sound
+   * brought in from a file is heard before it is added.
+   */
+  async auditionInstrument({ instrument, recordings, notes }: InstrumentAudition): Promise<void> {
+    if (!(await this.wakeForAudition())) return;
+    const sounds = new Map(
+      [...recordings].map(([file, take]) => {
+        const sound = this.context.createBuffer(1, take.samples.length, take.sampleRate);
+        sound.getChannelData(0).set(take.samples);
+        return [file, sound] as const;
+      }),
+    );
+    const player = new YourInstrumentPlayer(this.context, instrument, sounds);
+    const now = this.context.currentTime + AUDITION_DELAY_SECONDS;
+    for (const { midi, delaySeconds, seconds = NOTE_AUDITION_SECONDS.other } of notes) {
+      player.play({
+        output: this.context.destination,
+        midi,
+        time: now + delaySeconds,
+        seconds,
+        velocity: AUDITION_VELOCITY,
+        release: instrument.releaseSeconds,
+      });
+    }
+  }
+
+  /** Forgets a sound of your own decoded before, as when it is deleted or kept anew. */
+  forgetRecording(name: RecordingName): void {
+    this.instruments.recordings.forget(name);
   }
 
   stop(): void {

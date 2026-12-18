@@ -109,7 +109,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
     followRename,
     tell,
   });
-  const soundPicking = useSoundPicking(channelActions.add);
+  const soundPicking = useSoundPicking(channelActions);
   const recording = useRecording({
     recordingStep: playback.recordingStep,
     recordHit: editor.recordHit,
@@ -342,6 +342,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           choice="any"
           onPick={soundPicking.pick}
           onHear={playback.hearSound}
+          yours={{ onPick: soundPicking.pickYours, onHear: playback.hearYourSound }}
           onClose={soundPicking.cancel}
         />
       )}
@@ -358,6 +359,8 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
           channel={studioView.panelChannel}
           onRename={channelActions.rename}
           onChangeSound={editor.changeSound}
+          onPlayYourSound={editor.playYourSound}
+          onHearYourSound={playback.hearYourSound}
           onSetting={editor.setChannelSetting}
           onHear={playback.hear}
           onDelete={channelActions.remove}

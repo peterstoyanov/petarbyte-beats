@@ -1,4 +1,5 @@
 import { renderSong } from '@/audio/export/renderSong';
+import { NO_RECORDINGS } from '@/audio/recordings/recordingBank';
 import { renderPlan } from '@/domain/export/renderPlan';
 import type { Song } from '@/domain/song/types';
 
@@ -41,7 +42,7 @@ export const renderSoundtrack = async (
 /** A song rendered for its part of the film, and where in the sound its first step falls. */
 const renderPart = async (mix: BaseAudioContext, part: SongPart, song: Song) => {
   const arranged = arrangedForFilm(song, part);
-  const { channels, sampleRate } = await renderSong(arranged, { recordingSource: () => '' });
+  const { channels, sampleRate } = await renderSong(arranged, { recordingSource: NO_RECORDINGS });
   const [left] = channels;
   if (left === undefined) throw new Error(`The ${part.song} rendered no sound.`);
   const sound = mix.createBuffer(channels.length, left.length, sampleRate);

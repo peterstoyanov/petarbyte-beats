@@ -39,20 +39,23 @@ export const withoutRecording = (channel: DrumChannel): DrumChannel => {
   return recording === undefined ? channel : drum;
 };
 
-/** Whether any channel of the song plays a sound recorded on the phone. */
+/** The instrument with your own instrument taken off, so it plays its own sound again. */
+export const withoutYourInstrument = (channel: InstrumentChannel): InstrumentChannel => {
+  const { recording, ...instrument } = channel;
+  return recording === undefined ? channel : instrument;
+};
+
+/** Either kind of channel without its sound of your own. */
+const withItsOwnSound = (channel: Channel): Channel =>
+  channel.kind === 'drum' ? withoutRecording(channel) : withoutYourInstrument(channel);
+
+/** Whether any channel of the song plays a sound of your own, recorded or brought in. */
 export const hasRecordings = (song: Song): boolean =>
-  song.channels.some((channel) => channel.kind === 'drum' && channel.recording !== undefined);
+  song.channels.some((channel) => channel.recording !== undefined);
 
 /**
- * The song as it sounds where the recordings cannot go, as in the web studio: every drum plays
- * its own sound.
+ * The song as it sounds where the sounds of your own cannot go, as in the web studio: every
+ * channel plays its own sound.
  */
 export const withoutRecordings = (song: Song): Song =>
-  hasRecordings(song)
-    ? {
-        ...song,
-        channels: song.channels.map((channel) =>
-          channel.kind === 'drum' ? withoutRecording(channel) : channel,
-        ),
-      }
-    : song;
+  hasRecordings(song) ? { ...song, channels: song.channels.map(withItsOwnSound) } : song;

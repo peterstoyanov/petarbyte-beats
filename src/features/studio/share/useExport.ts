@@ -18,7 +18,7 @@ const MESSAGES = {
   codeCopied: 'Code copied.',
   linkCopied: 'Link copied. The whole beat is inside the link.',
   linkCopiedWithDrums:
-    'Link copied. Your recordings stay on this phone, so the web studio plays drums in their place.',
+    'Link copied. Your own sounds stay on this phone, so the web studio plays its own in their place.',
   copyFailed: 'Could not copy. Try again.',
   shareFailed: 'Could not share the file. Try again.',
   renderFailed: 'Could not render the WAV. Try again.',
