@@ -1,25 +1,36 @@
-import { useCallback, type FC } from 'react';
-import { SectionList, StyleSheet, Text, type SectionListRenderItem } from 'react-native';
+import { useCallback, useMemo, useState, type FC } from 'react';
+import { SectionList, StyleSheet, Text, View, type SectionListRenderItem } from 'react-native';
 
-import { PRESET_GROUPS, presetsIn, type Preset } from '@/presets/catalog';
+import { PRESET_GROUPS, presetsIn, type Preset, type PresetGroupId } from '@/presets/catalog';
 import { READABLE_COLUMN } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
+import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
 
 import { SongRow } from './SongRow';
 import { useSongPlayback } from './useSongPlayback';
 
 type SongSection = {
+  readonly id: PresetGroupId;
   readonly title: string;
   readonly data: readonly Preset[];
 };
 
 /** The built-in songs are fixed, so their sections are worked out once. */
 const SECTIONS: readonly SongSection[] = PRESET_GROUPS.map((group) => ({
+  id: group.id,
   title: group.label,
   data: presetsIn(group.id),
 }));
+
+/** A shelf of the list to show on its own, or every shelf. */
+type Shelf = PresetGroupId | 'all';
+
+const SHELVES: readonly Choice<Shelf>[] = [
+  { value: 'all', label: 'All' },
+  ...PRESET_GROUPS.map((group) => ({ value: group.id, label: group.short })),
+];
 
 type SongListProps = {
   /** Opens a song in the studio. */
@@ -27,12 +38,17 @@ type SongListProps = {
 };
 
 /**
- * The built-in songs in the sections of the web studio's menu: open one in the studio, or play it
- * here first. Opening a song stops the one playing here.
+ * The built-in songs in the sections of the web studio's menu, all of them or one shelf: open one
+ * in the studio, or play it here first. Opening a song stops the one playing here.
  */
 export const SongList: FC<SongListProps> = ({ onOpen }) => {
   const styles = useStyles();
   const { playingId, notice, play, stop } = useSongPlayback();
+  const [shelf, setShelf] = useState<Shelf>('all');
+  const sections = useMemo(
+    () => (shelf === 'all' ? SECTIONS : SECTIONS.filter((section) => section.id === shelf)),
+    [shelf],
+  );
 
   const open = useCallback(
     (preset: Preset) => {
@@ -60,11 +76,19 @@ export const SongList: FC<SongListProps> = ({ onOpen }) => {
 
   return (
     <SectionList
-      sections={SECTIONS}
+      sections={sections}
       keyExtractor={presetKey}
       renderItem={renderSong}
       renderSectionHeader={renderSectionTitle}
-      ListHeaderComponent={notice === undefined ? undefined : <Notice text={notice} />}
+      ListHeaderComponent={
+        <>
+          {/* The chips scroll from edge to edge, and start in line with the songs. */}
+          <View style={styles.shelves}>
+            <ChoiceChips name="Shelf" choices={SHELVES} selected={shelf} onSelect={setShelf} />
+          </View>
+          {notice === undefined ? null : <Notice text={notice} />}
+        </>
+      }
       stickySectionHeadersEnabled={false}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.content}
@@ -115,6 +139,9 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
   StyleSheet.create({
     list: {
       backgroundColor: colors.screen,
+    },
+    shelves: {
+      marginHorizontal: -spacing.lg,
     },
     content: {
       ...READABLE_COLUMN,
