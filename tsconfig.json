@@ -18,6 +18,7 @@
     "jest.config.js",
     "android",
     "ios",
+    "store",
     "tests"
   ]
 }
