@@ -3,10 +3,11 @@ import { StyleSheet, View } from 'react-native';
 
 import { MAKER_PATHS, type MakerPath } from '@/domain/start/makerPath';
 import { spacing } from '@/theme/spacing';
+import { Rise } from '@/ui/Rise';
 
 import { MAKER_PATH_CHOICES } from './makerPaths';
 import { StartCard } from './StartCard';
-import { StartFrame } from './StartFrame';
+import { FRAME_PARTS, StartFrame } from './StartFrame';
 
 type PathChoiceProps = {
   readonly onChoose: (path: MakerPath) => void;
@@ -23,13 +24,14 @@ export const PathChoice: FC<PathChoiceProps> = ({ onChoose }) => (
   >
     <View style={styles.choices}>
       {MAKER_PATHS.map((path, index) => (
-        <StartCard
-          key={path}
-          number={String(index + 1).padStart(2, '0')}
-          title={MAKER_PATH_CHOICES[path].title}
-          about={MAKER_PATH_CHOICES[path].about}
-          onPress={() => onChoose(path)}
-        />
+        <Rise key={path} order={FRAME_PARTS + index}>
+          <StartCard
+            number={String(index + 1).padStart(2, '0')}
+            title={MAKER_PATH_CHOICES[path].title}
+            about={MAKER_PATH_CHOICES[path].about}
+            onPress={() => onChoose(path)}
+          />
+        </Rise>
       ))}
     </View>
   </StartFrame>

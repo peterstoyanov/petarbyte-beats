@@ -6,6 +6,7 @@ import {
   APP_LICENSE,
   CONTENT_LICENSE,
   CREDITS,
+  PRIVACY_POLICY_URL,
   REPOSITORY_URL,
   WEB_STUDIO_URL,
 } from '@/domain/about/credits';
@@ -41,8 +42,10 @@ export const About: FC = () => {
 
       <View style={styles.section}>
         <Text accessibilityRole="header" style={styles.heading}>
-          Your recordings
+          Your privacy
         </Text>
+        <Text style={styles.text}>No account, no ads and no tracking.</Text>
+        <LinkRow label="Privacy policy" url={PRIVACY_POLICY_URL} />
         <ForgetRecordings />
       </View>
 

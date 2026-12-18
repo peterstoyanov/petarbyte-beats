@@ -42,7 +42,7 @@ const CHOICES = [
     choice: 'producer',
     mark: '☰',
     title: 'I know music software',
-    about: 'Channel rack, piano roll and mixer, like FL Studio',
+    about: 'The channel rack, piano roll and mixer you already know',
   },
 ] as const satisfies readonly {
   readonly choice: WelcomeChoice;

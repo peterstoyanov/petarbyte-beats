@@ -8,10 +8,11 @@ import { PRESETS } from '@/presets/catalog';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
+import { Rise } from '@/ui/Rise';
 
 import { START_LAYOUTS, type StartCardKey } from './makerPaths';
 import { StartCard } from './StartCard';
-import { StartFrame } from './StartFrame';
+import { FRAME_PARTS, StartFrame } from './StartFrame';
 
 type StartMenuProps = {
   /** What the person came to make, which sets the headline and the order of the cards. */
@@ -93,21 +94,22 @@ export const StartMenu: FC<StartMenuProps> = ({
     <StartFrame headline={layout.headline} lead={layout.lead}>
       <View style={styles.choices}>
         {choices.map((choice, index) => (
-          <StartCard
-            key={choice.key}
-            number={String(index + 1).padStart(2, '0')}
-            title={choice.title}
-            about={choice.about}
-            isMain={index === 0}
-            onPress={choice.onPress}
-          />
+          <Rise key={choice.key} order={FRAME_PARTS + index}>
+            <StartCard
+              number={String(index + 1).padStart(2, '0')}
+              title={choice.title}
+              about={choice.about}
+              isMain={index === 0}
+              onPress={choice.onPress}
+            />
+          </Rise>
         ))}
       </View>
-      <View style={styles.footer}>
+      <Rise order={FRAME_PARTS + choices.length} style={styles.footer}>
         <FooterLink label="Path" spoken="Change what you want to make" onPress={onChangePath} />
         <FooterLink label="Look" spoken="Change the look" onPress={onChangeLook} />
         <FooterLink label="About and credits" onPress={onOpenAbout} />
-      </View>
+      </Rise>
     </StartFrame>
   );
 };

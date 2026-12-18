@@ -7,28 +7,44 @@ import { spacing } from '@/theme/spacing';
 import { HEADLINE_MAX_FONT_SCALE } from '@/theme/textScale';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
+import { Rise } from '@/ui/Rise';
 
 type StartFrameProps = PropsWithChildren<{
   readonly headline: string;
   readonly lead: string;
 }>;
 
-/** The start screen's frame: the app's name, a large headline, one line under it, then the rest. */
+/**
+ * How many parts the frame brings in before what it holds: the app's name, the headline and the
+ * line under it. What it holds rises after them, from this place in the order.
+ */
+export const FRAME_PARTS = 3;
+
+/**
+ * The start screen's frame: the app's name, a large headline, one line under it, then the rest.
+ * Each part rises into place a beat after the one before, so the screen arrives as one movement.
+ */
 export const StartFrame: FC<StartFrameProps> = ({ headline, lead, children }) => {
   const styles = useStyles();
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.hero}>
-          <Text style={styles.kicker}>PETARBYTE BEATS</Text>
-          <Text
-            maxFontSizeMultiplier={HEADLINE_MAX_FONT_SCALE}
-            accessibilityRole="header"
-            style={styles.headline}
-          >
-            {headline}
-          </Text>
-          <Text style={styles.lead}>{lead}</Text>
+          <Rise order={0}>
+            <Text style={styles.kicker}>PETARBYTE BEATS</Text>
+          </Rise>
+          <Rise order={1}>
+            <Text
+              maxFontSizeMultiplier={HEADLINE_MAX_FONT_SCALE}
+              accessibilityRole="header"
+              style={styles.headline}
+            >
+              {headline}
+            </Text>
+          </Rise>
+          <Rise order={2}>
+            <Text style={styles.lead}>{lead}</Text>
+          </Rise>
         </View>
         {children}
       </ScrollView>

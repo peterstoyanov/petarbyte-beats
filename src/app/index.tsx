@@ -1,5 +1,5 @@
 import { Stack, useRouter } from 'expo-router';
-import { useCallback, type FC } from 'react';
+import { useCallback, useState, type FC } from 'react';
 
 import { useDraftState } from '@/features/draft/DraftProvider';
 import { ThemeSheet } from '@/features/look/ThemeSheet';
@@ -8,6 +8,7 @@ import { useOnboarding } from '@/features/onboarding/OnboardingProvider';
 import { useWelcome } from '@/features/onboarding/useWelcome';
 import { WelcomeSheet } from '@/features/onboarding/WelcomeSheet';
 import { useOpenSong } from '@/features/songs/useOpenSong';
+import { Overture } from '@/features/start/Overture';
 import { PathChoice } from '@/features/start/PathChoice';
 import { StartMenu } from '@/features/start/StartMenu';
 
@@ -21,21 +22,31 @@ const StartScreen: FC = () => {
   const welcome = useWelcome({ openSong });
   const looks = useThemeSheet();
   const { isLoaded, path, choosePath } = useOnboarding();
+  // The first screen of a first launch, until Begin is pressed. Asked again later, the question
+  // comes on its own.
+  const [isOvertureOpen, setIsOvertureOpen] = useState(true);
 
   const openDraft = useCallback(() => router.push('/studio/draft'), [router]);
   const openRecord = useCallback(() => router.push('/record'), [router]);
   const openNewBeat = useCallback(() => openSong(NEW_BEAT_PRESET_ID), [openSong]);
   const openSongs = useCallback(() => router.push('/songs'), [router]);
   const openAbout = useCallback(() => router.push('/about'), [router]);
-  const askPathAgain = useCallback(() => choosePath(undefined), [choosePath]);
+  const begin = useCallback(() => setIsOvertureOpen(false), []);
+  const askPathAgain = useCallback(() => {
+    setIsOvertureOpen(false);
+    choosePath(undefined);
+  }, [choosePath]);
 
-  // Until the answer is read, nothing is drawn, so the question never flashes past.
-  if (!isLoaded) return <Stack.Screen options={{ title: 'Start', headerShown: false }} />;
+  // Until the answer and the song in progress are read, nothing is drawn, so the question never
+  // flashes past and no card arrives after the others.
+  if (!isLoaded || draft.status === 'loading') {
+    return <Stack.Screen options={{ title: 'Start', headerShown: false }} />;
+  }
   if (path === undefined) {
     return (
       <>
         <Stack.Screen options={{ title: 'Start', headerShown: false }} />
-        <PathChoice onChoose={choosePath} />
+        {isOvertureOpen ? <Overture onBegin={begin} /> : <PathChoice onChoose={choosePath} />}
       </>
     );
   }
@@ -46,7 +57,7 @@ const StartScreen: FC = () => {
       <Stack.Screen options={{ title: 'Start', headerShown: false }} />
       <StartMenu
         path={path}
-        hasDraft={draft.status === 'ready' && draft.code !== undefined}
+        hasDraft={draft.code !== undefined}
         onContinue={openDraft}
         onRecord={openRecord}
         onNewBeat={openNewBeat}

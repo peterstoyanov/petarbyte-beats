@@ -40,4 +40,12 @@ describe('Button', () => {
     );
     expect(style).toMatchObject({ minWidth: MIN_TOUCH_TARGET, minHeight: MIN_TOUCH_TARGET });
   });
+
+  it('fills the width and stands taller when it is what the screen is for', async () => {
+    await render(<Button label="Begin" isProminent onPress={() => {}} />);
+
+    const style = StyleSheet.flatten(screen.getByRole('button', { name: 'Begin' }).props.style);
+    expect(style).toMatchObject({ alignSelf: 'stretch' });
+    expect(style.minHeight).toBeGreaterThan(MIN_TOUCH_TARGET);
+  });
 });
