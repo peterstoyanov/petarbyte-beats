@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   beatFingerprint,
   beatSong,
+  parseBeatRecipe,
   planBeat,
   REEL_CHANNELS,
   SHOWN_BARS,
@@ -36,6 +37,29 @@ const channelOf = (song: Song, id: string) =>
 const notesOf = (song: Song, pattern: string, channel: string) =>
   song.patterns.find((candidate) => candidate.name === pattern)?.notes[requireChannelId(channel)] ??
   [];
+
+describe('parseBeatRecipe', () => {
+  it('reads a style and a seed from a link', () => {
+    expect(parseBeatRecipe('amapiano', '32')).toEqual({ style: 'amapiano', seed: 32 });
+    expect(parseBeatRecipe('trap', '0')).toEqual({ style: 'trap', seed: 0 });
+  });
+
+  it('reads nothing unless both are there and make sense', () => {
+    for (const [style, seed] of [
+      ['amapiano', undefined],
+      [undefined, '32'],
+      ['polka', '32'],
+      ['amapiano', '-1'],
+      ['amapiano', '1.5'],
+      ['amapiano', '1e3'],
+      ['amapiano', '1234567890'],
+      ['amapiano', ['1', '2']],
+      ['toString', '1'],
+    ]) {
+      expect(parseBeatRecipe(style, seed)).toBeUndefined();
+    }
+  });
+});
 
 describe('planBeat', () => {
   it('makes the same beat from the same recipe', () => {

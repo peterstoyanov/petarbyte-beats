@@ -6,7 +6,7 @@ import {
 } from '@/domain/composer/composeSong';
 import { SECTION_BARS, sectionName } from '@/domain/composer/form';
 import type { DrumRole, GenreFamily } from '@/domain/composer/genre';
-import { GENRES, type GenreId } from '@/domain/composer/genres';
+import { GENRES, isGenreId, type GenreId } from '@/domain/composer/genres';
 import { fitMelody } from '@/domain/melody/fitMelody';
 import type { SungNote } from '@/domain/melody/sungNotes';
 import { parseKey } from '@/domain/music/scales';
@@ -22,6 +22,18 @@ import { INSTRUMENTS } from '@/domain/sounds/catalog';
 export type BeatRecipe = {
   readonly style: GenreId;
   readonly seed: number;
+};
+
+/** A seed as a link writes it: a whole number, at most nine digits, with no sign. */
+const SEED_TEXT = /^\d{1,9}$/;
+
+/**
+ * The recipe a link names with its style and seed, as `style=amapiano&seed=32`, or undefined
+ * unless it names both, and both are ones a beat can be made of.
+ */
+export const parseBeatRecipe = (style: unknown, seed: unknown): BeatRecipe | undefined => {
+  if (!isGenreId(style) || typeof seed !== 'string' || !SEED_TEXT.test(seed)) return undefined;
+  return { style, seed: Number(seed) };
 };
 
 /** A beat before the person's sounds are in it: a whole song, and how their sounds play in it. */

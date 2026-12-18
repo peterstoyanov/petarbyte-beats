@@ -57,6 +57,32 @@ export const nextRecordingName = (role: TakeRole, taken: ReadonlySet<string>): R
   }
 };
 
+/**
+ * The person's latest recording of each sound: the take of each role with the highest number,
+ * as "low-3" after "low-2". Other names are no take of a role and are passed over.
+ */
+export const latestTakes = (names: Iterable<RecordingName>): TakeRecordings => {
+  const latest: Partial<
+    Record<TakeRole, { readonly name: RecordingName; readonly number: number }>
+  > = {};
+  for (const name of names) {
+    const take = TAKE_NAME.exec(name);
+    const role = TAKE_ROLES.find((each) => each === take?.[1]);
+    const number = Number(take?.[2]);
+    if (role === undefined) continue;
+    if ((latest[role]?.number ?? 0) < number) latest[role] = { name, number };
+  }
+  return Object.fromEntries(
+    TAKE_ROLES.flatMap((role) => {
+      const take = latest[role];
+      return take === undefined ? [] : [[role, take.name]];
+    }),
+  );
+};
+
+/** A take's name: its role and its number, as nextRecordingName gives them. */
+const TAKE_NAME = /^([a-z]+)-([1-9]\d*)$/;
+
 const PREVIEW_BPM = 96;
 const PREVIEW_PATTERN = requirePatternName('main');
 

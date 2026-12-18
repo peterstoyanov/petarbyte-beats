@@ -10,7 +10,7 @@ import {
   withLike,
   type BeatTaste,
 } from '@/domain/beatmaker/beatTaste';
-import { beatSong, planBeat, type BeatPlan } from '@/domain/beatmaker/makeBeat';
+import { beatSong, planBeat, type BeatPlan, type BeatRecipe } from '@/domain/beatmaker/makeBeat';
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import type { Random } from '@/domain/random/seededRandom';
 import type { TakeRecordings } from '@/domain/recording/guidedTakes';
@@ -41,6 +41,8 @@ type BeatMakerSpec = {
   readonly store?: BeatTasteStore;
   /** Where the beats' styles and seeds come from; tests give a seeded one. Read once. */
   readonly random?: Random;
+  /** The beat to make first, as a song the person picked to hear with their sounds. Read once. */
+  readonly first?: BeatRecipe;
 };
 
 export type BeatMaker = {
@@ -75,9 +77,14 @@ export const useBeatMaker = ({
   onOpen,
   store: givenStore = fileBeatTasteStore,
   random: givenRandom = Math.random,
+  first: givenFirst,
 }: BeatMakerSpec): BeatMaker => {
   const { getPlayer, listenForErrors } = usePlayer();
-  const [{ store, random }] = useState(() => ({ store: givenStore, random: givenRandom }));
+  const [{ store, random, first }] = useState(() => ({
+    store: givenStore,
+    random: givenRandom,
+    first: givenFirst,
+  }));
   const [taste, setTaste] = useState<BeatTaste>(NO_TASTE);
   const [made, setMade] = useState<{ plan: BeatPlan; number: number }>();
   const [isPlaying, setIsPlaying] = useState(false);
@@ -121,8 +128,8 @@ export const useBeatMaker = ({
   }, [getPlayer, hookIndex, isPlaying, part, song]);
 
   const makeNext = useCallback(
-    (from: BeatTaste) => {
-      const plan = planBeat(nextRecipe(from, random));
+    (from: BeatTaste, recipe?: BeatRecipe) => {
+      const plan = planBeat(recipe ?? nextRecipe(from, random));
       remember(heard(from, plan));
       setMade((last) => ({ plan, number: (last?.number ?? 0) + 1 }));
       setIsPlaying(true);
@@ -139,14 +146,14 @@ export const useBeatMaker = ({
         return NO_TASTE;
       })
       .then((loaded) => {
-        if (isOnScreen.current) makeNext(loaded);
+        if (isOnScreen.current) makeNext(loaded, first);
       })
       .catch((error: unknown) => reportProblem('A beat could not be made.', error));
     return () => {
       isOnScreen.current = false;
       getPlayer().stop();
     };
-  }, [getPlayer, makeNext, store]);
+  }, [first, getPlayer, makeNext, store]);
 
   useEffect(() => listenForErrors(() => setIsPlaying(false)), [listenForErrors]);
 
