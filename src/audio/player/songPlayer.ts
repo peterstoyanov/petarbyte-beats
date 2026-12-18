@@ -156,11 +156,16 @@ export class SongPlayer {
 
   /**
    * Plays one drum hit at once, through its channel's settings, so a tap on a step can be heard.
-   * While the song plays, the desk already follows its edits; otherwise it is set from this song.
+   * A drum played from a recording loads it first, so it sounds as it does in the song. While the
+   * song plays, the desk already follows its edits; otherwise it is set from this song.
    */
   async audition({ song, channel, velocity }: Audition): Promise<void> {
     if (!(await this.wakeForAudition())) return;
-    await this.instruments.recordings.loadFor(song);
+    await Promise.all([
+      this.instruments.recordings.loadFor(song),
+      this.instruments.samples.loadDrum(channel),
+    ]);
+    if (this.isDisposed) return;
     if (!this.isPlaying) this.applyMix(song);
     playEvent({
       instruments: this.instruments,
@@ -171,14 +176,17 @@ export class SongPlayer {
   }
 
   /**
-   * Plays one step of a pattern at once: its drums, notes and the metronome's click. A play or
-   * stop that comes while the context wakes wins, so no stray step sounds before the song.
+   * Plays one step of a pattern at once: its drums, notes and the metronome's click. Its recorded
+   * sounds load first, so the step sounds as it does in the song. A play or stop that comes while
+   * the context wakes or the sounds load wins, so no stray step sounds before the song.
    */
   async playStep({ song, pattern, step, isMetronomeOn }: SingleStep): Promise<void> {
     const thisStep = this.playCount;
     if (!(await this.wakeForAudition()) || this.isOvertaken(thisStep)) return;
-    this.instruments.samples.startLoadingFor(song);
-    await this.instruments.recordings.loadFor(song);
+    await Promise.all([
+      this.instruments.samples.loadFor(song),
+      this.instruments.recordings.loadFor(song),
+    ]);
     if (this.isOvertaken(thisStep)) return;
     this.applyMix(song);
     const time = this.context.currentTime + AUDITION_DELAY_SECONDS;
@@ -207,9 +215,9 @@ export class SongPlayer {
   }
 
   /**
-   * Plays one note at once through its channel. An instrument played from recordings starts
-   * loading them if it has not yet. Until they are in, the piano is silent, as in the web studio,
-   * and any other plays its synthesized recipe.
+   * Plays one note at once through its channel. An instrument played from recordings loads them
+   * first, so the note sounds as it does in the song. If they fail to load, the piano is silent,
+   * as in the web studio, and any other plays its synthesized recipe.
    */
   async auditionNote({
     song,
@@ -219,11 +227,9 @@ export class SongPlayer {
     delaySeconds = 0,
   }: NoteAudition): Promise<void> {
     if (!(await this.wakeForAudition())) return;
-    const sampler = this.instruments.samples.samplerOf(channel.sound);
-    if (sampler !== undefined && !sampler.isReady) {
-      // A failed load is tried again next time.
-      sampler.load().catch(() => {});
-    }
+    // A failed load is tried again next time.
+    await this.instruments.samples.loadInstrument(channel.sound);
+    if (this.isDisposed) return;
     if (!this.isPlaying) this.applyMix(song);
     const seconds =
       soundGroup(channel.sound) === 'Bass'

@@ -2,6 +2,7 @@ import type { AudioBuffer, AudioNode, BaseAudioContext } from 'react-native-audi
 
 import type { MidiNote } from '@/domain/music/notes';
 
+import { attackSeconds } from './attack';
 import type { InstrumentSamples, Recording } from './sampleTypes';
 
 const SEMITONES_PER_OCTAVE = 12;
@@ -15,6 +16,8 @@ const DAMPED_SECONDS = 1;
 type DecodedRecording = {
   readonly midi: MidiNote;
   readonly sound: AudioBuffer;
+  /** Where its sound starts, past the silence before it. */
+  readonly attack: number;
 };
 
 export type SampledNoteSpec = {
@@ -65,7 +68,7 @@ export class InstrumentSampler {
     const nearest = nearestRecording(this.recordings, midi);
     if (nearest === undefined) return;
 
-    const { skipSeconds, level: loudness, releaseShare } = this.samples;
+    const { level: loudness, releaseShare } = this.samples;
     const source = this.context.createBufferSource();
     const level = this.context.createGain();
     source.buffer = nearest.sound;
@@ -76,7 +79,7 @@ export class InstrumentSampler {
     level.gain.setTargetAtTime(0, keyUp, DAMPER_TIME_CONSTANT);
     source.connect(level);
     level.connect(output);
-    source.start(time, skipSeconds);
+    source.start(time, nearest.attack);
     source.stop(keyUp + DAMPED_SECONDS);
   }
 }
@@ -86,10 +89,10 @@ const decodeRecordings = (
   recordings: readonly Recording[],
 ): Promise<DecodedRecording[]> =>
   Promise.all(
-    recordings.map(async ({ midi, asset }) => ({
-      midi,
-      sound: await context.decodeAudioData(asset),
-    })),
+    recordings.map(async ({ midi, asset }) => {
+      const sound = await context.decodeAudioData(asset);
+      return { midi, sound, attack: attackSeconds(sound.getChannelData(0), sound.sampleRate) };
+    }),
   );
 
 /** The recording closest to the note. */

@@ -43,7 +43,6 @@ export const HARP_SAMPLES: InstrumentSamples = {
     { midi: 89, asset: f6 },
     { midi: 93, asset: a6 },
   ],
-  skipSeconds: 0,
   level: 0.4,
   releaseShare: 1,
 };

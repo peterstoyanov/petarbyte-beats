@@ -104,6 +104,36 @@ describe('InstrumentSampler', () => {
     expect(levels[0]).toBeCloseTo(0.8 * PIANO_SAMPLES.level);
   });
 
+  it('starts each recording at its attack, past the silence the decoder leaves', async () => {
+    const context = new AudioContext();
+    const decode = context.decodeAudioData.bind(context);
+    jest.spyOn(context, 'decodeAudioData').mockImplementation(async (input) => {
+      const sound = await decode(input);
+      // 30 ms of silence at 44.1 kHz, then the hammer.
+      const samples = new Float32Array(sound.length);
+      samples.fill(0.5, 1323);
+      jest.spyOn(sound, 'getChannelData').mockReturnValue(samples);
+      return sound;
+    });
+    const piano = new InstrumentSampler(context, PIANO_SAMPLES);
+    await piano.load();
+    const source = context.createBufferSource();
+    jest.spyOn(context, 'createBufferSource').mockReturnValue(source);
+    const start = jest.spyOn(source, 'start');
+
+    piano.play({
+      output: context.destination,
+      midi: 60,
+      time: 1,
+      seconds: 0.5,
+      release: 0,
+      velocity: 1,
+    });
+
+    expect(start.mock.calls[0]?.[0]).toBe(1);
+    expect(start.mock.calls[0]?.[1]).toBeCloseTo(0.029);
+  });
+
   it('lets the damper fall when the key is let go', async () => {
     const { damperFalls, play } = await watchedSampler();
     play(60, 0.5);
