@@ -82,9 +82,11 @@ The same song reads line for line in every language. Its first line:
 - **Channel rack and step sequencer** with swing, accents and 27 drums: 808 and 909
   kits, lo-fi kits, cymbals and hand percussion, five of them recorded: tambourine, triangle,
   claves, wood block and bongo.
-- **Piano roll** with scales, chords, note dragging and a velocity lane, for 30 instruments: a
-  grand piano, marimba, vibraphone, harp and upright bass played from recordings, and synthesized
-  keys, mallets, plucked strings, synths, basses and winds.
+- **Piano roll** with scales, chords, note dragging and a velocity lane, for 41 instruments: a
+  grand piano, marimba, vibraphone, harp and upright bass played from recordings, a whole
+  orchestra of twelve sections, from violins to tuba, recorded too and held as long as the key is,
+  and synthesized keys, mallets, plucked strings, synths, basses and winds. The web studio has no
+  orchestra, so a shared link swaps in its nearest sounds.
 - **Mixer** with volume, pan, filter, reverb and delay sends, sidechain ducking and level meters.
 - **Patterns and arrangement.** Up to 16 patterns, laid out into a song.
 - **Live code view.** Every edit on the grid rewrites the code, and every edit in the code redraws
@@ -96,10 +98,10 @@ The same song reads line for line in every language. Its first line:
 - **Export** to MIDI and WAV, or share a link that opens the beat in the web studio.
 - **A coach** that answers questions about the code and teaches nine lessons, from the first kick
   to a full arrangement.
-- **137 built-in songs**, on shelves to pick from: 104 written by the app's own composer in 26
-  genres, original beats, public-domain classics, and six starting points, one style for each
-  sound no other song plays. The composed songs and the starting points are under the MIT License,
-  so what you make from them is yours.
+- **139 built-in songs**, on shelves to pick from: 104 written by the app's own composer in 26
+  genres, original beats, public-domain classics, two of them arranged for the orchestra, and six
+  starting points, one style for each sound no other song plays. The composed songs and the
+  starting points are under the MIT License, so what you make from them is yours.
 - **A composer.** Each of the 104 is a whole song, 1:35 to 3:20 long, with an intro, verses, a
   chorus, often a bridge, and an outro, from boom bap, trap and drill through reggaeton, afrobeats
   and amapiano to house, drum and bass, synthwave, jazz and film. The genres are data; the
