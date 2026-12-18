@@ -4,6 +4,8 @@ import {
   createChannel,
   createDrumChannel,
   createInstrumentChannel,
+  forTheWebStudio,
+  hasAppOnlySounds,
   hasRecordings,
   withoutRecording,
   withoutRecordings,
@@ -106,5 +108,44 @@ describe('instruments of your own', () => {
   it('counts as a sound of your own the song plays, and goes where sounds of your own cannot', () => {
     expect(hasRecordings(yours)).toBe(true);
     expect(withoutRecordings(yours)).toEqual(plain);
+  });
+});
+
+describe('the orchestra on the web', () => {
+  const orchestral = songFrom(
+    'var song = new Song();',
+    'var tune = song.Instrument(Instruments.Oboe);',
+    'tune.Recording = "warm-strings";',
+    'var low = song.Instrument(Instruments.Cellos);',
+    'var keys = song.Instrument(Instruments.ElectricPiano);',
+  );
+  const asOnTheWeb = songFrom(
+    'var song = new Song();',
+    'var tune = song.Instrument(Instruments.Flute);',
+    'var low = song.Instrument(Instruments.Strings);',
+    'var keys = song.Instrument(Instruments.ElectricPiano);',
+  );
+
+  it('tells whether a song plays an instrument only the app has', () => {
+    expect(hasAppOnlySounds(orchestral)).toBe(true);
+    expect(hasAppOnlySounds(asOnTheWeb)).toBe(false);
+  });
+
+  it("swaps each orchestra instrument for the web studio's nearest, keeping the channel", () => {
+    const [tune, low, keys] = forTheWebStudio(orchestral).channels;
+    expect(tune).toMatchObject({ id: 'tune', sound: 'flute' });
+    expect(tune?.recording).toBeUndefined();
+    expect(low).toMatchObject({ id: 'low', sound: 'strings', releaseSeconds: 0.3 });
+    expect(keys).toBe(orchestral.channels[2]);
+  });
+
+  it('only takes off the sounds of your own when the song has no orchestra', () => {
+    const yours = songFrom(
+      'var song = new Song();',
+      'var keys = song.Instrument(Instruments.ElectricPiano);',
+      'keys.Recording = "warm-strings";',
+    );
+    expect(forTheWebStudio(yours)).toEqual(withoutRecordings(yours));
+    expect(forTheWebStudio(asOnTheWeb)).toBe(asOnTheWeb);
   });
 });

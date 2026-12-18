@@ -1,6 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 
 import {
+  isAppOnly,
+  WEB_STAND_INS,
   DRUMS,
   INSTRUMENTS,
   isDrumId,
@@ -75,5 +77,15 @@ describe('SOUND_IDS and soundsIn', () => {
     expect(SOUND_GROUPS.flatMap(soundsIn)).toHaveLength(SOUND_IDS.length);
     expect(soundsIn('Drums')).toEqual(drumIds);
     expect(soundsIn('Bass')).toContain('sub');
+  });
+});
+
+describe('the web stand-ins', () => {
+  it('give every instrument only the app has a sound the web studio plays', () => {
+    for (const [appOnly, standIn] of Object.entries(WEB_STAND_INS)) {
+      expect(isInstrumentId(appOnly) && isAppOnly(appOnly)).toBe(true);
+      expect(isAppOnly(standIn)).toBe(false);
+    }
+    expect(isAppOnly('strings')).toBe(false);
   });
 });

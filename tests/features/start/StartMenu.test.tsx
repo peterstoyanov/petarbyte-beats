@@ -1,6 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { THEMES } from '@/domain/classics/classics';
 import { LESSONS } from '@/domain/coach/lessons';
 import { GENRE_IDS } from '@/domain/composer/genres';
 import type { MakerPath } from '@/domain/start/makerPath';
@@ -17,6 +18,7 @@ const renderMenu = async ({
     onNewBeat: jest.fn(),
     onOpenSongs: jest.fn(),
     onLearn: jest.fn(),
+    onOpenClassics: jest.fn(),
     onChangePath: jest.fn(),
     onChangeLook: jest.fn(),
     onOpenAbout: jest.fn(),
@@ -28,7 +30,7 @@ const renderMenu = async ({
 /** The cards' titles, top to bottom. */
 const cardTitles = () =>
   screen
-    .getAllByText(/^(Your song|Your sounds|New beat|Songs|Learn)$/)
+    .getAllByText(/^(Your song|Your sounds|New beat|Songs|Learn|Learn the classics)$/)
     .map((title) => title.props.children);
 
 describe('StartMenu', () => {
@@ -39,33 +41,46 @@ describe('StartMenu', () => {
 
   it('numbers its choices in the order of the path', async () => {
     await renderMenu();
-    expect(cardTitles()).toEqual(['New beat', 'Songs', 'Your sounds', 'Learn']);
+    expect(cardTitles()).toEqual([
+      'New beat',
+      'Learn the classics',
+      'Songs',
+      'Your sounds',
+      'Learn',
+    ]);
     expect(screen.getByText('01')).toBeOnTheScreen();
-    expect(screen.getByText('04')).toBeOnTheScreen();
-    expect(screen.queryByText('05')).not.toBeOnTheScreen();
+    expect(screen.getByText('05')).toBeOnTheScreen();
+    expect(screen.queryByText('06')).not.toBeOnTheScreen();
   });
 
   it('leads creators with their own sounds', async () => {
     await renderMenu({ path: 'own-sounds' });
     expect(screen.getByRole('header')).toHaveTextContent(/Your sounds\./);
-    expect(cardTitles()).toEqual(['Your sounds', 'New beat', 'Songs']);
+    expect(cardTitles()).toEqual(['Your sounds', 'New beat', 'Songs', 'Learn the classics']);
   });
 
   it('offers those who came for code a beat to write', async () => {
     await renderMenu({ path: 'code-only' });
     expect(screen.getByRole('header')).toHaveTextContent(/Music as code\./);
-    expect(cardTitles()).toEqual(['New beat', 'Songs', 'Learn']);
+    expect(cardTitles()).toEqual(['New beat', 'Songs', 'Learn', 'Learn the classics']);
     expect(screen.getByText(/^An empty song as code/)).toBeOnTheScreen();
   });
 
   it('puts the song in progress first', async () => {
     const { onContinue } = await renderMenu({ hasDraft: true });
-    expect(cardTitles()).toEqual(['Your song', 'New beat', 'Songs', 'Your sounds', 'Learn']);
+    expect(cardTitles()).toEqual([
+      'Your song',
+      'New beat',
+      'Learn the classics',
+      'Songs',
+      'Your sounds',
+      'Learn',
+    ]);
     await fireEvent.press(screen.getByRole('button', { name: /^Your song\./ }));
     expect(onContinue).toHaveBeenCalled();
   });
 
-  it('counts the songs and the lessons there are', async () => {
+  it('counts the songs, the lessons and the themes there are', async () => {
     await renderMenu();
     expect(
       screen.getByText(
@@ -73,6 +88,9 @@ describe('StartMenu', () => {
       ),
     ).toBeOnTheScreen();
     expect(screen.getByText(new RegExp(`^${LESSONS.length} lessons`))).toBeOnTheScreen();
+    expect(
+      screen.getByText(new RegExp(`^${THEMES.length} themes from the great symphonies`)),
+    ).toBeOnTheScreen();
   });
 
   it('answers each choice', async () => {
@@ -81,6 +99,7 @@ describe('StartMenu', () => {
     await fireEvent.press(screen.getByRole('button', { name: /^New beat\./ }));
     await fireEvent.press(screen.getByRole('button', { name: /^Songs\./ }));
     await fireEvent.press(screen.getByRole('button', { name: /^Learn\./ }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Learn the classics\./ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Change what you want to make' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Change the look' }));
     await fireEvent.press(screen.getByRole('button', { name: 'About and credits' }));
@@ -88,6 +107,7 @@ describe('StartMenu', () => {
     expect(actions.onNewBeat).toHaveBeenCalled();
     expect(actions.onOpenSongs).toHaveBeenCalled();
     expect(actions.onLearn).toHaveBeenCalled();
+    expect(actions.onOpenClassics).toHaveBeenCalled();
     expect(actions.onChangePath).toHaveBeenCalled();
     expect(actions.onChangeLook).toHaveBeenCalled();
     expect(actions.onOpenAbout).toHaveBeenCalled();

@@ -62,6 +62,17 @@ const CHANNEL_NAMES = {
   sax: 'sax',
   choir: 'choir',
   sawlead: 'lead',
+  violins: 'violins',
+  violas: 'violas',
+  cellos: 'cellos',
+  contrabass: 'bass',
+  oboe: 'oboe',
+  clarinet: 'clarinet',
+  bassoon: 'bassoon',
+  horn: 'horn',
+  trumpet: 'trumpet',
+  trombone: 'trombone',
+  tuba: 'tuba',
 } as const satisfies Record<SoundId, string>;
 
 /** Numbering starts at 2, so the second kick is kick2. */

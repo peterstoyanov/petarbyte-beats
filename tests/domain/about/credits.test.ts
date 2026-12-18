@@ -5,12 +5,14 @@ import { describe, expect, it } from '@jest/globals';
 
 import { CREDITS } from '@/domain/about/credits';
 
-const AUDIO = join(__dirname, '../../../assets/audio');
+const ASSETS = join(__dirname, '../../../assets');
+const AUDIO = join(ASSETS, 'audio');
 
-/** The license file beside each set of recordings, with its lines run together. */
-const licenseFiles = readdirSync(AUDIO).map((folder) =>
-  readFileSync(join(AUDIO, folder, 'LICENSE.md'), 'utf8').replace(/\s+/g, ' '),
-);
+/** The license file beside each set of recordings, and the font's, with its lines run together. */
+const licenseFiles = [
+  ...readdirSync(AUDIO).map((folder) => join(AUDIO, folder, 'LICENSE.md')),
+  join(ASSETS, 'fonts', 'LICENSE.md'),
+].map((file) => readFileSync(file, 'utf8').replace(/\s+/g, ' '));
 
 describe('the credits', () => {
   it.each(CREDITS.map((credit) => [credit.work, credit] as const))(
@@ -25,7 +27,7 @@ describe('the credits', () => {
     },
   );
 
-  it('credit every set of recordings', () => {
+  it('credit every set of recordings, and the music font', () => {
     for (const file of licenseFiles) {
       expect(CREDITS.some((credit) => file.includes(credit.work))).toBe(true);
     }

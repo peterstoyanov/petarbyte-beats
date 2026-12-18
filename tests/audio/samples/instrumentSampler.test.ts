@@ -1,13 +1,14 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { AudioContext, type AudioBufferSourceNode } from 'react-native-audio-api';
 
+import { CELLOS_SAMPLES } from '@/audio/samples/cellosRecordings';
 import { InstrumentSampler } from '@/audio/samples/instrumentSampler';
 import { PIANO_SAMPLES } from '@/audio/samples/pianoRecordings';
 
 /** A sampler, loaded unless told otherwise, and the nodes it makes when it plays. */
-const watchedSampler = async ({ isLoaded = true } = {}) => {
+const watchedSampler = async ({ isLoaded = true, samples = PIANO_SAMPLES } = {}) => {
   const context = new AudioContext();
-  const piano = new InstrumentSampler(context, PIANO_SAMPLES);
+  const piano = new InstrumentSampler(context, samples);
   if (isLoaded) await piano.load();
 
   const sources: AudioBufferSourceNode[] = [];
@@ -157,5 +158,20 @@ describe('InstrumentSampler', () => {
     const { stopTimes, play } = await watchedSampler();
     play(60, 0);
     expect(stopTimes[0]).toBeCloseTo(1 + 0.08 + 1);
+  });
+
+  it('lets a piano note ring out of its recording, never looping it', async () => {
+    const { sources, play } = await watchedSampler();
+    play(60);
+    expect(sources[0]?.loop).toBe(false);
+  });
+
+  it('loops the sustain of a bowed note, so it lasts as long as the key is held', async () => {
+    const { sources, stopTimes, play } = await watchedSampler({ samples: CELLOS_SAMPLES });
+    play(48, 4);
+    expect(sources[0]?.loop).toBe(true);
+    expect(sources[0]?.loopStart).toBe(0.5);
+    expect(sources[0]?.loopEnd).toBe(1.3);
+    expect(stopTimes[0]).toBeCloseTo(1 + 4 + 1);
   });
 });

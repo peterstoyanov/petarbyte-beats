@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from '@jest/globals';
 
 import { PRIVACY_POLICY_URL, REPOSITORY_URL, WEB_STUDIO_URL } from '@/domain/about/credits';
+import { THEMES } from '@/domain/classics/classics';
 import { LESSONS } from '@/domain/coach/lessons';
 import { GENRE_IDS } from '@/domain/composer/genres';
 import { LANGUAGE_NAMES } from '@/domain/languages/codeLanguages';
@@ -38,6 +39,7 @@ const FACTS = [
   `${Object.keys(DRUMS).length} drums`,
   `${Object.keys(INSTRUMENTS).length} instruments`,
   `${LESSONS.length} short lessons`,
+  `${THEMES.length} themes from the great symphonies`,
 ];
 
 const wordsOf = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];

@@ -8,7 +8,7 @@ export type MakerPathChoice = {
 };
 
 /** The start screen's cards, besides the song in progress. */
-export type StartCardKey = 'record' | 'new' | 'songs' | 'learn';
+export type StartCardKey = 'record' | 'new' | 'songs' | 'learn' | 'classics';
 
 /** How the start screen greets a path, and the order its cards come in, the main one first. */
 export type StartLayout = {
@@ -55,31 +55,31 @@ export const START_LAYOUTS = {
   'code-to-music': {
     headline: 'Write code.\nHear it play.',
     lead: 'Every beat here is a program. Change a line and the music answers.',
-    cards: ['new', 'learn', 'songs', 'record'],
+    cards: ['new', 'learn', 'classics', 'songs', 'record'],
     newBeat: WRITE_A_BEAT,
   },
   'music-and-code': {
     headline: 'Make a beat.\nRead it as code.',
     lead: `Every beat you make here is also a program in ${LANGUAGE_NAMES}.`,
-    cards: ['new', 'songs', 'record', 'learn'],
+    cards: ['new', 'classics', 'songs', 'record', 'learn'],
     newBeat: TAP_A_BEAT,
   },
   'music-only': {
     headline: 'Make a beat.\nJust the music.',
     lead: 'Tap the steps, play a song, record your own sounds.',
-    cards: ['new', 'songs', 'record', 'learn'],
+    cards: ['new', 'songs', 'classics', 'record', 'learn'],
     newBeat: TAP_A_BEAT,
   },
   'code-only': {
     headline: 'Music as code.\nRead every line.',
     lead: 'The studio opens on the code. Write a beat, or read how a song is built.',
-    cards: ['new', 'songs', 'learn'],
+    cards: ['new', 'songs', 'learn', 'classics'],
     newBeat: WRITE_A_BEAT,
   },
   'own-sounds': {
     headline: 'Your sounds.\nYour beat.',
     lead: 'Knock, clap, hum a tune. Get a beat made of it and post it as a video.',
-    cards: ['record', 'new', 'songs'],
+    cards: ['record', 'new', 'songs', 'classics'],
     newBeat: TAP_A_BEAT,
   },
 } as const satisfies Record<MakerPath, StartLayout>;

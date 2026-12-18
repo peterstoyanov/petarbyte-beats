@@ -103,7 +103,7 @@ describe('Studio with sounds of your own', () => {
 
   it("makes an instrument play one of your own from its settings, and shows it as the channel's", async () => {
     await fileInstrumentStore.save(
-      requireRecordingName('cello'),
+      requireRecordingName('theremin'),
       oneRecordingInstrument({ file: '0.wav', rootKey: 48, releaseSeconds: 0.8 }),
       [RECORDING],
     );
@@ -111,18 +111,18 @@ describe('Studio with sounds of your own', () => {
     await fireEvent(screen.getByRole('button', { name: 'lead, Pluck' }), 'longPress');
     await fireEvent.press(screen.getByRole('button', { name: 'Change the sound of lead' }));
     // An instrument is offered instruments of your own, never hits.
-    await fireEvent.press(await screen.findByRole('button', { name: 'Hear Cello' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hear Theremin' }));
     await settle();
     expect(player.auditionNote).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        channel: expect.objectContaining({ recording: 'cello', releaseSeconds: 0.8 }),
+        channel: expect.objectContaining({ recording: 'theremin', releaseSeconds: 0.8 }),
       }),
     );
 
-    await fireEvent.press(screen.getByRole('button', { name: /^Cello/ }));
-    expect(screen.getByText('Cello')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: /^Theremin/ }));
+    expect(screen.getByText('Theremin')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Change the sound of lead' }));
-    expect(await screen.findByRole('button', { name: /^Cello/ })).toBeSelected();
+    expect(await screen.findByRole('button', { name: /^Theremin/ })).toBeSelected();
     expect(screen.getByRole('button', { name: 'Pluck' })).not.toBeSelected();
   });
 

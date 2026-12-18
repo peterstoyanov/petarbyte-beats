@@ -8,7 +8,7 @@ import { shareLink } from '@/domain/export/shareLink';
 import { wavFile } from '@/domain/export/wavFile';
 import type { CodeLanguage } from '@/domain/languages/codeLanguages';
 import { toCSharp } from '@/domain/languages/translateCode';
-import { hasRecordings, withoutRecordings } from '@/domain/song/channels';
+import { forTheWebStudio, hasAppOnlySounds, hasRecordings } from '@/domain/song/channels';
 import type { Song } from '@/domain/song/types';
 import { copyText } from '@/platform/clipboard';
 import { shareFile, SharingUnavailableError, type FileToShare } from '@/platform/shareFile';
@@ -19,6 +19,8 @@ const MESSAGES = {
   linkCopied: 'Link copied. The whole beat is inside the link.',
   linkCopiedWithDrums:
     'Link copied. Your own sounds stay on this phone, so the web studio plays its own in their place.',
+  linkCopiedWithOrchestra:
+    'Link copied. The orchestra lives in the app, so the web studio plays its strings, flute, sax and brass in its place.',
   copyFailed: 'Could not copy. Try again.',
   shareFailed: 'Could not share the file. Try again.',
   renderFailed: 'Could not render the WAV. Try again.',
@@ -93,13 +95,15 @@ export const useExport = ({
   );
   const copyCode = useCallback(() => copy(code, MESSAGES.codeCopied), [copy, code]);
   // The web studio cannot play the sounds recorded here, so the link carries their drums.
-  const copyLink = useCallback(
-    () =>
-      hasRecordings(song)
-        ? copy(shareLink(writeSongCode(withoutRecordings(song))), MESSAGES.linkCopiedWithDrums)
-        : copy(shareLink(toCSharp(code, language)), MESSAGES.linkCopied),
-    [copy, code, language, song],
-  );
+  const copyLink = useCallback(() => {
+    if (hasRecordings(song)) {
+      copy(shareLink(writeSongCode(forTheWebStudio(song))), MESSAGES.linkCopiedWithDrums);
+    } else if (hasAppOnlySounds(song)) {
+      copy(shareLink(writeSongCode(forTheWebStudio(song))), MESSAGES.linkCopiedWithOrchestra);
+    } else {
+      copy(shareLink(toCSharp(code, language)), MESSAGES.linkCopied);
+    }
+  }, [copy, code, language, song]);
 
   const share = useCallback(
     async (file: FileToShare) => {

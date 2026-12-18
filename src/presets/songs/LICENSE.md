@@ -22,8 +22,8 @@ Any commercial use needs written permission from the author.
 
 ## Classical pieces, the empty song and the starting points
 
-The classical pieces are public-domain compositions. Their files here, `empty.cs` and the
-starting points are covered by the repository's [MIT License](../../../LICENSE) like the code.
+The classical pieces, the two for orchestra among them, are public-domain compositions. Their
+files here, `empty.cs` and the starting points are covered by the repository's [MIT License](../../../LICENSE) like the code.
 The starting points are made to be built on, so a beat made from one belongs to whoever made it,
 to share or sell:
 

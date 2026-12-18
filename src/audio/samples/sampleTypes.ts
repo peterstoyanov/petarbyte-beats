@@ -5,6 +5,14 @@ export type Recording = {
   /** The note the recording was made at. */
   readonly midi: MidiNote;
   readonly asset: number;
+  /** A stretch that repeats while the key is held, for a sound that sustains. */
+  readonly loop?: SampleLoop;
+};
+
+/** Where a recording loops, in seconds from its start. */
+export type SampleLoop = {
+  readonly start: number;
+  readonly end: number;
 };
 
 /** The recordings of an instrument, and how they are played. */

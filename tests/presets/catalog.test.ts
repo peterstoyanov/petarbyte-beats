@@ -68,9 +68,9 @@ describe('presetsIn', () => {
     ]);
   });
 
-  it('has 11 songs, 104 composed in four families, 10 classical pieces, 6 loops and 6 starters', () => {
+  it('has 11 songs, 104 composed in four families, 10 classical pieces, 2 for orchestra, 6 loops and 6 starters', () => {
     const counts = PRESET_GROUPS.map((group) => presetsIn(group.id).length);
-    expect(counts).toEqual([11, 24, 24, 36, 20, 10, 6, 6]);
+    expect(counts).toEqual([11, 24, 24, 36, 20, 10, 2, 6, 6]);
   });
 
   it('plays every sound of the studio in at least one song', () => {

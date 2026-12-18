@@ -3,14 +3,26 @@ import type { BaseAudioContext } from 'react-native-audio-api';
 import type { DrumChannel, Song } from '@/domain/song/types';
 import type { InstrumentId } from '@/domain/sounds/catalog';
 
+import { BASSOON_SAMPLES } from './bassoonRecordings';
+import { CELLOS_SAMPLES } from './cellosRecordings';
+import { CLARINET_SAMPLES } from './clarinetRecordings';
+import { CONTRABASS_SAMPLES } from './contrabassRecordings';
 import { DrumSampler, isSampledDrum, type SampledDrumId } from './drumSampler';
+import { FLUTE_SAMPLES } from './fluteRecordings';
 import { HARP_SAMPLES } from './harpRecordings';
+import { HORN_SAMPLES } from './hornRecordings';
 import { InstrumentSampler } from './instrumentSampler';
 import { MARIMBA_SAMPLES } from './marimbaRecordings';
+import { OBOE_SAMPLES } from './oboeRecordings';
 import { PIANO_SAMPLES } from './pianoRecordings';
 import type { InstrumentSamples } from './sampleTypes';
+import { TROMBONE_SAMPLES } from './tromboneRecordings';
+import { TRUMPET_SAMPLES } from './trumpetRecordings';
+import { TUBA_SAMPLES } from './tubaRecordings';
 import { UPRIGHT_SAMPLES } from './uprightRecordings';
 import { VIBES_SAMPLES } from './vibesRecordings';
+import { VIOLAS_SAMPLES } from './violasRecordings';
+import { VIOLINS_SAMPLES } from './violinsRecordings';
 
 /** The instruments played from recordings rather than synthesized. */
 const INSTRUMENT_SAMPLES = {
@@ -19,6 +31,18 @@ const INSTRUMENT_SAMPLES = {
   vibes: VIBES_SAMPLES,
   harp: HARP_SAMPLES,
   upright: UPRIGHT_SAMPLES,
+  violins: VIOLINS_SAMPLES,
+  violas: VIOLAS_SAMPLES,
+  cellos: CELLOS_SAMPLES,
+  contrabass: CONTRABASS_SAMPLES,
+  flute: FLUTE_SAMPLES,
+  oboe: OBOE_SAMPLES,
+  clarinet: CLARINET_SAMPLES,
+  bassoon: BASSOON_SAMPLES,
+  horn: HORN_SAMPLES,
+  trumpet: TRUMPET_SAMPLES,
+  trombone: TROMBONE_SAMPLES,
+  tuba: TUBA_SAMPLES,
 } as const satisfies Partial<Record<InstrumentId, InstrumentSamples>>;
 
 export type SampledInstrumentId = keyof typeof INSTRUMENT_SAMPLES;

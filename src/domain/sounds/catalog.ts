@@ -1,7 +1,15 @@
 import type { MidiNote } from '@/domain/music/notes';
 
 /** The groups the sounds are sorted into, in the order the studio shows them. */
-export const SOUND_GROUPS = ['Drums', 'Keys', 'Plucked', 'Synths', 'Winds', 'Bass'] as const;
+export const SOUND_GROUPS = [
+  'Drums',
+  'Keys',
+  'Orchestra',
+  'Plucked',
+  'Synths',
+  'Winds',
+  'Bass',
+] as const;
 
 export type SoundGroup = (typeof SOUND_GROUPS)[number];
 
@@ -10,6 +18,7 @@ export type InstrumentGroup = Exclude<SoundGroup, 'Drums'>;
 export const SOUND_GROUP_LABELS = {
   Drums: 'Drums',
   Keys: 'Keys and mallets',
+  Orchestra: 'Orchestra',
   Plucked: 'Guitars and plucked',
   Synths: 'Synths',
   Winds: 'Winds and voices',
@@ -104,16 +113,63 @@ export const INSTRUMENTS = {
   },
   harp: { label: 'Harp', group: 'Plucked', lowest: 36, highest: 96, releaseSeconds: 1.4 },
   kalimba: { label: 'Kalimba', group: 'Plucked', lowest: 55, highest: 96, releaseSeconds: 0.6 },
-  flute: { label: 'Flute', group: 'Winds', lowest: 60, highest: 96, releaseSeconds: 0.12 },
+  flute: { label: 'Flute', group: 'Orchestra', lowest: 60, highest: 96, releaseSeconds: 0.15 },
   brass: { label: 'Brass', group: 'Winds', lowest: 40, highest: 84, releaseSeconds: 0.15 },
   sax: { label: 'Saxophone', group: 'Winds', lowest: 44, highest: 84, releaseSeconds: 0.1 },
   choir: { label: 'Choir', group: 'Winds', lowest: 48, highest: 84, releaseSeconds: 0.7 },
   sawlead: { label: 'Saw Lead', group: 'Synths', lowest: 48, highest: 96, releaseSeconds: 0.12 },
+  violins: { label: 'Violins', group: 'Orchestra', lowest: 55, highest: 91, releaseSeconds: 0.3 },
+  violas: { label: 'Violas', group: 'Orchestra', lowest: 48, highest: 88, releaseSeconds: 0.3 },
+  cellos: { label: 'Cellos', group: 'Orchestra', lowest: 36, highest: 76, releaseSeconds: 0.3 },
+  contrabass: {
+    label: 'Double Bass',
+    group: 'Orchestra',
+    lowest: 28,
+    highest: 60,
+    releaseSeconds: 0.3,
+  },
+  oboe: { label: 'Oboe', group: 'Orchestra', lowest: 58, highest: 91, releaseSeconds: 0.15 },
+  clarinet: {
+    label: 'Clarinet',
+    group: 'Orchestra',
+    lowest: 50,
+    highest: 91,
+    releaseSeconds: 0.15,
+  },
+  bassoon: { label: 'Bassoon', group: 'Orchestra', lowest: 38, highest: 75, releaseSeconds: 0.15 },
+  horn: { label: 'French Horn', group: 'Orchestra', lowest: 34, highest: 77, releaseSeconds: 0.2 },
+  trumpet: { label: 'Trumpet', group: 'Orchestra', lowest: 52, highest: 84, releaseSeconds: 0.15 },
+  trombone: { label: 'Trombone', group: 'Orchestra', lowest: 40, highest: 70, releaseSeconds: 0.2 },
+  tuba: { label: 'Tuba', group: 'Orchestra', lowest: 28, highest: 58, releaseSeconds: 0.2 },
 } as const satisfies Record<string, InstrumentSound>;
 
 export type DrumId = keyof typeof DRUMS;
 export type InstrumentId = keyof typeof INSTRUMENTS;
 export type SoundId = DrumId | InstrumentId;
+
+/**
+ * The web studio has no orchestra yet, so a link to it carries the sound of its own nearest to
+ * each orchestral instrument: its strings, its flute, its saxophone or its brass.
+ */
+export const WEB_STAND_INS = {
+  violins: 'strings',
+  violas: 'strings',
+  cellos: 'strings',
+  contrabass: 'strings',
+  oboe: 'flute',
+  clarinet: 'flute',
+  bassoon: 'sax',
+  horn: 'brass',
+  trumpet: 'brass',
+  trombone: 'brass',
+  tuba: 'brass',
+} as const satisfies Partial<Record<InstrumentId, InstrumentId>>;
+
+export type OrchestraOnlyId = keyof typeof WEB_STAND_INS;
+
+/** Whether the web studio lacks the instrument, and plays a stand-in for it. */
+export const isAppOnly = (id: InstrumentId): id is OrchestraOnlyId =>
+  Object.hasOwn(WEB_STAND_INS, id);
 
 export const isDrumId = (id: string): id is DrumId => Object.hasOwn(DRUMS, id);
 

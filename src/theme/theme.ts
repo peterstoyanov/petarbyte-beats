@@ -19,6 +19,8 @@ const COMMENT_SHARE = 0.75;
 /** The web's Plucked and Winds groups are color-mix() blends of the others. */
 const PLUCKED_DRUMS_SHARE = 0.55;
 const WINDS_SYNTHS_SHARE = 0.5;
+/** The orchestra is warm: between the keys and the bass. */
+const ORCHESTRA_KEYS_SHARE = 0.6;
 const GLOW_RADIUS = 14;
 const BEVEL_WIDTH = 2;
 const BEVEL_LIGHT = '#ffffff';
@@ -177,6 +179,7 @@ const typographyOf = (tokens: ThemeTokens): Theme['typography'] => {
 const soundGroupColorsOf = (tokens: ThemeTokens): Theme['soundGroupColors'] => ({
   Drums: tokens.hDrums,
   Keys: tokens.hKeys,
+  Orchestra: mixColors(tokens.hKeys, tokens.hBass, ORCHESTRA_KEYS_SHARE),
   Plucked: mixColors(tokens.hDrums, tokens.hKeys, PLUCKED_DRUMS_SHARE),
   Synths: tokens.hSynths,
   Winds: mixColors(tokens.hSynths, tokens.hKeys, WINDS_SYNTHS_SHARE),
