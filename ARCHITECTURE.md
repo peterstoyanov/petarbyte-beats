@@ -35,20 +35,32 @@ Two consequences follow, and both are tested:
   moved into its place, so an app the system ends in the middle of a save keeps the last song
   whole. See `src/storage/documentFile.ts`.
 
-## One program, three languages
+## One program, six languages
 
-The code can be read and written in C#, JavaScript or Python. C# stays the only language the app
-keeps a song in and parses; the other two are translations of it, in
-`src/domain/languages/translateCode.ts`. The translation works piece by piece and never crosses a
-line break, so line 7 is line 7 in every language. A mistake, a lit step and a question to the
-coach about a line all point at the same line, and the parser, the lessons and the draft did not
-change.
+The code can be read and written in C#, JavaScript, TypeScript, Python, Java and C++. C# stays the
+only language the app keeps a song in and parses; the others are translations of it. Each has a
+`Translator` of its own in `src/domain/languages/translate/`, a way there from C# and a way back,
+and `translateCode.ts` picks one. The translation works on tokens and never adds or removes a line
+break, so line 7 is line 7 in every language. A mistake, a lit step and a question to the coach
+about a line all point at the same line, and the parser, the lessons and the draft did not change.
 
-Only what differs is translated: `var` and `new`, named arguments (`bpm: 120`, `{ bpm: 120 }`,
-`bpm=120`), the case of members (`Drum`, `drum`), semicolons, `true`, and the comment sign. Strings
-and the sounds' names stay as they are, and a line's steps move with it, so the playhead lights
-the right character. Every built-in song goes to each language and back byte for byte in the
-tests. The link to the web studio always carries the C#.
+Only what differs is translated, and each language in its own idiom:
+
+| Language   | Declares           | Named arguments      | Members           | Sounds           |
+| ---------- | ------------------ | -------------------- | ----------------- | ---------------- |
+| C#         | `var`              | `bpm: 120`           | `ReleaseSeconds`  | `Drums.Kick808`  |
+| JavaScript | `const`            | `{ bpm: 120 }`       | `releaseSeconds`  | `Drums.Kick808`  |
+| TypeScript | `const kick: Drum` | `{ bpm: 120 }`       | `releaseSeconds`  | `Drums.Kick808`  |
+| Python     | nothing            | `bpm=120`            | `release_seconds` | `Drums.Kick808`  |
+| Java       | `var`              | chained, `.bpm(120)` | `releaseSeconds`  | `Drums.KICK_808` |
+| C++        | `auto`             | `{.bpm = 120}`       | `release_seconds` | `Drums::Kick808` |
+
+Python also leaves out `new` and the semicolons, writes `True`, and comments with `#`; C++ makes
+the song by calling it, with no `new`. Java's constants grow by different lengths, so in a column
+of drums every line's steps move as far as the most any sound grew, and back by the same in
+reverse: the steps stay lined up in both. Strings stay as they are, and a line's steps move with
+it, so the playhead lights the right character. Every built-in song goes to each language and
+back byte for byte in the tests. The link to the web studio always carries the C#.
 
 ## The web studio is the reference
 
