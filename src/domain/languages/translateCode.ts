@@ -1,4 +1,5 @@
 import { LANGUAGE_DETAILS, type CodeLanguage } from './codeLanguages';
+import { CPP } from './translate/cpp';
 import { JAVA } from './translate/java';
 import { JAVASCRIPT, TYPESCRIPT } from './translate/javaScript';
 import { PYTHON } from './translate/python';
@@ -28,6 +29,7 @@ const TRANSLATORS: Readonly<Record<OtherLanguage, Translator>> = {
   typescript: TYPESCRIPT,
   python: PYTHON,
   java: JAVA,
+  cpp: CPP,
 };
 
 /** A song's code in another language, from the C# the app keeps. */

@@ -162,6 +162,40 @@ describe('translateCode', () => {
     expect(toCSharp(fromCSharp(nested, 'java'), 'java')).toBe(nested);
   });
 
+  it('writes the code in C++, with named arguments as designated initializers', () => {
+    expect(fromCSharp(SHORT, 'cpp')).toBe(
+      lines(
+        '// PetarByte Beats: this beat, written as C++ code.',
+        'auto song = Song({.bpm = 120, .bars = 1, .swing = 0, .key = "A minor"});',
+        'auto kick = song.drum(Drums::Kick808, "x...x...x...x...");',
+        'kick.volume = 0.7;',
+        'kick.mute = true;',
+        'auto lead = song.instrument(Instruments::Pluck);',
+        'lead.play(0, 2, "C4 E4", {.velocity = 0.5}); // a chord',
+        'auto intro = song.pattern({.bars = 2});',
+        'song.arrange(intro, intro);',
+        'song.play();',
+      ),
+    );
+    expect(fromCSharp('kick.ReleaseSeconds = 1;', 'cpp')).toBe('kick.release_seconds = 1;');
+  });
+
+  it('reads C++ written its own way', () => {
+    expect(toCSharp('auto song = Song({ .bpm = 90, .swing = 10 });', 'cpp')).toBe(
+      'var song = new Song(bpm: 90, swing: 10);',
+    );
+    expect(toCSharp('auto kick = song.drum(Drums.Kick808);', 'cpp')).toBe(
+      'var kick = song.Drum(Drums.Kick808);',
+    );
+    expect(toCSharp('lead.play(0, 2, "C4", {.velocity = .5});', 'cpp')).toBe(
+      'lead.Play(0, 2, "C4", velocity: .5);',
+    );
+    expect(toCSharp('song.play(); // done', 'cpp')).toBe('song.Play(); // done');
+    // A colon outside a call is no named argument, nor a scope with no list of sounds before it.
+    expect(fromCSharp('// Make it once: var a = 1;', 'cpp')).toBe('// Make it once: var a = 1;');
+    expect(toCSharp('auto a = b ? 1 : 2;', 'cpp')).toBe('var a = b ? 1 : 2;');
+  });
+
   it('writes the code in Python', () => {
     expect(fromCSharp(SHORT, 'python')).toBe(
       lines(

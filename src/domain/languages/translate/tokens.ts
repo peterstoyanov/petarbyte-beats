@@ -130,6 +130,19 @@ export const replaceName = (tokens: readonly Token[], from: string, to: string):
 export const renameWord = (token: Token, words: ReadonlyMap<string, string>): Token =>
   token.kind === 'name' ? { ...token, text: words.get(token.text) ?? token.text } : token;
 
+/**
+ * The braces that gather named arguments, `{ bpm: 120 }`, left out with the spaces just inside
+ * them, so the arguments are the call's own again.
+ */
+export const unwrapBraces = (tokens: readonly Token[]): Token[] =>
+  tokens.filter((token, index) => {
+    if (token.text === '{') return false;
+    if (token.text === '}') return false;
+    if (token.kind === 'space' && tokens[index - 1]?.text === '{') return false;
+    if (token.kind === 'space' && tokens[index + 1]?.text === '}') return false;
+    return true;
+  });
+
 const CLOSING_BRACKETS: ReadonlySet<string> = new Set([')', '}']);
 
 /**

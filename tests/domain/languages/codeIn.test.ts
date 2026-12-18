@@ -129,12 +129,18 @@ describe('messageIn', () => {
     expect(messageIn(message, 'java')).toBe(
       'There is already a song. Make it once: var intro = song.pattern().bars(1);',
     );
+    expect(messageIn(message, 'cpp')).toBe(
+      'There is already a song. Make it once: auto intro = song.pattern({.bars = 1});',
+    );
   });
 
   it('names the sounds in a message as the language does', () => {
     const message = 'There is no Drums.Kick9. Try Drums.Kick808, Drums.OpenHat808 and more.';
     expect(messageIn(message, 'java')).toBe(
       'There is no Drums.KICK_9. Try Drums.KICK_808, Drums.OPEN_HAT_808 and more.',
+    );
+    expect(messageIn(message, 'cpp')).toBe(
+      'There is no Drums::Kick9. Try Drums::Kick808, Drums::OpenHat808 and more.',
     );
     expect(messageIn(message, 'python')).toBe(message);
   });

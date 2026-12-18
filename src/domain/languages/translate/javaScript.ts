@@ -8,6 +8,7 @@ import {
   renameMembers,
   replaceName,
   terminateStatements,
+  unwrapBraces,
   upperFirst,
   type Token,
   type Translator,
@@ -26,7 +27,7 @@ export const JAVASCRIPT: Translator = {
       replaceName(replaceName(dropTrailingCommas(source), 'const', 'var'), 'let', 'var'),
       upperFirst,
     );
-    return terminateStatements(unwrapNamedArguments(renamed));
+    return terminateStatements(unwrapBraces(renamed));
   },
   member: lowerFirst,
   sound: keepName,
@@ -53,17 +54,6 @@ const wrapNamedArguments = (tokens: readonly Token[]): Token[] => {
   });
   return result;
 };
-
-/** The object of named arguments opened again into the call's own arguments. */
-const unwrapNamedArguments = (tokens: readonly Token[]): Token[] =>
-  tokens.filter((token, index) => {
-    if (token.text === '{') return false;
-    if (token.text === '}') return false;
-    // The space just inside the braces goes with them.
-    if (token.kind === 'space' && tokens[index - 1]?.text === '{') return false;
-    if (token.kind === 'space' && tokens[index + 1]?.text === '}') return false;
-    return true;
-  });
 
 /**
  * TypeScript is JavaScript that names the type of what each line makes, `const kick: Drum =

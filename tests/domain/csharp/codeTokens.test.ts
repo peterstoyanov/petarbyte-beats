@@ -55,6 +55,15 @@ describe('tokenizeLine', () => {
     ]);
   });
 
+  it("colors C++'s auto, and its char in single quotes", () => {
+    expect(kinds(tokenizeLine('auto kick = song.drum(Drums::Kick808);', 'cpp'))).toEqual([
+      'keyword:auto',
+      'function:drum',
+      'type:Drums',
+    ]);
+    expect(tokenizeLine("char c = 'x';", 'cpp')).toContainEqual({ kind: 'string', text: "'x'" });
+  });
+
   it('colors numbers, a comment to the end of the line, and a type called as one', () => {
     expect(kinds(tokenizeLine('var song = new Song(bpm: 120); // a 0.5 swing'))).toEqual([
       'keyword:var',

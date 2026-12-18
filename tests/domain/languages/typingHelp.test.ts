@@ -49,6 +49,13 @@ describe('soundSuggestions', () => {
     expect(soundSuggestions('Drums.Kick808, "x', 'csharp')).toEqual({ names: [], typed: 0 });
   });
 
+  it('names the sounds after the scope C++ reaches them through', () => {
+    expect(soundSuggestions('auto kick = song.drum(Drums::Kick', 'cpp')).toEqual({
+      names: ['Kick808', 'Kick909'],
+      typed: 4,
+    });
+  });
+
   it('names the sounds as Java constants in Java', () => {
     expect(soundSuggestions('var hat = song.drum(Drums.open', 'java')).toEqual({
       names: ['OPEN_HAT_808', 'OPEN_HAT_909'],

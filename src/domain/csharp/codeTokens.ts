@@ -29,6 +29,8 @@ const KEYWORDS: ReadonlySet<string> = new Set([
   'True',
   'False',
   'None',
+  // C++
+  'auto',
 ]);
 const TYPES: ReadonlySet<string> = new Set(['Song', 'Drums', 'Instruments']);
 /** What the song makes, which TypeScript names as types; in C# they are methods, as `Drum(`. */
@@ -56,8 +58,9 @@ const TOKEN_PATTERNS: Readonly<Record<CodeLanguage, RegExp>> = {
   javascript: JAVASCRIPT_TOKEN_PATTERN,
   typescript: JAVASCRIPT_TOKEN_PATTERN,
   python: PYTHON_TOKEN_PATTERN,
-  // Java writes strings and chars as C# does.
+  // Java and C++ write strings and chars as C# does.
   java: TOKEN_PATTERN,
+  cpp: TOKEN_PATTERN,
 };
 
 /** A line of code split into the pieces the code view colors. */
