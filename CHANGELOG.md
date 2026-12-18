@@ -8,6 +8,21 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- What it can do: Floppy's tour of every feature, each told in a sentence, shown in a few steps
+  with the names the screens use, and one tap from trying the real thing.
+- The manifesto: why the app is made and what it holds to, signed by Petar Stoyanov, linked from
+  the start screen and from About.
+- Floppy drops by the start screen now and then, on the second visit and every third after it,
+  with a tip that leads to something easy to miss. "Not now" sends him away until a later visit.
+- The start screen plays a beat written as code under its headline, a different groove from the
+  first screen's, lit step by step without a sound.
+
+### Fixed
+
+- A change to the saved answers made at the very moment they were read was saved as it had been,
+  not as it was changed.
+- The staff of Learn the classics runs from edge to edge, as it scrolls on past both sides.
+
 - Learn the classics: 51 themes from the great symphonies of Haydn, Mozart, Beethoven, Schubert,
   Brahms, Tchaikovsky, Dvořák, Berlioz and Mahler, each with its story, in five levels from
   Adagio to Presto, sorted by how hard they are to play. Each theme is learned four ways, each
