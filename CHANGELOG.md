@@ -26,6 +26,10 @@ All notable changes to this project are listed here. The format follows
 - The Google Play feature graphic, drawn from a three.js scene: a step sequencer playing the beat
   the app opens on, its struck keys lit through their caps. `npm run store:art` draws it again,
   and `npm run store:art -- --live` plays the scene.
+- The Google Play promo video, 29.5 seconds made from the app's own screens: the first screen,
+  the studio and one beat in three languages, between two shots of the feature graphic's
+  sequencer. Its sound is rendered by the app's audio code and every cut falls on a downbeat.
+  `npm run store:capture` records the screens and `npm run store:video` makes the film.
 
 - A start screen that says what the app is and offers, numbered and large, the song in
   progress, a new beat, the songs and the lessons. The songs moved to a screen of their own.

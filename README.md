@@ -212,20 +212,22 @@ npx eas-cli build --profile preview --platform android
 
 ## Scripts
 
-| Command                 | What it does                              |
-| ----------------------- | ----------------------------------------- |
-| `npm start`             | Start the Expo dev server                 |
-| `npm run android`       | Build and run the app on Android          |
-| `npm run ios`           | Build and run the app on iOS              |
-| `npm test`              | Run the test suite                        |
-| `npm run test:coverage` | Run the tests and check the coverage gate |
-| `npm run typecheck`     | Type-check the app, tests and store art   |
-| `npm run lint`          | Lint, including the layer boundaries      |
-| `npm run format`        | Format all files with Prettier            |
-| `npm run format:check`  | Check formatting without changing it      |
-| `npm run doctor`        | Check the packages against the Expo SDK   |
-| `npm run lint:secrets`  | Scan the whole project for secrets        |
-| `npm run store:art`     | Draw the Google Play feature graphic      |
+| Command                 | What it does                                 |
+| ----------------------- | -------------------------------------------- |
+| `npm start`             | Start the Expo dev server                    |
+| `npm run android`       | Build and run the app on Android             |
+| `npm run ios`           | Build and run the app on iOS                 |
+| `npm test`              | Run the test suite                           |
+| `npm run test:coverage` | Run the tests and check the coverage gate    |
+| `npm run typecheck`     | Type-check the app, tests and store art      |
+| `npm run lint`          | Lint, including the layer boundaries         |
+| `npm run format`        | Format all files with Prettier               |
+| `npm run format:check`  | Check formatting without changing it         |
+| `npm run doctor`        | Check the packages against the Expo SDK      |
+| `npm run lint:secrets`  | Scan the whole project for secrets           |
+| `npm run store:art`     | Draw the Google Play feature graphic         |
+| `npm run store:capture` | Record the app's screens for the promo video |
+| `npm run store:video`   | Make the Google Play promo video from them   |
 
 ## Project structure
 
@@ -241,7 +243,7 @@ src/
   ui/         components more than one feature uses
   platform/   thin wrappers over Expo modules
 tests/        mirrors src/, one test file per module
-store/art/    the three.js scene the store art is drawn from, and the script that draws it
+store/art/    the feature graphic and the promo video, and the scripts that make them
 ```
 
 ## Differences from the web studio
@@ -288,6 +290,17 @@ key lights up through its cap and the light travels down the lanes as the beat p
 and writes a 1024 × 500 PNG without alpha, as Google Play asks; the same moment always gives the
 same bytes. `npm run store:art -- --live` opens the scene playing, to watch the animation.
 three.js is used only by this script and never ships in the app.
+
+The promo video is made from the app itself. `npm run store:capture` records the first screen,
+the studio and the beat as C#, Python and C++ from the iOS Simulator, and `npm run store:video`
+cuts the recordings into a 29.5-second film that opens and closes on the same three.js
+sequencer. The sound is not recorded but rendered by the app's own audio code, and each cut falls
+on a downbeat: the script finds the playhead in every recording and pins each step it sees to the
+step it hears. The app appears 2.5 seconds in and fills 81% of the film, as Google Play
+recommends, and the whole film fits in the first 30 seconds, the part the listing plays muted on
+its own. The encoding runs in Google Chrome with [Mediabunny](https://mediabunny.dev) (MPL-2.0),
+which, like three.js, never ships in the app. The film is written to `store/out/promo.mp4`, which
+git ignores: it is made again whenever the app changes.
 
 [docs/store-review.md](./docs/store-review.md) goes through App Review's and Google Play's rules
 one by one: how the app meets each, what to check before an upload, what to fill in by hand in

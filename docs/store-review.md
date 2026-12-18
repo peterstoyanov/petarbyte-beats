@@ -120,6 +120,10 @@ Most of it is held by tests, so a change that would get the app sent back fails 
       "new" or "best" in it, and at least four phone screenshots of 1080 px or more, which the
       recommendations ask for. The feature graphic is in
       `fastlane/metadata/android/en-US/images`, drawn by `npm run store:art`.
+- [ ] **Promo video:** make it with `npm run store:capture` and `npm run store:video`, upload
+      `store/out/promo.mp4` to YouTube as public or unlisted, with ads and monetization off, no
+      age restriction and embedding allowed, and paste the address of that one video: no
+      playlist, no timecode. Keep the address in `fastlane/metadata/android/en-US/video.txt`.
 - [ ] **Closed test:** a personal developer account made after 13 November 2023 needs a closed test
       with at least 12 testers opted in for 14 days in a row before it can apply for production.
 - [ ] **Identity:** the developer account's identity is verified.
@@ -134,5 +138,5 @@ Most of it is held by tests, so a change that would get the app sent back fails 
 - [Google Play: Data safety](https://support.google.com/googleplay/android-developer/answer/10787469)
 - [Google Play: User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311)
 - [Google Play: target API level](https://developer.android.com/google/play/requirements/target-sdk)
-- [Google Play: store listing graphics](https://support.google.com/googleplay/android-developer/answer/9866151)
+- [Google Play: preview assets, the feature graphic and promo video](https://support.google.com/googleplay/android-developer/answer/9866151)
 - [Google Play: testing for new personal accounts](https://support.google.com/googleplay/android-developer/answer/14151465)
