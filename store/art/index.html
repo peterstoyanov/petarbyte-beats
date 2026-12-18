@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PetarByte Beats: store art</title>
+    <!-- No icon: without this line the browser asks the server for one it does not serve. -->
+    <link rel="icon" href="data:," />
+    <style>
+      @font-face {
+        font-family: 'Share Tech Mono';
+        src: url('/share-tech-mono.ttf') format('truetype');
+        font-display: block;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--backdrop);
+      }
+      .art {
+        position: relative;
+        width: 1024px;
+        height: 500px;
+        overflow: hidden;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .words {
+        position: absolute;
+        left: 88px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: 'Share Tech Mono', monospace;
+      }
+      .kicker {
+        margin: 0 0 18px;
+        font-size: 17px;
+        letter-spacing: 0.3em;
+        color: var(--kicker);
+      }
+      .headline {
+        margin: 0;
+        font-size: 60px;
+        font-weight: 400;
+        line-height: 1.02;
+        color: var(--headline);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="art">
+      <canvas></canvas>
+      <div class="words">
+        <p class="kicker">PETARBYTE BEATS</p>
+        <h1 class="headline">Every beat<br />is code.</h1>
+      </div>
+    </main>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

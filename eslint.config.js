@@ -91,7 +91,7 @@ const layerBoundaries = [
  * TypeScript program, which is why they cover the TypeScript files only.
  */
 const conventions = {
-  files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
+  files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}', 'store/**/*.ts'],
   languageOptions: {
     parserOptions: { projectService: true, tsconfigRootDir: __dirname },
   },
