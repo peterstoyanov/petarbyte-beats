@@ -19,6 +19,14 @@ describe('ChoiceChips', () => {
     expect(onSelect).toHaveBeenCalledWith('lessons');
   });
 
+  it('centers its chips when asked', async () => {
+    await render(
+      <ChoiceChips name="Coach" choices={TABS} selected="chat" onSelect={() => {}} isCentered />,
+    );
+    const content = StyleSheet.flatten(screen.getByLabelText('Coach').props.contentContainerStyle);
+    expect(content).toMatchObject({ justifyContent: 'center' });
+  });
+
   it('is styled to keep the height of its chips in a column', async () => {
     await render(<ChoiceChips name="Coach" choices={TABS} selected="chat" onSelect={() => {}} />);
     const row = StyleSheet.flatten(screen.getByLabelText('Coach').props.style);

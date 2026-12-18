@@ -21,6 +21,8 @@ type ChoiceChipsProps<Value> = {
   readonly choices: readonly Choice<Value>[];
   readonly selected: Value;
   readonly onSelect: (value: Value) => void;
+  /** Centers the chips while they fit across, as under a centered title. */
+  readonly isCentered?: boolean;
 };
 
 /** A row of chips to pick one of a few values, as the web studio's menus do. Scrolls sideways. */
@@ -29,6 +31,7 @@ export const ChoiceChips = <Value extends string | number | undefined>({
   choices,
   selected,
   onSelect,
+  isCentered = false,
 }: ChoiceChipsProps<Value>): ReactElement => {
   const styles = useStyles();
   return (
@@ -38,7 +41,7 @@ export const ChoiceChips = <Value extends string | number | undefined>({
       accessibilityRole="radiogroup"
       accessibilityLabel={name}
       style={SIDEWAYS_ROW}
-      contentContainerStyle={styles.chips}
+      contentContainerStyle={[styles.chips, isCentered && styles.centered]}
     >
       {choices.map((choice) => {
         const isSelected = choice.value === selected;
@@ -72,6 +75,10 @@ const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
     chips: {
       gap: spacing.sm,
       paddingHorizontal: spacing.lg,
+    },
+    centered: {
+      flexGrow: 1,
+      justifyContent: 'center',
     },
     chip: {
       minHeight: MIN_TOUCH_TARGET,
