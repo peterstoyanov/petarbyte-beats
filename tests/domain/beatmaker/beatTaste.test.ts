@@ -12,7 +12,7 @@ import {
   withLike,
 } from '@/domain/beatmaker/beatTaste';
 import { beatFingerprint, planBeat, type BeatRecipe } from '@/domain/beatmaker/makeBeat';
-import { seededRandom } from '@/domain/beatmaker/seededRandom';
+import { seededRandom } from '@/domain/random/seededRandom';
 
 const TRAP: BeatRecipe = { style: 'trap', seed: 1 };
 const plan = planBeat(TRAP);

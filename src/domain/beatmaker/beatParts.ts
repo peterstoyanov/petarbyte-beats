@@ -1,12 +1,12 @@
 import { NOTE_NAMES, pitchClassOf, type MidiNote } from '@/domain/music/notes';
 import { SCALES, type Key } from '@/domain/music/scales';
+import { pickOne, randomInteger, type Random } from '@/domain/random/seededRandom';
 import { fitDrumSteps } from '@/domain/song/drumSteps';
 import { STEPS_PER_BAR, STEPS_PER_BEAT } from '@/domain/song/limits';
 import type { DrumStep, Note } from '@/domain/song/types';
 import { INSTRUMENTS } from '@/domain/sounds/catalog';
 
 import type { BeatParts, Progression } from './beatStyles';
-import { pickOne, randomInteger, type Random } from './seededRandom';
 
 /** One note of the lead, as the degree of the key it plays: 0 is the key's root. */
 type LeadHit = {

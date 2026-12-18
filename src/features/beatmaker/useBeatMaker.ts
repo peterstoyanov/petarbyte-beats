@@ -11,8 +11,8 @@ import {
   type BeatTaste,
 } from '@/domain/beatmaker/beatTaste';
 import { beatSong, planBeat, type BeatPlan } from '@/domain/beatmaker/makeBeat';
-import type { Random } from '@/domain/beatmaker/seededRandom';
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
+import type { Random } from '@/domain/random/seededRandom';
 import type { TakeRecordings } from '@/domain/recording/guidedTakes';
 import type { Song } from '@/domain/song/types';
 import { reportProblem } from '@/platform/reportProblem';

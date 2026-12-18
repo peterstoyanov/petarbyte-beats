@@ -1,6 +1,7 @@
+import { pickWeighted, randomSeed, type Random } from '@/domain/random/seededRandom';
+
 import { BEAT_STYLE_IDS, isBeatStyleId, type BeatStyleId } from './beatStyles';
 import { beatFingerprint, planBeat, type BeatPlan, type BeatRecipe } from './makeBeat';
-import { pickWeighted, randomSeed, type Random } from './seededRandom';
 
 /** A beat as the taste remembers it: its style, and what it plays. */
 type Remembered = {
