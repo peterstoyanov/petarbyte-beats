@@ -10,9 +10,9 @@ LEARN TO CODE BY MAKING MUSIC
 Every beat is a real program, line for line the same song in C#, JavaScript, TypeScript, Python, Java or C++. Edit the code and hear the change at once. A coach explains any line, and 9 short lessons go from the first kick to a whole song. No experience needed.
 
 A STUDIO IN YOUR POCKET
-• 137 songs to play and remix, in 26 genres and the classics
+• 139 songs to play and remix, in 26 genres and the classics
 • A step sequencer with swing and accents, and 27 drums, from 808 and 909 kits to hand percussion
-• A piano roll with scales and chords, for 30 instruments
+• A piano roll with scales and chords, for 41 instruments, a whole orchestra among them
 • A mixer with filter, reverb, delay and sidechain
 • Patterns and arrangement, tap tempo, metronome, undo and redo
 • Export to MIDI and WAV, or open the beat in the web studio

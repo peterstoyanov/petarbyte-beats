@@ -3,7 +3,7 @@ import type { AudioBuffer, AudioNode, BaseAudioContext } from 'react-native-audi
 import type { MidiNote } from '@/domain/music/notes';
 
 import { attackSeconds } from './attack';
-import type { InstrumentSamples, Recording } from './sampleTypes';
+import type { InstrumentSamples, Recording, SampleLoop } from './sampleTypes';
 
 const SEMITONES_PER_OCTAVE = 12;
 /** A key tapped very briefly still sounds this long. */
@@ -18,6 +18,7 @@ type DecodedRecording = {
   readonly sound: AudioBuffer;
   /** Where its sound starts, past the silence before it. */
   readonly attack: number;
+  readonly loop: SampleLoop | undefined;
 };
 
 export type SampledNoteSpec = {
@@ -72,6 +73,11 @@ export class InstrumentSampler {
     const source = this.context.createBufferSource();
     const level = this.context.createGain();
     source.buffer = nearest.sound;
+    if (nearest.loop !== undefined) {
+      source.loop = true;
+      source.loopStart = nearest.loop.start;
+      source.loopEnd = nearest.loop.end;
+    }
     source.playbackRate.value = 2 ** ((midi - nearest.midi) / SEMITONES_PER_OCTAVE);
     const held = seconds + release * releaseShare;
     const keyUp = time + Math.max(SHORTEST_KEY_SECONDS, held);
@@ -89,9 +95,10 @@ const decodeRecordings = (
   recordings: readonly Recording[],
 ): Promise<DecodedRecording[]> =>
   Promise.all(
-    recordings.map(async ({ midi, asset }) => {
+    recordings.map(async ({ midi, asset, loop }) => {
       const sound = await context.decodeAudioData(asset);
-      return { midi, sound, attack: attackSeconds(sound.getChannelData(0), sound.sampleRate) };
+      const attack = attackSeconds(sound.getChannelData(0), sound.sampleRate);
+      return { midi, sound, attack, loop };
     }),
   );
 

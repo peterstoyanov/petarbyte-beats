@@ -44,6 +44,18 @@ export const INSTRUMENT_RECIPES = {
   sax,
   choir,
   sawlead,
+  // Until its recordings are in, each orchestra instrument plays the nearest synthesized sound.
+  violins: strings,
+  violas: strings,
+  cellos: strings,
+  contrabass: strings,
+  oboe: flute,
+  clarinet: flute,
+  bassoon: sax,
+  horn: brass,
+  trumpet: brass,
+  trombone: brass,
+  tuba: brass,
 } as const satisfies Record<SynthesizedInstrumentId, InstrumentRecipe>;
 
 type PlayNoteSpec = Pick<NoteSpec, 'context' | 'output' | 'time' | 'bpm'> & {

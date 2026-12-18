@@ -8,7 +8,6 @@ commercial use included, with no credit required. The app credits them all the s
 
 Taken: Strings/Solo Contrabass/Pizz, the first velocity layer and round robin: the notes in tune within a quarter of a semitone, E1 to G#3.
 
-Changes made for PetarByte Beats: each recording was cut to start at its attack, shortened,
-mixed down to mono, faded out and brought to one peak level. The files are named by the note they
-sound. The library names some instruments an octave lower, so the pitch of the recordings was
-measured to be sure.
+Changes made for PetarByte Beats: each recording was cut to start at its attack, shortened and mixed down to mono, and named by the note it sounds. Each was also faded out and
+brought to one peak level. The library names some instruments an octave lower, so the pitch of the
+recordings was measured to be sure.

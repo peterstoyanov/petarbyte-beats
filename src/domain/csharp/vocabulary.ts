@@ -66,6 +66,17 @@ export const CSHARP_SOUND_NAMES = {
   sax: 'Saxophone',
   choir: 'Choir',
   sawlead: 'SawLead',
+  violins: 'Violins',
+  violas: 'Violas',
+  cellos: 'Cellos',
+  contrabass: 'DoubleBass',
+  oboe: 'Oboe',
+  clarinet: 'Clarinet',
+  bassoon: 'Bassoon',
+  horn: 'FrenchHorn',
+  trumpet: 'Trumpet',
+  trombone: 'Trombone',
+  tuba: 'Tuba',
 } as const satisfies Record<SoundId, string>;
 
 type ChannelSetting =

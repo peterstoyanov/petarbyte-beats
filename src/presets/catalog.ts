@@ -34,7 +34,9 @@ import minuetInG from './songs/minuet-in-g.cs';
 import mountainKing from './songs/mountain-king.cs';
 import musicBoxDreams from './songs/music-box-dreams.cs';
 import neonRooftop from './songs/neon-rooftop.cs';
+import newWorldLargoOrchestra from './songs/new-world-largo-orchestra.cs';
 import newWorldLargo from './songs/new-world-largo.cs';
+import odeToJoyOrchestra from './songs/ode-to-joy-orchestra.cs';
 import odeToJoy from './songs/ode-to-joy.cs';
 import oldSchool from './songs/old-school.cs';
 import pixelQuest from './songs/pixel-quest.cs';
@@ -54,6 +56,7 @@ export const PRESET_GROUPS = [
   { id: 'electronic', label: 'Electronic', short: 'Electronic' },
   { id: 'band', label: 'Pop, band and film', short: 'Pop and band' },
   { id: 'classical', label: 'Classical piano (public domain)', short: 'Classical' },
+  { id: 'orchestra', label: 'For orchestra (public domain)', short: 'Orchestra' },
   { id: 'loops', label: 'Short loops', short: 'Loops' },
   { id: 'starters', label: 'Starting points: a style for every sound', short: 'Starters' },
 ] as const satisfies readonly { id: string; label: string; short: string }[];
@@ -302,6 +305,20 @@ const WRITTEN_PRESETS = [
     note: 'Lo-fi lullaby, 84 BPM: music box, kalimba and vibraphone',
     group: 'starters',
     code: musicBoxDreams,
+  },
+  {
+    id: 'ode-to-joy-orchestra',
+    title: 'Ode to Joy, for orchestra',
+    note: 'Beethoven, Symphony No. 9: low strings, then violas and winds, then the trumpet on top',
+    group: 'orchestra',
+    code: odeToJoyOrchestra,
+  },
+  {
+    id: 'new-world-largo-orchestra',
+    title: 'Largo, for orchestra',
+    note: 'Dvořák, Symphony No. 9: horn chorale, the oboe’s tune, then the strings',
+    group: 'orchestra',
+    code: newWorldLargoOrchestra,
   },
 ] as const satisfies readonly WrittenPreset[];
 
