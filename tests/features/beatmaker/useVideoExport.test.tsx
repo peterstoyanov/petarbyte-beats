@@ -36,11 +36,9 @@ const pendingRender = () => {
   return { render, finish: () => act(async () => finish()) };
 };
 
-const renderExport = async (song = SONG) => {
+const renderExport = async (song = SONG, recipe = PLAN.recipe) => {
   const render = jest.spyOn(rendering, 'renderSong').mockResolvedValue(RENDERED);
-  const view = await renderHook(() =>
-    useVideoExport({ song, style: 'lofi', hookIndex: PLAN.hookIndex }),
-  );
+  const view = await renderHook(() => useVideoExport({ song, recipe, hookIndex: PLAN.hookIndex }));
   return { ...view, render };
 };
 
@@ -76,6 +74,15 @@ describe('useVideoExport', () => {
     expect(result.current.problem).toBeUndefined();
   });
 
+  it('names the video after the song its beat is, with the genre under the name', async () => {
+    const { result } = await renderExport(SONG, { style: 'lofi', seed: 49 });
+    await act(() => result.current.make());
+    const [scene] = jest.mocked(encodeVideo).mock.lastCall ?? [];
+    expect((scene as VideoScene).texts.map((line) => line.text)).toEqual(
+      expect.arrayContaining(['Sunday Music Box', `Lo-fi · ${SONG.bpm} BPM · ${SONG.key}`]),
+    );
+  });
+
   it('makes one video at a time, and none without a beat', async () => {
     const { result, render } = await renderExport();
     await act(() => {
@@ -86,7 +93,7 @@ describe('useVideoExport', () => {
     expect(render).toHaveBeenCalledTimes(1);
 
     const empty = await renderHook(() =>
-      useVideoExport({ song: undefined, style: undefined, hookIndex: undefined }),
+      useVideoExport({ song: undefined, recipe: undefined, hookIndex: undefined }),
     );
     await act(() => empty.result.current.make());
     expect(render).toHaveBeenCalledTimes(1);

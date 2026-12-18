@@ -1,4 +1,5 @@
 import type { SongRecipe } from '@/domain/composer/composeSong';
+import type { GenreId } from '@/domain/composer/genres';
 
 /** A song the composer writes from its recipe, as the song list names it. */
 export type ComposedSong = SongRecipe & { readonly title: string };
@@ -114,3 +115,7 @@ export const COMPOSED_SONGS = [
   { title: 'Choir of Ashes', genre: 'cinematic', seed: 35 },
   { title: 'Flight Over Mountains', genre: 'cinematic', seed: 34 },
 ] as const satisfies readonly ComposedSong[];
+
+/** The title of the song the composer writes from a genre and a seed, when it is one of these. */
+export const composedSongTitle = (genre: GenreId, seed: number): string | undefined =>
+  COMPOSED_SONGS.find((song) => song.genre === genre && song.seed === seed)?.title;

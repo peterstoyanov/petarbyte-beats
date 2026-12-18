@@ -56,7 +56,7 @@ const BeatMaker: FC<{ readonly recordings: TakeRecordings }> = ({ recordings }) 
   const maker = useBeatMaker({ recordings, onOpen: openBeat });
   const video = useVideoExport({
     song: maker.beat?.song,
-    style: maker.beat?.plan.recipe.style,
+    recipe: maker.beat?.plan.recipe,
     hookIndex: maker.beat?.plan.hookIndex,
   });
 

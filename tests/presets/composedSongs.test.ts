@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { PRESETS } from '@/presets/catalog';
+import { COMPOSED_SONGS, composedSongTitle } from '@/presets/composedSongs';
 
 import { presetCode } from '../support/presets';
 
@@ -137,5 +138,18 @@ describe('the composed songs', () => {
 
   it.each(COMPOSED)('%s is written as it was', (id, code) => {
     expect(fingerprint(code)).toBe(FINGERPRINTS[id]);
+  });
+});
+
+describe('composedSongTitle', () => {
+  it('names the song a genre and a seed make, when it is one of the composed songs', () => {
+    expect(composedSongTitle('amapiano', 32)).toBe('Sax on the Rooftop');
+    for (const { title, genre, seed } of COMPOSED_SONGS) {
+      expect(composedSongTitle(genre, seed)).toBe(title);
+    }
+  });
+
+  it('names nothing for any other seed', () => {
+    expect(composedSongTitle('amapiano', 2)).toBeUndefined();
   });
 });
