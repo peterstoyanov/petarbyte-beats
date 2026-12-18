@@ -96,6 +96,13 @@ The same song reads line for line in every language. Its first line:
 - **Recording.** Tap drums or keys while the song plays and they land on the grid.
 - **Transport tools.** Tap tempo, metronome, step-by-step playback, undo and redo.
 - **Export** to MIDI and WAV, or share a link that opens the beat in the web studio.
+- **Learn the classics.** 51 themes from the great symphonies, from Haydn and Mozart through
+  Beethoven and Schubert to Tchaikovsky, Dvořák, Berlioz and Mahler, each with its story, in five
+  levels named for tempos, Adagio to Presto. Hear a theme as its notes light up on a real score,
+  drawn in the Bravura music font; play it on the piano with the next key glowing; play it again
+  from the score alone; then fill in its notes in the code. Each way earns a star, and twelve stars
+  open the next level. Name that symphony plays ten themes to tell apart by ear. Any theme opens in
+  the studio as a song to build on.
 - **A coach** that answers questions about the code and teaches nine lessons, from the first kick
   to a full arrangement.
 - **139 built-in songs**, on shelves to pick from: 104 written by the app's own composer in 26

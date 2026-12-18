@@ -8,6 +8,20 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Learn the classics: 51 themes from the great symphonies of Haydn, Mozart, Beethoven, Schubert,
+  Brahms, Tchaikovsky, Dvořák, Berlioz and Mahler, each with its story, in five levels from
+  Adagio to Presto, sorted by how hard they are to play. Each theme is learned four ways, each
+  earning a star: heard as its notes light up on the staff, played on the piano with the keys
+  glowing, played from the staff alone with three wrong keys or fewer, and filled in as code.
+  Twelve stars open the next level, and the stars are kept on the phone. Name that symphony plays
+  ten themes to tell apart by ear, and any theme opens in the studio as a song.
+- Staff notation, drawn in the Bravura music font under the SIL Open Font License: clefs, key and
+  time signatures, accidentals by the bar, beams by the beat, ties, dots and ledger lines.
+- A recorded orchestra: violins, violas, cellos, double basses, flute, oboe, clarinet, bassoon,
+  horn, trumpet, trombone and tuba from VS Chamber Orchestra 2: Community Edition (CC0), each held
+  as long as its key. Ode to Joy and the New World Largo are arranged for it among the songs. The
+  web studio has no orchestra, so a shared link plays its nearest sounds in place.
+
 - Your own sounds and instruments: bring in any recording from Files, as a hit a drum plays or as
   an instrument that plays it on every key, tuned to the pitch the app hears in it. Or bring in
   one instrument of a SoundFont (.sf2), every one of its recordings, key ranges, loops and

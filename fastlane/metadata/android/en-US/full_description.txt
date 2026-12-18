@@ -9,6 +9,9 @@ Turn the hook into an upright 9:16 video, its steps lighting up as it plays, in 
 LEARN TO CODE BY MAKING MUSIC
 Every beat is a real program, line for line the same song in C#, JavaScript, TypeScript, Python, Java or C++. Edit the code and hear the change at once. A coach explains any line, and 9 short lessons go from the first kick to a whole song. No experience needed.
 
+LEARN THE CLASSICS
+51 themes from the great symphonies, from Haydn and Mozart to Beethoven, Tchaikovsky and Mahler, in five levels. Hear each one as its notes light up on the score, play it on the piano with the keys glowing, then read it from the score alone, and fill in the notes of its code. Every way earns a star. Or play Name that symphony, ten themes by ear.
+
 A STUDIO IN YOUR POCKET
 • 139 songs to play and remix, in 26 genres and the classics
 • A step sequencer with swing and accents, and 27 drums, from 808 and 909 kits to hand percussion
