@@ -1,0 +1,320 @@
+import { FORMS } from '@/domain/composer/form';
+import type { Genre } from '@/domain/composer/genre';
+import { euclidBar } from '@/domain/composer/rhythm';
+
+/**
+ * Latin, African and Caribbean music, most of it built on the tresillo, three hits over eight
+ * steps: the dembow of reggaeton, the bass of dancehall and afrobeats. Amapiano rolls a log drum
+ * bass over shakers, bossa nova plays a cross-stick clave under jazz chords, and reggae drops
+ * its kick on the third beat.
+ */
+export const LATIN = {
+  reggaeton: {
+    name: 'Reggaeton',
+    family: 'latin',
+    bpm: { min: 88, max: 98 },
+    swing: { min: 0, max: 0 },
+    scales: ['minor'],
+    intro: 'keys',
+    forms: [
+      ['intro', 'verse', 'pre', 'chorus', 'verse', 'pre', 'chorus', 'outro'],
+      ['intro', 'chorus', 'verse', 'chorus', 'bridge', 'chorus', 'outro'],
+    ],
+    progressions: {
+      verse: [
+        [0, 5, 2, 6],
+        [0, 3, 4, 0],
+        [0, 6],
+      ],
+      chorus: [
+        [0, 5, 2, 6],
+        [5, 6, 0, 0],
+        [0, 3, 5, 4],
+      ],
+    },
+    drums: {
+      kick: { sound: 'kick808', verse: ['X...X...X...X...'] },
+      snare: { sound: 'snare808', verse: ['...x..x....x..x.', '...X..x....X..x.'] },
+      clap: { sound: 'clap', verse: ['...x..x....x..x.'] },
+      hat: { sound: 'hat808', verse: ['x.x.x.x.x.x.x.x.', '..x...x...x...x.'], ghosts: 0.04 },
+      perc: { sound: 'tamb', verse: ['..x...x...x...x.'] },
+      crash: 'crash',
+      riser: 'sweep',
+      fills: ['.xxx', 'x.xx'],
+    },
+    bass: {
+      sounds: ['synthbass', 'bass808', 'sub'],
+      rhythm: ['X..x..x.X..x..x.', 'X..x..x...x.X...'],
+      line: 'root',
+      hold: 4,
+    },
+    chords: {
+      sounds: ['guitar', 'pluck', 'piano'],
+      verse: ['X..x..x.X..x..x.', 'x..x..x...x..x..'],
+      color: 'triad',
+      hold: 3,
+    },
+    lead: {
+      sounds: ['marimba', 'pluck', 'bell', 'flute', 'steel'],
+      verse: ['x.x..x.x..x.x...', 'x..x..x.x.x.....'],
+      hook: ['x..x..x.x..x..x.', 'x.x..x.x..x.x...'],
+      hookShapes: ['riff', 'sentence'],
+      hold: 2,
+    },
+    pad: { sounds: ['pad'] },
+  },
+  afrobeats: {
+    name: 'Afrobeats',
+    family: 'latin',
+    bpm: { min: 98, max: 112 },
+    swing: { min: 0, max: 10 },
+    scales: ['minor', 'dorian'],
+    intro: 'keys',
+    forms: FORMS.rap,
+    progressions: {
+      verse: [
+        [0, 3],
+        [0, 6, 3, 3],
+        [0, 4, 3, 4],
+      ],
+      chorus: [
+        [3, 4, 0, 0],
+        [0, 6, 3, 4],
+        [2, 3, 0, 6],
+      ],
+    },
+    drums: {
+      kick: {
+        sound: 'kick808',
+        verse: ['X..x..x...X.....', 'X.....x...X..x..', 'X..x......X..x..'],
+      },
+      snare: { sound: 'clap', verse: ['....X.......X...', '....X..x....X...'] },
+      hat: { sound: 'shaker', verse: ['xxXxxxXxxxXxxxXx', 'x.xxx.xxx.xxx.xx'] },
+      perc: {
+        sound: 'conga',
+        verse: [euclidBar(5, 16, 2), euclidBar(7, 16)],
+        chorus: [euclidBar(7, 16, 1), euclidBar(9, 16)],
+        isAlwaysOn: true,
+      },
+      crash: 'crash',
+      fills: ['x.xx', '.x.x'],
+    },
+    bass: {
+      sounds: ['synthbass', 'sub'],
+      rhythm: ['X..x..x...x.x...', 'X.....x.x..x....'],
+      line: 'root',
+      hold: 3,
+    },
+    chords: {
+      sounds: ['guitar', 'pluck', 'epiano'],
+      verse: ['..x...x...x...x.', 'x..x..x.x..x..x.'],
+      color: 'seventh',
+      hold: 2,
+    },
+    lead: {
+      sounds: ['pluck', 'marimba', 'flute', 'kalimba', 'steel'],
+      verse: ['x.x..x.x....x...', 'x..x.x..x.x.....'],
+      hook: ['x.x..x.x..x.x...', 'x..x..x.x.x.x...'],
+      hookShapes: ['riff', 'sentence'],
+      hold: 2,
+    },
+  },
+  amapiano: {
+    name: 'Amapiano',
+    family: 'latin',
+    bpm: { min: 110, max: 115 },
+    swing: { min: 5, max: 15 },
+    scales: ['minor', 'dorian'],
+    intro: 'drums',
+    forms: FORMS.club,
+    progressions: {
+      verse: [
+        [0, 3],
+        [0, 6, 3, 4],
+        [0, 2, 3, 3],
+      ],
+      chorus: [
+        [3, 4, 0, 0],
+        [0, 6, 3, 3],
+        [2, 3, 0, 6],
+      ],
+    },
+    drums: {
+      kick: { sound: 'kick909', verse: ['X...X...X...X...'] },
+      snare: { sound: 'rim', verse: ['....x.......x...', '..x...x...x.x...'] },
+      clap: { sound: 'clap', verse: ['....X.......X...'] },
+      hat: { sound: 'shaker', verse: ['xxxxxxxxxxxxxxxx', 'x.xxx.xxx.xxx.xx'] },
+      openHat: { sound: 'openhat909', verse: ['..x...x...x...x.'] },
+      perc: { sound: 'block', verse: ['..x..x....x..x..', '...x..x....x..x.'], isAlwaysOn: true },
+      crash: 'crash',
+      fills: ['x.x.', '..xx'],
+    },
+    bass: {
+      sounds: ['bass808', 'sub'],
+      rhythm: ['X..x..x...x.x...', 'X...x..x..x..x..', 'x..x...x..x.x...'],
+      line: 'root',
+      hold: 3,
+      leaps: 0.4,
+    },
+    chords: {
+      sounds: ['piano', 'epiano'],
+      verse: ['X.....x...x.....', 'X..x......x.....'],
+      color: 'seventh',
+      hold: 6,
+    },
+    lead: {
+      sounds: ['flute', 'sax', 'piano', 'vibes'],
+      verse: ['x...x.x.....x...', '..x.x...x.x.....'],
+      hook: ['x.x...x.x...x...', 'x..x..x.x...x...'],
+      hookShapes: ['sentence', 'riff'],
+      hold: 3,
+    },
+    pad: { sounds: ['pad', 'strings'] },
+    pump: 0.2,
+  },
+  dancehall: {
+    name: 'Dancehall',
+    family: 'latin',
+    bpm: { min: 92, max: 104 },
+    swing: { min: 0, max: 5 },
+    scales: ['minor'],
+    intro: 'keys',
+    forms: FORMS.rap,
+    progressions: {
+      verse: [
+        [0, 5, 6, 0],
+        [0, 3],
+        [0, 6, 5, 6],
+      ],
+      chorus: [
+        [0, 5, 2, 6],
+        [3, 4, 0, 0],
+        [5, 6, 0, 0],
+      ],
+    },
+    drums: {
+      kick: { sound: 'kick808', verse: ['X..x..x.X.......', 'X..x..x.X..x....'] },
+      snare: { sound: 'snare808', verse: ['....X.......X...'] },
+      clap: { sound: 'clap', verse: ['....X.......X...'] },
+      hat: { sound: 'hat808', verse: ['x.x.x.x.x.x.x.x.', 'x.xxx.x.x.xxx.x.'], ghosts: 0.04 },
+      perc: { sound: 'rim', verse: ['..x...x...x...x.', '...x..x....x..x.'], isAlwaysOn: true },
+      crash: 'crash',
+      fills: ['xxx.', 'x.xx'],
+    },
+    bass: {
+      sounds: ['synthbass', 'sub', 'bass808'],
+      rhythm: ['X..x..x.X..x..x.', 'X..x..x...x.x...'],
+      line: 'root',
+      hold: 3,
+    },
+    chords: {
+      sounds: ['organ', 'pluck', 'steel'],
+      verse: ['..x...x...x...x.', '..X...X...X...X.'],
+      color: 'triad',
+      hold: 2,
+    },
+    lead: {
+      sounds: ['steel', 'bell', 'flute', 'marimba'],
+      verse: ['x.x..x.x....x...', 'x..x..x.x.x.....'],
+      hook: ['x..x..x.x..x..x.', 'x.x..x.x..x.x...'],
+      hookShapes: ['riff', 'sentence'],
+      hold: 2,
+    },
+  },
+  bossaNova: {
+    name: 'Bossa nova',
+    family: 'latin',
+    bpm: { min: 120, max: 136 },
+    swing: { min: 0, max: 0 },
+    scales: ['major'],
+    intro: 'keys',
+    forms: FORMS.tune,
+    progressions: {
+      verse: [
+        [0, 1, 4, 0],
+        [1, 4, 0, 5],
+        [1, 4, 0, 5, 1, 4, 0, 0],
+      ],
+      chorus: [
+        [3, 2, 1, 4],
+        [1, 4, 0, 0],
+        [5, 1, 4, 0],
+      ],
+    },
+    drums: {
+      kick: { sound: 'kicklofi', verse: ['X.....x.X.....x.'] },
+      snare: { sound: 'rim', verse: ['x..x..x...x..x..', '..x..x...x..x...'] },
+      hat: { sound: 'shaker', verse: ['xxxxxxxxxxxxxxxx', 'x.xxx.xxx.xxx.xx'] },
+      perc: { sound: 'claves', verse: ['x..x...x..x.x...'] },
+      fills: ['..x.', 'x.x.'],
+    },
+    bass: { sounds: ['upright'], rhythm: ['X.....x.X.....x.'], line: 'fifth', hold: 6 },
+    chords: {
+      sounds: ['guitar', 'piano', 'epiano'],
+      verse: ['x..x..x...x..x..', 'X...x..x..x..x..'],
+      color: 'seventh',
+      hold: 3,
+    },
+    lead: {
+      sounds: ['flute', 'sax', 'vibes', 'guitar'],
+      verse: ['x...x.x...x.....', '..x.x.x.x.......'],
+      hook: ['x.x.x...x.x.x...', 'x...x.x.x...x...'],
+      hookShapes: ['sentence', 'period'],
+      hold: 4,
+    },
+    pad: { sounds: ['strings'] },
+  },
+  reggae: {
+    name: 'Reggae',
+    family: 'latin',
+    bpm: { min: 70, max: 84 },
+    swing: { min: 10, max: 22 },
+    scales: ['minor', 'major'],
+    intro: 'keys',
+    forms: FORMS.rap,
+    progressions: {
+      verse: [
+        [0, 3],
+        [0, 4],
+        [0, 5, 3, 4],
+      ],
+      chorus: [
+        [3, 4, 0, 0],
+        [0, 3, 4, 3],
+        [5, 3, 0, 4],
+      ],
+      pre: [[3, 4]],
+      bridge: [
+        [5, 3, 0, 4],
+        [3, 0, 4, 4],
+      ],
+    },
+    drums: {
+      kick: { sound: 'kick909', verse: ['........X.......'], chorus: ['X...X...X...X...'] },
+      snare: { sound: 'rim', verse: ['........X.......'], chorus: ['....x...X.......'] },
+      hat: { sound: 'hat808', verse: ['x.x.x.x.x.x.x.x.', 'x.xxx.x.x.xxx.x.'], ghosts: 0.05 },
+      crash: 'crash',
+      fills: ['x.xx', 'xx.x'],
+    },
+    bass: {
+      sounds: ['synthbass', 'upright', 'sub'],
+      rhythm: ['X.....x.x.......', 'X...x.x.....x...', 'X.......x.x.x...'],
+      line: 'fifth',
+      hold: 4,
+    },
+    chords: {
+      sounds: ['guitar', 'organ', 'eguitar'],
+      verse: ['....x.......x...', '..x...x...x...x.'],
+      chorus: ['....X.......X...'],
+      color: 'triad',
+      hold: 2,
+    },
+    lead: {
+      sounds: ['organ', 'flute', 'brass', 'sax', 'eguitar'],
+      verse: ['x.x...x.....x...', '..x.x...x.......'],
+      hook: ['x.x.x...x.....x.', 'x...x.x.x.x.....'],
+      hookShapes: ['sentence', 'riff'],
+      hold: 4,
+    },
+  },
+} as const satisfies Record<string, Genre>;
