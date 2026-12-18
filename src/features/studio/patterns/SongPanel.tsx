@@ -7,7 +7,6 @@ import type { PatternName } from '@/domain/song/ids';
 import { BAR_COUNTS, type BarCount } from '@/domain/song/limits';
 import { formatDuration, songSeconds } from '@/domain/song/timing';
 import type { Pattern, Song } from '@/domain/song/types';
-import { ChoiceChips, type Choice } from '@/features/studio/ChoiceChips';
 import { PanelSection as Section } from '@/features/studio/PanelSection';
 import { ShareSection } from '@/features/studio/share/ShareSection';
 import type { Export } from '@/features/studio/share/useExport';
@@ -17,6 +16,7 @@ import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
+import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
 
 import { RenameDialog, type RenameRefusal } from './RenameDialog';
 

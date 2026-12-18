@@ -1,3 +1,14 @@
+import {
+  keyName,
+  outlineSong,
+  type SongOutline,
+  type SongRecipe,
+} from '@/domain/composer/composeSong';
+import type { GenreFamily } from '@/domain/composer/genre';
+import { GENRES } from '@/domain/composer/genres';
+import { soundLabel } from '@/domain/sounds/catalog';
+
+import { COMPOSED_SONGS } from './composedSongs';
 import acidRain from './songs/acid-rain.cs';
 import acid from './songs/acid.cs';
 import afroSun from './songs/afro-sun.cs';
@@ -32,28 +43,41 @@ import synthwave from './songs/synthwave.cs';
 import trap from './songs/trap.cs';
 import warehouse from './songs/warehouse.cs';
 
-/** The sections of the song menu, in the order it lists them. */
+/**
+ * The sections of the song menu, in the order it lists them, each with the short name of its
+ * button in the list's filter.
+ */
 export const PRESET_GROUPS = [
-  { id: 'songs', label: 'Songs (about 1:30, also on the radio)' },
-  { id: 'classical', label: 'Classical piano (public domain)' },
-  { id: 'loops', label: 'Short loops' },
-  { id: 'starters', label: 'Starting points: a style for every sound' },
-] as const;
+  { id: 'songs', label: 'Songs (about 1:30, also on the radio)', short: 'Songs' },
+  { id: 'hipHop', label: 'Hip hop and R&B', short: 'Hip hop' },
+  { id: 'latin', label: 'Latin, Afro and Caribbean', short: 'Latin' },
+  { id: 'electronic', label: 'Electronic', short: 'Electronic' },
+  { id: 'band', label: 'Pop, band and film', short: 'Pop and band' },
+  { id: 'classical', label: 'Classical piano (public domain)', short: 'Classical' },
+  { id: 'loops', label: 'Short loops', short: 'Loops' },
+  { id: 'starters', label: 'Starting points: a style for every sound', short: 'Starters' },
+] as const satisfies readonly { id: string; label: string; short: string }[];
 
 export type PresetGroupId = (typeof PRESET_GROUPS)[number]['id'];
 
-export type Preset = {
+type PresetBase = {
   readonly id: string;
   readonly title: string;
   /** One line under the title: the style, the tempo and what to listen for. */
   readonly note: string;
   readonly group: PresetGroupId;
-  /** The song as C# code, from songs/. */
-  readonly code: string;
 };
 
-/** The songs built into the app, in the order the web studio lists them. */
-export const PRESETS = [
+/** A song written out as C# code, in songs/. */
+type WrittenPreset = PresetBase & { readonly code: string };
+
+/** A song the composer writes from its recipe when it is opened. */
+type ComposedPreset = PresetBase & { readonly recipe: SongRecipe };
+
+export type Preset = WrittenPreset | ComposedPreset;
+
+/** The songs written out as code, in the order the web studio lists them. */
+const WRITTEN_PRESETS = [
   {
     id: 'neon-rooftop',
     title: 'Neon Rooftop',
@@ -279,7 +303,45 @@ export const PRESETS = [
     group: 'starters',
     code: musicBoxDreams,
   },
-] as const satisfies readonly Preset[];
+] as const satisfies readonly WrittenPreset[];
+
+/** The shelf of the song menu each family of genres sits on. */
+const FAMILY_GROUPS = {
+  hipHop: 'hipHop',
+  latin: 'latin',
+  electronic: 'electronic',
+  band: 'band',
+} as const satisfies Record<GenreFamily, PresetGroupId>;
+
+/** A title as an id, such as "night-bus-174" for "Night Bus 174". */
+const presetIdOf = (title: string): string =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+/**
+ * The line under a composed song's title, such as "Trap, 144 BPM, A minor: Grand Piano over Warm
+ * Pad and 808 Bass".
+ */
+const noteOf = (outline: SongOutline): string => {
+  const { bpm, keyRoot, scale, sounds, recipe } = outline;
+  return `${GENRES[recipe.genre].name}, ${bpm} BPM, ${keyName(keyRoot, scale)}: ${soundLabel(sounds.lead)} over ${soundLabel(sounds.chords)} and ${soundLabel(sounds.bass)}`;
+};
+
+/** The songs the composer writes, four in each genre, the genres in their order. */
+const COMPOSED_PRESETS: readonly ComposedPreset[] = COMPOSED_SONGS.map(
+  ({ title, genre, seed }) => ({
+    id: presetIdOf(title),
+    title,
+    note: noteOf(outlineSong({ genre, seed })),
+    group: FAMILY_GROUPS[GENRES[genre].family],
+    recipe: { genre, seed },
+  }),
+);
+
+/** Every song built into the app. */
+export const PRESETS: readonly Preset[] = [...WRITTEN_PRESETS, ...COMPOSED_PRESETS];
 
 /** The presets in one section of the song menu, in menu order. */
 export const presetsIn = (group: PresetGroupId): readonly Preset[] =>

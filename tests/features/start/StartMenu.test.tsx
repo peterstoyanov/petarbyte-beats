@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { LESSONS } from '@/domain/coach/lessons';
+import { GENRE_IDS } from '@/domain/composer/genres';
 import type { MakerPath } from '@/domain/start/makerPath';
 import { StartMenu } from '@/features/start/StartMenu';
 import { PRESETS } from '@/presets/catalog';
@@ -66,7 +67,11 @@ describe('StartMenu', () => {
 
   it('counts the songs and the lessons there are', async () => {
     await renderMenu();
-    expect(screen.getByText(new RegExp(`^${PRESETS.length} beats and classics`))).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        new RegExp(`^${PRESETS.length} songs, ${GENRE_IDS.length} genres and the classics`),
+      ),
+    ).toBeOnTheScreen();
     expect(screen.getByText(new RegExp(`^${LESSONS.length} lessons`))).toBeOnTheScreen();
   });
 

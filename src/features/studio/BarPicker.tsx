@@ -2,8 +2,7 @@ import { useState, type FC } from 'react';
 
 import { STEPS_PER_BAR } from '@/domain/song/limits';
 import type { Pattern } from '@/domain/song/types';
-
-import { ChoiceChips, type Choice } from './ChoiceChips';
+import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
 
 export type ShownBar = {
   /** Counted from 0. */

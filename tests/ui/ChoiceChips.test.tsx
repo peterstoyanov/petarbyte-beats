@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
-import { ChoiceChips } from '@/features/studio/ChoiceChips';
+import { ChoiceChips } from '@/ui/ChoiceChips';
 
 const TABS = [
   { value: 'chat', label: 'Chat' },

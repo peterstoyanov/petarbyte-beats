@@ -47,6 +47,27 @@ describe('SongList', () => {
     ).toBeOnTheScreen();
   });
 
+  it('shows one shelf when its chip is tapped, and every shelf again under All', async () => {
+    await renderSongList();
+    expect(screen.getByRole('radio', { name: 'All', checked: true })).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Hip hop' }));
+    expect(screen.getByRole('radio', { name: 'Hip hop', checked: true })).toBeOnTheScreen();
+    expect(screen.getByText('Hip hop and R&B')).toBeOnTheScreen();
+    expect(screen.getByText('Glass Penthouse')).toBeOnTheScreen();
+    expect(screen.queryByText('Neon Rooftop')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'All' }));
+    expect(screen.getByText('Neon Rooftop')).toBeOnTheScreen();
+  });
+
+  it('still shows the shelf chips with a playback notice', async () => {
+    await renderSongList('playing-without-piano');
+    await tap('Play Neon Rooftop');
+    expect(await screen.findByText(/piano is silent/)).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Electronic' })).toBeOnTheScreen();
+  });
+
   it('plays a song when its Play button is tapped, through its arrangement', async () => {
     const { play } = await renderSongList();
     await tap('Play Neon Rooftop');

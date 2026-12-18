@@ -15,12 +15,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { CoachAction } from '@/domain/coach/coachCommands';
 import { plainTextOf } from '@/domain/coach/coachText';
-import { ChoiceChips, type Choice } from '@/features/studio/ChoiceChips';
 import { EVERY_ORIENTATION, SIDEWAYS_ROW } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
+import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
 
 import { CoachMessage } from './CoachMessage';
 import { LessonList } from './LessonList';

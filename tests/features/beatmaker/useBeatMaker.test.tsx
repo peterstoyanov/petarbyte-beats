@@ -7,7 +7,7 @@ import { SongPlayer } from '@/audio/player/songPlayer';
 import { startTake } from '@/audio/recordings/microphone';
 import { NO_TASTE, type BeatTaste } from '@/domain/beatmaker/beatTaste';
 import { beatFingerprint, beatSong } from '@/domain/beatmaker/makeBeat';
-import { seededRandom } from '@/domain/beatmaker/seededRandom';
+import { seededRandom } from '@/domain/random/seededRandom';
 import type { Take } from '@/domain/recording/shapeTake';
 import { requireRecordingName } from '@/domain/song/ids';
 import { useBeatMaker } from '@/features/beatmaker/useBeatMaker';

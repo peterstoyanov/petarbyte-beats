@@ -1,6 +1,7 @@
 import { fitMelody } from '@/domain/melody/fitMelody';
 import type { SungNote } from '@/domain/melody/sungNotes';
 import { parseKey } from '@/domain/music/scales';
+import { pickOne, randomInteger, seededRandom, type Random } from '@/domain/random/seededRandom';
 import {
   takeChannel,
   TAKE_ROLES,
@@ -18,7 +19,6 @@ import { INSTRUMENTS } from '@/domain/sounds/catalog';
 
 import { keyName, partNotes, planHarmony, type BeatHarmony } from './beatParts';
 import { BEAT_STYLE_IDS, BEAT_STYLES, type BeatStyleId } from './beatStyles';
-import { pickOne, randomInteger, seededRandom, type Random } from './seededRandom';
 
 /** All a beat is made from: the same recipe makes the same beat. */
 export type BeatRecipe = {

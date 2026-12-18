@@ -1,4 +1,4 @@
-import { seededRandom } from '@/domain/beatmaker/seededRandom';
+import { seededRandom } from '@/domain/random/seededRandom';
 import type { Take } from '@/domain/recording/shapeTake';
 
 export const SAMPLE_RATE = 44_100;

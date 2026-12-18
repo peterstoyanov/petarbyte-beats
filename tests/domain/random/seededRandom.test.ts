@@ -6,7 +6,7 @@ import {
   randomInteger,
   randomSeed,
   seededRandom,
-} from '@/domain/beatmaker/seededRandom';
+} from '@/domain/random/seededRandom';
 
 const draw = (seed: number, count: number) => {
   const random = seededRandom(seed);

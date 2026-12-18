@@ -3,11 +3,11 @@ import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 
 
 import type { ChordShape } from '@/domain/music/chords';
 import type { Steps } from '@/domain/song/limits';
-import { ChoiceChips, type Choice } from '@/features/studio/ChoiceChips';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
+import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
 
 /** The web studio's Draw menu, in its order and words. */
 const SHAPE_CHOICES: readonly Choice<ChordShape>[] = [

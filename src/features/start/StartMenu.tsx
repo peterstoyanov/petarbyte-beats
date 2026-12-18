@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { LESSONS } from '@/domain/coach/lessons';
+import { GENRE_IDS } from '@/domain/composer/genres';
 import type { MakerPath } from '@/domain/start/makerPath';
 import { PRESETS } from '@/presets/catalog';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
@@ -64,7 +65,7 @@ export const StartMenu: FC<StartMenuProps> = ({
     songs: {
       key: 'songs',
       title: 'Songs',
-      about: `${PRESETS.length} beats and classics. Play one, then make it yours`,
+      about: `${PRESETS.length} songs, ${GENRE_IDS.length} genres and the classics. Play one, then make it yours`,
       onPress: onOpenSongs,
     },
     learn: {

@@ -4,7 +4,8 @@ import { parseSongCode } from '@/domain/csharp/parseSongCode';
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
 import { CODE_LANGUAGES, isCodeLanguage } from '@/domain/languages/codeLanguages';
 import { fromCSharp, toCSharp } from '@/domain/languages/translateCode';
-import { PRESETS } from '@/presets/catalog';
+
+import { PRESET_CODES } from '../../support/presets';
 
 const lines = (...code: string[]) => code.join('\n');
 
@@ -151,16 +152,13 @@ describe('translateCode', () => {
     }
   });
 
-  it.each(PRESETS.map((preset) => [preset.id, preset.code]))(
-    'takes %s to every language and back unchanged',
-    (_id, code) => {
-      for (const language of CODE_LANGUAGES) {
-        expect(toCSharp(fromCSharp(code, language), language)).toBe(code);
-      }
-    },
-  );
+  it.each(PRESET_CODES)('takes %s to every language and back unchanged', (_id, code) => {
+    for (const language of CODE_LANGUAGES) {
+      expect(toCSharp(fromCSharp(code, language), language)).toBe(code);
+    }
+  });
 
-  it.each(PRESETS.map((preset) => [preset.id, preset.code]))(
+  it.each(PRESET_CODES)(
     'takes the code written for %s to every language and back unchanged',
     (_id, code) => {
       const parsed = parseSongCode(code);
