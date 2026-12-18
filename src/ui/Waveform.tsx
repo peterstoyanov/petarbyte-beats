@@ -9,21 +9,18 @@ const WAVEFORM_HEIGHT = 72;
 /** The quietest bar still shows, so the waveform keeps its length. */
 const MIN_BAR_SHARE = 0.04;
 
-type TakeWaveformProps = {
-  /** Loudness over the take's length, each from 0 to 1. */
+type WaveformProps = {
+  /** Loudness over the sound's length, each from 0 to 1. */
   readonly waveform: readonly number[];
+  /** What screen readers call it. */
+  readonly label: string;
 };
 
-/** The take kept, drawn as bars of its loudness: the hit at the start, and how it dies away. */
-export const TakeWaveform: FC<TakeWaveformProps> = memo(({ waveform }) => {
+/** A sound drawn as bars of its loudness: the hit at the start, and how it dies away. */
+export const Waveform: FC<WaveformProps> = memo(({ waveform, label }) => {
   const styles = useStyles();
   return (
-    <View
-      accessible
-      accessibilityLabel="The waveform of the take"
-      accessibilityRole="image"
-      style={styles.waveform}
-    >
+    <View accessible accessibilityLabel={label} accessibilityRole="image" style={styles.waveform}>
       {waveform.map((level, index) => (
         <View
           // The bars never move, so each one's place is who it is.
@@ -34,7 +31,7 @@ export const TakeWaveform: FC<TakeWaveformProps> = memo(({ waveform }) => {
     </View>
   );
 });
-TakeWaveform.displayName = 'TakeWaveform';
+Waveform.displayName = 'Waveform';
 
 const useStyles = themedStyles(({ colors, surfaces }: Theme) =>
   StyleSheet.create({

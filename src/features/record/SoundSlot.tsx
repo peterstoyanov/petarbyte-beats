@@ -6,8 +6,8 @@ import { spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
+import { Waveform } from '@/ui/Waveform';
 
-import { TakeWaveform } from './TakeWaveform';
 import type { KeptTake } from './useSoundRecording';
 
 type SoundSlotProps = {
@@ -36,7 +36,7 @@ export const SoundSlot: FC<SoundSlotProps> = ({ role, kept, onListen, onMove, on
         <Text style={styles.hint}>{wanted.hint}</Text>
       ) : (
         <>
-          <TakeWaveform waveform={kept.waveform} />
+          <Waveform waveform={kept.waveform} label="The waveform of the take" />
           <View style={styles.actions}>
             <Button label="Play" spoken={`Play the ${role}`} onPress={() => onListen(role)} />
             <Button
