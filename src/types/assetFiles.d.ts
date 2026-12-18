@@ -8,3 +8,9 @@ declare module '*.wav' {
   const asset: number;
   export default asset;
 }
+
+/** A font file bundled with the app, loaded by expo-font when a screen first needs it. */
+declare module '*.otf' {
+  const asset: number;
+  export default asset;
+}

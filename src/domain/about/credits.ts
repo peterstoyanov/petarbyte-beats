@@ -38,7 +38,7 @@ export const CONTENT_LICENSE: License = {
 
 /**
  * Every work by someone else in the app. The same words are in the LICENSE.md beside each set of
- * recordings in assets/audio/.
+ * recordings in assets/audio/, and beside the music font in assets/fonts/.
  */
 export const CREDITS: readonly Credit[] = [
   {
@@ -76,5 +76,16 @@ export const CREDITS: readonly Credit[] = [
     },
     changes:
       'Each recording was cut to start at its attack, shortened and mixed down to mono, and named by the note it sounds.',
+  },
+  {
+    work: 'Bravura',
+    author: 'Steinberg Media Technologies GmbH',
+    role: 'The music font of Learn the classics: the staff’s notes, clefs, rests and accidentals.',
+    sourceUrl: 'https://github.com/steinbergmedia/bravura',
+    license: {
+      name: 'SIL OFL 1.1',
+      url: 'https://openfontlicense.org/open-font-license-official-text/',
+    },
+    changes: 'none.',
   },
 ];
