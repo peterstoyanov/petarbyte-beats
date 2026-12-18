@@ -1,5 +1,5 @@
-import { Stack } from 'expo-router';
-import type { FC } from 'react';
+import { Stack, useRouter } from 'expo-router';
+import { useCallback, type FC } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { About } from '@/features/about/About';
@@ -9,10 +9,12 @@ import { themedStyles } from '@/theme/ThemeProvider';
 /** About the app, and the credits for the sounds it plays. */
 const AboutScreen: FC = () => {
   const styles = useStyles();
+  const router = useRouter();
+  const openManifesto = useCallback(() => router.push('/manifesto'), [router]);
   return (
     <View style={styles.screen}>
       <Stack.Screen options={{ title: 'About' }} />
-      <About />
+      <About onOpenManifesto={openManifesto} />
     </View>
   );
 };

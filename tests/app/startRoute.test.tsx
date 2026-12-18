@@ -47,6 +47,36 @@ afterEach(() => {
 });
 
 describe('the start screen', () => {
+  it('counts each visit, and stays clear of Floppy on the first', async () => {
+    const saved = await openStart();
+    expect(saved.at(-1)).toMatchObject({ visits: 1 });
+    expect(screen.queryByText('FLOPPY')).not.toBeOnTheScreen();
+  });
+
+  it('has Floppy drop by now and then, with a tip that leads somewhere', async () => {
+    await openStart({ onboarding: { ...ANSWERED, visits: 1 } });
+    expect(screen.getByText('FLOPPY')).toBeOnTheScreen();
+    expect(screen.getByText(/^Not sure where to start\?/)).toBeOnTheScreen();
+    await press('Show me');
+    expect(mockPush).toHaveBeenCalledWith('/tour');
+    expect(screen.queryByText('FLOPPY')).not.toBeOnTheScreen();
+  });
+
+  it('sends Floppy away when asked', async () => {
+    await openStart({ onboarding: { ...ANSWERED, visits: 4 } });
+    expect(screen.getByText(/^Hum a tune/)).toBeOnTheScreen();
+    await press('Not now, Floppy');
+    expect(screen.queryByText('FLOPPY')).not.toBeOnTheScreen();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('opens the tour and the manifesto', async () => {
+    await openStart();
+    await press(/^What it can do\./);
+    await press(/^Manifesto\./);
+    expect(mockPush.mock.calls).toEqual([['/tour'], ['/manifesto']]);
+  });
+
   it('opens the first time on the idea, a beat written as code, and one way on', async () => {
     await openStart({ onboarding: NEW });
     expect(screen.getByRole('header')).toHaveTextContent('Every beat is code.');

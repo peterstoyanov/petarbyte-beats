@@ -20,6 +20,7 @@ describe('OnboardingProvider', () => {
       path: undefined,
       helperAnswer: 'no',
       language: 'csharp',
+      visits: 0,
     });
     const { result } = await renderOnboarding(store);
     await act(async () => {});
@@ -28,7 +29,12 @@ describe('OnboardingProvider', () => {
     await act(() => result.current.choosePath('own-sounds'));
     await act(() => result.current.answerHelper('yes'));
     await act(() => result.current.chooseLanguage('python'));
-    expect(saved.at(-1)).toEqual({ path: 'own-sounds', helperAnswer: 'yes', language: 'python' });
+    expect(saved.at(-1)).toEqual({
+      path: 'own-sounds',
+      helperAnswer: 'yes',
+      language: 'python',
+      visits: 0,
+    });
   });
 
   it('keeps what changed while reading along with what was saved, and saves it once read', async () => {
@@ -52,14 +58,30 @@ describe('OnboardingProvider', () => {
     expect(saved).toEqual([]);
 
     await act(async () =>
-      finishLoading({ path: undefined, helperAnswer: 'no', language: 'csharp' }),
+      finishLoading({ path: undefined, helperAnswer: 'no', language: 'csharp', visits: 0 }),
     );
     expect(result.current).toMatchObject({
       path: 'own-sounds',
       helperAnswer: 'yes',
       language: 'python',
     });
-    expect(saved).toEqual([{ path: 'own-sounds', helperAnswer: 'yes', language: 'python' }]);
+    expect(saved).toEqual([
+      { path: 'own-sounds', helperAnswer: 'yes', language: 'python', visits: 0 },
+    ]);
+  });
+
+  it('counts the visits to the start screen from those saved', async () => {
+    const { store, saved } = memoryOnboardingStore({
+      path: 'music-only',
+      helperAnswer: undefined,
+      language: 'csharp',
+      visits: 4,
+    });
+    const { result } = await renderOnboarding(store);
+    await act(async () => {});
+    await act(() => result.current.countVisit());
+    expect(result.current.visits).toBe(5);
+    expect(saved.at(-1)).toMatchObject({ visits: 5 });
   });
 
   it('needs a provider above it', async () => {

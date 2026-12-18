@@ -14,7 +14,7 @@ afterEach(() => {
 
 describe('About', () => {
   it('credits the Salamander Grand Piano as CC BY 3.0 asks: the work, its author, the license and the changes', async () => {
-    await render(<About />);
+    await render(<About onOpenManifesto={jest.fn()} />);
     expect(screen.getByText(/by Alexander Holm/)).toBeOnTheScreen();
     expect(screen.getByText(/^Changes: One note every three semitones/)).toBeOnTheScreen();
 
@@ -27,7 +27,7 @@ describe('About', () => {
   });
 
   it('tells the code under MIT apart from the music under CC BY-NC 4.0', async () => {
-    await render(<About />);
+    await render(<About onOpenManifesto={jest.fn()} />);
     await fireEvent.press(screen.getByRole('link', { name: 'Code: MIT License' }));
     await fireEvent.press(screen.getByRole('link', { name: 'Songs and sounds: CC BY-NC 4.0' }));
     expect(jest.mocked(openLink).mock.calls).toEqual([
@@ -37,7 +37,7 @@ describe('About', () => {
   });
 
   it('links the privacy policy, as both stores ask of the app itself', async () => {
-    await render(<About />);
+    await render(<About onOpenManifesto={jest.fn()} />);
     expect(screen.getByRole('header', { name: 'Your privacy' })).toBeOnTheScreen();
     expect(screen.getByText('No account, no ads and no tracking.')).toBeOnTheScreen();
 
@@ -45,5 +45,12 @@ describe('About', () => {
     expect(jest.mocked(openLink)).toHaveBeenCalledWith(
       'https://github.com/peterstoyanov/petarbyte-beats/blob/main/PRIVACY.md',
     );
+  });
+
+  it('opens the manifesto', async () => {
+    const onOpenManifesto = jest.fn();
+    await render(<About onOpenManifesto={onOpenManifesto} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Why it is made: the manifesto' }));
+    expect(onOpenManifesto).toHaveBeenCalled();
   });
 });

@@ -40,3 +40,17 @@ export const readBeat = (code: string): OvertureBeat => {
 };
 
 export const OVERTURE_BEAT: OvertureBeat = readBeat(OVERTURE_BEAT_CODE);
+
+/**
+ * The beat the start screen plays without a sound each time it opens: a boom bap groove, a
+ * different beat from the first screen's, so the app greets a returning person with something new.
+ */
+export const MENU_BEAT_CODE = [
+  'var song = new Song(bpm: 90, bars: 1, swing: 0, key: "A minor");',
+  'var kick  = song.Drum(Drums.LofiKick, "X......x..X.....");',
+  'var snare = song.Drum(Drums.Snare909, "....X.......X..x");',
+  'var hat   = song.Drum(Drums.Hat909,   "x.x.x.xxx.x.x.x.");',
+  'song.Play();',
+].join('\n');
+
+export const MENU_BEAT: OvertureBeat = readBeat(MENU_BEAT_CODE);

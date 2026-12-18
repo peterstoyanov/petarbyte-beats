@@ -103,6 +103,11 @@ The same song reads line for line in every language. Its first line:
   from the score alone; then fill in its notes in the code. Each way earns a star, and twelve stars
   open the next level. Name that symphony plays ten themes to tell apart by ear. Any theme opens in
   the studio as a song to build on.
+- **Floppy's tour.** "What it can do" on the start screen lays out every feature: what it is in
+  a sentence, how to use it in a few steps with the names the screens use, and a button that
+  opens the real thing. Floppy, the little disk in headphones, leads it, and now and then drops
+  by the start screen with a tip.
+- **A manifesto.** Why the app is made and what it holds to, signed by its author.
 - **A coach** that answers questions about the code and teaches nine lessons, from the first kick
   to a full arrangement.
 - **139 built-in songs**, on shelves to pick from: 104 written by the app's own composer in 26

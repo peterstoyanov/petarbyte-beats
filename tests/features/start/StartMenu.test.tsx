@@ -1,5 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import type { ReactElement } from 'react';
+import { Text } from 'react-native';
 
 import { THEMES } from '@/domain/classics/classics';
 import { LESSONS } from '@/domain/coach/lessons';
@@ -11,7 +13,8 @@ import { PRESETS } from '@/presets/catalog';
 const renderMenu = async ({
   path = 'music-and-code',
   hasDraft = false,
-}: { path?: MakerPath; hasDraft?: boolean } = {}) => {
+  floppy,
+}: { path?: MakerPath; hasDraft?: boolean; floppy?: ReactElement } = {}) => {
   const actions = {
     onContinue: jest.fn(),
     onRecord: jest.fn(),
@@ -19,11 +22,20 @@ const renderMenu = async ({
     onOpenSongs: jest.fn(),
     onLearn: jest.fn(),
     onOpenClassics: jest.fn(),
+    onOpenTour: jest.fn(),
+    onOpenManifesto: jest.fn(),
     onChangePath: jest.fn(),
     onChangeLook: jest.fn(),
     onOpenAbout: jest.fn(),
   };
-  await render(<StartMenu path={path} hasDraft={hasDraft} {...actions} />);
+  await render(
+    <StartMenu
+      path={path}
+      hasDraft={hasDraft}
+      {...actions}
+      {...(floppy === undefined ? {} : { floppy })}
+    />,
+  );
   return actions;
 };
 
@@ -34,6 +46,16 @@ const cardTitles = () =>
     .map((title) => title.props.children);
 
 describe('StartMenu', () => {
+  it('makes room for Floppy when he drops by', async () => {
+    await renderMenu({ floppy: <Text>Hi from Floppy</Text> });
+    expect(screen.getByText('Hi from Floppy')).toBeOnTheScreen();
+  });
+
+  it('plays a beat written as code under the headline', async () => {
+    await renderMenu();
+    expect(screen.getByLabelText(/^A beat written as code/)).toBeOnTheScreen();
+  });
+
   it('says what the app is', async () => {
     await renderMenu();
     expect(screen.getByRole('header')).toHaveTextContent(/Make a beat\./);
@@ -108,6 +130,10 @@ describe('StartMenu', () => {
     expect(actions.onOpenSongs).toHaveBeenCalled();
     expect(actions.onLearn).toHaveBeenCalled();
     expect(actions.onOpenClassics).toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: /^What it can do\./ }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Manifesto\./ }));
+    expect(actions.onOpenTour).toHaveBeenCalled();
+    expect(actions.onOpenManifesto).toHaveBeenCalled();
     expect(actions.onChangePath).toHaveBeenCalled();
     expect(actions.onChangeLook).toHaveBeenCalled();
     expect(actions.onOpenAbout).toHaveBeenCalled();
