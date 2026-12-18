@@ -15,6 +15,14 @@ All notable changes to this project are listed here. The format follows
   its video, with its genre beside the tempo and key.
 - A privacy policy, and the App Store and Google Play listings, held by a test to each store's
   limits and to the numbers the app really has.
+- A first screen that shows the idea before it asks anything: "Every beat is code.", and a beat
+  written as code, typed in and lit step by step as it plays, without a sound.
+- The start screens arrive as one movement, each part rising into place a beat after the one
+  before. With Reduce Motion on, they are simply there.
+- The privacy policy is linked from About, as both stores ask, with what the app does not do: no
+  account, no ads, no tracking.
+- A store review guide, docs/store-review.md: each App Store and Google Play rule, how the app
+  meets it, the checks before an upload and the notes for App Review.
 
 - A start screen that says what the app is and offers, numbered and large, the song in
   progress, a new beat, the songs and the lessons. The songs moved to a screen of their own.
@@ -109,6 +117,12 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- The start screen waits for the song in progress as well, so its card never arrives after the
+  others.
+- The welcome's start for producers says what it offers without naming another app.
+- The microphone's purpose string names the hummed tune as well as the knock and the clap.
+- The store listing no longer calls the web studio free, since neither store lets a listing talk
+  about price.
 - The studio is laid out for a phone held in one hand. The views (Beat, Notes, Song, Mix, Code)
   and the transport sit at the bottom: undo and redo, the tempo, a large Play, record and help.
   The tempo opens the swing, the metronome, TAP, step by step and whether Play loops the pattern

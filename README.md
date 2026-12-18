@@ -45,6 +45,11 @@ The same song reads line for line in every language. Its first line:
 
 ## What it does
 
+- **A first screen that shows the idea before it asks anything**: "Every beat is code.", and a
+  beat written as its lines of steps, typed in and then lit step by step as it plays, without a
+  sound. The beat is code the studio reads, the same in every language. Each part of the start
+  screens rises into place a beat after the one before; with Reduce Motion on, all of it is
+  simply there.
 - **A start screen that asks what you came to make**: code that makes music, music with the code
   beside it, only music, only code, or beats from your own sounds for the videos you post. The
   answer sets the headline, the order of the next steps and the view the studio opens on; music
@@ -271,6 +276,10 @@ uploads. The Google Play text is in
 [fastlane/metadata/android/en-US](./fastlane/metadata/android/en-US), the layout fastlane and
 F-Droid read. A test holds both to the stores' limits and to the app itself: a count in the text,
 of songs, genres, drums or lessons, must be the count the app has.
+
+[docs/store-review.md](./docs/store-review.md) goes through App Review's and Google Play's rules
+one by one: how the app meets each, what to check before an upload, what to fill in by hand in
+App Store Connect and the Play Console, and the notes for App Review.
 
 ## Roadmap
 
