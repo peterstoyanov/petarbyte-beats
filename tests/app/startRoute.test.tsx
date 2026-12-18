@@ -47,8 +47,17 @@ afterEach(() => {
 });
 
 describe('the start screen', () => {
-  it('asks what the person wants to make the first time, and keeps the answer', async () => {
+  it('opens the first time on the idea, a beat written as code, and one way on', async () => {
+    await openStart({ onboarding: NEW });
+    expect(screen.getByRole('header')).toHaveTextContent('Every beat is code.');
+    expect(screen.getByRole('image', { name: /^A beat written as code/ })).toBeOnTheScreen();
+    expect(screen.getByText('No account · No ads · No tracking')).toBeOnTheScreen();
+    expect(screen.queryByTestId('welcome')).not.toBeOnTheScreen();
+  });
+
+  it('asks what the person wants to make once they begin, and keeps the answer', async () => {
     const saved = await openStart({ onboarding: NEW });
+    await press('Begin');
     expect(screen.getByRole('header')).toHaveTextContent('What do you want to make?');
     expect(screen.queryByTestId('welcome')).not.toBeOnTheScreen();
 
@@ -88,7 +97,7 @@ describe('the start screen', () => {
     expect(screen.queryByRole('header')).not.toBeOnTheScreen();
   });
 
-  it('asks again when the path is to be changed', async () => {
+  it('asks again when the path is to be changed, without the first screen', async () => {
     const saved = await openStart();
     await press('Change what you want to make');
     expect(screen.getByRole('header')).toHaveTextContent('What do you want to make?');
