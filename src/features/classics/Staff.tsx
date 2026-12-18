@@ -40,7 +40,7 @@ type StaffProps = {
 };
 
 /**
- * The theme on one long staff, in the Bravura music font, scrolling sideways. The lit notes are
+ * The theme on one long staff, in the Bravura music font, scrolling sideways across the screen. The lit notes are
  * drawn in the accent, and the staff follows them as they move. Until the font is loaded the staff
  * keeps its place empty, so no glyph flashes past in another font.
  */
@@ -208,12 +208,11 @@ const NoteGlyphs: FC<NoteGlyphsProps> = ({ note, color, x, y }) => (
   </G>
 );
 
-const useStyles = themedStyles(({ colors, radius }: Theme) =>
+const useStyles = themedStyles(({ colors }: Theme) =>
   StyleSheet.create({
+    // A band from edge to edge, as the staff scrolls on past both sides of the screen.
     frame: {
-      borderRadius: radius.card,
       backgroundColor: colors.row,
-      overflow: 'hidden',
     },
     content: {
       paddingHorizontal: spacing.sm,
