@@ -16,12 +16,15 @@ export type Onboarding = {
   readonly helperAnswer: HelperAnswer | undefined;
   /** The language the person reads and writes the song's code in. */
   readonly language: CodeLanguage;
+  /** How many times the app has been opened to its start screen, for Floppy to drop by now and then. */
+  readonly visits: number;
 };
 
 export const NEW_ONBOARDING: Onboarding = {
   path: undefined,
   helperAnswer: undefined,
   language: DEFAULT_CODE_LANGUAGE,
+  visits: 0,
 };
 
 /** Where the onboarding is read and written; the app uses a file, tests a stand-in. */
@@ -49,5 +52,14 @@ export const onboardingIn = (text: string): Onboarding => {
   const answer = 'helperAnswer' in saved ? saved.helperAnswer : undefined;
   const language =
     'language' in saved && isCodeLanguage(saved.language) ? saved.language : DEFAULT_CODE_LANGUAGE;
-  return { path, helperAnswer: answer === 'yes' || answer === 'no' ? answer : undefined, language };
+  const visits =
+    'visits' in saved && Number.isSafeInteger(saved.visits) && Number(saved.visits) > 0
+      ? Number(saved.visits)
+      : 0;
+  return {
+    path,
+    helperAnswer: answer === 'yes' || answer === 'no' ? answer : undefined,
+    language,
+    visits,
+  };
 };

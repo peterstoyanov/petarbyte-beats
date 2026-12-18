@@ -60,6 +60,7 @@ describe('useFloppy', () => {
       path: 'music-and-code',
       helperAnswer: 'no',
       language: 'csharp',
+      visits: 0,
     });
     await act(() => jest.advanceTimersByTime(20000));
     expect(result.current.speech).toBeUndefined();

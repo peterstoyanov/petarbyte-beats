@@ -8,9 +8,12 @@ import { useOnboarding } from '@/features/onboarding/OnboardingProvider';
 import { useWelcome } from '@/features/onboarding/useWelcome';
 import { WelcomeSheet } from '@/features/onboarding/WelcomeSheet';
 import { useOpenSong } from '@/features/songs/useOpenSong';
+import { FloppyMoment } from '@/features/start/FloppyMoment';
 import { Overture } from '@/features/start/Overture';
 import { PathChoice } from '@/features/start/PathChoice';
 import { StartMenu } from '@/features/start/StartMenu';
+import { useFloppyMoment } from '@/features/start/useFloppyMoment';
+import { useTourAction } from '@/features/tour/useTourAction';
 
 /** The empty song a new beat starts from. */
 const NEW_BEAT_PRESET_ID = 'empty';
@@ -31,6 +34,16 @@ const StartScreen: FC = () => {
   const openNewBeat = useCallback(() => openSong(NEW_BEAT_PRESET_ID), [openSong]);
   const openSongs = useCallback(() => router.push('/songs'), [router]);
   const openClassics = useCallback(() => router.push('/classics'), [router]);
+  const openTour = useCallback(() => router.push('/tour'), [router]);
+  const openManifesto = useCallback(() => router.push('/manifesto'), [router]);
+  const floppy = useFloppyMoment();
+  const runAction = useTourAction({ onChangeLook: looks.show });
+  const { tip, dismiss } = floppy;
+  const showFloppysTip = useCallback(() => {
+    if (tip === undefined) return;
+    dismiss();
+    runAction(tip.action);
+  }, [tip, dismiss, runAction]);
   const openAbout = useCallback(() => router.push('/about'), [router]);
   const begin = useCallback(() => setIsOvertureOpen(false), []);
   const askPathAgain = useCallback(() => {
@@ -65,6 +78,13 @@ const StartScreen: FC = () => {
         onOpenSongs={openSongs}
         onLearn={welcome.show}
         onOpenClassics={openClassics}
+        onOpenTour={openTour}
+        onOpenManifesto={openManifesto}
+        floppy={
+          tip === undefined ? undefined : (
+            <FloppyMoment tip={tip} onShowMe={showFloppysTip} onDismiss={dismiss} />
+          )
+        }
         onChangePath={askPathAgain}
         onChangeLook={looks.show}
         onOpenAbout={openAbout}

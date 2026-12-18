@@ -28,9 +28,19 @@ export type OnboardingState = Onboarding & {
   readonly choosePath: (path: MakerPath | undefined) => void;
   readonly answerHelper: (answer: HelperAnswer) => void;
   readonly chooseLanguage: (language: CodeLanguage) => void;
+  /** Counts one more visit to the start screen, once what was saved is read. */
+  readonly countVisit: () => void;
 };
 
 const OnboardingContext = createContext<OnboardingState | undefined>(undefined);
+
+/** The onboarding shown, and how many changes have been made to it here. */
+type Shown = {
+  readonly onboarding: Onboarding;
+  readonly revision: number;
+};
+
+const NOTHING_SHOWN: Shown = { onboarding: NEW_ONBOARDING, revision: 0 };
 
 type OnboardingProviderProps = PropsWithChildren<{
   /** Where the onboarding is kept; the app's documents unless a test gives another. */
@@ -46,17 +56,21 @@ export const OnboardingProvider: FC<OnboardingProviderProps> = ({
   store = fileOnboardingStore,
   children,
 }) => {
-  const [onboarding, setOnboarding] = useState<Onboarding>(NEW_ONBOARDING);
+  const [{ onboarding, revision }, setShown] = useState<Shown>(NOTHING_SHOWN);
   const [isLoaded, setIsLoaded] = useState(false);
   /** What changed here: applied over what was saved, and saved again once that is read. */
   const changes = useRef<Partial<Onboarding>>({});
-  const hasUnsavedChange = useRef(false);
+  /**
+   * The revision saved last. A change counts a new revision along with the onboarding it makes,
+   * so a change made in the moment the saved onboarding is read is saved as it is, not as it was.
+   */
+  const savedRevision = useRef(0);
 
   useEffect(() => {
     let isCurrent = true;
     const show = (saved: Onboarding) => {
       if (!isCurrent) return;
-      setOnboarding({ ...saved, ...changes.current });
+      setShown((shown) => ({ ...shown, onboarding: { ...saved, ...changes.current } }));
       setIsLoaded(true);
     };
     store.load().then(show, (error: unknown) => {
@@ -69,17 +83,19 @@ export const OnboardingProvider: FC<OnboardingProviderProps> = ({
   }, [store]);
 
   useEffect(() => {
-    if (!isLoaded || !hasUnsavedChange.current) return;
-    hasUnsavedChange.current = false;
+    if (!isLoaded || revision === savedRevision.current) return;
+    savedRevision.current = revision;
     store.save(onboarding).catch((error: unknown) => {
       reportProblem('What was shown could not be saved.', error);
     });
-  }, [isLoaded, onboarding, store]);
+  }, [isLoaded, onboarding, revision, store]);
 
   const change = useCallback((change: Partial<Onboarding>) => {
     changes.current = { ...changes.current, ...change };
-    hasUnsavedChange.current = true;
-    setOnboarding((current) => ({ ...current, ...change }));
+    setShown((shown) => ({
+      onboarding: { ...shown.onboarding, ...change },
+      revision: shown.revision + 1,
+    }));
   }, []);
   const choosePath = useCallback((path: MakerPath | undefined) => change({ path }), [change]);
   const answerHelper = useCallback(
@@ -88,10 +104,15 @@ export const OnboardingProvider: FC<OnboardingProviderProps> = ({
   );
 
   const chooseLanguage = useCallback((language: CodeLanguage) => change({ language }), [change]);
+  // Counted from what was read, so it is asked for only once it is loaded.
+  const countVisit = useCallback(
+    () => change({ visits: onboarding.visits + 1 }),
+    [change, onboarding.visits],
+  );
 
   const value = useMemo(
-    () => ({ ...onboarding, isLoaded, choosePath, answerHelper, chooseLanguage }),
-    [onboarding, isLoaded, choosePath, answerHelper, chooseLanguage],
+    () => ({ ...onboarding, isLoaded, choosePath, answerHelper, chooseLanguage, countVisit }),
+    [onboarding, isLoaded, choosePath, answerHelper, chooseLanguage, countVisit],
   );
   return <OnboardingContext value={value}>{children}</OnboardingContext>;
 };

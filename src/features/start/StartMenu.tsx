@@ -1,5 +1,5 @@
-import type { FC } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { FC, ReactNode } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { THEMES } from '@/domain/classics/classics';
 import { LESSONS } from '@/domain/coach/lessons';
@@ -8,10 +8,12 @@ import type { MakerPath } from '@/domain/start/makerPath';
 import { PRESETS } from '@/presets/catalog';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
-import { themedStyles } from '@/theme/ThemeProvider';
-import { Rise } from '@/ui/Rise';
+import { themedStyles, useRipples } from '@/theme/ThemeProvider';
+import { Rise, RISE_STAGGER_MS } from '@/ui/Rise';
 
+import { BeatAsCode } from './BeatAsCode';
 import { START_LAYOUTS, type StartCardKey } from './makerPaths';
+import { MENU_BEAT } from './overtureBeat';
 import { StartCard } from './StartCard';
 import { FRAME_PARTS, StartFrame } from './StartFrame';
 
@@ -26,6 +28,10 @@ type StartMenuProps = {
   readonly onOpenSongs: () => void;
   readonly onLearn: () => void;
   readonly onOpenClassics: () => void;
+  readonly onOpenTour: () => void;
+  readonly onOpenManifesto: () => void;
+  /** Floppy, when he has dropped by with a tip; nothing when he stays away. */
+  readonly floppy?: ReactNode;
   readonly onChangePath: () => void;
   readonly onChangeLook: () => void;
   readonly onOpenAbout: () => void;
@@ -38,10 +44,17 @@ type StartChoice = {
   readonly onPress: () => void;
 };
 
+/** iOS shows a press by shrinking what is pressed a little; Android uses its ripple instead. */
+const PRESSED_SCALE = 0.97;
+const IS_IOS = Platform.OS === 'ios';
+/** The parts before the cards: the frame, the beat and Floppy's place. */
+const PARTS_BEFORE_CARDS = FRAME_PARTS + 2;
+
 /**
- * The start screen: what the app is to this person in one line, and the few things to do with it,
- * numbered and large. The song in progress comes first when there is one; after it, the cards come
- * in the order the person's path puts them.
+ * The start screen: what the app is to this person in one line, a beat that is code playing
+ * under it, and the few things to do with it, numbered and large. The song in progress comes first
+ * when there is one; after it, the cards come in the order the person's path puts them. Below
+ * them, the tour of every feature and the manifesto; now and then Floppy drops by.
  */
 export const StartMenu: FC<StartMenuProps> = ({
   path,
@@ -52,6 +65,9 @@ export const StartMenu: FC<StartMenuProps> = ({
   onOpenSongs,
   onLearn,
   onOpenClassics,
+  onOpenTour,
+  onOpenManifesto,
+  floppy,
   onChangePath,
   onChangeLook,
   onOpenAbout,
@@ -99,11 +115,17 @@ export const StartMenu: FC<StartMenuProps> = ({
     ...layout.cards.map((key) => cards[key]),
   ];
 
+  const afterCards = PARTS_BEFORE_CARDS + choices.length;
+
   return (
     <StartFrame headline={layout.headline} lead={layout.lead}>
+      <Rise order={FRAME_PARTS}>
+        <BeatAsCode beat={MENU_BEAT} startsAtMs={FRAME_PARTS * RISE_STAGGER_MS} />
+      </Rise>
+      {floppy !== undefined && <Rise order={FRAME_PARTS + 1}>{floppy}</Rise>}
       <View style={styles.choices}>
         {choices.map((choice, index) => (
-          <Rise key={choice.key} order={FRAME_PARTS + index}>
+          <Rise key={choice.key} order={PARTS_BEFORE_CARDS + index}>
             <StartCard
               number={String(index + 1).padStart(2, '0')}
               title={choice.title}
@@ -114,12 +136,48 @@ export const StartMenu: FC<StartMenuProps> = ({
           </Rise>
         ))}
       </View>
-      <Rise order={FRAME_PARTS + choices.length} style={styles.footer}>
+      <Rise order={afterCards} style={styles.discover}>
+        <DiscoverTile
+          title="What it can do"
+          about="Every feature, one tap from trying it"
+          onPress={onOpenTour}
+        />
+        <DiscoverTile
+          title="Manifesto"
+          about="Why it is made, by Petar Stoyanov"
+          onPress={onOpenManifesto}
+        />
+      </Rise>
+      <Rise order={afterCards + 1} style={styles.footer}>
         <FooterLink label="Path" spoken="Change what you want to make" onPress={onChangePath} />
         <FooterLink label="Look" spoken="Change the look" onPress={onChangeLook} />
         <FooterLink label="About and credits" onPress={onOpenAbout} />
       </Rise>
     </StartFrame>
+  );
+};
+
+type DiscoverTileProps = {
+  readonly title: string;
+  readonly about: string;
+  readonly onPress: () => void;
+};
+
+/** A smaller way on, for when the main choices are known: half the width of a card. */
+const DiscoverTile: FC<DiscoverTileProps> = ({ title, about, onPress }) => {
+  const styles = useStyles();
+  const ripples = useRipples();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${about}`}
+      android_ripple={ripples.over}
+      onPress={onPress}
+      style={({ pressed }) => [styles.tile, IS_IOS && pressed && styles.pressed]}
+    >
+      <Text style={styles.tileTitle}>{title}</Text>
+      <Text style={styles.tileAbout}>{about}</Text>
+    </Pressable>
   );
 };
 
@@ -144,10 +202,36 @@ const FooterLink: FC<FooterLinkProps> = ({ label, spoken, onPress }) => {
   );
 };
 
-const useStyles = themedStyles(({ colors, typography }: Theme) =>
+const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
   StyleSheet.create({
     choices: {
       gap: spacing.md,
+    },
+    discover: {
+      flexDirection: 'row',
+      gap: spacing.md,
+    },
+    tile: {
+      ...surfaces.panel,
+      flex: 1,
+      minHeight: MIN_TOUCH_TARGET,
+      gap: spacing.xs,
+      padding: spacing.md,
+      overflow: 'hidden',
+    },
+    pressed: {
+      transform: [{ scale: PRESSED_SCALE }],
+    },
+    tileTitle: {
+      ...typography.footnote,
+      fontWeight: '700',
+      letterSpacing: LABEL_LETTER_SPACING,
+      textTransform: 'uppercase',
+      color: colors.label,
+    },
+    tileAbout: {
+      ...typography.footnote,
+      color: colors.secondaryLabel,
     },
     footer: {
       flexDirection: 'row',
