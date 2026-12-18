@@ -42,6 +42,15 @@ const FACTS = [
 
 const wordsOf = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 
+/**
+ * What neither store lets a listing say: another platform or store (Apple 2.3.10), another
+ * company's product (Apple 5.2.1, Google's metadata policy), a price (Apple 2.3.7) or a ranking
+ * (Google's metadata policy). The languages the app writes code in are named because it writes
+ * them.
+ */
+const NOT_SAID =
+  /\b(android|iphone|ipad|ios|apple|google|tiktok|instagram|youtube|fl studio|ableton|logic pro|garageband|free|price|sale|discount|best|top|popular)\b|#1/i;
+
 describe('the App Store listing', () => {
   it("fits the App Store's limits", () => {
     expect(APPLE.title.length).toBeGreaterThanOrEqual(2);
@@ -85,5 +94,19 @@ describe('the Google Play listing', () => {
   it('says what the App Store says, so the two never drift apart', () => {
     expect(PLAY.title).toBe(APPLE.title);
     expect(PLAY.fullDescription).toBe(APPLE.description);
+  });
+});
+
+describe('both listings', () => {
+  it('name no other platform, product, price or ranking', () => {
+    const texts = [
+      APPLE.title,
+      APPLE.subtitle,
+      APPLE.promoText,
+      APPLE.description,
+      APPLE.keywords.join(' '),
+      PLAY.shortDescription,
+    ];
+    for (const text of texts) expect(text).not.toMatch(NOT_SAID);
   });
 });
