@@ -1,162 +1,165 @@
+import {
+  composeSong,
+  outlineSong,
+  type SongRecipe,
+  type SongTune,
+} from '@/domain/composer/composeSong';
+import { SECTION_BARS, sectionName } from '@/domain/composer/form';
+import type { DrumRole, GenreFamily } from '@/domain/composer/genre';
+import { GENRES, type GenreId } from '@/domain/composer/genres';
 import { fitMelody } from '@/domain/melody/fitMelody';
 import type { SungNote } from '@/domain/melody/sungNotes';
 import { parseKey } from '@/domain/music/scales';
-import { pickOne, randomInteger, seededRandom, type Random } from '@/domain/random/seededRandom';
-import {
-  takeChannel,
-  TAKE_ROLES,
-  type TakeRecordings,
-  type TakeRole,
-} from '@/domain/recording/guidedTakes';
-import { createInstrumentChannel } from '@/domain/song/channels';
-import { DEFAULT_MASTER, DEFAULT_MIXER } from '@/domain/song/defaults';
-import { fitDrumSteps, formatDrumSteps } from '@/domain/song/drumSteps';
-import { requireChannelId, requirePatternName } from '@/domain/song/ids';
-import { STEPS_PER_BAR, STEPS_PER_BEAT } from '@/domain/song/limits';
-import { createPattern } from '@/domain/song/patterns';
-import type { DrumStep, Mixer, Song } from '@/domain/song/types';
+import { randomInteger, seededRandom } from '@/domain/random/seededRandom';
+import { TAKE_ROLES, type TakeRecordings, type TakeRole } from '@/domain/recording/guidedTakes';
+import { formatDrumSteps } from '@/domain/song/drumSteps';
+import { requireChannelId, type ChannelId } from '@/domain/song/ids';
+import { STEPS_PER_BAR, type BarCount, type Range } from '@/domain/song/limits';
+import type { Channel, DrumStep, Note, Pattern, Song } from '@/domain/song/types';
 import { INSTRUMENTS } from '@/domain/sounds/catalog';
 
-import { keyName, partNotes, planHarmony, type BeatHarmony } from './beatParts';
-import { BEAT_STYLE_IDS, BEAT_STYLES, type BeatStyleId } from './beatStyles';
-
-/** All a beat is made from: the same recipe makes the same beat. */
+/** All a beat is made from: the same recipe makes the same beat. Its style is a genre. */
 export type BeatRecipe = {
-  readonly style: BeatStyleId;
+  readonly style: GenreId;
   readonly seed: number;
 };
 
-/** A beat before it is a song: what each sound plays, and how. */
+/** A beat before the person's sounds are in it: a whole song, and how their sounds play in it. */
 export type BeatPlan = {
   readonly recipe: BeatRecipe;
-  readonly bpm: number;
-  readonly swing: number;
+  /** The song the composer writes for the recipe, from its intro to its outro. */
+  readonly song: Song;
+  /** Which of the song's patterns is its hook, the part a beat plays first, over and over. */
+  readonly hookIndex: number;
+  /** What each sound plays in the first bars of the hook, as the screen shows it. */
   readonly steps: Readonly<Record<TakeRole, readonly DrumStep[]>>;
-  /** Semitones each sound is tuned by. */
+  /** Semitones each recorded sound is tuned by. */
   readonly tuning: Readonly<Record<TakeRole, number>>;
-  /** The bass, the chords and the lead over the drums. */
-  readonly harmony: BeatHarmony;
 };
 
-/** A beat is two bars: the groove, then the groove again or another, often ending in a fill. */
-export const BEAT_BARS = 2;
-/** How likely the second bar plays another of the style's grooves than the first. */
-const SECOND_GROOVE_CHANCE = 0.35;
-/** How likely the beat ends in a fill. */
-const FILL_CHANCE = 0.6;
-const FILL_ROLES = ['snap', 'tick'] as const satisfies readonly TakeRole[];
-const BEAT_PATTERN = requirePatternName('main');
-const BASS_CHANNEL = requireChannelId('bass');
-const CHORDS_CHANNEL = requireChannelId('chords');
-const MELODY_CHANNEL = requireChannelId('melody');
-/** The chords and the lead sit under the drums, and ring a little in the room. */
-const PART_MIXERS = {
-  bass: { ...DEFAULT_MIXER, volume: 0.75 },
-  chords: { ...DEFAULT_MIXER, volume: 0.5, reverb: 0.25 },
-  lead: { ...DEFAULT_MIXER, volume: 0.6, reverb: 0.2 },
-} as const satisfies Record<string, Mixer>;
+/** The drum of the song that each recorded sound plays. */
+export const TAKE_DRUMS = {
+  low: 'kick',
+  snap: 'snare',
+  tick: 'hat',
+} as const satisfies Record<TakeRole, DrumRole>;
+/** What a video of a beat shows: the drums the recorded sounds play, then the bass and the lead. */
+export const REEL_CHANNELS: readonly ChannelId[] = [
+  ...TAKE_ROLES.map((role) => TAKE_DRUMS[role]),
+  'bass',
+  'lead',
+].map(requireChannelId);
+/** How many bars of the hook the screen shows. */
+export const SHOWN_BARS = 2;
+/** A tune fills two bars, and plays twice in each chorus. */
+const TUNE_BARS = 2 satisfies BarCount;
+const TUNE_STEPS = TUNE_BARS * STEPS_PER_BAR;
+
+const EVEN_TUNING = {
+  low: { min: -3, max: 0 },
+  snap: { min: -1, max: 2 },
+  tick: { min: 0, max: 3 },
+} as const satisfies Record<TakeRole, Range>;
+
+/** Semitones each sound can be tuned by, so the same takes sound new from beat to beat. */
+const TUNINGS = {
+  // Hip hop wants a deep kick, a band a sound near the one played.
+  hipHop: { low: { min: -5, max: -1 }, snap: { min: -1, max: 2 }, tick: { min: 0, max: 3 } },
+  latin: EVEN_TUNING,
+  electronic: EVEN_TUNING,
+  band: { low: { min: -2, max: 0 }, snap: { min: -1, max: 1 }, tick: { min: 0, max: 2 } },
+} as const satisfies Record<GenreFamily, Record<TakeRole, Range>>;
+/** Mixed into the seed for the tuning, so it draws apart from the composer. */
+const TUNING_SALT = 0x5bd1e995;
 
 /**
- * The beat a recipe makes: the style's grooves picked and varied by its seed, with quiet extra
- * hits, a fill now and then, a tempo, a swing and a tuning of the sounds from the style's ranges.
+ * The beat a recipe makes: the song the composer writes in the recipe's genre, from its seed,
+ * and a tuning of the recorded sounds. The same recipe is the same song as a built-in song of
+ * that genre and seed, so any of those can be played with a person's sounds.
  */
 export const planBeat = (recipe: BeatRecipe): BeatPlan => {
-  const style = BEAT_STYLES[recipe.style];
-  const random = seededRandom(recipe.seed ^ styleSalt(recipe.style));
-  const steps = {
-    low: barsOf(style.grooves.low, style.ghosts.low, random),
-    snap: barsOf(style.grooves.snap, style.ghosts.snap, random),
-    tick: barsOf(style.grooves.tick, style.ghosts.tick, random),
+  const song = composeSong(songRecipeOf(recipe));
+  const hookIndex = hookIndexOf(song, recipe.style);
+  const hook = song.patterns[hookIndex] ?? song.patterns[0];
+  const shown = (role: TakeRole) => drumSteps(hook, role).slice(0, SHOWN_BARS * STEPS_PER_BAR);
+  const random = seededRandom(recipe.seed ^ TUNING_SALT);
+  const ranges = TUNINGS[GENRES[recipe.style].family];
+  const tuningOf = (role: TakeRole) => randomInteger(random, ranges[role].min, ranges[role].max);
+  return {
+    recipe,
+    song,
+    hookIndex,
+    steps: { low: shown('low'), snap: shown('snap'), tick: shown('tick') },
+    tuning: { low: tuningOf('low'), snap: tuningOf('snap'), tick: tuningOf('tick') },
   };
-  if (random() < FILL_CHANCE) {
-    const role = pickOne(random, FILL_ROLES);
-    steps[role] = withFill(steps[role], fitDrumSteps(pickOne(random, style.fills), STEPS_PER_BEAT));
-  }
-  // Drawn in this order, after the drums, so a recipe still makes the drums it always made.
-  const bpm = randomInteger(random, style.bpm.min, style.bpm.max);
-  const swing = randomInteger(random, style.swing.min, style.swing.max);
-  const tuning = {
-    low: randomInteger(random, style.tuning.low.min, style.tuning.low.max),
-    snap: randomInteger(random, style.tuning.snap.min, style.tuning.snap.max),
-    tick: randomInteger(random, style.tuning.tick.min, style.tuning.tick.max),
-  };
-  const harmony = planHarmony({ parts: style.parts, kick: steps.low, bars: BEAT_BARS, random });
-  return { recipe, bpm, swing, steps, tuning, harmony };
 };
 
-/** What a beat plays, as text: two beats that play the same hits read the same. */
-export const beatFingerprint = (plan: BeatPlan): string =>
-  TAKE_ROLES.map((role) => formatDrumSteps(plan.steps[role])).join('/');
+/**
+ * What a beat plays, as text: its style and what the recorded sounds play in its hook. Two beats
+ * that read the same sound alike, though their notes may differ.
+ */
+export const beatFingerprint = (plan: BeatPlan): string => {
+  const hook = plan.song.patterns[plan.hookIndex] ?? plan.song.patterns[0];
+  return [
+    plan.recipe.style,
+    ...TAKE_ROLES.map((role) => formatDrumSteps(drumSteps(hook, role))),
+  ].join('/');
+};
 
 /**
- * The beat as a song, a two-bar loop with one drum for each role, a bass, chords and a lead. A
- * drum plays the role's recording, or its own sound when the role has none. A tune hummed or
- * whistled, if there is one, is the lead, fitted to the beat, and the song is in the key it was
- * heard in.
+ * The beat as a song: the whole song, its kick, snare and hat playing the recordings, each tuned
+ * for the beat. A drum with no recording keeps the genre's sound. A tune hummed or whistled, if
+ * there is one, is the hook of every chorus, and the song moves to the key it was heard in.
  */
 export const beatSong = (
   plan: BeatPlan,
   recordings: TakeRecordings,
   tune: readonly SungNote[] = [],
 ): Song => {
-  const voices = TAKE_ROLES.map((role) => ({
-    role,
-    channel: { ...takeChannel(role, recordings[role]), pitch: plan.tuning[role] },
-  }));
-  const { parts } = BEAT_STYLES[plan.recipe.style];
-  const { lowest, highest } = INSTRUMENTS[parts.lead.sound];
-  const melody = fitMelody(tune, { bpm: plan.bpm, bars: BEAT_BARS, lowest, highest });
-  const key = (melody && parseKey(melody.key)) ?? plan.harmony.key;
-  const notes = partNotes(plan.harmony, parts, key);
-  const channels = [
-    ...voices.map(({ channel }) => channel),
-    { ...createInstrumentChannel(BASS_CHANNEL, parts.bass.sound), mixer: PART_MIXERS.bass },
-    { ...createInstrumentChannel(CHORDS_CHANNEL, parts.chords.sound), mixer: PART_MIXERS.chords },
-    { ...createInstrumentChannel(MELODY_CHANNEL, parts.lead.sound), mixer: PART_MIXERS.lead },
-  ];
-  const pattern = createPattern({ name: BEAT_PATTERN, bars: BEAT_BARS, channels });
+  const sung = tuneOf(plan, tune);
+  const song = sung === undefined ? plan.song : composeSong(songRecipeOf(plan.recipe), sung);
   return {
-    bpm: plan.bpm,
-    swing: plan.swing,
-    key: keyName(key),
-    master: DEFAULT_MASTER,
-    channels,
-    patterns: [
-      {
-        ...pattern,
-        hits: Object.fromEntries(voices.map(({ role, channel }) => [channel.id, plan.steps[role]])),
-        notes: {
-          [BASS_CHANNEL]: notes.bass,
-          [CHORDS_CHANNEL]: notes.chords,
-          [MELODY_CHANNEL]: melody?.notes ?? notes.lead,
-        },
-      },
-    ],
-    arrangement: [],
+    ...song,
+    channels: song.channels.map((channel) => withTake(channel, recordings, plan.tuning)),
   };
 };
 
-/** Mixed into the seed, so one seed makes unlike beats in different styles. */
-const styleSalt = (style: BeatStyleId): number =>
-  Math.imul(BEAT_STYLE_IDS.indexOf(style) + 1, 0x9e3779b9);
+const songRecipeOf = ({ style, seed }: BeatRecipe): SongRecipe => ({ genre: style, seed });
 
-/** Two bars of a sound: a groove, then the same or another, each with its own quiet extra hits. */
-const barsOf = (
-  grooves: readonly [string, ...string[]],
-  ghostChance: number,
-  random: Random,
-): DrumStep[] => {
-  const first = pickOne(random, grooves);
-  const second = random() < SECOND_GROOVE_CHANCE ? pickOne(random, grooves) : first;
-  return [first, second].flatMap((bar) =>
-    fitDrumSteps(bar, STEPS_PER_BAR).map((step) =>
-      step === 0 && random() < ghostChance ? 1 : step,
-    ),
+/** The hook is the chorus, by the name the genre gives it; every form has one. */
+const hookIndexOf = (song: Song, style: GenreId): number => {
+  const name = sectionName('chorus', GENRES[style].family);
+  return Math.max(
+    0,
+    song.patterns.findIndex((pattern) => pattern.name === name),
   );
 };
 
-/** The steps with their last beat played as the fill. */
-const withFill = (steps: readonly DrumStep[], fill: readonly DrumStep[]): DrumStep[] => [
-  ...steps.slice(0, steps.length - fill.length),
-  ...fill,
-];
+const drumSteps = (pattern: Pattern, role: TakeRole): readonly DrumStep[] =>
+  pattern.hits[requireChannelId(TAKE_DRUMS[role])] ?? [];
+
+/** A tune fitted to two bars in the lead's range, twice over the four bars of a chorus. */
+const tuneOf = (plan: BeatPlan, tune: readonly SungNote[]): SongTune | undefined => {
+  const { lowest, highest } = INSTRUMENTS[outlineSong(songRecipeOf(plan.recipe)).sounds.lead];
+  const melody = fitMelody(tune, { bpm: plan.song.bpm, bars: TUNE_BARS, lowest, highest });
+  const key = melody && parseKey(melody.key);
+  if (melody === undefined || key === undefined) return undefined;
+  return { key, hook: repeated(melody.notes, SECTION_BARS / TUNE_BARS) };
+};
+
+const repeated = (notes: readonly Note[], times: number): Note[] =>
+  Array.from({ length: times }, (_, time) =>
+    notes.map((note) => ({ ...note, step: note.step + time * TUNE_STEPS })),
+  ).flat();
+
+/** A drum the person recorded a sound for plays the recording, tuned for the beat. */
+const withTake = (
+  channel: Channel,
+  recordings: TakeRecordings,
+  tuning: BeatPlan['tuning'],
+): Channel => {
+  const role = TAKE_ROLES.find((take) => TAKE_DRUMS[take] === channel.id);
+  const recording = role && recordings[role];
+  if (channel.kind !== 'drum' || role === undefined || recording === undefined) return channel;
+  return { ...channel, recording, pitch: tuning[role] };
+};

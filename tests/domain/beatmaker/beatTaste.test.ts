@@ -1,6 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { BEAT_STYLE_IDS } from '@/domain/beatmaker/beatStyles';
 import {
   heard,
   isLikedIn,
@@ -12,6 +11,7 @@ import {
   withLike,
 } from '@/domain/beatmaker/beatTaste';
 import { beatFingerprint, planBeat, type BeatRecipe } from '@/domain/beatmaker/makeBeat';
+import { GENRE_IDS } from '@/domain/composer/genres';
 import { seededRandom } from '@/domain/random/seededRandom';
 
 const TRAP: BeatRecipe = { style: 'trap', seed: 1 };
@@ -24,17 +24,18 @@ const giving = (...numbers: number[]) => {
 };
 
 describe('nextRecipe', () => {
-  it('makes a beat in any of the styles', () => {
+  it('makes a beat in any of the genres', () => {
     const random = seededRandom(1);
     const styles = new Set(Array.from({ length: 300 }, () => nextRecipe(NO_TASTE, random).style));
-    expect(styles.size).toBe(BEAT_STYLE_IDS.length);
+    expect(styles.size).toBe(GENRE_IDS.length);
   });
 
   it('never makes a beat the person turned down', () => {
     const taste = skipped(NO_TASTE, plan);
-    // Boom bap weighs 1 and comes first, so 0.2 of the weights falls on trap, and the first seed
-    // tried is the one of the beat turned down.
-    const recipe = nextRecipe(taste, giving(0.2, TRAP.seed / 2 ** 32));
+    // Boom bap weighs 1 and comes first, then trap, turned down once: 0.85 of the 25.85 the 26
+    // genres weigh. So 0.05 of the weights falls on trap, and the first seed tried is the one of
+    // the beat turned down.
+    const recipe = nextRecipe(taste, giving(0.05, TRAP.seed / 2 ** 32));
     expect(recipe.style).toBe('trap');
     expect(recipe.seed).not.toBe(TRAP.seed);
     expect(beatFingerprint(planBeat(recipe))).not.toBe(beatFingerprint(plan));
@@ -51,7 +52,7 @@ describe('nextRecipe', () => {
 
 describe('styleWeight', () => {
   it('weighs every style the same at first', () => {
-    const weights = BEAT_STYLE_IDS.map((style) => styleWeight(NO_TASTE, style));
+    const weights = GENRE_IDS.map((style) => styleWeight(NO_TASTE, style));
     expect(new Set(weights).size).toBe(1);
   });
 
@@ -60,6 +61,18 @@ describe('styleWeight', () => {
     expect(styleWeight(likedOnce, 'trap')).toBeGreaterThan(styleWeight(likedOnce, 'house'));
     const likedOften = Array.from({ length: 30 }, (_, seed) => ({ style: 'trap', seed }) as const);
     expect(styleWeight({ ...NO_TASTE, liked: likedOften }, 'trap')).toBeLessThan(5);
+  });
+
+  it('leans a little toward the family of the styles liked', () => {
+    const taste = [1, 2, 3, 4].reduce(
+      (liked, seed) => withLike(liked, { style: 'trap', seed }, true),
+      NO_TASTE,
+    );
+    const drill = styleWeight(taste, 'drill');
+    expect(drill).toBeGreaterThan(styleWeight(taste, 'house'));
+    expect(drill).toBeLessThan(styleWeight(taste, 'trap'));
+    const likedOften = Array.from({ length: 30 }, (_, seed) => ({ style: 'trap', seed }) as const);
+    expect(styleWeight({ ...NO_TASTE, liked: likedOften }, 'drill')).toBe(2);
   });
 
   it('turns away from the styles skipped, but never for good', () => {
@@ -122,6 +135,20 @@ describe('tasteFrom', () => {
         recent: 'none',
       }),
     ).toEqual({ liked: [TRAP], skipped: [{ style: 'house', fingerprint: 'x...' }], recent: [] });
+  });
+
+  it('reads the dembow of the first beats as reggaeton, the genre that took it over', () => {
+    expect(
+      tasteFrom({
+        liked: [{ style: 'dembow', seed: 4 }],
+        skipped: [{ style: 'dembow', fingerprint: 'x...' }],
+        recent: [],
+      }),
+    ).toEqual({
+      liked: [{ style: 'reggaeton', seed: 4 }],
+      skipped: [{ style: 'reggaeton', fingerprint: 'x...' }],
+      recent: [],
+    });
   });
 
   it('counts a file that is not a taste for none', () => {

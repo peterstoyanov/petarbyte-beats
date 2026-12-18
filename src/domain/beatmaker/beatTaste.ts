@@ -1,11 +1,11 @@
+import { GENRE_IDS, GENRES, isGenreId, type GenreId } from '@/domain/composer/genres';
 import { pickWeighted, randomSeed, type Random } from '@/domain/random/seededRandom';
 
-import { BEAT_STYLE_IDS, isBeatStyleId, type BeatStyleId } from './beatStyles';
 import { beatFingerprint, planBeat, type BeatPlan, type BeatRecipe } from './makeBeat';
 
 /** A beat as the taste remembers it: its style, and what it plays. */
 type Remembered = {
-  readonly style: BeatStyleId;
+  readonly style: GenreId;
   readonly fingerprint: string;
 };
 
@@ -34,6 +34,10 @@ const BASE_WEIGHT = 1;
 const LIKED_WEIGHT = 0.5;
 /** ...up to this much in all, so one style never pushes the others out. */
 const MAX_LIKED_WEIGHT = 3;
+/** Each beat liked in a style makes the others of its family, such as hip hop, a little likelier... */
+const FAMILY_LIKED_WEIGHT = 0.2;
+/** ...up to this much. */
+const MAX_FAMILY_WEIGHT = 1;
 /** Each beat skipped in a style makes it this much less likely... */
 const SKIPPED_WEIGHT = 0.15;
 /** ...down to this, so a style once skipped a lot can still come back. */
@@ -48,7 +52,7 @@ const MAX_TRIES = 24;
  * seed that makes a beat they have not skipped or heard of late.
  */
 export const nextRecipe = (taste: BeatTaste, random: Random): BeatRecipe => {
-  const style = pickWeighted(random, BEAT_STYLE_IDS, (id) => styleWeight(taste, id));
+  const style = pickWeighted(random, GENRE_IDS, (id) => styleWeight(taste, id));
   const avoided = new Set([...taste.skipped, ...taste.recent].map((beat) => beat.fingerprint));
   let recipe: BeatRecipe = { style, seed: randomSeed(random) };
   for (
@@ -84,12 +88,19 @@ export const isLikedIn = (taste: BeatTaste, recipe: BeatRecipe): boolean =>
   taste.liked.some((liked) => isSameRecipe(liked, recipe));
 
 /** How likely a style is to come next, against the others. */
-export const styleWeight = (taste: BeatTaste, style: BeatStyleId): number => {
+export const styleWeight = (taste: BeatTaste, style: GenreId): number => {
+  const { family } = GENRES[style];
   const likes = taste.liked.filter((recipe) => recipe.style === style).length;
+  const familyLikes = taste.liked.filter(
+    (recipe) => recipe.style !== style && GENRES[recipe.style].family === family,
+  ).length;
   const skips = taste.skipped.filter((beat) => beat.style === style).length;
   const weight = Math.max(
     MIN_WEIGHT,
-    BASE_WEIGHT + Math.min(MAX_LIKED_WEIGHT, likes * LIKED_WEIGHT) - skips * SKIPPED_WEIGHT,
+    BASE_WEIGHT +
+      Math.min(MAX_LIKED_WEIGHT, likes * LIKED_WEIGHT) +
+      Math.min(MAX_FAMILY_WEIGHT, familyLikes * FAMILY_LIKED_WEIGHT) -
+      skips * SKIPPED_WEIGHT,
   );
   return style === taste.recent[0]?.style ? weight * SAME_STYLE_FACTOR : weight;
 };
@@ -121,16 +132,31 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 const listOf = <Item>(value: unknown, itemFrom: (item: unknown) => Item | undefined): Item[] =>
   Array.isArray(value) ? value.flatMap((item: unknown) => itemFrom(item) ?? []) : [];
 
+/** Styles the beat maker once had under other names, as the genres they are now. */
+const RENAMED_STYLES: Readonly<Record<string, GenreId>> = { dembow: 'reggaeton' };
+
+/** A style as saved: a genre, or a style from before the genres that one of them took over. */
+const styleFrom = (value: unknown): GenreId | undefined => {
+  if (isGenreId(value)) return value;
+  return typeof value === 'string' && Object.hasOwn(RENAMED_STYLES, value)
+    ? RENAMED_STYLES[value]
+    : undefined;
+};
+
 const recipeFrom = (value: unknown): BeatRecipe | undefined => {
-  if (!isObject(value) || !isBeatStyleId(value.style)) return undefined;
+  if (!isObject(value)) return undefined;
+  const style = styleFrom(value.style);
   const { seed } = value;
-  return typeof seed === 'number' && Number.isInteger(seed) && seed >= 0
-    ? { style: value.style, seed }
+  return style !== undefined && typeof seed === 'number' && Number.isInteger(seed) && seed >= 0
+    ? { style, seed }
     : undefined;
 };
 
 const rememberedFrom = (value: unknown): Remembered | undefined => {
-  if (!isObject(value) || !isBeatStyleId(value.style)) return undefined;
+  if (!isObject(value)) return undefined;
+  const style = styleFrom(value.style);
   const { fingerprint } = value;
-  return typeof fingerprint === 'string' ? { style: value.style, fingerprint } : undefined;
+  return style !== undefined && typeof fingerprint === 'string'
+    ? { style, fingerprint }
+    : undefined;
 };

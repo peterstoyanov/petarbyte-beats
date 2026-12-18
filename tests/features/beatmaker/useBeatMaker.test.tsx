@@ -75,16 +75,48 @@ afterEach(() => {
 });
 
 describe('useBeatMaker', () => {
-  it('makes a first beat of the recordings and plays it', async () => {
+  it('makes a first beat of the recordings and plays its hook', async () => {
     const { result, play } = await renderMaker();
     const beat = result.current.beat;
+    const recorded = beat?.song.channels.flatMap((channel) =>
+      channel.kind === 'drum' && channel.recording !== undefined
+        ? [[channel.id, channel.recording]]
+        : [],
+    );
     expect(beat?.number).toBe(1);
-    expect(
-      beat?.song.channels.map((channel) => channel.kind === 'drum' && channel.recording),
-    ).toEqual(['low-1', 'snap-1', 'tick-1', false, false, false]);
+    expect(recorded).toEqual([
+      ['kick', 'low-1'],
+      ['snare', 'snap-1'],
+      ['hat', 'tick-1'],
+    ]);
     expect(result.current.isPlaying).toBe(true);
+    expect(result.current.part).toBe('hook');
     expect(play).toHaveBeenCalledWith(
-      expect.objectContaining({ song: beat?.song, mode: 'pattern' }),
+      expect.objectContaining({
+        song: beat?.song,
+        mode: 'pattern',
+        editedPatternIndex: beat?.plan.hookIndex,
+      }),
+    );
+  });
+
+  it('plays the whole song, and the hook again, from the top', async () => {
+    const { result, play } = await renderMaker();
+    await act(() => result.current.togglePlay());
+    expect(result.current.isPlaying).toBe(false);
+
+    await act(() => result.current.playPart('song'));
+    expect(result.current.part).toBe('song');
+    expect(result.current.isPlaying).toBe(true);
+    expect(play).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'song' }));
+
+    await act(() => result.current.playPart('hook'));
+    expect(play).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'pattern' }));
+
+    await act(() => result.current.playPart('song'));
+    await act(() => result.current.again());
+    expect(play).toHaveBeenLastCalledWith(
+      expect.objectContaining({ song: result.current.beat?.song, mode: 'song' }),
     );
   });
 
@@ -140,7 +172,7 @@ describe('useBeatMaker', () => {
     const { result, onOpen } = await renderMaker();
     await act(() => result.current.open());
     expect(result.current.isPlaying).toBe(false);
-    expect(onOpen).toHaveBeenCalledWith(expect.stringContaining('low.Recording = "low-1";'));
+    expect(onOpen).toHaveBeenCalledWith(expect.stringContaining('kick.Recording = "low-1";'));
   });
 
   it('shows the button as stopped when the beat fails to play', async () => {
@@ -187,7 +219,7 @@ describe('useBeatMaker', () => {
       await settle();
     };
 
-    it('plays over every beat once whistled, in the key it was heard in', async () => {
+    it('is the hook of every beat once whistled', async () => {
       const { result, play, stop } = await renderMaker();
       hear(TUNE);
       await act(() => result.current.tune.record());
@@ -200,14 +232,14 @@ describe('useBeatMaker', () => {
       await settle();
       expect(result.current.tune.status).toBe('kept');
       expect(result.current.isPlaying).toBe(true);
-      expect(result.current.beat?.song.key).toBe('A minor');
-      expect(result.current.beat?.song.channels.map((channel) => channel.id)).toContain('melody');
-      expect(play).toHaveBeenLastCalledWith(
-        expect.objectContaining({ song: result.current.beat?.song }),
-      );
+      const beat = result.current.beat;
+      expect(beat?.song).toEqual(beat && beatSong(beat.plan, RECORDINGS, result.current.tune.tune));
+      expect(beat?.song).not.toEqual(beat && beatSong(beat.plan, RECORDINGS));
+      expect(play).toHaveBeenLastCalledWith(expect.objectContaining({ song: beat?.song }));
 
       await act(() => result.current.again());
-      expect(result.current.beat?.song.channels.map((channel) => channel.id)).toContain('melody');
+      const next = result.current.beat;
+      expect(next?.song).toEqual(next && beatSong(next.plan, RECORDINGS, result.current.tune.tune));
     });
 
     it('lets the tune go', async () => {

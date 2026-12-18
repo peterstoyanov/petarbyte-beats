@@ -2,16 +2,19 @@ import type { FC } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BEAT_STYLES } from '@/domain/beatmaker/beatStyles';
+import { GENRES } from '@/domain/composer/genres';
+import { formatDuration, songSeconds } from '@/domain/song/timing';
+import type { Song } from '@/domain/song/types';
 import { READABLE_COLUMN } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE, HEADLINE_MAX_FONT_SCALE } from '@/theme/textScale';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
+import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
 
 import { BeatGrid } from './BeatGrid';
-import type { BeatMaker } from './useBeatMaker';
+import type { BeatMaker, BeatPart } from './useBeatMaker';
 import type { TuneStatus } from './useTuneTake';
 import type { VideoExport } from './useVideoExport';
 
@@ -21,7 +24,7 @@ const IS_IOS = Platform.OS === 'ios';
 
 /** What the screen says about the tune, but for one kept, which names its key. */
 const TUNE_MESSAGES = {
-  none: 'Hum or whistle a few notes, and every beat plays them as its lead.',
+  none: 'Hum or whistle a few notes, and every beat plays them as its hook.',
   recording: 'Listening. Hum or whistle now.',
   'no-tune': 'No notes were heard. Hum or whistle a little longer, and clearly.',
   'no-microphone': 'The app cannot hear you. Let it use the microphone in Settings.',
@@ -35,9 +38,9 @@ type BeatMakerScreenProps = {
 };
 
 /**
- * Beats of the person's own sounds, one at a time: the style and the steps of the one playing, a
- * large button to play and stop it, another one, never this one again, a like, and the way into
- * the studio with the one they want.
+ * Songs of the person's own sounds, one at a time: the genre, the sections and the steps of the
+ * one playing, a large button to play and stop it, its hook or the whole song, another one, never
+ * this one again, a like, and the way into the studio with the one they want.
  */
 export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpenSettings }) => {
   const styles = useStyles();
@@ -51,7 +54,11 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpen
     );
   }
 
-  const { plan } = beat;
+  const { plan, song } = beat;
+  const parts: readonly Choice<BeatPart>[] = [
+    { value: 'hook', label: 'The hook' },
+    { value: 'song', label: `Whole song, ${formatDuration(songSeconds(song))}` },
+  ];
   return (
     <SafeAreaView edges={['bottom']} style={styles.screen}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
@@ -62,14 +69,26 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpen
             accessibilityRole="header"
             style={styles.title}
           >
-            {BEAT_STYLES[plan.recipe.style].name}
+            {GENRES[plan.recipe.style].name}
           </Text>
           <Text style={styles.detail}>
-            {plan.bpm} BPM · swing {plan.swing}% · {beat.song.key}
+            {song.bpm} BPM · swing {song.swing}% · {song.key}
           </Text>
+          <Text style={styles.sections}>{sectionsOf(song).join(' · ')}</Text>
         </View>
 
         <BeatGrid steps={plan.steps} />
+
+        {/* The chips span the screen from edge to edge, as the content's padding is theirs. */}
+        <View style={styles.parts}>
+          <ChoiceChips
+            name="Play"
+            choices={parts}
+            selected={maker.part}
+            onSelect={maker.playPart}
+            isCentered
+          />
+        </View>
 
         <Pressable
           accessibilityRole="button"
@@ -102,7 +121,7 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpen
           <Text style={styles.kicker}>YOUR TUNE</Text>
           <Text accessibilityLiveRegion="polite" style={styles.message}>
             {tune.status === 'kept'
-              ? `Every beat plays your tune, in ${beat.song.key}.`
+              ? `Every beat plays your tune as its hook, in ${song.key}.`
               : TUNE_MESSAGES[tune.status]}
           </Text>
           <View style={styles.actions}>
@@ -151,6 +170,9 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpen
   );
 };
 
+/** The song's sections in the order they first play, such as intro, verse, hook and outro. */
+const sectionsOf = (song: Song): string[] => [...new Set(song.arrangement)];
+
 const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
   StyleSheet.create({
     screen: {
@@ -183,6 +205,13 @@ const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
       ...typography.callout,
       fontVariant: ['tabular-nums'],
       color: colors.label,
+    },
+    sections: {
+      ...typography.subhead,
+      color: colors.secondaryLabel,
+    },
+    parts: {
+      marginHorizontal: -spacing.lg,
     },
     playButton: {
       alignSelf: 'center',

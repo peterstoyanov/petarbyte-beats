@@ -7,7 +7,7 @@ import * as rendering from '@/audio/export/renderSong';
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { SongPlayer } from '@/audio/player/songPlayer';
 import { askForMicrophone, startTake } from '@/audio/recordings/microphone';
-import { BEAT_STYLES } from '@/domain/beatmaker/beatStyles';
+import { GENRES } from '@/domain/composer/genres';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 
 import { clearDocuments } from '../support/memoryDocuments';
@@ -39,7 +39,7 @@ jest.mock('@/audio/recordings/microphone', () => ({
 }));
 
 const RECORDINGS = { low: 'low-1', snap: 'snap-1', tick: 'tick-1' };
-const STYLE_NAMES = Object.values(BEAT_STYLES).map((style) => style.name);
+const STYLE_NAMES = Object.values(GENRES).map((genre) => genre.name);
 
 const settle = () => act(async () => {});
 const press = async (name: RegExp | string) => {
@@ -73,13 +73,32 @@ afterEach(() => {
 });
 
 describe('the beat screen', () => {
-  it('shows the style, the tempo and the steps of the beat playing', async () => {
-    await openBeat();
+  it('shows the genre, the tempo, the sections and the steps of the beat playing', async () => {
+    const play = await openBeat().then(() => jest.mocked(SongPlayer.prototype.play));
     expect(screen.getByText('BEAT 1')).toBeOnTheScreen();
     expect(STYLE_NAMES).toContain(screen.getByRole('header').props.children);
-    expect(screen.getByText(/\d+ BPM · swing \d+% · [A-G]#? (major|minor)/)).toBeOnTheScreen();
+    expect(
+      screen.getByText(/\d+ BPM · swing \d+% · [A-G]#? (major|minor|dorian|harmonic minor)/),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(/^intro · verse · .*outro$/)).toBeOnTheScreen();
     expect(screen.getByLabelText(/^The beat: low \d+ hits/)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Stop' })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'The hook', checked: true })).toBeOnTheScreen();
+    expect(play).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'pattern' }));
+  });
+
+  it('plays the whole song from its intro when asked, and the hook again', async () => {
+    await openBeat();
+    const play = jest.mocked(SongPlayer.prototype.play);
+    await press('Stop');
+    await fireEvent.press(screen.getByRole('radio', { name: /^Whole song, \d:\d\d$/ }));
+    await settle();
+    expect(play).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'song' }));
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'The hook' }));
+    await settle();
+    expect(play).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'pattern' }));
   });
 
   it('makes another beat, and one more in place of a beat turned down', async () => {
@@ -106,7 +125,7 @@ describe('the beat screen', () => {
   it('opens the beat as the song in progress', async () => {
     const drafts = await openBeat();
     await press('Open in the studio');
-    expect(drafts.state.current).toContain('low.Recording = "low-1";');
+    expect(drafts.state.current).toContain('kick.Recording = "low-1";');
     expect(mockReplace).toHaveBeenCalledWith('/studio/draft');
   });
 
@@ -120,7 +139,7 @@ describe('the beat screen', () => {
     const buttons: AlertButton[] = alert.mock.lastCall?.[2] ?? [];
     await act(() => buttons.find((button) => button.text === 'Replace')?.onPress?.());
     await settle();
-    expect(drafts.state.current).toContain('tick.Recording = "tick-1";');
+    expect(drafts.state.current).toContain('hat.Recording = "tick-1";');
     expect(mockReplace).toHaveBeenCalledWith('/studio/draft');
   });
 
@@ -136,11 +155,13 @@ describe('the beat screen', () => {
         ),
     });
     await openBeat();
-    expect(screen.getByText(/every beat plays them/)).toBeOnTheScreen();
+    expect(screen.getByText(/every beat plays them as its hook/)).toBeOnTheScreen();
     await press('Whistle a tune');
     expect(screen.getByText('Listening. Hum or whistle now.')).toBeOnTheScreen();
     await press('Stop recording the tune');
-    expect(screen.getByText('Every beat plays your tune, in A minor.')).toBeOnTheScreen();
+    expect(
+      screen.getByText(/^Every beat plays your tune as its hook, in [A-G]#? /),
+    ).toBeOnTheScreen();
     await press('Play the beats without the tune');
     expect(screen.getByRole('button', { name: 'Whistle a tune' })).toBeOnTheScreen();
   });
@@ -169,8 +190,8 @@ describe('the beat screen', () => {
   it('makes beats of only some sounds, with drums for the rest', async () => {
     const drafts = await openBeat({ params: { tick: 'tick-1' } });
     await press('Open in the studio');
-    expect(drafts.state.current).toContain('tick.Recording = "tick-1";');
-    expect(drafts.state.current).not.toContain('low.Recording');
+    expect(drafts.state.current).toContain('hat.Recording = "tick-1";');
+    expect(drafts.state.current).not.toContain('kick.Recording');
   });
 
   it('sends the person to record, when the link names no recording', async () => {

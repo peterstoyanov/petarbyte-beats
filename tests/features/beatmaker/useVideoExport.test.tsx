@@ -20,7 +20,8 @@ jest.mock('@/platform/videoEncoder', () => ({
   encodeVideo: jest.fn(() => Promise.resolve()),
 }));
 
-const SONG = beatSong(planBeat({ style: 'lofi', seed: 2 }), { low: requireRecordingName('low-1') });
+const PLAN = planBeat({ style: 'lofi', seed: 2 });
+const SONG = beatSong(PLAN, { low: requireRecordingName('low-1') });
 const settle = () => act(async () => {});
 const RENDERED = { channels: [new Float32Array(10)], sampleRate: 44_100 };
 
@@ -37,7 +38,9 @@ const pendingRender = () => {
 
 const renderExport = async (song = SONG) => {
   const render = jest.spyOn(rendering, 'renderSong').mockResolvedValue(RENDERED);
-  const view = await renderHook(() => useVideoExport({ song, style: 'lofi' }));
+  const view = await renderHook(() =>
+    useVideoExport({ song, style: 'lofi', hookIndex: PLAN.hookIndex }),
+  );
   return { ...view, render };
 };
 
@@ -47,18 +50,20 @@ afterEach(() => {
 });
 
 describe('useVideoExport', () => {
-  it('renders the looped beat, encodes the video over it and shares it', async () => {
+  it('renders the looped hook, encodes the video over it and shares it', async () => {
     const { result } = await renderExport();
     const { render, finish } = pendingRender();
     await act(() => result.current.make());
     expect(result.current.isMaking).toBe(true);
     await finish();
 
-    expect(render.mock.lastCall?.[0].arrangement.length).toBeGreaterThan(1);
+    const looped = render.mock.lastCall?.[0];
+    expect(looped?.arrangement.length).toBeGreaterThan(1);
+    expect(new Set(looped?.arrangement)).toEqual(new Set(['hook']));
     expect(writeToCache).toHaveBeenCalledWith('petarbyte-beat-video.wav', expect.any(Uint8Array));
     const [scene, audioUri, outputUri] = jest.mocked(encodeVideo).mock.lastCall ?? [];
     expect((scene as VideoScene).texts.map((line) => line.text)).toEqual(
-      expect.arrayContaining(['Lo-fi', `${SONG.bpm} BPM · ${SONG.key}`]),
+      expect.arrayContaining(['Lo-fi', `${SONG.bpm} BPM · ${SONG.key}`, 'KICK', 'LEAD']),
     );
     expect([audioUri, outputUri]).toEqual([
       'file:///cache/petarbyte-beat-video.wav',
@@ -80,7 +85,9 @@ describe('useVideoExport', () => {
     await settle();
     expect(render).toHaveBeenCalledTimes(1);
 
-    const empty = await renderHook(() => useVideoExport({ song: undefined, style: undefined }));
+    const empty = await renderHook(() =>
+      useVideoExport({ song: undefined, style: undefined, hookIndex: undefined }),
+    );
     await act(() => empty.result.current.make());
     expect(render).toHaveBeenCalledTimes(1);
   });
