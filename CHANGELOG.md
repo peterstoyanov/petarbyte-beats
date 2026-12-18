@@ -54,6 +54,14 @@ All notable changes to this project are listed here. The format follows
 - Six starting points among the songs, one style for each sound no other song played: bossa nova,
   calypso, funk, dubstep, gospel and a lo-fi lullaby. They are under the MIT License, so a beat
   made from one is yours.
+- 104 new songs in 26 genres, four in each, from boom bap, trap, drill and lo-fi through
+  reggaeton, afrobeats, amapiano and dancehall to house, techno, drum and bass, synthwave, jazz
+  and film. Each is a whole song of 1:35 to 3:20, with an intro, verses, a chorus, often a bridge,
+  and an outro. The app's own composer writes them: chords that move smoothly, bass lines that
+  walk, melodies grown from a motif, and drums that build, drop and break down. They are under the
+  MIT License.
+- Shelves in the song list: chips above it show one shelf at a time, such as hip hop, Latin or
+  electronic, or all of them.
 
 ### Fixed
 

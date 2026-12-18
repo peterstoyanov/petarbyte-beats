@@ -24,9 +24,11 @@ flowchart LR
 
 Two consequences follow, and both are tested:
 
-- **Writing then reading changes nothing.** Each of the 27 built-in songs is a golden file:
-  `writeSongCode(parseSongCode(text))` must return `text` byte for byte. That also proves the app
-  reads and writes songs exactly as the [web studio](https://pstoyanov.net/studio/beats/) does.
+- **Writing then reading changes nothing.** Each of the 33 songs written out as code is a golden
+  file: `writeSongCode(parseSongCode(text))` must return `text` byte for byte. That also proves the
+  app reads and writes songs exactly as the [web studio](https://pstoyanov.net/studio/beats/) does.
+  Every one of the 137 built-in songs, the composed ones too, goes the same way through C#,
+  JavaScript and Python.
 - **The saved draft is the C# code**, not a JSON dump of internal state. The storage format is
   the same format the user sees and the web studio exports, so there is no schema to migrate.
 - **A save is all or nothing.** Every file in `storage/` is written next to the saved one and then
@@ -84,9 +86,9 @@ flowchart TD
 
 | Layer       | Holds                                                                                    | May import                                     |
 | ----------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `domain/`   | The song model, the C# parser and writer, editing, music theory, MIDI and WAV, theme ids | `domain` only. No React, React Native or Expo. |
+| `domain/`   | The song model, the C# parser and writer, the composer, editing, MIDI and WAV, theme ids | `domain` only. No React, React Native or Expo. |
 | `platform/` | Thin wrappers over Expo modules: clipboard, links, file sharing, haptics                 | Nothing in `src/`                              |
-| `presets/`  | The 27 built-in songs as `.cs` files, and the catalog that lists them                    | `domain`                                       |
+| `presets/`  | The built-in songs, as `.cs` files or composer recipes, and the catalog that lists them  | `domain`                                       |
 | `audio/`    | The sound engine: synthesized drums and instruments, the recordings, the mixer           | `domain`                                       |
 | `storage/`  | What the app keeps between launches: the draft, theme, lessons, onboarding               | `domain`                                       |
 | `theme/`    | Seven themes as design tokens, the provider, spacing and fonts                           | `domain`, `platform`, `storage`                |
@@ -101,8 +103,8 @@ mock, and the same code could run in a browser or on a server unchanged.
 Inside `features/`, a feature may use another feature's public hooks and providers, such as
 `useDraftState` or `useNotice`, always through `@/features/…`. Everywhere in `src/`, a file imports
 from its own folder with `./` and from anywhere else through `@/`. Lint rejects `../`, so every
-dependency between layers and features shows in its imports. A component starts
-in the feature that needs it and moves to `ui/` once a second feature does, as `Button` did.
+dependency between layers and features shows in its imports. A component starts in the feature
+that needs it and moves to `ui/` once a second feature does, as `Button` and `ChoiceChips` did.
 
 ### Why folders and not a monorepo
 
@@ -288,6 +290,44 @@ and laid under the frames as AAC in an upright 1080 by 1920 MP4. It is written t
 and leaves the phone only through the share sheet. On the web and in Expo Go, where the module is
 not there, the screen says the build cannot make videos. CI compiles the Kotlin on every pull
 request; the Swift is built with the app.
+
+## The composer
+
+104 of the built-in songs are not kept as code. Each is a recipe, a genre and a seed, in
+`presets/composedSongs.ts`, and `domain/composer/` writes the song when it is opened, in about
+3 ms. The same recipe always writes the same song: every random choice is drawn, in a fixed
+order, from `domain/random/seededRandom.ts`, which the beat maker uses too.
+
+A genre is data, in `domain/composer/genres/`: its tempos and swing, its scales, the forms its
+songs take, its chord progressions, its drums, and the sounds and rhythms of its bass, chords,
+lead, pad and arpeggio. The composer is the part that knows music, and each step is a module
+tested on its own:
+
+- **Form** (`form.ts`). A song is an intro, verses, choruses, maybe a pre-chorus and a bridge, and
+  an outro, four bars to a section. `fitForm` repeats sections or leaves them out until the song
+  lasts 95 to 200 seconds at its tempo. Each family names them its way: a hip-hop chorus is a
+  hook, an electronic one a drop.
+- **Harmony** (`harmony.ts`). Chords are stacked on the degrees of a seven-note scale, as triads,
+  sevenths, ninths or power chords. `voiceChord` picks the inversion that moves the fewest
+  semitones from the chord before, pulled a little toward the middle of the register so a long
+  song does not drift up or down.
+- **Rhythm** (`rhythm.ts`). A Euclidean rhythm spreads a number of hits as evenly as the steps
+  allow, which is how a tresillo or a clave is spread.
+- **Bass** (`bass.ts`). On the kick or on rhythms of its own, playing roots, octaves, fifths, or a
+  walking line that reaches the next chord by a semitone.
+- **Melody** (`melody.ts`). A motif repeated as a sentence, a period or a riff, with chord notes
+  on the beats, a leap answered by a step back, and the last note on the home note.
+- **Drums** (`drums.ts`). Each section has its rules: a build rolls the snare or lifts with fills,
+  a chorus crashes in with the clap and the open hat, a bridge drops the kick, and the outro
+  thins out and ends on one hit.
+- **Mix** (`mix.ts`). Levels, reverb and delay by role, and the chords and bass ducked under the
+  kick in the genres that pump.
+
+A composed song is a song like any other once it is written, so the parser checks it and every
+test that holds for a song holds for it. The song list shows each one's genre, tempo, key and
+sounds; `outlineSong` draws only those, so the list writes no song to show itself. Each composed
+song is pinned by a fingerprint of its code in `tests/presets/composedSongs.test.ts`: a change to
+the composer that changes a song people know fails there and has to be meant.
 
 ## Errors
 

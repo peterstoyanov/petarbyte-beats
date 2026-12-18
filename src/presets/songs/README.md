@@ -9,4 +9,7 @@ They are also golden files: reading each one with `parseSongCode` and writing it
 `writeSongCode` must give the exact same text, character for character. That proves the app reads
 and writes songs the same way the web studio does.
 
+The other 104 songs in the list are not files: the composer writes them from the recipes in
+[`composedSongs.ts`](../composedSongs.ts).
+
 See [LICENSE.md](./LICENSE.md) for the license of each song.

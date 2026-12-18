@@ -62,9 +62,15 @@ keys.Play(0, 12, "A3 C4 E4 G4", velocity: 0.7);
 - **Export** to MIDI and WAV, or share a link that opens the beat in the web studio.
 - **A coach** that answers questions about the code and teaches nine lessons, from the first kick
   to a full arrangement.
-- **33 built-in songs**: original beats, public-domain classics, and six starting points, one
-  style for each sound no other song plays, under the MIT License so what you make from them is
-  yours.
+- **137 built-in songs**, on shelves to pick from: 104 written by the app's own composer in 26
+  genres, original beats, public-domain classics, and six starting points, one style for each
+  sound no other song plays. The composed songs and the starting points are under the MIT License,
+  so what you make from them is yours.
+- **A composer.** Each of the 104 is a whole song, 1:35 to 3:20 long, with an intro, verses, a
+  chorus, often a bridge, and an outro, from boom bap, trap and drill through reggaeton, afrobeats
+  and amapiano to house, drum and bass, synthwave, jazz and film. The genres are data; the
+  composer is the music theory: Euclidean rhythms, chords voiced to move as little as they can,
+  walking bass lines, melodies built from a motif, and drums that build, drop and break down.
 - **Seven themes.** Two look like an old CRT monitor, with scanlines and curved glass, and two
   paint an animated scene behind the studio.
 
@@ -105,8 +111,8 @@ path, error handling and the decisions behind them.
 | Area         | What is in place                                                                                            |
 | ------------ | ----------------------------------------------------------------------------------------------------------- |
 | Types        | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`. No `any`, no `!`, branded ids           |
-| Tests        | 1,200+ tests, one file per module. Golden files prove the C# round trip for every built-in song             |
-| Coverage     | About 97% of statements in `src/`. CI fails below the thresholds in `package.json`                          |
+| Tests        | 2,500+ tests, one file per module. Every built-in song is written, read and written again in all languages  |
+| Coverage     | About 98% of statements in `src/`. CI fails below the thresholds in `package.json`                          |
 | Architecture | Layer boundaries enforced by ESLint. The domain imports no React, React Native or Expo                      |
 | Security     | CodeQL, Gitleaks over the full history, secretlint before commit, dependency review on every PR             |
 | Supply chain | Actions pinned to commit SHAs, updated weekly by Dependabot. Least-privilege workflow tokens                |
@@ -201,8 +207,8 @@ src/
   app/        routes (Expo Router)
   features/   screens, components and hooks, one folder per feature
   audio/      sound engine: drums, instruments, piano, mixer, player
-  domain/     song model, C# parser and writer, editing, music theory, export
-  presets/    the 33 built-in songs as .cs files
+  domain/     song model, C# parser and writer, composer, editing, music theory, export
+  presets/    the built-in songs: 33 as .cs files, 104 as recipes for the composer
   storage/    what the app keeps between launches
   theme/      design tokens for seven themes
   ui/         components more than one feature uses
@@ -252,7 +258,8 @@ The original songs and loops, and the recipes of the sounds in `src/audio/sounds
 They are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): free to
 share and adapt for non-commercial use with credit, and commercial use needs the author's written
 permission. Each folder with such content has a `LICENSE.md`. The classical pieces are
-public-domain compositions.
+public-domain compositions. The 104 songs the composer writes are made by the code from a genre
+and a number, so they are under the MIT License like the code.
 
 ## Credits
 
