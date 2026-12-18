@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { addChannel } from '@/domain/editing/channelEdits';
-import { requireChannelId } from '@/domain/song/ids';
+import { addChannel, addYourSound } from '@/domain/editing/channelEdits';
+import { requireChannelId, requireRecordingName } from '@/domain/song/ids';
 import { SONG_LIMITS } from '@/domain/song/limits';
 import { emptyHits } from '@/domain/song/patterns';
 import type { Song } from '@/domain/song/types';
@@ -64,5 +64,38 @@ describe('addChannel', () => {
     const full = added(PARTS, ...Array<'clap'>(SONG_LIMITS.maxChannels - 1).fill('clap'));
     expect(full.channels).toHaveLength(SONG_LIMITS.maxChannels);
     expect(addChannel(full, 'clap')).toEqual({ status: 'full' });
+  });
+});
+
+describe('addYourSound', () => {
+  it('adds an instrument of your own on the piano, which stands in for it, with its release', () => {
+    const result = addYourSound(PARTS, {
+      form: 'instrument',
+      name: requireRecordingName('warm-strings'),
+      releaseSeconds: 2,
+    });
+    if (result.status !== 'added') throw new Error('The song has room.');
+    expect(result.song.channels.find((channel) => channel.id === result.channelId)).toMatchObject({
+      kind: 'instrument',
+      sound: 'piano',
+      recording: 'warm-strings',
+      releaseSeconds: 2,
+    });
+  });
+
+  it('adds a hit of your own as a drum, on its stand-in', () => {
+    const result = addYourSound(PARTS, { form: 'hit', name: requireRecordingName('snap-2') });
+    if (result.status !== 'added') throw new Error('The song has room.');
+    expect(result.song.channels.at(-1)).toMatchObject({
+      kind: 'drum',
+      sound: 'clap',
+      recording: 'snap-2',
+    });
+  });
+
+  it('adds nothing to a song that is full', () => {
+    const full = added(PARTS, ...Array<'clap'>(SONG_LIMITS.maxChannels - 1).fill('clap'));
+    const sound = { form: 'hit', name: requireRecordingName('snap-2') } as const;
+    expect(addYourSound(full, sound)).toEqual({ status: 'full' });
   });
 });

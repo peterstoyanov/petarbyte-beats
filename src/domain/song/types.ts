@@ -56,6 +56,11 @@ export type InstrumentChannel = ChannelBase & {
   readonly kind: 'instrument';
   readonly sound: InstrumentId;
   readonly releaseSeconds: number;
+  /**
+   * An instrument of your own, brought in from a file, that plays in place of this one. The
+   * instrument stays as its stand-in where it cannot go, as a drum's does for its recording.
+   */
+  readonly recording?: RecordingName;
 };
 
 export type Channel = DrumChannel | InstrumentChannel;

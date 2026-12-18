@@ -7,6 +7,7 @@ import {
   hasRecordings,
   withoutRecording,
   withoutRecordings,
+  withoutYourInstrument,
 } from '@/domain/song/channels';
 import { DEFAULT_MIXER } from '@/domain/song/defaults';
 import { requireChannelId } from '@/domain/song/ids';
@@ -78,5 +79,32 @@ describe('recordings on drums', () => {
   it('gives every drum its own sound back, and leaves a song without recordings as it is', () => {
     expect(withoutRecordings(recorded)).toEqual(plain);
     expect(withoutRecordings(plain)).toBe(plain);
+  });
+});
+
+describe('instruments of your own', () => {
+  const yours = songFrom(
+    'var song = new Song();',
+    'var keys = song.Instrument(Instruments.ElectricPiano);',
+    'keys.Recording = "warm-strings";',
+  );
+  const plain = songFrom(
+    'var song = new Song();',
+    'var keys = song.Instrument(Instruments.ElectricPiano);',
+  );
+  const [yourKeys] = yours.channels;
+  const [plainKeys] = plain.channels;
+
+  it('takes the instrument of your own off a channel, back to its own', () => {
+    if (yourKeys?.kind !== 'instrument' || plainKeys?.kind !== 'instrument') {
+      throw new Error('An instrument first.');
+    }
+    expect(withoutYourInstrument(yourKeys)).toEqual(plainKeys);
+    expect(withoutYourInstrument(plainKeys)).toBe(plainKeys);
+  });
+
+  it('counts as a sound of your own the song plays, and goes where sounds of your own cannot', () => {
+    expect(hasRecordings(yours)).toBe(true);
+    expect(withoutRecordings(yours)).toEqual(plain);
   });
 });

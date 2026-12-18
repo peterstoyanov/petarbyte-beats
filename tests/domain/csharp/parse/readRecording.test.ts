@@ -11,7 +11,7 @@ const LOW = [
 
 const parse = (...lines: string[]) => parseSongCode([...LOW, ...lines].join('\n'));
 
-describe('a drum that plays a recording', () => {
+describe('a channel that plays a sound of your own', () => {
   it('reads the recording it plays, and keeps its drum as the stand-in', () => {
     const result = parse('low.Recording = "low-1";');
     if (result.status !== 'parsed') throw new Error(result.problem.message);
@@ -37,8 +37,20 @@ describe('a drum that plays a recording', () => {
     expect(parseSongCode(written)).toMatchObject({ status: 'parsed', song: result.song });
   });
 
+  it('reads an instrument of your own, keeping its instrument as the stand-in', () => {
+    const result = parse('keys.Recording = "warm-strings";');
+    if (result.status !== 'parsed') throw new Error(result.problem.message);
+    expect(result.song.channels[1]).toMatchObject({
+      kind: 'instrument',
+      sound: 'epiano',
+      recording: 'warm-strings',
+    });
+    const written = writeSongCode(result.song);
+    expect(written).toContain('keys.Recording = "warm-strings";');
+    expect(parseSongCode(written)).toMatchObject({ status: 'parsed', song: result.song });
+  });
+
   it.each([
-    ['an instrument', 'keys.Recording = "low-1";', 'Only a drum plays a recording.'],
     [
       'a channel that is not there',
       'snare.Recording = "low-1";',
@@ -47,7 +59,7 @@ describe('a drum that plays a recording', () => {
     [
       'a name with capitals or spaces',
       'low.Recording = "My Cup";',
-      'A recording is named in lowercase letters, digits and hyphens, as "low-1".',
+      'A sound of your own is named in lowercase letters, digits and hyphens, as "low-1".',
     ],
   ])('turns down a recording on %s', (_, line, message) => {
     expect(parse(line)).toEqual({ status: 'failed', problem: { line: 4, message } });
