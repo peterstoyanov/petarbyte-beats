@@ -20,6 +20,9 @@ import { fileBeatTasteStore, type BeatTasteStore } from '@/storage/beatTasteFile
 
 import { useTuneTake, type TuneTake } from './useTuneTake';
 
+/** What a beat plays: its hook over and over, or the whole song from its intro. */
+export type BeatPart = 'hook' | 'song';
+
 /** A beat made for the person, as the screen shows it. */
 export type MadeBeat = {
   readonly plan: BeatPlan;
@@ -45,6 +48,10 @@ export type BeatMaker = {
   readonly beat: MadeBeat | undefined;
   readonly isPlaying: boolean;
   readonly togglePlay: () => void;
+  /** What plays: the hook at first, which is where the person's sounds are heard at once. */
+  readonly part: BeatPart;
+  /** Plays the hook or the whole song, from the top. */
+  readonly playPart: (part: BeatPart) => void;
   /** Makes another beat, and plays it. */
   readonly again: () => void;
   /** Remembers never to make this beat again, and makes another. */
@@ -58,10 +65,10 @@ export type BeatMaker = {
 };
 
 /**
- * Makes beats of the person's recorded sounds, one after another, each in a style and with a seed
+ * Makes songs of the person's recorded sounds, one after another, each in a genre and with a seed
  * picked by their taste, which is kept on the phone: what they like comes more often, what they
- * skip never again, and nothing heard of late comes back soon. A tune hummed or whistled plays
- * over every beat.
+ * skip never again, and nothing heard of late comes back soon. Each plays its hook first, or the
+ * whole song when asked. A tune hummed or whistled is the hook of every song.
  */
 export const useBeatMaker = ({
   recordings,
@@ -74,6 +81,7 @@ export const useBeatMaker = ({
   const [taste, setTaste] = useState<BeatTaste>(NO_TASTE);
   const [made, setMade] = useState<{ plan: BeatPlan; number: number }>();
   const [isPlaying, setIsPlaying] = useState(false);
+  const [part, setPart] = useState<BeatPart>('hook');
   /** The taste as last changed, for actions that run before the screen shows the change. */
   const latestTaste = useRef(NO_TASTE);
   const isOnScreen = useRef(true);
@@ -98,16 +106,19 @@ export const useBeatMaker = ({
     [made, recordings, tune],
   );
 
-  // The beat plays from the top whenever it changes while it plays: another beat, or a new tune.
+  // The beat plays from the top whenever it changes while it plays: another beat, a new tune, or
+  // the hook for the whole song.
+  const hookIndex = made?.plan.hookIndex ?? 0;
   useEffect(() => {
     if (song === undefined || !isPlaying) return;
+    const mode = part === 'hook' ? 'pattern' : 'song';
     getPlayer()
-      .play({ song, mode: 'pattern', editedPatternIndex: 0, isMetronomeOn: false })
+      .play({ song, mode, editedPatternIndex: hookIndex, isMetronomeOn: false })
       .catch((error: unknown) => {
         reportProblem('The beat could not play.', error);
         if (isOnScreen.current) setIsPlaying(false);
       });
-  }, [getPlayer, isPlaying, song]);
+  }, [getPlayer, hookIndex, isPlaying, part, song]);
 
   const makeNext = useCallback(
     (from: BeatTaste) => {
@@ -156,6 +167,11 @@ export const useBeatMaker = ({
     else setIsPlaying(true);
   }, [isPlaying, stop]);
 
+  const playPart = useCallback((chosen: BeatPart) => {
+    setPart(chosen);
+    setIsPlaying(true);
+  }, []);
+
   const again = useCallback(() => {
     if (made !== undefined) makeNext(latestTaste.current);
   }, [made, makeNext]);
@@ -181,6 +197,8 @@ export const useBeatMaker = ({
     beat,
     isPlaying,
     togglePlay,
+    part,
+    playPart,
     again,
     skip,
     toggleLike,

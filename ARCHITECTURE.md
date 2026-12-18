@@ -250,20 +250,28 @@ much is high, and the envelope says how long it rings: mostly low is a thump, hi
 tick, and anything else a crack. It is rough, so a take sorted wrongly can be moved by hand. A
 role with no take plays its drum, so one sound is already enough for a beat.
 
-### Beats made of the recorded sounds
+### Songs made of the recorded sounds
 
-`domain/beatmaker/` makes the beats. A beat is a recipe, a style and a seed, so the same recipe
-makes the same beat, and a beat can be kept as two values and tested. `planBeat` picks from the
-style's grooves by the seed, adds quiet extra hits and now and then a fill, and picks a tempo, a
-swing and a tuning for each sound from the style's ranges. `beatSong` turns the plan into a
-two-bar song of the three recordings, which opens in the studio like any other.
+`domain/beatmaker/` makes the beats, and each is a whole song by the composer (see below). A beat
+is a recipe, a genre and a seed, so the same recipe makes the same beat, and a beat can be kept as
+two values and tested. `planBeat` has the composer write the recipe's song, finds its hook, and
+picks a tuning for each sound from the genre family's ranges. `beatSong` puts the recordings into
+the song: the low plays the kick, the snap the snare and the tick the hat, and a drum with no
+recording keeps the genre's sound. The screen loops the hook, where the person hears their sounds
+at once, or plays the whole song; either opens in the studio like any other song.
+
+A beat of a genre and a seed is the same song as a built-in song of that genre and seed, so every
+composed song in the list could be played with the person's sounds.
 
 What the person thinks of the beats is a small JSON file in the app's documents
 (`storage/beatTasteFile.ts`): the recipes they liked, and the beats they turned down or heard of
-late, each kept by what it plays. `nextRecipe` picks a style by that taste, favouring the styles
-liked and turning from the ones skipped without ever ruling one out, and tries seeds until the beat
-is neither turned down nor just heard. Nothing of it leaves the phone, and the file is read with
-the same care as any other saved file: whatever in it is not a taste is left out.
+late, each kept by its genre and what the recordings play in its hook. `nextRecipe` picks a
+genre by that taste, favouring the genres liked, and a little the others of their family, and
+turning from the ones skipped without ever ruling one out, and tries seeds until the beat is
+neither turned down nor just heard. Nothing of it leaves the phone, and the file is read with the
+same care as any other saved file: whatever in it is not a taste is left out. The beat maker's
+first styles were the genres of the same names, but for dembow, which reggaeton took over, so a
+taste saved before the genres still reads.
 
 ### A tune hummed or whistled
 
@@ -273,8 +281,11 @@ reaches a high whistle and halves the work. `sungNotesOf` cuts the track into no
 moves by more than a semitone or stops, and gives each the middle of its pitches, so a slide into a
 note does not pull it off. `fitMelody` hears the key the notes sit closest to, moves each note into
 it, stretches the rhythm to fill one bar, or both if it is long, and moves the melody by whole
-octaves into the lead's range. So a tune sung at any speed loops with the beat. Every beat plays it
-on its style's lead, and the sound of the tune is never saved: only its notes.
+octaves into the lead's range. So a tune sung at any speed loops with the beat. The beat maker
+fits it to two bars of the song's lead and hands it to the composer, which plays it in every
+chorus in place of the hook and moves the song to the root of its scale that has the tune's
+notes, leaving every other choice as the recipe drew it. The sound of the tune is never saved:
+only its notes.
 
 ### A video for reels
 
@@ -285,7 +296,7 @@ The module only paints and encodes. What a frame shows is worked out in TypeScri
 color, and the timing that says which step is lit in a frame. Each platform paints that scene, so
 the two cannot drift apart in layout, and neither holds a decision a test cannot reach.
 
-The beat is looped to last at least 15 seconds, rendered to a WAV as the WAV export renders it,
+The beat's hook is looped to last at least 15 seconds, rendered to a WAV as the WAV export renders it,
 and laid under the frames as AAC in an upright 1080 by 1920 MP4. It is written to the app's cache
 and leaves the phone only through the share sheet. On the web and in Expo Go, where the module is
 not there, the screen says the build cannot make videos. CI compiles the Kotlin on every pull

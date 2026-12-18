@@ -1,5 +1,5 @@
 import { pitchClassOf, type MidiNote, type PitchClass } from '@/domain/music/notes';
-import { SCALES } from '@/domain/music/scales';
+import { SCALES, type Key } from '@/domain/music/scales';
 
 import type { ChordColor } from './genre';
 import { mod } from './rhythm';
@@ -104,6 +104,19 @@ export const bridgesOf = (progressions: Progressions, scale: SevenNoteScale): Pr
 export const degreeSemitones = (scale: SevenNoteScale, degree: number): number =>
   (SCALES[scale][mod(degree, DEGREES_PER_OCTAVE)] ?? 0) +
   Math.floor(degree / DEGREES_PER_OCTAVE) * SEMITONES_PER_OCTAVE;
+
+/**
+ * The root on which a scale shares the most notes with a key, the key's own root when it shares
+ * as many: a tune heard in A minor is sung over a song in C major, or in A dorian over B, with
+ * the same notes.
+ */
+export const rootSharing = (scale: SevenNoteScale, key: Key): PitchClass => {
+  const keyNotes = new Set(SCALES[key.scale].map((step) => pitchClassOf(key.root + step)));
+  const shared = (root: number) =>
+    SCALES[scale].filter((step) => keyNotes.has(pitchClassOf(root + step))).length;
+  const roots = Array.from({ length: SEMITONES_PER_OCTAVE }, (_, root) => pitchClassOf(root));
+  return roots.reduce((best, root) => (shared(root) > shared(best) ? root : best), key.root);
+};
 
 /** The chord on a degree, as semitones above the key's root, its own root first. */
 export const chordTones = (scale: SevenNoteScale, degree: number, color: ChordColor): number[] =>

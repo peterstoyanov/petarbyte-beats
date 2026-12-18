@@ -16,8 +16,13 @@ export type GenreId = keyof typeof GENRES;
 
 const isGenreIdKey = (key: string): key is GenreId => Object.hasOwn(GENRES, key);
 
-/** The genres in the order the song list shows them. */
-export const GENRE_IDS: readonly GenreId[] = Object.keys(GENRES).filter(isGenreIdKey);
+/** The genres in the order the song list shows them, starting with boom bap. */
+export const GENRE_IDS: readonly [GenreId, ...GenreId[]] = [
+  'boomBap',
+  ...Object.keys(GENRES)
+    .filter(isGenreIdKey)
+    .filter((id) => id !== 'boomBap'),
+];
 
 export const isGenreId = (value: unknown): value is GenreId =>
   typeof value === 'string' && isGenreIdKey(value);

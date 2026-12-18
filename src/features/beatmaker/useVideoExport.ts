@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { renderSong } from '@/audio/export/renderSong';
 import { useRecordingSource } from '@/audio/recordings/RecordingSource';
-import { BEAT_STYLES, type BeatStyleId } from '@/domain/beatmaker/beatStyles';
+import { REEL_CHANNELS } from '@/domain/beatmaker/makeBeat';
+import { GENRES, type GenreId } from '@/domain/composer/genres';
 import { videoScene, videoSong } from '@/domain/export/videoScene';
 import { wavFile } from '@/domain/export/wavFile';
 import type { Song } from '@/domain/song/types';
@@ -33,7 +34,9 @@ const PROBLEMS = {
 type VideoExportSpec = {
   /** The beat to make a video of, or undefined before there is one. */
   readonly song: Song | undefined;
-  readonly style: BeatStyleId | undefined;
+  readonly style: GenreId | undefined;
+  /** The pattern the video loops: the hook. */
+  readonly hookIndex: number | undefined;
 };
 
 export type VideoExport = {
@@ -45,11 +48,11 @@ export type VideoExport = {
 };
 
 /**
- * Makes an upright video of the beat for reels and short videos: its sound rendered, as the WAV
- * export renders it, under its steps lit as they play, and hands it to the share sheet. It is made
- * and kept in the app's cache, and leaves the phone only if the person shares it.
+ * Makes an upright video of the beat's hook for reels and short videos: its sound rendered, as the
+ * WAV export renders it, under its steps lit as they play, and hands it to the share sheet. It is
+ * made and kept in the app's cache, and leaves the phone only if the person shares it.
  */
-export const useVideoExport = ({ song, style }: VideoExportSpec): VideoExport => {
+export const useVideoExport = ({ song, style, hookIndex = 0 }: VideoExportSpec): VideoExport => {
   const recordingSource = useRecordingSource();
   const [isMaking, setIsMaking] = useState(false);
   const [problem, setProblem] = useState<string>();
@@ -68,7 +71,7 @@ export const useVideoExport = ({ song, style }: VideoExportSpec): VideoExport =>
     isMakingRef.current = true;
     setIsMaking(true);
     setProblem(undefined);
-    makeVideo(song, style, recordingSource)
+    makeVideo({ song, style, hookIndex }, recordingSource)
       .then((uri) => {
         // A video that finishes after the screen has gone opens no share sheet over another.
         if (isOnScreen.current) return shareSavedFile({ ...VIDEO_SHARING, uri });
@@ -82,26 +85,32 @@ export const useVideoExport = ({ song, style }: VideoExportSpec): VideoExport =>
         isMakingRef.current = false;
         if (isOnScreen.current) setIsMaking(false);
       });
-  }, [recordingSource, song, style]);
+  }, [hookIndex, recordingSource, song, style]);
 
   return { isMaking, problem, make };
 };
 
-/** Renders the beat's sound, encodes the video over it, and gives where the video is. */
+type VideoBeat = {
+  readonly song: Song;
+  readonly style: GenreId;
+  readonly hookIndex: number;
+};
+
+/** Renders the hook's sound, encodes the video over it, and gives where the video is. */
 const makeVideo = async (
-  song: Song,
-  style: BeatStyleId,
+  { song, style, hookIndex }: VideoBeat,
   recordingSource: ReturnType<typeof useRecordingSource>,
 ): Promise<string> => {
-  const looped = videoSong(song);
+  const looped = videoSong(song, hookIndex);
   const sound = await renderSong(looped, { recordingSource });
   const audioUri = await writeToCache(SOUND_FILE, wavFile(sound));
   const outputUri = cacheUri(VIDEO_FILE);
-  const scene = videoScene(looped, style, {
-    title: BEAT_STYLES[style].name,
+  const words = {
+    title: GENRES[style].name,
     subtitle: `${song.bpm} BPM · ${song.key}`,
     caption: CAPTION,
-  });
+  };
+  const scene = videoScene(looped, style, words, REEL_CHANNELS);
   await encodeVideo(scene, audioUri, outputUri);
   return outputUri;
 };

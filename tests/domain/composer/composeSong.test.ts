@@ -120,6 +120,25 @@ describe('composeSong', () => {
     expect(chords?.mixer.sidechain).toBe(GENRES.futureBass.pump);
   });
 
+  it('moves to the key of a tune and plays it as the hook, leaving the rest as drawn', () => {
+    const recipe = { genre: 'trap', seed: 1 } as const;
+    const hook = [
+      { step: 0, length: 4, midi: 74, velocity: 0.8 },
+      { step: 32, length: 4, midi: 78, velocity: 0.8 },
+    ];
+    const song = composeSong(recipe);
+    const withTune = composeSong(recipe, { key: { root: 2, scale: 'major' }, hook });
+    const hitsOf = (one: Song) => one.patterns.map((pattern) => pattern.hits);
+
+    expect(outlineSong(recipe).scale).toBe('minor');
+    expect(withTune.key).toBe('B minor');
+    expect(notesOf(withTune, 'hook', 'lead')).toEqual(hook);
+    expect(notesOf(withTune, 'verse', 'lead')).not.toEqual([]);
+    expect(hitsOf(withTune)).toEqual(hitsOf(song));
+    expect(withTune.arrangement).toEqual(song.arrangement);
+    expect(withTune.channels).toEqual(song.channels);
+  });
+
   it('plays a lead out of its register within its own range', () => {
     const song = composeSong({ genre: 'techno', seed: 3 });
     const lead = song.channels.find((channel) => channel.id === 'lead');

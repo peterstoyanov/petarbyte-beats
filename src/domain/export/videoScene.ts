@@ -1,6 +1,7 @@
-import type { BeatStyleId } from '@/domain/beatmaker/beatStyles';
+import type { GenreId } from '@/domain/composer/genres';
+import type { ChannelId } from '@/domain/song/ids';
 import { stepCount, STEPS_PER_BAR, type Steps } from '@/domain/song/limits';
-import { stepSeconds } from '@/domain/song/timing';
+import { editedPattern, stepSeconds } from '@/domain/song/timing';
 import type { Channel, Pattern, Song } from '@/domain/song/types';
 
 import { renderPlan } from './renderPlan';
@@ -75,15 +76,35 @@ type Palette = {
   readonly loudHit: string;
 };
 
-/** Each style looks like itself: a dark ground and one color that glows. */
+/** Each genre looks like itself: a dark ground and one color that glows. */
 const PALETTES = {
   boomBap: { background: '#120d08', hit: '#d98b1f', loudHit: '#ffc56b' },
   trap: { background: '#0b0716', hit: '#9447f0', loudHit: '#cf9cff' },
-  house: { background: '#04121a', hit: '#14a9d6', loudHit: '#7fe6ff' },
-  dembow: { background: '#160807', hit: '#e0402a', loudHit: '#ff9a85' },
-  lofi: { background: '#0e1210', hit: '#5fae74', loudHit: '#b5efc3' },
   drill: { background: '#080a10', hit: '#8d9ab8', loudHit: '#dfe7ff' },
-} as const satisfies Record<BeatStyleId, Palette>;
+  lofi: { background: '#0e1210', hit: '#5fae74', loudHit: '#b5efc3' },
+  phonk: { background: '#14060d', hit: '#d6246e', loudHit: '#ff8fbe' },
+  rnb: { background: '#140a0d', hit: '#d9748f', loudHit: '#ffc2d2' },
+  reggaeton: { background: '#160807', hit: '#e0402a', loudHit: '#ff9a85' },
+  afrobeats: { background: '#141002', hit: '#f2b705', loudHit: '#ffe07a' },
+  amapiano: { background: '#04120f', hit: '#2bb5a0', loudHit: '#8ff0e0' },
+  dancehall: { background: '#150a03', hit: '#ff7a1a', loudHit: '#ffc08a' },
+  bossaNova: { background: '#130d09', hit: '#e6a07c', loudHit: '#ffd5bd' },
+  reggae: { background: '#061206', hit: '#45a845', loudHit: '#a8f0a0' },
+  house: { background: '#04121a', hit: '#14a9d6', loudHit: '#7fe6ff' },
+  techno: { background: '#0a0a0c', hit: '#b8bcc4', loudHit: '#f2f4f8' },
+  trance: { background: '#050a1a', hit: '#3d7bff', loudHit: '#a8c4ff' },
+  drumAndBass: { background: '#101002', hit: '#d4d000', loudHit: '#fbff7a' },
+  dubstep: { background: '#071203', hit: '#6fe02a', loudHit: '#c4ff9a' },
+  ukGarage: { background: '#0e0816', hit: '#b07cff', loudHit: '#dcc4ff' },
+  futureBass: { background: '#04101a', hit: '#5cc8ff', loudHit: '#c2ecff' },
+  synthwave: { background: '#14041a', hit: '#ff2fa0', loudHit: '#ff9fd6' },
+  chiptune: { background: '#031208', hit: '#38e07b', loudHit: '#a6ffc8' },
+  pop: { background: '#160810', hit: '#ff5c9d', loudHit: '#ffb3d1' },
+  disco: { background: '#141003', hit: '#ffc22e', loudHit: '#ffe7a3' },
+  rock: { background: '#140605', hit: '#d93a2b', loudHit: '#ff9d92' },
+  jazz: { background: '#120e08', hit: '#c9a46a', loudHit: '#f1dbb5' },
+  cinematic: { background: '#070a16', hit: '#6c8cff', loudHit: '#c3d0ff' },
+} as const satisfies Record<GenreId, Palette>;
 
 const LIGHT = '#ffffff';
 const MUTED = '#9a9aa8';
@@ -114,11 +135,11 @@ type SceneWords = {
 };
 
 /**
- * The song as a video plays it: its first pattern looped as often as it takes to last a short
- * video, with the tail the sound rings out over.
+ * The song as a video plays it: one of its patterns, the first unless another is given, looped as
+ * often as it takes to last a short video, with the tail the sound rings out over.
  */
-export const videoSong = (song: Song): Song => {
-  const [pattern] = song.patterns;
+export const videoSong = (song: Song, patternIndex = 0): Song => {
+  const pattern = editedPattern(song, patternIndex);
   const loopSeconds = stepCount(pattern.bars) * stepSeconds(song.bpm);
   const loops = Math.min(MOST_LOOPS, Math.ceil(LEAST_SECONDS / loopSeconds));
   return {
@@ -130,15 +151,25 @@ export const videoSong = (song: Song): Song => {
 
 /**
  * The scene of a video of the song as videoSong plays it: the style and the tempo at the top, a
- * row of steps for each channel, one bar under another, lit as the beat plays, and a caption.
+ * row of steps for each channel shown, one bar under another, lit as the beat plays, and a
+ * caption. Every channel is shown unless some are named, which are shown in the order named.
  */
-export const videoScene = (song: Song, style: BeatStyleId, words: SceneWords): VideoScene => {
+export const videoScene = (
+  song: Song,
+  style: GenreId,
+  words: SceneWords,
+  shown?: readonly ChannelId[],
+): VideoScene => {
   const [pattern] = song.patterns;
   const plan = renderPlan(song);
   const loopSteps = stepCount(pattern.bars);
   const stepLength = stepSeconds(song.bpm);
   const palette = PALETTES[style];
-  const rows = song.channels.map((channel) => ({
+  const channels =
+    shown === undefined
+      ? song.channels
+      : shown.flatMap((id) => song.channels.filter((channel) => channel.id === id));
+  const rows = channels.map((channel) => ({
     label: channel.id.toUpperCase(),
     values: rowOf(channel, pattern),
   }));

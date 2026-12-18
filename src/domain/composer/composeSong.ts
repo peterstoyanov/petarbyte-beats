@@ -1,4 +1,5 @@
 import { NOTE_NAMES, type MidiNote } from '@/domain/music/notes';
+import type { Key } from '@/domain/music/scales';
 import { pickOne, randomInteger, seededRandom, type Random } from '@/domain/random/seededRandom';
 import { createDrumChannel, createInstrumentChannel } from '@/domain/song/channels';
 import { DEFAULT_MASTER } from '@/domain/song/defaults';
@@ -28,6 +29,7 @@ import {
   degreeSemitones,
   leadInsOf,
   lowestAbove,
+  rootSharing,
   voiceChord,
   type Progression,
   type Register,
@@ -59,6 +61,18 @@ export type SongSounds = Readonly<Partial<Record<MelodicRole, InstrumentId>>> & 
   readonly bass: InstrumentId;
   readonly chords: InstrumentId;
   readonly lead: InstrumentId;
+};
+
+/**
+ * A tune the person brings to a song. The song moves to the key with the tune's notes, and the
+ * tune plays the chorus in place of the hook; everything else stays as the recipe draws it, so
+ * the song is still the one the recipe makes.
+ */
+export type SongTune = {
+  /** The key the tune was heard in. */
+  readonly key: Key;
+  /** The tune over the four bars of a chorus, in the range of the song's lead. */
+  readonly hook: readonly Note[];
 };
 
 /** Everything a song is drawn from, drawn in this order so a recipe keeps making its song. */
@@ -123,14 +137,14 @@ const PART_BARS = {
  * follows its chord progression, so they always agree; the drums build into each chorus; and the
  * song ends on its home chord.
  */
-export const composeSong = (recipe: SongRecipe): Song => {
+export const composeSong = (recipe: SongRecipe, tune?: SongTune): Song => {
   const genre = GENRES[recipe.genre];
   const random = randomFor(recipe);
-  const draws = drawSong(recipe, genre, random);
+  const draws = inKeyOf(drawSong(recipe, genre, random), tune);
   const { outline } = draws;
   const voices = voicesOf(genre, outline);
   const [first, ...rest] = sectionKindsOf(outline.form).map((kind) =>
-    sectionPattern({ kind, genre, draws, voices, random }),
+    sectionPattern({ kind, genre, draws, voices, hook: tune?.hook, random }),
   );
   if (first === undefined) throw new Error(`A ${genre.name} form has no sections.`);
   return {
@@ -153,6 +167,13 @@ export const outlineSong = (recipe: SongRecipe): SongOutline =>
 /** A key as the code writes it, such as "F# harmonic minor". */
 export const keyName = (root: number, scale: SevenNoteScale): string =>
   `${NOTE_NAMES[root] ?? 'C'} ${scale}`;
+
+/** The draws moved to the key of a tune: the same scale, on the root that has the tune's notes. */
+const inKeyOf = (draws: SongDraws, tune: SongTune | undefined): SongDraws => {
+  if (tune === undefined) return draws;
+  const { outline } = draws;
+  return { ...draws, outline: { ...outline, keyRoot: rootSharing(outline.scale, tune.key) } };
+};
 
 /** Mixed into the seed, so one seed makes unlike songs in different genres. */
 const randomFor = (recipe: SongRecipe): Random =>
@@ -238,13 +259,15 @@ type SectionSpec = {
   readonly genre: Genre;
   readonly draws: SongDraws;
   readonly voices: readonly Voice[];
+  /** A tune to play in a chorus in place of the hook. */
+  readonly hook: readonly Note[] | undefined;
   readonly random: Random;
 };
 
 /** The four bars of one kind of section, with every channel of the song in it. */
-const sectionPattern = ({ kind, genre, draws, voices, random }: SectionSpec): Pattern => {
+const sectionPattern = ({ kind, genre, draws, voices, hook, random }: SectionSpec): Pattern => {
   const drums = sectionDrums({ kind, genre, choice: draws.drums, random });
-  const notes = sectionNotes({ kind, genre, draws, kick: drums.kick ?? [], random });
+  const notes = sectionNotes({ kind, genre, draws, kick: drums.kick ?? [], hook, random });
   const pattern = createPattern({
     name: requirePatternName(sectionName(kind, genre.family)),
     bars: SECTION_BARS,
@@ -269,6 +292,7 @@ type NotesSpec = {
   readonly draws: SongDraws;
   /** What the section's kick plays, which a bass on the kick follows. */
   readonly kick: readonly DrumStep[];
+  readonly hook: readonly Note[] | undefined;
   readonly random: Random;
 };
 
@@ -278,6 +302,7 @@ const sectionNotes = ({
   genre,
   draws,
   kick,
+  hook,
   random,
 }: NotesSpec): Record<MelodicRole, Note[]> => {
   const { outline, rhythms } = draws;
@@ -317,6 +342,8 @@ const sectionNotes = ({
       genre.arp === undefined ? [] : arpNotes(voiced('arp'), genre.arp, progression, SECTION_STEPS),
     lead: leadOf({ kind, draws, progression, register: registerOf('lead'), genre, random }),
   };
+  // A tune takes the hook's place only once the hook is drawn, so the draws after it stay the same.
+  if (kind === 'chorus' && hook !== undefined) parts.lead = [...hook];
   const ending = kind === 'outro' ? endingNotes({ genre, outline, bassFloor }) : NO_ENDING;
   const only = (role: MelodicRole): Note[] => {
     const bars: readonly number[] = PART_BARS[kind][role];

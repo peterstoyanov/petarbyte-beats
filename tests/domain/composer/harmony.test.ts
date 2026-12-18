@@ -8,6 +8,7 @@ import {
   degreeSemitones,
   leadInsOf,
   lowestAbove,
+  rootSharing,
   triadQuality,
   voiceChord,
   type Progressions,
@@ -79,6 +80,24 @@ describe('leadInsOf and bridgesOf', () => {
 
     expect(leadInsOf(own, 'major')).toEqual([[1, 4]]);
     expect(bridgesOf(own, 'major')).toEqual([[5, 5]]);
+  });
+});
+
+describe('rootSharing', () => {
+  it("keeps a key's root in its own scale", () => {
+    expect(rootSharing('minor', { root: 9, scale: 'minor' })).toBe(9);
+    expect(rootSharing('major', { root: 4, scale: 'major' })).toBe(4);
+  });
+
+  it('finds the root of the same notes in another scale', () => {
+    expect(rootSharing('minor', { root: 0, scale: 'major' })).toBe(9);
+    expect(rootSharing('major', { root: 9, scale: 'minor' })).toBe(0);
+    expect(rootSharing('dorian', { root: 0, scale: 'major' })).toBe(2);
+  });
+
+  it('takes the root with the most notes in common when none has them all', () => {
+    expect(rootSharing('harmonic minor', { root: 0, scale: 'major' })).toBe(9);
+    expect(rootSharing('harmonic minor', { root: 2, scale: 'minor' })).toBe(2);
   });
 });
 
