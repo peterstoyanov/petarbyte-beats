@@ -106,12 +106,16 @@ describe('beatSong', () => {
     expect({ ...song, channels: [] }).toEqual({ ...plan.song, channels: [] });
   });
 
-  it('is a whole song, from its intro to its outro', () => {
+  it('is a whole song, from its intro to its outro, in every genre', () => {
     const song = beatSong(plan, RECORDINGS);
-    expect(song.arrangement[0]).toBe('intro');
-    expect(song.arrangement.at(-1)).toBe('outro');
     expect(song.arrangement).toContain('verse');
     expect(song.arrangement).toContain('hook');
+    for (const style of GENRE_IDS) {
+      for (const seed of SEEDS) {
+        const { arrangement } = planBeat({ style, seed }).song;
+        expect([arrangement[0], arrangement.at(-1)]).toEqual(['intro', 'outro']);
+      }
+    }
   });
 
   it('plays a tune as the hook of every chorus, in the key it was heard in', () => {

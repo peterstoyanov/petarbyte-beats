@@ -8,6 +8,7 @@ import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { SongPlayer } from '@/audio/player/songPlayer';
 import { askForMicrophone, startTake } from '@/audio/recordings/microphone';
 import { GENRES } from '@/domain/composer/genres';
+import { seededRandom } from '@/domain/random/seededRandom';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 
 import { clearDocuments } from '../support/memoryDocuments';
@@ -52,6 +53,8 @@ const openBeat = async ({
   draft,
 }: { params?: Record<string, string | string[]>; draft?: string } = {}) => {
   mockParams.mockReturnValue(params);
+  // The beats are picked at random; a seeded stream picks the same ones on every run.
+  jest.spyOn(Math, 'random').mockImplementation(seededRandom(11));
   jest.spyOn(SongPlayer.prototype, 'play').mockResolvedValue('playing');
   jest.spyOn(SongPlayer.prototype, 'stop').mockImplementation(() => {});
   const drafts = memoryDraftStore(draft);
@@ -80,7 +83,8 @@ describe('the beat screen', () => {
     expect(
       screen.getByText(/\d+ BPM · swing \d+% · [A-G]#? (major|minor|dorian|harmonic minor)/),
     ).toBeOnTheScreen();
-    expect(screen.getByText(/^intro · verse · .*outro$/)).toBeOnTheScreen();
+    // A form may open on its verse or its hook, and a genre names its sections its own way.
+    expect(screen.getByText(/^intro · .+ · outro$/)).toBeOnTheScreen();
     expect(screen.getByLabelText(/^The beat: low \d+ hits/)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Stop' })).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: 'The hook', checked: true })).toBeOnTheScreen();
