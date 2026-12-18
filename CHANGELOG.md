@@ -8,6 +8,12 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Your own sounds and instruments: bring in any recording from Files, as a hit a drum plays or as
+  an instrument that plays it on every key, tuned to the pitch the app hears in it. Or bring in
+  one instrument of a SoundFont (.sf2), every one of its recordings, key ranges, loops and
+  envelope kept. They play in the grid, the piano roll, the mixer, the WAV and the video, and the
+  code names them with `Recording`, on instruments now as well as drums. The web studio and MIDI
+  play the app's own sound in their place. Nothing is uploaded; About deletes them all.
 - Any composed song with your own sounds: a composed song playing in the song list offers "Make
   it with my sounds". The beat maker makes that song first, its drums played by your latest
   recording of each sound; with none yet, the app records first and keeps the song for after.

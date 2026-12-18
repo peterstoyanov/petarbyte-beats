@@ -14,9 +14,15 @@ clap, or a tune you hum or whistle. It asks before the first recording, and you 
 - A sound you record is saved as an audio file in the app's own storage on your phone.
 - A tune is listened to for its notes. The notes are kept; the sound of the tune is not saved.
 
+## Sounds you bring in
+
+A recording or a SoundFont you pick in Files is copied into the app's own storage, read there,
+and kept as a sound of your own. The copy of the file is removed once the sound is kept. The app
+reads only the file you pick, and only when you pick it.
+
 ## What stays on your phone
 
-Your recordings, the song you are working on, the beats you liked or turned down, the lessons you
+Your recordings, the sounds you brought in, the song you are working on, the beats you liked or turned down, the lessons you
 finished and your settings are kept in the app's own storage on your phone. Your phone's own
 backup, such as iCloud or Google backup, may include them, as it does for other apps.
 
@@ -31,7 +37,7 @@ Nothing leaves the app unless you choose to share it:
 
 ## Deleting your data
 
-Delete your recordings at any time from About in the app. Removing the app removes everything it
+Delete your recordings and the sounds you brought in at any time from About in the app. Removing the app removes everything it
 kept.
 
 ## Children
