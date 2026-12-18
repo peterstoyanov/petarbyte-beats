@@ -15,7 +15,7 @@ export type Instruments = {
   readonly desk: MixingDesk;
   /** The instruments and drums played from recordings. */
   readonly samples: SampleBank;
-  /** The sounds recorded on the phone, which play in place of their drums. */
+  /** The sounds of your own, which play in place of their drums and instruments. */
   readonly recordings: RecordingBank;
   readonly hiHatChoke: HiHatChoke;
 };
@@ -60,6 +60,17 @@ export const playEvent = ({ instruments, event, time, bpm }: PlayEventSpec): voi
       });
       return;
     case 'note':
+      if (recordings.canPlayNote(event.channel)) {
+        recordings.playNote({
+          channel: event.channel,
+          output: desk.inputFor(event.channel.id),
+          midi: event.midi,
+          time,
+          seconds: event.seconds,
+          velocity: event.velocity,
+        });
+        return;
+      }
       playNoteStart({
         context,
         note: event,

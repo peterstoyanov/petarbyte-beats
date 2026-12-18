@@ -20,8 +20,8 @@ import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 import { CrtGlass } from '@/features/look/CrtGlass';
 import { Scenery } from '@/features/look/scenery/Scenery';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingProvider';
+import { YOUR_SOUNDS_SOURCE } from '@/features/yourSounds/yourSoundsSource';
 import { reportProblem } from '@/platform/reportProblem';
-import { fileRecordingStore } from '@/storage/recordingFiles';
 import { FONTS } from '@/theme/fonts';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, ThemeProvider, useIsThemeRead, useTheme } from '@/theme/ThemeProvider';
@@ -73,7 +73,7 @@ const ThemedApp: FC = () => {
       <Scenery />
       <NavigationThemeProvider value={navigation}>
         <StatusBar style={theme.tokens.isLight ? 'dark' : 'light'} />
-        <RecordingSourceProvider value={fileRecordingStore.uriOf}>
+        <RecordingSourceProvider value={YOUR_SOUNDS_SOURCE}>
           <PlayerProvider>
             <DraftProvider>
               <LessonsProvider>

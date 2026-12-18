@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { AudioBuffer, OfflineAudioContext } from 'react-native-audio-api';
 
 import { renderSong } from '@/audio/export/renderSong';
+import { NO_RECORDINGS } from '@/audio/recordings/recordingBank';
 import * as drumKit from '@/audio/sounds/drums/drumKit';
 
 import { songFrom } from '../../domain/editing/songFrom';
@@ -13,7 +14,7 @@ describe('renderSong', () => {
       'var song = new Song(bpm: 120);',
       'var kick = song.Drum(Drums.Kick808, "x...x...x...x...");',
     );
-    const sound = await renderSong(song, { recordingSource: () => '' });
+    const sound = await renderSong(song, { recordingSource: NO_RECORDINGS });
     // Four hits a bar, four times over.
     expect(hit).toHaveBeenCalledTimes(16);
     expect(sound.sampleRate).toBe(44_100);
@@ -37,7 +38,9 @@ describe('renderSong', () => {
           ? Promise.resolve(new AudioBuffer({ length: 4410, sampleRate: 44_100 }))
           : Promise.reject(new Error('The file is gone.')),
       );
-    await renderSong(song, { recordingSource: (name) => `file:///${name}.wav` });
+    await renderSong(song, {
+      recordingSource: { ...NO_RECORDINGS, hitUri: (name) => `file:///${name}.wav` },
+    });
     // Only the hat, whose recording is gone, plays as a drum: four hits, four times over.
     expect(hit).toHaveBeenCalledTimes(16);
     expect(hit.mock.calls.every(([{ hit: drum }]) => drum.channel.id === 'tick')).toBe(true);
