@@ -1,6 +1,8 @@
 import {
   INSTRUMENTS,
+  isAppOnly,
   isDrumId,
+  WEB_STAND_INS,
   type DrumId,
   type InstrumentId,
   type SoundId,
@@ -59,3 +61,22 @@ export const hasRecordings = (song: Song): boolean =>
  */
 export const withoutRecordings = (song: Song): Song =>
   hasRecordings(song) ? { ...song, channels: song.channels.map(withItsOwnSound) } : song;
+
+/** Whether any channel plays an instrument only the app has, such as the orchestra. */
+export const hasAppOnlySounds = (song: Song): boolean =>
+  song.channels.some((channel) => channel.kind === 'instrument' && isAppOnly(channel.sound));
+
+/** The instrument with an app-only sound swapped for the web studio's nearest one. */
+const withWebSound = (channel: Channel): Channel =>
+  channel.kind === 'instrument' && isAppOnly(channel.sound)
+    ? { ...channel, sound: WEB_STAND_INS[channel.sound] }
+    : channel;
+
+/**
+ * The song as the web studio can play it: no sounds of your own, and the web studio's nearest
+ * sound for each instrument only the app has.
+ */
+export const forTheWebStudio = (song: Song): Song =>
+  hasAppOnlySounds(song)
+    ? { ...song, channels: withoutRecordings(song).channels.map(withWebSound) }
+    : withoutRecordings(song);

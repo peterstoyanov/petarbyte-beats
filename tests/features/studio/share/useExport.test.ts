@@ -95,6 +95,29 @@ describe('useExport', () => {
     );
   });
 
+  it('gives the web studio its nearest sounds for the orchestra, which only the app has', async () => {
+    const tell = jest.fn();
+    const orchestral = songFrom(
+      'var song = new Song();',
+      'var tune = song.Instrument(Instruments.Violins);',
+      'var low = song.Instrument(Instruments.Tuba);',
+      'tune.Play(0, 4, "A4");',
+    );
+    const { result } = await renderHook(() =>
+      useExport({ song: orchestral, editedPatternIndex: 0, code: CODE, language: 'csharp', tell }),
+    );
+    await act(() => result.current.copyLink());
+    await settle();
+    const link = jest.mocked(copyText).mock.lastCall?.[0] ?? '';
+    const code = Buffer.from(link.split('#b=u')[1] ?? '', 'base64url').toString();
+    expect(code).toContain('Instruments.Strings');
+    expect(code).toContain('Instruments.Brass');
+    expect(code).not.toContain('Violins');
+    expect(tell).toHaveBeenLastCalledWith(
+      'Link copied. The orchestra lives in the app, so the web studio plays its strings, flute, sax and brass in its place.',
+    );
+  });
+
   it('shares the song as a MIDI file', async () => {
     const { result } = await renderExport();
     await act(() => result.current.shareMidi());
