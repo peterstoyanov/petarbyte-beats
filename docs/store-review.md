@@ -118,7 +118,8 @@ Most of it is held by tests, so a change that would get the app sent back fails 
 - [ ] **Ads:** no ads. **App access:** everything is available without signing in.
 - [ ] **Store listing graphics:** a 512 × 512 icon, a 1024 × 500 feature graphic with no "free",
       "new" or "best" in it, and at least four phone screenshots of 1080 px or more, which the
-      recommendations ask for. The feature graphic still has to be made.
+      recommendations ask for. The feature graphic is in
+      `fastlane/metadata/android/en-US/images`, drawn by `npm run store:art`.
 - [ ] **Closed test:** a personal developer account made after 13 November 2023 needs a closed test
       with at least 12 testers opted in for 14 days in a row before it can apply for production.
 - [ ] **Identity:** the developer account's identity is verified.

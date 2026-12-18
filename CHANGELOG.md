@@ -23,6 +23,9 @@ All notable changes to this project are listed here. The format follows
   account, no ads, no tracking.
 - A store review guide, docs/store-review.md: each App Store and Google Play rule, how the app
   meets it, the checks before an upload and the notes for App Review.
+- The Google Play feature graphic, drawn from a three.js scene: a step sequencer playing the beat
+  the app opens on, its struck keys lit through their caps. `npm run store:art` draws it again,
+  and `npm run store:art -- --live` plays the scene.
 
 - A start screen that says what the app is and offers, numbered and large, the song in
   progress, a new beat, the songs and the lessons. The songs moved to a screen of their own.

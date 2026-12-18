@@ -10,6 +10,8 @@
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android-lightgrey)
 
+![A step sequencer playing the beat the app opens on, beside the words "Every beat is code."](./fastlane/metadata/android/en-US/images/featureGraphic.png)
+
 A music studio for Android and iOS where the beat is also code. Build a pattern on the grid and
 the song is written as code right next to it, in C#, JavaScript, TypeScript, Python, Java or C++.
 Edit the code and the grid follows.
@@ -217,12 +219,13 @@ npx eas-cli build --profile preview --platform android
 | `npm run ios`           | Build and run the app on iOS              |
 | `npm test`              | Run the test suite                        |
 | `npm run test:coverage` | Run the tests and check the coverage gate |
-| `npm run typecheck`     | Type-check the app and the tests          |
+| `npm run typecheck`     | Type-check the app, tests and store art   |
 | `npm run lint`          | Lint, including the layer boundaries      |
 | `npm run format`        | Format all files with Prettier            |
 | `npm run format:check`  | Check formatting without changing it      |
 | `npm run doctor`        | Check the packages against the Expo SDK   |
 | `npm run lint:secrets`  | Scan the whole project for secrets        |
+| `npm run store:art`     | Draw the Google Play feature graphic      |
 
 ## Project structure
 
@@ -238,6 +241,7 @@ src/
   ui/         components more than one feature uses
   platform/   thin wrappers over Expo modules
 tests/        mirrors src/, one test file per module
+store/art/    the three.js scene the store art is drawn from, and the script that draws it
 ```
 
 ## Differences from the web studio
@@ -276,6 +280,14 @@ uploads. The Google Play text is in
 [fastlane/metadata/android/en-US](./fastlane/metadata/android/en-US), the layout fastlane and
 F-Droid read. A test holds both to the stores' limits and to the app itself: a count in the text,
 of songs, genres, drums or lessons, must be the count the app has.
+
+The feature graphic above is drawn, not painted: a three.js scene of a step sequencer playing
+the beat the app opens on, read from the same code, in the app's colours and typeface. A struck
+key lights up through its cap and the light travels down the lanes as the beat plays.
+`npm run store:art` draws the still at twice the size in Google Chrome, halves it in linear light
+and writes a 1024 × 500 PNG without alpha, as Google Play asks; the same moment always gives the
+same bytes. `npm run store:art -- --live` opens the scene playing, to watch the animation.
+three.js is used only by this script and never ships in the app.
 
 [docs/store-review.md](./docs/store-review.md) goes through App Review's and Google Play's rules
 one by one: how the app meets each, what to check before an upload, what to fill in by hand in
