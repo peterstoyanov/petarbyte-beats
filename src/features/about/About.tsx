@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import type { FC } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
   APP_LICENSE,
@@ -12,7 +12,7 @@ import {
 } from '@/domain/about/credits';
 import { ForgetRecordings } from '@/features/record/ForgetRecordings';
 import { READABLE_COLUMN } from '@/theme/layout';
-import { spacing } from '@/theme/spacing';
+import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -22,11 +22,15 @@ import { LinkRow } from './LinkRow';
 
 const VERSION = Constants.expoConfig?.version;
 
+type AboutProps = {
+  readonly onOpenManifesto: () => void;
+};
+
 /**
  * What the app is, who made it, the sounds recorded on the phone, and the credits the licenses of
  * its sounds ask for.
  */
-export const About: FC = () => {
+export const About: FC<AboutProps> = ({ onOpenManifesto }) => {
   const styles = useStyles();
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
@@ -36,6 +40,14 @@ export const About: FC = () => {
           is also a program.
         </Text>
         <Text style={styles.text}>Made by Petar Stoyanov.</Text>
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={spacing.xs}
+          onPress={onOpenManifesto}
+          style={styles.row}
+        >
+          <Text style={styles.link}>Why it is made: the manifesto</Text>
+        </Pressable>
         <LinkRow label="Open the web studio" url={WEB_STUDIO_URL} />
         {VERSION !== undefined && <Text style={styles.quiet}>Version {VERSION}</Text>}
       </View>
@@ -93,6 +105,14 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
     text: {
       ...typography.callout,
       color: colors.label,
+    },
+    row: {
+      justifyContent: 'center',
+      minHeight: MIN_TOUCH_TARGET,
+    },
+    link: {
+      ...typography.subhead,
+      color: colors.accent,
     },
     quiet: {
       ...typography.footnote,
