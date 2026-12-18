@@ -47,8 +47,8 @@ export const CodeEditor: FC<CodeEditorProps> = memo(({ text, language, problem, 
     [],
   );
   const suggestions = useMemo(
-    () => soundSuggestions(text.slice(0, selection.start)),
-    [text, selection.start],
+    () => soundSuggestions(text.slice(0, selection.start), language),
+    [text, selection.start, language],
   );
   const insert = useCallback(
     (inserted: string, replacing = 0) => {

@@ -31,21 +31,35 @@ describe('codeSymbols', () => {
 
 describe('soundSuggestions', () => {
   it('names the drums after Drums., narrowed by what is typed', () => {
-    expect(soundSuggestions('var kick = song.Drum(Drums.').names).toContain('Kick808');
-    expect(soundSuggestions('song.Drum(Drums.kick')).toEqual({
+    expect(soundSuggestions('var kick = song.Drum(Drums.', 'csharp').names).toContain('Kick808');
+    expect(soundSuggestions('song.Drum(Drums.kick', 'csharp')).toEqual({
       names: ['Kick808', 'Kick909'],
       typed: 4,
     });
   });
 
   it('names the instruments after Instruments., and never a drum there', () => {
-    const { names } = soundSuggestions('song.instrument(Instruments.');
+    const { names } = soundSuggestions('song.instrument(Instruments.', 'javascript');
     expect(names).toContain('Bass808');
     expect(names).not.toContain('Kick808');
   });
 
   it('suggests nothing anywhere else', () => {
-    expect(soundSuggestions('var kick = ')).toEqual({ names: [], typed: 0 });
-    expect(soundSuggestions('Drums.Kick808, "x')).toEqual({ names: [], typed: 0 });
+    expect(soundSuggestions('var kick = ', 'csharp')).toEqual({ names: [], typed: 0 });
+    expect(soundSuggestions('Drums.Kick808, "x', 'csharp')).toEqual({ names: [], typed: 0 });
+  });
+
+  it('names the sounds after the scope C++ reaches them through', () => {
+    expect(soundSuggestions('auto kick = song.drum(Drums::Kick', 'cpp')).toEqual({
+      names: ['Kick808', 'Kick909'],
+      typed: 4,
+    });
+  });
+
+  it('names the sounds as Java constants in Java', () => {
+    expect(soundSuggestions('var hat = song.drum(Drums.open', 'java')).toEqual({
+      names: ['OPEN_HAT_808', 'OPEN_HAT_909'],
+      typed: 4,
+    });
   });
 });

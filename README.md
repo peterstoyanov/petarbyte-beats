@@ -11,8 +11,8 @@
 ![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android-lightgrey)
 
 A music studio for Android and iOS where the beat is also code. Build a pattern on the grid and
-the song is written as code right next to it, in C#, JavaScript or Python. Edit the code and the
-grid follows.
+the song is written as code right next to it, in C#, JavaScript, TypeScript, Python, Java or C++.
+Edit the code and the grid follows.
 
 This is the mobile version of [PetarByte Beats](https://pstoyanov.net/studio/beats/), the
 in-browser studio on pstoyanov.net. Songs move between the two without conversion: the app reads
@@ -31,6 +31,17 @@ var keys = song.Instrument(Instruments.ElectricPiano);
 keys.Reverb = 0.2;
 keys.Play(0, 12, "A3 C4 E4 G4", velocity: 0.7);
 ```
+
+The same song reads line for line in every language. Its first line:
+
+| Language   | The song's first line                                                           |
+| ---------- | ------------------------------------------------------------------------------- |
+| C#         | `var song = new Song(bpm: 88, bars: 2, swing: 30, key: "A minor");`             |
+| JavaScript | `const song = new Song({ bpm: 88, bars: 2, swing: 30, key: "A minor" });`       |
+| TypeScript | `const song: Song = new Song({ bpm: 88, bars: 2, swing: 30, key: "A minor" });` |
+| Python     | `song = Song(bpm=88, bars=2, swing=30, key="A minor")`                          |
+| Java       | `var song = new Song().bpm(88).bars(2).swing(30).key("A minor");`               |
+| C++        | `auto song = Song({.bpm = 88, .bars = 2, .swing = 30, .key = "A minor"});`      |
 
 ## What it does
 
@@ -59,7 +70,9 @@ keys.Play(0, 12, "A3 C4 E4 G4", velocity: 0.7);
 - **Mixer** with volume, pan, filter, reverb and delay sends, sidechain ducking and level meters.
 - **Patterns and arrangement.** Up to 16 patterns, laid out into a song.
 - **Live code view.** Every edit on the grid rewrites the code, and every edit in the code redraws
-  the grid. A typo shows the line it is on and leaves the song as it was.
+  the grid. A typo shows the line it is on and leaves the song as it was. The code reads and types
+  in six languages, each in its own idiom: TypeScript names the types, Java chains a builder,
+  C++ uses designated initializers. Line 7 is line 7 in all of them.
 - **Recording.** Tap drums or keys while the song plays and they land on the grid.
 - **Transport tools.** Tap tempo, metronome, step-by-step playback, undo and redo.
 - **Export** to MIDI and WAV, or share a link that opens the beat in the web studio.
@@ -246,7 +259,7 @@ The app mirrors the web studio. Where it differs, it is on purpose:
 
 ## Roadmap
 
-- [ ] Code view in other programming languages, as the web studio offers
+- [x] Code view in other programming languages: JavaScript, TypeScript, Python, Java and C++
 
 ## Contributing
 

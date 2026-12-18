@@ -1,3 +1,4 @@
+import { LANGUAGE_NAMES } from '@/domain/languages/codeLanguages';
 import type { MakerPath } from '@/domain/start/makerPath';
 
 /** One of the answers to what the person came to make, as the first screen offers it. */
@@ -21,7 +22,7 @@ export type StartLayout = {
 export const MAKER_PATH_CHOICES = {
   'code-to-music': {
     title: 'Code that makes music',
-    about: 'Write code in C#, JavaScript or Python and hear it play',
+    about: `Write code in ${LANGUAGE_NAMES} and hear it play`,
   },
   'music-and-code': {
     title: 'Music, with the code beside it',
@@ -33,7 +34,7 @@ export const MAKER_PATH_CHOICES = {
   },
   'code-only': {
     title: 'Only code',
-    about: 'The studio opens on the code, in C#, JavaScript or Python',
+    about: `The studio opens on the code, in ${LANGUAGE_NAMES}`,
   },
   'own-sounds': {
     title: 'Beats from my sounds',
@@ -59,7 +60,7 @@ export const START_LAYOUTS = {
   },
   'music-and-code': {
     headline: 'Make a beat.\nRead it as code.',
-    lead: 'Every beat you make here is also a program in C#, JavaScript or Python.',
+    lead: `Every beat you make here is also a program in ${LANGUAGE_NAMES}.`,
     cards: ['new', 'songs', 'record', 'learn'],
     newBeat: TAP_A_BEAT,
   },

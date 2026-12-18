@@ -476,6 +476,46 @@ describe('Studio', () => {
     expect(screen.getByRole('button', { name: 'Tempo, 90 BPM' })).toBeOnTheScreen();
   });
 
+  it('offers six languages, and edits the song in Java and in C++', async () => {
+    const saved = memoryOnboardingStore(NEW_ONBOARDING);
+    await render(
+      <GestureHandlerRootView>
+        <PlayerProvider>
+          <DraftProvider store={memoryDraftStore().store}>
+            <LessonsProvider store={memoryLessonsStore().store}>
+              <OnboardingProvider store={saved.store}>
+                <Studio initialSong={SONG} onOpenSong={onOpenSong} />
+              </OnboardingProvider>
+            </LessonsProvider>
+          </DraftProvider>
+        </PlayerProvider>
+      </GestureHandlerRootView>,
+    );
+    await settle();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Code' }));
+    for (const label of ['C#', 'JavaScript', 'TypeScript', 'Python', 'Java', 'C++']) {
+      expect(screen.getByRole('radio', { name: label })).toBeOnTheScreen();
+    }
+
+    const edits = [
+      { label: 'Java', language: 'java', bpm: 120, from: '.bpm(120)', to: '.bpm(90)', tempo: 90 },
+      { label: 'C++', language: 'cpp', bpm: 90, from: '.bpm = 90', to: '.bpm = 100', tempo: 100 },
+    ] as const;
+    for (const { label, language, bpm, from, to, tempo } of edits) {
+      await fireEvent.press(screen.getByRole('radio', { name: label }));
+      await settle();
+      expect(saved.saved.at(-1)).toMatchObject({ language });
+      expect(
+        screen.getByText(new RegExp(from.replace(/[.()]/g, String.raw`\$&`))),
+      ).toBeOnTheScreen();
+      await fireEvent.press(screen.getByRole('button', { name: 'Edit the code' }));
+      const code = fromCSharp(writeSongCode({ ...SONG, bpm }), language);
+      await fireEvent.changeText(screen.getByLabelText('Song code'), code.replace(from, to));
+      await fireEvent.press(screen.getByRole('button', { name: 'Done editing the code' }));
+      expect(screen.getByRole('button', { name: `Tempo, ${tempo} BPM` })).toBeOnTheScreen();
+    }
+  });
+
   it('gives the open code editor the song anew after an undo made outside it', async () => {
     await renderStudio();
     await fireEvent.press(screen.getByLabelText('kick, step 5'));

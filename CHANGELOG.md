@@ -26,9 +26,13 @@ All notable changes to this project are listed here. The format follows
   it, only music, only code, or beats from your own sounds. The answer is kept on the phone and
   orders the start screen; the code paths open the studio on the code, and music alone hides the
   Code tab. "Path" on the start screen asks again.
-- The code in C#, JavaScript or Python: chips over the code pick the language, which is kept on the
-  phone. The code is read, edited, lit as it plays, copied and explained by the coach in the
-  language picked, line for line. The draft and the link to the web studio stay C#.
+- The code in C#, JavaScript, TypeScript, Python, Java or C++: chips over the code pick the
+  language, which is kept on the phone. The code is read, edited, lit as it plays, copied and
+  explained by the coach in the language picked, line for line, each language in its own idiom:
+  TypeScript names the type of what each line makes, Java chains named arguments as a builder and
+  names the sounds as constants, C++ declares with `auto` and gives named arguments as designated
+  initializers. The sound names offered while typing are spelt the language's way. The draft and
+  the link to the web studio stay C#.
 - Every beat made of your sounds is a whole song by the composer, in any of its 26 genres: the
   low plays the kick, the snap the snare and the tick the hat, with an intro, verses, a hook and an
   outro around them. The screen plays the hook first, where your sounds are, or the whole song,
@@ -74,7 +78,7 @@ All notable changes to this project are listed here. The format follows
   and later.
 - JavaScript written without semicolons, and code with a comma after the last argument, as
   Prettier and Black write it, now read. Comments and messages name the members as the language
-  spells them, such as `play(` and `volume`, and the welcome names all three languages.
+  spells them, such as `play(` and `volume`, and the welcome names every language.
 - A message in the studio, such as "Code copied.", shows over the studio and goes after three
   seconds, where before it pushed the studio down and stayed.
 - A save is all or nothing: an app the system ends in the middle of a save keeps the last song
