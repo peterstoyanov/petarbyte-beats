@@ -18,16 +18,20 @@ const PRE_ROLL_SECONDS = 0.005;
 const FADE_IN_SECONDS = 0.002;
 const FADE_OUT_SECONDS = 0.03;
 /** A drum hit is short: anything longer is cut, and fades out. */
-const LONGEST_SECONDS = 1.5;
+const LONGEST_HIT_SECONDS = 1.5;
 /** Where the loudest sample lands, a little under full scale. */
 const NORMAL_PEAK = 0.9;
 
 /**
  * The first sound in a take, ready to play as a drum: the silence before and after it cut off,
  * anything after the sound's end left out, the edges faded so they do not click, and the level
- * raised or lowered to a set peak. Undefined when the take holds only silence.
+ * raised or lowered to a set peak. Undefined when the take holds only silence. A sound brought in
+ * from a file may be longer than a hit made at the microphone.
  */
-export const shapeTake = (take: Take): Take | undefined => {
+export const shapeTake = (
+  take: Take,
+  { longestSeconds = LONGEST_HIT_SECONDS }: { readonly longestSeconds?: number } = {},
+): Take | undefined => {
   const centered = withoutOffset(take.samples);
   const peak = peakOf(centered);
   if (peak < SILENCE_PEAK) return undefined;
@@ -48,7 +52,7 @@ export const shapeTake = (take: Take): Take | undefined => {
   const end = Math.min(
     centered.length,
     endBlock * blockSize,
-    start + Math.round(LONGEST_SECONDS * take.sampleRate),
+    start + Math.round(longestSeconds * take.sampleRate),
   );
   const sound = centered.slice(start, end);
   fade(sound, take.sampleRate);

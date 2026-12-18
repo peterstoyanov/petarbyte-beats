@@ -83,6 +83,15 @@ export const latestTakes = (names: Iterable<RecordingName>): TakeRecordings => {
 /** A take's name: its role and its number, as nextRecordingName gives them. */
 const TAKE_NAME = /^([a-z]+)-([1-9]\d*)$/;
 
+/** The role of a take by its name, or undefined for a name nextRecordingName never gives. */
+export const takeRoleOf = (name: string): TakeRole | undefined => {
+  const role = TAKE_NAME.exec(name)?.[1];
+  return TAKE_ROLES.find((each) => each === role);
+};
+
+/** Whether a name is one nextRecordingName gives, which a sound of another kind must not take. */
+export const isTakeName = (name: string): boolean => takeRoleOf(name) !== undefined;
+
 const PREVIEW_BPM = 96;
 const PREVIEW_PATTERN = requirePatternName('main');
 

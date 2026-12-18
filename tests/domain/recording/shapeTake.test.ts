@@ -67,6 +67,12 @@ describe('shapeTake', () => {
     expect((shaped?.samples.length ?? 0) / RATE).toBeCloseTo(1.5, 1);
   });
 
+  it('keeps a longer sound when asked to, as one brought in from a file', () => {
+    const take = takeWith(8, [{ at: 0.1, seconds: 7, level: 0.5 }]);
+    const shaped = shapeTake(take, { longestSeconds: 6 });
+    expect((shaped?.samples.length ?? 0) / RATE).toBeCloseTo(6, 1);
+  });
+
   it('centres a take that sits off zero, so the silence does not count as sound', () => {
     expect(shapeTake(takeWith(1, [], 0.3))).toBeUndefined();
     const shaped = shapeTake(takeWith(1, [{ at: 0.4, seconds: 0.2, level: 0.5 }], 0.3));
