@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import {
   GUIDED_TAKES,
+  latestTakes,
   nextRecordingName,
   TAKE_ROLES,
   takeChannel,
@@ -30,6 +31,19 @@ describe('nextRecordingName', () => {
     expect(nextRecordingName('low', new Set())).toBe('low-1');
     expect(nextRecordingName('low', new Set(['low-1', 'low-2', 'snap-3']))).toBe('low-3');
     expect(nextRecordingName('snap', new Set(['low-1']))).toBe('snap-1');
+  });
+});
+
+describe('latestTakes', () => {
+  it('picks the highest-numbered take of each role, and passes over other names', () => {
+    const names = ['low-1', 'low-10', 'low-2', 'tick-1', 'tune-4', 'low-0', 'snap'].map(
+      requireRecordingName,
+    );
+    expect(latestTakes(names)).toEqual({ low: 'low-10', tick: 'tick-1' });
+  });
+
+  it('has nothing for no recordings', () => {
+    expect(latestTakes([])).toEqual({});
   });
 });
 

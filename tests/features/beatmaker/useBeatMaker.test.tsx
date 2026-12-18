@@ -100,6 +100,27 @@ describe('useBeatMaker', () => {
     );
   });
 
+  it('makes the beat asked for first, then goes on by taste', async () => {
+    jest.spyOn(SongPlayer.prototype, 'play').mockResolvedValue('playing');
+    const first = { style: 'amapiano', seed: 32 } as const;
+    const { result } = await renderHook(
+      () =>
+        useBeatMaker({
+          recordings: RECORDINGS,
+          onOpen: jest.fn(),
+          store: memoryTasteStore().store,
+          random: seededRandom(3),
+          first,
+        }),
+      { wrapper },
+    );
+    await settle();
+    expect(result.current.beat?.plan.recipe).toEqual(first);
+
+    await act(() => result.current.again());
+    expect(result.current.beat?.plan.recipe).not.toEqual(first);
+  });
+
   it('plays the whole song, and the hook again, from the top', async () => {
     const { result, play } = await renderMaker();
     await act(() => result.current.togglePlay());

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type FC } from 'react';
 import { SectionList, StyleSheet, Text, View, type SectionListRenderItem } from 'react-native';
 
+import type { SongRecipe } from '@/domain/composer/composeSong';
 import { PRESET_GROUPS, presetsIn, type Preset, type PresetGroupId } from '@/presets/catalog';
 import { READABLE_COLUMN } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
@@ -35,13 +36,15 @@ const SHELVES: readonly Choice<Shelf>[] = [
 type SongListProps = {
   /** Opens a song in the studio. */
   readonly onOpen: (preset: Preset) => void;
+  /** Hears a composed song with the person's own sounds. */
+  readonly onMakeWithMySounds: (recipe: SongRecipe) => void;
 };
 
 /**
  * The built-in songs in the sections of the web studio's menu, all of them or one shelf: open one
  * in the studio, or play it here first. Opening a song stops the one playing here.
  */
-export const SongList: FC<SongListProps> = ({ onOpen }) => {
+export const SongList: FC<SongListProps> = ({ onOpen, onMakeWithMySounds }) => {
   const styles = useStyles();
   const { playingId, notice, play, stop } = useSongPlayback();
   const [shelf, setShelf] = useState<Shelf>('all');
@@ -59,6 +62,14 @@ export const SongList: FC<SongListProps> = ({ onOpen }) => {
     [playingId, stop, onOpen],
   );
 
+  const makeWithMySounds = useCallback(
+    (recipe: SongRecipe) => {
+      stop();
+      onMakeWithMySounds(recipe);
+    },
+    [stop, onMakeWithMySounds],
+  );
+
   const renderSong: SectionListRenderItem<Preset, SongSection> = useCallback(
     ({ item }) => {
       return (
@@ -68,10 +79,11 @@ export const SongList: FC<SongListProps> = ({ onOpen }) => {
           onOpen={open}
           onPlay={play}
           onStop={stop}
+          onMakeWithMySounds={makeWithMySounds}
         />
       );
     },
-    [playingId, open, play, stop],
+    [playingId, open, play, stop, makeWithMySounds],
   );
 
   return (

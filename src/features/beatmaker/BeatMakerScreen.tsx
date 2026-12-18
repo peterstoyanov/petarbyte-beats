@@ -2,7 +2,6 @@ import type { FC } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { GENRES } from '@/domain/composer/genres';
 import { formatDuration, songSeconds } from '@/domain/song/timing';
 import type { Song } from '@/domain/song/types';
 import { READABLE_COLUMN } from '@/theme/layout';
@@ -14,6 +13,7 @@ import { Button } from '@/ui/Button';
 import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
 
 import { BeatGrid } from './BeatGrid';
+import { beatDetails, beatName } from './beatName';
 import type { BeatMaker, BeatPart } from './useBeatMaker';
 import type { TuneStatus } from './useTuneTake';
 import type { VideoExport } from './useVideoExport';
@@ -55,6 +55,7 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpen
   }
 
   const { plan, song } = beat;
+  const name = beatName(plan.recipe);
   const parts: readonly Choice<BeatPart>[] = [
     { value: 'hook', label: 'The hook' },
     { value: 'song', label: `Whole song, ${formatDuration(songSeconds(song))}` },
@@ -69,10 +70,10 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpen
             accessibilityRole="header"
             style={styles.title}
           >
-            {GENRES[plan.recipe.style].name}
+            {name.title}
           </Text>
           <Text style={styles.detail}>
-            {song.bpm} BPM · swing {song.swing}% · {song.key}
+            {beatDetails(name, [`${song.bpm} BPM`, `swing ${song.swing}%`, song.key])}
           </Text>
           <Text style={styles.sections}>{sectionsOf(song).join(' · ')}</Text>
         </View>

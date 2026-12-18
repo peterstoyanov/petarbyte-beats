@@ -91,6 +91,12 @@ describe('the beat screen', () => {
     expect(play).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'pattern' }));
   });
 
+  it('makes the song a link names first, called by its title, with its genre beside it', async () => {
+    await openBeat({ params: { ...RECORDINGS, style: 'amapiano', seed: '32' } });
+    expect(screen.getByRole('header')).toHaveTextContent('Sax on the Rooftop');
+    expect(screen.getByText(/^Amapiano · \d+ BPM · swing \d+% · /)).toBeOnTheScreen();
+  });
+
   it('plays the whole song from its intro when asked, and the hook again', async () => {
     await openBeat();
     const play = jest.mocked(SongPlayer.prototype.play);

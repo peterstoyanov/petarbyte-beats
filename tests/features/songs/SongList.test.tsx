@@ -12,12 +12,13 @@ const renderSongList = async (outcome: PlayOutcome = 'playing') => {
   const play = jest.spyOn(SongPlayer.prototype, 'play').mockResolvedValue(outcome);
   const stop = jest.spyOn(SongPlayer.prototype, 'stop');
   const onOpen = jest.fn();
+  const onMakeWithMySounds = jest.fn();
   const view = await render(
     <PlayerProvider>
-      <SongList onOpen={onOpen} />
+      <SongList onOpen={onOpen} onMakeWithMySounds={onMakeWithMySounds} />
     </PlayerProvider>,
   );
-  return { play, stop, onOpen, view };
+  return { play, stop, onOpen, onMakeWithMySounds, view };
 };
 
 const tap = (label: string) => fireEvent.press(screen.getByLabelText(label));
@@ -59,6 +60,27 @@ describe('SongList', () => {
 
     await fireEvent.press(screen.getByRole('radio', { name: 'All' }));
     expect(screen.getByText('Neon Rooftop')).toBeOnTheScreen();
+  });
+
+  it('offers a composed song that plays to be made with my sounds, and stops it to go', async () => {
+    const { stop, onMakeWithMySounds } = await renderSongList();
+    const offer = 'Make Glass Penthouse with my sounds';
+    // The list draws only the songs near the top; the shelf brings this one up.
+    await fireEvent.press(screen.getByRole('radio', { name: 'Hip hop' }));
+    expect(screen.queryByLabelText(offer)).toBeNull();
+
+    await tap('Play Glass Penthouse');
+    await waitFor(() => expect(screen.getByLabelText(offer)).toBeOnTheScreen());
+    await tap(offer);
+    expect(stop).toHaveBeenCalled();
+    expect(onMakeWithMySounds).toHaveBeenCalledWith({ genre: 'trap', seed: 1 });
+  });
+
+  it('offers nothing of the kind for a song written out as code', async () => {
+    await renderSongList();
+    await tap('Play Neon Rooftop');
+    await waitFor(() => expect(screen.getByLabelText('Stop Neon Rooftop')).toBeOnTheScreen());
+    expect(screen.queryByText('Make it with my sounds')).toBeNull();
   });
 
   it('still shows the shelf chips with a playback notice', async () => {
@@ -157,7 +179,7 @@ describe('SongList with the real player', () => {
     });
     await render(
       <PlayerProvider>
-        <SongList onOpen={() => {}} />
+        <SongList onOpen={() => {}} onMakeWithMySounds={() => {}} />
       </PlayerProvider>,
     );
     await tap('Play Neon Rooftop');
@@ -172,7 +194,7 @@ describe('SongList with the real player', () => {
     jest.spyOn(SongPlayer.prototype, 'play').mockResolvedValue('playing');
     const view = await render(
       <PlayerProvider>
-        <SongList onOpen={() => {}} />
+        <SongList onOpen={() => {}} onMakeWithMySounds={() => {}} />
       </PlayerProvider>,
     );
     await tap('Play Neon Rooftop');

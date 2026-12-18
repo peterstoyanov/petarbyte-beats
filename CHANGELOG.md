@@ -8,6 +8,14 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Any composed song with your own sounds: a composed song playing in the song list offers "Make
+  it with my sounds". The beat maker makes that song first, its drums played by your latest
+  recording of each sound; with none yet, the app records first and keeps the song for after.
+- A beat that is one of the composed songs is called by the song's title, on the screen and in
+  its video, with its genre beside the tempo and key.
+- A privacy policy, and the App Store and Google Play listings, held by a test to each store's
+  limits and to the numbers the app really has.
+
 - A start screen that says what the app is and offers, numbered and large, the song in
   progress, a new beat, the songs and the lessons. The songs moved to a screen of their own.
 - Beats from your own sounds: record a low thump, a sharp crack and a short tick, and they become

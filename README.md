@@ -55,6 +55,9 @@ The same song reads line for line in every language. Its first line:
   a hook and an outro. Hear the hook at once, or the whole song. Ask for another, turn one down
   so it never comes back, or like one so more like it come. Open the one you want and edit it
   like any other. The recordings and your taste stay on the phone.
+- **Any song with your sounds.** Play one of the 104 composed songs in the song list and tap
+  "Make it with my sounds": the same song comes back with your knock, clap and tick as its
+  drums, called by its title, ready for a video.
 - **A tune of your own.** Hum or whistle a few notes over the beats. The app hears the notes and
   the key, and the tune becomes the hook of every song, which moves to its key. Only the notes
   are kept.
@@ -256,6 +259,18 @@ The app mirrors the web studio. Where it differs, it is on purpose:
 - **The starting points are the app's own.** The six songs of that group are not in the web
   studio's menu; their code opens there like any other.
 - **Durations round before they are split**, so 59.6 seconds reads 1:00, not 0:60.
+
+## Store listing and privacy
+
+The app collects no data: no account, no analytics, no tracking. [PRIVACY.md](./PRIVACY.md) says
+what it keeps on the phone and what leaves it only when shared, and is the policy both stores
+link to.
+
+The App Store text is in [store.config.json](./store.config.json), which `eas metadata:push`
+uploads. The Google Play text is in
+[fastlane/metadata/android/en-US](./fastlane/metadata/android/en-US), the layout fastlane and
+F-Droid read. A test holds both to the stores' limits and to the app itself: a count in the text,
+of songs, genres, drums or lessons, must be the count the app has.
 
 ## Roadmap
 

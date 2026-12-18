@@ -2,6 +2,7 @@ import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, type FC } from 'react';
 import { Alert } from 'react-native';
 
+import { parseBeatRecipe, type BeatRecipe } from '@/domain/beatmaker/makeBeat';
 import { TAKE_ROLES, type TakeRecordings, type TakeRole } from '@/domain/recording/guidedTakes';
 import { parseRecordingName, type RecordingName } from '@/domain/song/ids';
 import { BeatMakerScreen } from '@/features/beatmaker/BeatMakerScreen';
@@ -14,20 +15,30 @@ import { reportProblem } from '@/platform/reportProblem';
 /** A search parameter, as the router gives it. */
 type Param = string | string[] | undefined;
 
-type BeatParams = Partial<Record<keyof TakeRecordings, string | string[]>>;
+type BeatParams = Partial<Record<keyof TakeRecordings | keyof BeatRecipe, string | string[]>>;
 
-/** Makes beats of the sounds just recorded, and opens the one picked as the song in progress. */
+/**
+ * Makes beats of the sounds just recorded, and opens the one picked as the song in progress. A
+ * link may name a song's style and seed, as the song list does for a song to hear with the
+ * person's sounds; that beat comes first.
+ */
 const BeatRoute: FC = () => {
-  const { low, snap, tick } = useLocalSearchParams<BeatParams>();
+  const { low, snap, tick, style, seed } = useLocalSearchParams<BeatParams>();
   const recordings = useMemo(() => takeRecordingsFrom(low, snap, tick), [low, snap, tick]);
+  const first = useMemo(() => parseBeatRecipe(style, seed), [style, seed]);
   return recordings === undefined ? (
     <Redirect href="/record" />
   ) : (
-    <BeatMaker recordings={recordings} />
+    <BeatMaker recordings={recordings} first={first} />
   );
 };
 
-const BeatMaker: FC<{ readonly recordings: TakeRecordings }> = ({ recordings }) => {
+type BeatMakerProps = {
+  readonly recordings: TakeRecordings;
+  readonly first: BeatRecipe | undefined;
+};
+
+const BeatMaker: FC<BeatMakerProps> = ({ recordings, first }) => {
   const router = useRouter();
   const draft = useDraftState();
   const { saveDraft } = useDraftActions();
@@ -53,10 +64,10 @@ const BeatMaker: FC<{ readonly recordings: TakeRecordings }> = ({ recordings }) 
     },
     [draft, router, saveDraft],
   );
-  const maker = useBeatMaker({ recordings, onOpen: openBeat });
+  const maker = useBeatMaker({ recordings, onOpen: openBeat, ...(first && { first }) });
   const video = useVideoExport({
     song: maker.beat?.song,
-    style: maker.beat?.plan.recipe.style,
+    recipe: maker.beat?.plan.recipe,
     hookIndex: maker.beat?.plan.hookIndex,
   });
 

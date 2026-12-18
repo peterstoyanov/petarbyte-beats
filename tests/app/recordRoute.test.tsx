@@ -12,10 +12,12 @@ import { clearDocuments } from '../support/memoryDocuments';
 import { crack, thump } from '../support/sounds';
 
 const mockReplace = jest.fn();
+const mockParams = jest.fn<() => Record<string, string>>(() => ({}));
 
 jest.mock('expo-router', () => ({
   ...jest.requireActual<typeof import('expo-router')>('expo-router'),
   useRouter: () => ({ replace: mockReplace }),
+  useLocalSearchParams: () => mockParams(),
   Stack: { Screen: () => null },
 }));
 jest.mock('expo-file-system', () => jest.requireActual('../support/memoryDocuments'));
@@ -50,6 +52,7 @@ const recordTake = async (take: Take) => {
 };
 
 afterEach(() => {
+  mockParams.mockReturnValue({});
   clearDocuments();
   jest.clearAllMocks();
   jest.restoreAllMocks();
@@ -86,6 +89,25 @@ describe('the record screen', () => {
       pathname: '/beat',
       params: { low: 'low-1', snap: 'snap-1' },
     });
+  });
+
+  it('hands on the song it was opened for, as the first beat of the sounds', async () => {
+    mockParams.mockReturnValue({ style: 'amapiano', seed: '32' });
+    await openRecord();
+    await recordTake(thump());
+    await press('Make beats');
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/beat',
+      params: { low: 'low-1', style: 'amapiano', seed: '32' },
+    });
+  });
+
+  it('hands on no song that a link names wrong', async () => {
+    mockParams.mockReturnValue({ style: 'polka', seed: '32' });
+    await openRecord();
+    await recordTake(thump());
+    await press('Make beats');
+    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/beat', params: { low: 'low-1' } });
   });
 
   it('sends the person to Settings when the microphone is not allowed', async () => {
