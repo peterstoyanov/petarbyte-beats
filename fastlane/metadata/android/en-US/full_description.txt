@@ -1,0 +1,23 @@
+PetarByte Beats is a beat maker where every beat is also code. Tap the steps and the program writes itself beside the grid. Change a line and the music answers.
+
+YOUR SOUNDS, WHOLE SONGS
+Knock on a table, clap, say "ts". The app hears which sound is the kick, the snare and the hat, and writes whole songs around them in 26 genres: boom bap, trap, drill, lo-fi, phonk, amapiano, afrobeats, reggaeton, house, techno, drum and bass and more. Every song has an intro, verses, a hook and an outro. Hum or whistle a tune and it becomes the hook. Like one of the 104 composed songs? Make it with your sounds.
+
+SHARE IT AS A VIDEO
+Turn the hook into an upright 9:16 video, its steps lighting up as it plays, in the genre's own colors. It is made on your phone, ready for your short-video apps.
+
+LEARN TO CODE BY MAKING MUSIC
+Every beat is a real program, line for line the same song in C#, JavaScript, TypeScript, Python, Java or C++. Edit the code and hear the change at once. A coach explains any line, and 9 short lessons go from the first kick to a whole song. No experience needed.
+
+A STUDIO IN YOUR POCKET
+• 137 songs to play and remix, in 26 genres and the classics
+• A step sequencer with swing and accents, and 27 drums, from 808 and 909 kits to hand percussion
+• A piano roll with scales and chords, for 30 instruments
+• A mixer with filter, reverb, delay and sidechain
+• Patterns and arrangement, tap tempo, metronome, undo and redo
+• Export to MIDI and WAV, or open the beat in the free web studio
+
+PRIVATE BY DESIGN
+No account, no ads, no tracking. Your recordings stay on your phone.
+
+Open source under the MIT License.
