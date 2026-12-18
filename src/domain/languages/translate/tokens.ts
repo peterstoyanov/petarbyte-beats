@@ -27,7 +27,11 @@ const DOUBLE_QUOTED = String.raw`"(?:[^"\\\n]|\\.)*"?`;
 const SINGLE_QUOTED = String.raw`'(?:[^'\\\n]|\\.)*'?`;
 
 /** Languages where a single quote holds a whole string; in the others it holds one character. */
-const SINGLE_QUOTE_STRINGS: ReadonlySet<CodeLanguage> = new Set(['javascript', 'python']);
+const SINGLE_QUOTE_STRINGS: ReadonlySet<CodeLanguage> = new Set([
+  'javascript',
+  'typescript',
+  'python',
+]);
 
 export const tokenize = (code: string, language: CodeLanguage): Token[] => {
   const comment = COMMENT_START[language] === '#' ? '#' : String.raw`\/\/`;

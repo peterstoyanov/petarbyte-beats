@@ -20,8 +20,8 @@ describe('tokenizeLine', () => {
     );
   });
 
-  it('colors a string in single quotes in JavaScript and Python, and a char in C#', () => {
-    for (const language of ['javascript', 'python'] as const) {
+  it('colors a string in single quotes in JavaScript, TypeScript and Python, and a char in C#', () => {
+    for (const language of ['javascript', 'typescript', 'python'] as const) {
       expect(tokenizeLine("song.drum(Drums.Clap, '..x.')", language)).toContainEqual({
         kind: 'string',
         text: "'..x.'",
@@ -41,6 +41,17 @@ describe('tokenizeLine', () => {
       'function:Drum',
       'type:Drums',
       'string:"x...x..."',
+    ]);
+  });
+
+  it('colors the types TypeScript names, and the same names called as methods in C#', () => {
+    expect(
+      kinds(tokenizeLine('const kick: Drum = song.drum(Drums.Kick808);', 'typescript')),
+    ).toEqual(['keyword:const', 'type:Drum', 'function:drum', 'type:Drums']);
+    expect(kinds(tokenizeLine('var intro = song.Pattern(bars: 2);'))).toEqual([
+      'keyword:var',
+      'function:Pattern',
+      'number:2',
     ]);
   });
 

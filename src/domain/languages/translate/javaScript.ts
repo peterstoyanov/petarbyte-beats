@@ -2,6 +2,8 @@ import {
   dropTrailingCommas,
   isNamedArgument,
   lowerFirst,
+  nextSolid,
+  previousSolid,
   renameMembers,
   replaceName,
   terminateStatements,
@@ -60,3 +62,77 @@ const unwrapNamedArguments = (tokens: readonly Token[]): Token[] =>
     if (token.kind === 'space' && tokens[index + 1]?.text === '}') return false;
     return true;
   });
+
+/**
+ * TypeScript is JavaScript that names the type of what each line makes, `const kick: Drum =
+ * song.drum(...)`, so the reader sees a song, its drums, instruments and patterns for what they
+ * are. It reads code that leaves the types out too, as TypeScript itself would.
+ */
+export const TYPESCRIPT: Translator = {
+  fromCSharp: (source) => annotate(JAVASCRIPT.fromCSharp(source)),
+  toCSharp: (source) => JAVASCRIPT.toCSharp(dropAnnotations(source)),
+  member: lowerFirst,
+};
+
+/** The type of what each of the song's makers makes: `song.drum(...)` makes a Drum. */
+const MADE_TYPES: ReadonlyMap<string, string> = new Map([
+  ['drum', 'Drum'],
+  ['instrument', 'Instrument'],
+  ['pattern', 'Pattern'],
+]);
+
+const DECLARATIONS: ReadonlySet<string> = new Set(['const', 'let']);
+
+/** The type after each declared name that is given something made, `const kick: Drum = ...`. */
+const annotate = (tokens: readonly Token[]): Token[] =>
+  tokens.flatMap((token, index) => {
+    const type = isDeclared(tokens, index) ? madeType(tokens, index) : undefined;
+    if (type === undefined) return [token];
+    return [
+      token,
+      { kind: 'other', text: ':' },
+      { kind: 'space', text: ' ' },
+      { kind: 'name', text: type },
+    ];
+  });
+
+/** Whether the name at an index is the one a declaration declares, as `kick` in `const kick`. */
+const isDeclared = (tokens: readonly Token[], index: number): boolean =>
+  tokens[index]?.kind === 'name' &&
+  DECLARATIONS.has(tokens[previousSolid(tokens, index)]?.text ?? '');
+
+/**
+ * The type of what a declared name is given: a `new Song(...)` is a Song, a `song.drum(...)` a
+ * Drum. Anything else has none to write.
+ */
+const madeType = (tokens: readonly Token[], name: number): string | undefined => {
+  const sign = nextSolid(tokens, name + 1);
+  if (tokens[sign]?.text !== '=') return undefined;
+  const start = nextSolid(tokens, sign + 1);
+  if (tokens[start]?.text === 'new') {
+    const made = tokens[nextSolid(tokens, start + 1)];
+    return made?.kind === 'name' ? made.text : undefined;
+  }
+  const maker = tokens[start + 2];
+  const isCalled =
+    tokens[start]?.kind === 'name' &&
+    tokens[start + 1]?.text === '.' &&
+    tokens[nextSolid(tokens, start + 3)]?.text === '(';
+  return isCalled && maker !== undefined ? MADE_TYPES.get(maker.text) : undefined;
+};
+
+/** The type after a declared name, `: Drum`, left out with the space inside it. */
+const dropAnnotations = (tokens: readonly Token[]): Token[] => {
+  const result: Token[] = [];
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index];
+    if (token === undefined) break;
+    result.push(token);
+    const colon = nextSolid(tokens, index + 1);
+    const type = nextSolid(tokens, colon + 1);
+    if (isDeclared(tokens, index) && tokens[colon]?.text === ':' && tokens[type]?.kind === 'name') {
+      index = type;
+    }
+  }
+  return result;
+};

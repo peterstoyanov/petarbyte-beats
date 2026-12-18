@@ -1,5 +1,5 @@
 import { LANGUAGE_DETAILS, type CodeLanguage } from './codeLanguages';
-import { JAVASCRIPT } from './translate/javaScript';
+import { JAVASCRIPT, TYPESCRIPT } from './translate/javaScript';
 import { PYTHON } from './translate/python';
 import {
   doubleQuoted,
@@ -24,6 +24,7 @@ type OtherLanguage = Exclude<CodeLanguage, 'csharp'>;
 
 const TRANSLATORS: Readonly<Record<OtherLanguage, Translator>> = {
   javascript: JAVASCRIPT,
+  typescript: TYPESCRIPT,
   python: PYTHON,
 };
 

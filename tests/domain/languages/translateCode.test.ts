@@ -40,6 +40,48 @@ describe('translateCode', () => {
     );
   });
 
+  it('writes the code in TypeScript, with the type of what each line makes', () => {
+    expect(fromCSharp(SHORT, 'typescript')).toBe(
+      lines(
+        '// PetarByte Beats: this beat, written as TypeScript code.',
+        'const song: Song = new Song({ bpm: 120, bars: 1, swing: 0, key: "A minor" });',
+        'const kick: Drum = song.drum(Drums.Kick808, "x...x...x...x...");',
+        'kick.volume = 0.7;',
+        'kick.mute = true;',
+        'const lead: Instrument = song.instrument(Instruments.Pluck);',
+        'lead.play(0, 2, "C4 E4", { velocity: 0.5 }); // a chord',
+        'const intro: Pattern = song.pattern({ bars: 2 });',
+        'song.arrange(intro, intro);',
+        'song.play();',
+      ),
+    );
+  });
+
+  it('keeps the steps of drums written in a column lined up in TypeScript', () => {
+    const column = lines(
+      'var kick  = song.Drum(Drums.Kick909,  "x...");',
+      'var snare = song.Drum(Drums.Snare909, "....");',
+    );
+    expect(fromCSharp(column, 'typescript')).toBe(
+      lines(
+        'const kick: Drum  = song.drum(Drums.Kick909,  "x...");',
+        'const snare: Drum = song.drum(Drums.Snare909, "....");',
+      ),
+    );
+  });
+
+  it('reads TypeScript with the types left out, or spaced its own way', () => {
+    expect(toCSharp('let kick = song.drum(Drums.Kick909, "x...")', 'typescript')).toBe(
+      'var kick = song.Drum(Drums.Kick909, "x...");',
+    );
+    expect(toCSharp('const kick : Drum = song.drum(Drums.Kick909);', 'typescript')).toBe(
+      'var kick = song.Drum(Drums.Kick909);',
+    );
+    expect(toCSharp('const steps = 4;', 'typescript')).toBe('var steps = 4;');
+    expect(fromCSharp('var steps = 4;', 'typescript')).toBe('const steps = 4;');
+    expect(fromCSharp('var made = song.Make(1);', 'typescript')).toBe('const made = song.make(1);');
+  });
+
   it('writes the code in Python', () => {
     expect(fromCSharp(SHORT, 'python')).toBe(
       lines(

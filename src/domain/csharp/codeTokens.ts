@@ -31,6 +31,8 @@ const KEYWORDS: ReadonlySet<string> = new Set([
   'None',
 ]);
 const TYPES: ReadonlySet<string> = new Set(['Song', 'Drums', 'Instruments']);
+/** What the song makes, which TypeScript names as types; in C# they are methods, as `Drum(`. */
+const MADE_TYPES: ReadonlySet<string> = new Set(['Drum', 'Instrument', 'Pattern']);
 
 /**
  * One alternative per kind of token, tried in this order, as the web studio's highlighter: a
@@ -39,7 +41,7 @@ const TYPES: ReadonlySet<string> = new Set(['Song', 'Drums', 'Instruments']);
  */
 const TOKEN_PATTERN =
   /(\/\/.*$)|("(?:[^"\\]|\\.)*"?)|('(?:[^'\\]|\\.)')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)|(\s+)|(.)/g;
-/** The same, for JavaScript, where single quotes hold a whole string, as double quotes do. */
+/** The same, for JavaScript and TypeScript, where single quotes hold a whole string. */
 const JAVASCRIPT_TOKEN_PATTERN = new RegExp(
   TOKEN_PATTERN.source.replace(String.raw`('(?:[^'\\]|\\.)')`, String.raw`('(?:[^'\\]|\\.)*'?)`),
   TOKEN_PATTERN.flags,
@@ -52,6 +54,7 @@ const PYTHON_TOKEN_PATTERN = new RegExp(
 const TOKEN_PATTERNS: Readonly<Record<CodeLanguage, RegExp>> = {
   csharp: TOKEN_PATTERN,
   javascript: JAVASCRIPT_TOKEN_PATTERN,
+  typescript: JAVASCRIPT_TOKEN_PATTERN,
   python: PYTHON_TOKEN_PATTERN,
 };
 
@@ -68,7 +71,8 @@ const tokenOf = (match: RegExpMatchArray): CodeToken => {
   if (string !== undefined || char !== undefined) return { kind: 'string', text };
   if (number !== undefined) return { kind: 'number', text };
   if (called !== undefined) return { kind: nameKind(called, 'function'), text };
-  if (name !== undefined) return { kind: nameKind(name, 'plain'), text };
+  if (name !== undefined)
+    return { kind: nameKind(name, MADE_TYPES.has(name) ? 'type' : 'plain'), text };
   return { kind: 'plain', text };
 };
 
