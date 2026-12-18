@@ -30,6 +30,7 @@ const StartScreen: FC = () => {
   const openRecord = useCallback(() => router.push('/record'), [router]);
   const openNewBeat = useCallback(() => openSong(NEW_BEAT_PRESET_ID), [openSong]);
   const openSongs = useCallback(() => router.push('/songs'), [router]);
+  const openClassics = useCallback(() => router.push('/classics'), [router]);
   const openAbout = useCallback(() => router.push('/about'), [router]);
   const begin = useCallback(() => setIsOvertureOpen(false), []);
   const askPathAgain = useCallback(() => {
@@ -63,6 +64,7 @@ const StartScreen: FC = () => {
         onNewBeat={openNewBeat}
         onOpenSongs={openSongs}
         onLearn={welcome.show}
+        onOpenClassics={openClassics}
         onChangePath={askPathAgain}
         onChangeLook={looks.show}
         onOpenAbout={openAbout}

@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { THEMES } from '@/domain/classics/classics';
 import { LESSONS } from '@/domain/coach/lessons';
 import { GENRE_IDS } from '@/domain/composer/genres';
 import type { MakerPath } from '@/domain/start/makerPath';
@@ -24,6 +25,7 @@ type StartMenuProps = {
   readonly onNewBeat: () => void;
   readonly onOpenSongs: () => void;
   readonly onLearn: () => void;
+  readonly onOpenClassics: () => void;
   readonly onChangePath: () => void;
   readonly onChangeLook: () => void;
   readonly onOpenAbout: () => void;
@@ -49,6 +51,7 @@ export const StartMenu: FC<StartMenuProps> = ({
   onNewBeat,
   onOpenSongs,
   onLearn,
+  onOpenClassics,
   onChangePath,
   onChangeLook,
   onOpenAbout,
@@ -74,6 +77,12 @@ export const StartMenu: FC<StartMenuProps> = ({
       title: 'Learn',
       about: `${LESSONS.length} lessons with the coach, from the first kick to a full song`,
       onPress: onLearn,
+    },
+    classics: {
+      key: 'classics',
+      title: 'Learn the classics',
+      about: `${THEMES.length} themes from the great symphonies. Hear them, play them, read them, code them`,
+      onPress: onOpenClassics,
     },
   } as const satisfies Record<StartCardKey, StartChoice>;
   const choices: readonly StartChoice[] = [

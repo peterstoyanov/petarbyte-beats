@@ -14,6 +14,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
 import { RecordingSourceProvider } from '@/audio/recordings/RecordingSource';
+import { ClassicsProvider } from '@/features/classics/ClassicsProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { RootError } from '@/features/errors/RootError';
 import { LessonsProvider } from '@/features/lessons/LessonsProvider';
@@ -77,12 +78,15 @@ const ThemedApp: FC = () => {
           <PlayerProvider>
             <DraftProvider>
               <LessonsProvider>
-                <OnboardingProvider>
-                  <Stack screenOptions={screenOptions}>
-                    <Stack.Screen name="studio/[id]" options={STUDIO_SCREEN} />
-                    <Stack.Screen name="studio/draft" options={STUDIO_SCREEN} />
-                  </Stack>
-                </OnboardingProvider>
+                <ClassicsProvider>
+                  <OnboardingProvider>
+                    <Stack screenOptions={screenOptions}>
+                      <Stack.Screen name="studio/[id]" options={STUDIO_SCREEN} />
+                      <Stack.Screen name="studio/draft" options={STUDIO_SCREEN} />
+                      <Stack.Screen name="studio/classic/[id]" options={STUDIO_SCREEN} />
+                    </Stack>
+                  </OnboardingProvider>
+                </ClassicsProvider>
               </LessonsProvider>
             </DraftProvider>
           </PlayerProvider>
