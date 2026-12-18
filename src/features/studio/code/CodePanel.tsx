@@ -10,13 +10,13 @@ import {
 } from '@/domain/languages/codeLanguages';
 import { toCSharp } from '@/domain/languages/translateCode';
 import type { Song } from '@/domain/song/types';
-import { ChoiceChips, type Choice } from '@/features/studio/ChoiceChips';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
+import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
 
 import { CodeEditor } from './CodeEditor';
 import { CodeView } from './CodeView';
