@@ -25,6 +25,7 @@ const barsOf = (genre: Genre): string[] => {
 describe('GENRES', () => {
   it('has twenty-six genres on four shelves', () => {
     expect(GENRE_IDS).toHaveLength(26);
+    expect(GENRE_IDS).toEqual(Object.keys(GENRES));
     for (const family of GENRE_FAMILIES) {
       expect(ENTRIES.some(([, genre]) => genre.family === family)).toBe(true);
     }
