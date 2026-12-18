@@ -66,7 +66,8 @@
     "test:coverage": "jest --coverage",
     "prepare": "husky",
     "lint:secrets": "secretlint \"**/*\"",
-    "store:art": "node store/art/render.ts"
+    "store:art": "node store/art/render.ts",
+    "store:capture": "node store/art/capture.ts"
   },
   "private": true,
   "expo": {
