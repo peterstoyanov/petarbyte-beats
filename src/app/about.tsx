@@ -3,6 +3,8 @@ import { useCallback, type FC } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { About } from '@/features/about/About';
+import { ABOUT_MESSAGES } from '@/features/about/aboutMessages';
+import { useMessages } from '@/features/language/LanguageProvider';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
@@ -10,10 +12,11 @@ import { themedStyles } from '@/theme/ThemeProvider';
 const AboutScreen: FC = () => {
   const styles = useStyles();
   const router = useRouter();
+  const words = useMessages(ABOUT_MESSAGES);
   const openManifesto = useCallback(() => router.push('/manifesto'), [router]);
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ title: 'About' }} />
+      <Stack.Screen options={{ title: words.screenTitle }} />
       <About onOpenManifesto={openManifesto} />
     </View>
   );

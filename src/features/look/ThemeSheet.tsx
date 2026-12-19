@@ -3,6 +3,7 @@ import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { ThemeId } from '@/domain/look/themeIds';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { EVERY_ORIENTATION } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
@@ -11,6 +12,7 @@ import { themedStyles } from '@/theme/ThemeProvider';
 import { THEMES } from '@/theme/themeTokens';
 import { Button } from '@/ui/Button';
 
+import { LOOK_MESSAGES } from './lookMessages';
 import { ThemeRow } from './ThemeRow';
 
 type ThemeSheetProps = {
@@ -24,6 +26,7 @@ type ThemeSheetProps = {
 /** The web studio's seven looks, each with swatches of its own colors. */
 export const ThemeSheet: FC<ThemeSheetProps> = ({ isVisible, currentId, onPick, onClose }) => {
   const styles = useStyles();
+  const words = useMessages(LOOK_MESSAGES);
   return (
     <Modal
       supportedOrientations={EVERY_ORIENTATION}
@@ -36,9 +39,9 @@ export const ThemeSheet: FC<ThemeSheetProps> = ({ isVisible, currentId, onPick, 
       <SafeAreaView edges={['top', 'bottom']} style={styles.sheet}>
         <View style={styles.header}>
           <Text accessibilityRole="header" style={styles.title}>
-            CHANGE THE LOOK
+            {words.title}
           </Text>
-          <Button label="Close" spoken="Close the looks" onPress={onClose} />
+          <Button label={words.close} spoken={words.closeSpoken} onPress={onClose} />
         </View>
         <ScrollView accessibilityRole="radiogroup" contentContainerStyle={styles.content}>
           {THEMES.map((tokens) => (
