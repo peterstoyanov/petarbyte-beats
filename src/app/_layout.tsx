@@ -17,6 +17,7 @@ import { RecordingSourceProvider } from '@/audio/recordings/RecordingSource';
 import { ClassicsProvider } from '@/features/classics/ClassicsProvider';
 import { DraftProvider } from '@/features/draft/DraftProvider';
 import { RootError } from '@/features/errors/RootError';
+import { LanguageProvider, useLanguage } from '@/features/language/LanguageProvider';
 import { LessonsProvider } from '@/features/lessons/LessonsProvider';
 import { CrtGlass } from '@/features/look/CrtGlass';
 import { Scenery } from '@/features/look/scenery/Scenery';
@@ -52,7 +53,9 @@ const RootLayout: FC = () => {
 
   return (
     <ThemeProvider>
-      <ThemedApp />
+      <LanguageProvider>
+        <ThemedApp />
+      </LanguageProvider>
     </ThemeProvider>
   );
 };
@@ -61,12 +64,14 @@ const RootLayout: FC = () => {
 const ThemedApp: FC = () => {
   const theme = useTheme();
   const isThemeRead = useIsThemeRead();
+  const isLanguageRead = useLanguage().isRead;
   const styles = useStyles();
   const { navigation, screenOptions } = useNavigationLook();
 
+  // The launch screen stays until the look and the language are read, so neither changes in view.
   useEffect(() => {
-    if (isThemeRead) SplashScreen.hide();
-  }, [isThemeRead]);
+    if (isThemeRead && isLanguageRead) SplashScreen.hide();
+  }, [isThemeRead, isLanguageRead]);
 
   return (
     // The piano roll's drags are gestures, which need a root view to be recognized.
