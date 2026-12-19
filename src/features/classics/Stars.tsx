@@ -3,7 +3,10 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { STARS, type Star } from '@/domain/classics/progress';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { useTheme } from '@/theme/ThemeProvider';
+
+import { CLASSICS_MESSAGES } from './classicsMessages';
 
 /** A five-pointed star on a 24 by 24 grid. */
 const STAR_PATH =
@@ -15,17 +18,20 @@ type StarsProps = {
 };
 
 /** The four stars of a theme, the earned ones filled in the accent, said as a count. */
-export const Stars: FC<StarsProps> = memo(({ earned, size = 14 }) => (
-  <View
-    accessible
-    accessibilityLabel={`${earned.length} of ${STARS.length} stars`}
-    style={styles.row}
-  >
-    {STARS.map((star) => (
-      <StarShape key={star} isEarned={earned.includes(star)} size={size} />
-    ))}
-  </View>
-));
+export const Stars: FC<StarsProps> = memo(({ earned, size = 14 }) => {
+  const words = useMessages(CLASSICS_MESSAGES).home;
+  return (
+    <View
+      accessible
+      accessibilityLabel={words.stars(earned.length, STARS.length)}
+      style={styles.row}
+    >
+      {STARS.map((star) => (
+        <StarShape key={star} isEarned={earned.includes(star)} size={size} />
+      ))}
+    </View>
+  );
+});
 Stars.displayName = 'Stars';
 
 type StarShapeProps = {

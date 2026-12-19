@@ -34,7 +34,7 @@ describe('Name that symphony', () => {
     const named = (id: string) => {
       const theme = findTheme(id);
       if (theme === undefined) throw new Error(`No theme ${id}.`);
-      return choiceLabel(theme);
+      return choiceLabel(theme, 'en');
     };
     expect(named('beethoven-5-fate')).toBe('Beethoven, Symphony No. 5');
     expect(named('beethoven-3-eroica')).toBe('Beethoven, Eroica');

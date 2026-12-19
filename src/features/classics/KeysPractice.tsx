@@ -12,12 +12,14 @@ import {
   type KeyGame,
 } from '@/domain/classics/keyGame';
 import type { MidiNote } from '@/domain/music/notes';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { feelPress, feelTick } from '@/platform/haptics';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 
+import { CLASSICS_MESSAGES } from './classicsMessages';
 import { PianoKeys, type KeyFlash } from './PianoKeys';
 
 /** How long a pressed key shows whether it was right. */
@@ -47,6 +49,7 @@ export const KeysPractice: FC<KeysPracticeProps> = ({
   onEarn,
 }) => {
   const styles = useStyles();
+  const words = useMessages(CLASSICS_MESSAGES).keys;
   const [game, setGame] = useState<KeyGame>(NEW_KEY_GAME);
   const [flash, setFlash] = useState<KeyFlash | undefined>(undefined);
   const { low, high } = useMemo(() => keyRangeOf(theme), [theme]);
@@ -78,7 +81,7 @@ export const KeysPractice: FC<KeysPracticeProps> = ({
   return (
     <View style={styles.practice}>
       <Text accessibilityLiveRegion="polite" style={styles.status}>
-        {statusOf(game, theme, isGuided)}
+        {statusOf(game, theme, isGuided, words)}
       </Text>
       <PianoKeys
         low={low}
@@ -89,30 +92,34 @@ export const KeysPractice: FC<KeysPracticeProps> = ({
       />
       {game.isDone && (
         <View style={styles.again}>
-          <Button label="Play it again" onPress={again} />
+          <Button label={words.again} onPress={again} />
         </View>
       )}
     </View>
   );
 };
 
-const statusOf = (game: KeyGame, theme: ClassicTheme, isGuided: boolean): string => {
-  const total = theme.sounding.length;
-  if (!game.isDone) {
-    const lead = isGuided ? 'Play the glowing key.' : 'Play the lit note on the staff.';
-    const mistakes = isGuided || game.mistakes === 0 ? '' : ` ${wrongKeys(game.mistakes)} so far.`;
-    return `${lead} Note ${game.next + 1} of ${total}.${mistakes}`;
-  }
-  if (isGuided) return 'Played to the end. The Play star is yours.';
-  if (isReadWell(game)) {
-    return game.mistakes === 0
-      ? 'Read without a wrong key. The Read star is yours.'
-      : `Read with ${wrongKeys(game.mistakes)}. The Read star is yours.`;
-  }
-  return `${wrongKeys(game.mistakes)}. ${MAX_READ_MISTAKES} or fewer earns the Read star.`;
-};
+type KeysWords = (typeof CLASSICS_MESSAGES)['en']['keys'];
 
-const wrongKeys = (count: number): string => (count === 1 ? '1 wrong key' : `${count} wrong keys`);
+const statusOf = (
+  game: KeyGame,
+  theme: ClassicTheme,
+  isGuided: boolean,
+  words: KeysWords,
+): string => {
+  const total = theme.sounding.length;
+  const wrongKeys = words.wrongKeys(game.mistakes);
+  if (!game.isDone) {
+    const lead = isGuided ? words.glowLead : words.staffLead;
+    const note = words.noteOf(game.next + 1, total);
+    return isGuided || game.mistakes === 0
+      ? `${lead} ${note}`
+      : `${lead} ${note} ${words.soFar(wrongKeys)}`;
+  }
+  if (isGuided) return words.played;
+  if (isReadWell(game)) return game.mistakes === 0 ? words.readClean : words.readWith(wrongKeys);
+  return words.tooMany(wrongKeys, MAX_READ_MISTAKES);
+};
 
 const useStyles = themedStyles(({ colors, typography }: Theme) =>
   StyleSheet.create({

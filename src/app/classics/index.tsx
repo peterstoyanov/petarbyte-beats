@@ -3,9 +3,12 @@ import { useCallback, type FC } from 'react';
 
 import type { ClassicTheme } from '@/domain/classics/classics';
 import { ClassicsHome } from '@/features/classics/ClassicsHome';
+import { CLASSICS_MESSAGES } from '@/features/classics/classicsMessages';
+import { useMessages } from '@/features/language/LanguageProvider';
 
 const ClassicsScreen: FC = () => {
   const router = useRouter();
+  const words = useMessages(CLASSICS_MESSAGES);
   const openTheme = useCallback(
     (theme: ClassicTheme) => router.push({ pathname: '/classics/[id]', params: { id: theme.id } }),
     [router],
@@ -14,7 +17,7 @@ const ClassicsScreen: FC = () => {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Learn the classics', headerLargeTitle: true }} />
+      <Stack.Screen options={{ title: words.screenTitle, headerLargeTitle: true }} />
       <ClassicsHome onOpenTheme={openTheme} onOpenQuiz={openQuiz} />
     </>
   );
