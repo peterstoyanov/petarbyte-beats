@@ -43,9 +43,11 @@ describe('the classics', () => {
   });
 
   it('name the composer and the work', () => {
-    expect(composerOf(theme('dvorak-9-largo'))).toBe('Dvořák');
-    expect(workTitle(theme('beethoven-3-eroica'))).toBe('Symphony No. 3 in E-flat major, Eroica');
-    expect(workTitle(theme('mozart-40'))).toBe('Symphony No. 40 in G minor');
+    expect(composerOf(theme('dvorak-9-largo'), 'en')).toBe('Dvořák');
+    expect(workTitle(theme('beethoven-3-eroica'), 'en')).toBe(
+      'Symphony No. 3 in E-flat major, Eroica',
+    );
+    expect(workTitle(theme('mozart-40'), 'en')).toBe('Symphony No. 40 in G minor');
     expect(findTheme('no-such-theme')).toBeUndefined();
   });
 });

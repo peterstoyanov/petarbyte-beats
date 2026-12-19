@@ -3,40 +3,27 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { type ClassicTheme, workTitle } from '@/domain/classics/classics';
 import { writtenOf } from '@/domain/classics/keyGame';
-import { keyName, spokenKeyName } from '@/domain/classics/keySignature';
-import { starsOf, type Star } from '@/domain/classics/progress';
+import { STARS, starsOf, type Star } from '@/domain/classics/progress';
 import { COMPOSERS } from '@/domain/classics/themes';
+import { composerName, keyTitleIn, storyIn } from '@/domain/classics/themeWords';
 import { layOutStaff } from '@/domain/notation/staffLayout';
 import { soundLabel } from '@/domain/sounds/catalog';
+import { useLanguage } from '@/features/language/LanguageProvider';
 import { feelPress } from '@/platform/haptics';
 import { READABLE_COLUMN } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
-import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
+import { ChoiceChips } from '@/ui/ChoiceChips';
 
+import { CLASSICS_MESSAGES } from './classicsMessages';
 import { useClassicsProgress } from './ClassicsProvider';
 import { CodePractice } from './CodePractice';
 import { KeysPractice } from './KeysPractice';
 import { Staff } from './Staff';
 import { Stars } from './Stars';
 import { useThemePlayback } from './useThemePlayback';
-
-/** The four ways to learn a theme, each with the star it earns. */
-const MODES: readonly Choice<Star>[] = [
-  { value: 'listen', label: 'Listen' },
-  { value: 'play', label: 'Play' },
-  { value: 'read', label: 'Read' },
-  { value: 'code', label: 'Code' },
-];
-
-const MODE_HINTS = {
-  listen: 'Hear it to the end and follow the notes as they light up.',
-  play: 'The next key glows. Play the theme note by note.',
-  read: 'No glow this time. Read the lit note on the staff and find its key.',
-  code: 'The same notes as the studio writes them. Read each one off the staff to fill the gaps.',
-} as const satisfies Record<Star, string>;
 
 type ThemeScreenProps = {
   readonly theme: ClassicTheme;
@@ -54,7 +41,14 @@ export const ThemeScreen: FC<ThemeScreenProps> = ({ theme, onOpenInStudio }) => 
   const [mode, setMode] = useState<Star>('listen');
   const [practiced, setPracticed] = useState<number | undefined>(undefined);
   const [codeSeed, setCodeSeed] = useState(() => Date.now());
+  const { locale } = useLanguage();
+  const words = CLASSICS_MESSAGES[locale].theme;
+  const modes = useMemo(
+    () => STARS.map((value) => ({ value, label: CLASSICS_MESSAGES[locale].theme.modes[value] })),
+    [locale],
+  );
   const composer = COMPOSERS[theme.composer];
+  const key = keyTitleIn(theme.key, locale);
 
   const finishListening = useCallback(() => earn(theme, 'listen'), [earn, theme]);
   const playback = useThemePlayback({ theme, onFinish: finishListening });
@@ -103,33 +97,33 @@ export const ThemeScreen: FC<ThemeScreenProps> = ({ theme, onOpenInStudio }) => 
     >
       <View style={styles.header}>
         <Text style={styles.composer}>
-          {composer.name} · {composer.born}–{composer.died}
+          {composerName(theme.composer, locale)} · {composer.born}–{composer.died}
         </Text>
         <Text accessibilityRole="header" style={styles.title}>
-          {workTitle(theme)}
+          {workTitle(theme, locale)}
         </Text>
         <Text style={styles.detail}>
           {theme.movement} · {theme.year}
         </Text>
         <Text style={styles.detail}>
-          {keyName(theme.key)} · {soundLabel(theme.instrument)} · {Math.round(theme.seconds)} s
+          {key} · {soundLabel(theme.instrument)} · {words.seconds(Math.round(theme.seconds))}
         </Text>
         <Stars earned={starsOf(progress, theme)} size={20} />
       </View>
       <Staff
         layout={layout}
         lit={lit}
-        spoken={`The theme on a staff, in ${spokenKeyName(theme.key)}, ${theme.time[0]} ${theme.time[1]} time, ${theme.sounding.length} notes`}
+        spoken={words.staffSpoken(key, theme.time[0], theme.time[1], theme.sounding.length)}
       />
       <View style={styles.modes}>
-        <ChoiceChips name="Way to learn" choices={MODES} selected={mode} onSelect={choose} />
+        <ChoiceChips name={words.modesName} choices={modes} selected={mode} onSelect={choose} />
       </View>
-      <Text style={styles.hint}>{MODE_HINTS[mode]}</Text>
+      <Text style={styles.hint}>{words.hints[mode]}</Text>
       {mode === 'listen' && (
         <View style={styles.listen}>
           <Button
-            label={playback.isPlaying ? 'Stop' : 'Listen'}
-            spoken={playback.isPlaying ? 'Stop the theme' : 'Listen to the theme'}
+            label={playback.isPlaying ? words.stop : words.listen}
+            spoken={playback.isPlaying ? words.stopSpoken : words.listenSpoken}
             isProminent
             onPress={toggleListening}
           />
@@ -156,14 +150,14 @@ export const ThemeScreen: FC<ThemeScreenProps> = ({ theme, onOpenInStudio }) => 
         />
       )}
       <View style={styles.story}>
-        <Text style={styles.storyLabel}>The story</Text>
+        <Text style={styles.storyLabel}>{words.story}</Text>
         <Text selectable style={styles.storyText}>
-          {theme.story}
+          {storyIn(theme, locale)}
         </Text>
       </View>
       <View style={styles.studio}>
-        <Button label="Open it in the studio" onPress={openInStudio} />
-        <Text style={styles.detail}>Change the notes, add drums, make it yours.</Text>
+        <Button label={words.openInStudio} onPress={openInStudio} />
+        <Text style={styles.detail}>{words.studioAbout}</Text>
       </View>
     </ScrollView>
   );

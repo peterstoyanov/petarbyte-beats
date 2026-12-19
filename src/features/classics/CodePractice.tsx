@@ -5,11 +5,14 @@ import type { ClassicTheme } from '@/domain/classics/classics';
 import { codeQuiz, type CodeBlank } from '@/domain/classics/quiz';
 import { parseNote } from '@/domain/music/notes';
 import { seededRandom } from '@/domain/random/seededRandom';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { feelPress, feelTick } from '@/platform/haptics';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
+
+import { CLASSICS_MESSAGES } from './classicsMessages';
 
 const BLANK = '____';
 
@@ -30,6 +33,7 @@ type CodePracticeProps = {
  */
 export const CodePractice: FC<CodePracticeProps> = ({ theme, seed, onHear, onNext, onEarn }) => {
   const styles = useStyles();
+  const words = useMessages(CLASSICS_MESSAGES).code;
   const { codeFont, tokenColors } = useTheme();
   const lines = useMemo(() => codeQuiz(theme, seededRandom(seed)), [theme, seed]);
   const blanks = useMemo(
@@ -66,10 +70,10 @@ export const CodePractice: FC<CodePracticeProps> = ({ theme, seed, onHear, onNex
     <View style={styles.practice}>
       <Text accessibilityLiveRegion="polite" style={styles.status}>
         {current === undefined
-          ? 'Every note filled in. The Code star is yours.'
-          : `Which note is lit on the staff? Blank ${filled + 1} of ${blanks.length}.${
-              wrong === undefined ? '' : ` Not ${wrong}.`
-            }`}
+          ? words.done
+          : [words.which(filled + 1, blanks.length), wrong === undefined ? '' : words.not(wrong)]
+              .filter((part) => part !== '')
+              .join(' ')}
       </Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.codeFrame}>
         <View style={styles.code}>
@@ -102,7 +106,11 @@ export const CodePractice: FC<CodePracticeProps> = ({ theme, seed, onHear, onNex
         <View accessibilityRole="radiogroup" style={styles.choices}>
           {current.choices.map((choice) => (
             <View key={choice} style={styles.choice}>
-              <Button label={choice} spoken={`The note ${choice}`} onPress={() => choose(choice)} />
+              <Button
+                label={choice}
+                spoken={words.noteSpoken(choice)}
+                onPress={() => choose(choice)}
+              />
             </View>
           ))}
         </View>
