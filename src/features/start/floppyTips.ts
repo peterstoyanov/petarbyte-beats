@@ -3,40 +3,36 @@ import { CODE_LESSON } from '@/domain/coach/lessons';
 import { THEME_IDS } from '@/domain/look/themeIds';
 import { ORCHESTRA_PRESET_ID, type TourAction } from '@/features/tour/tourFeatures';
 
+import type { START_MESSAGES } from './startMessages';
+
+type TipWords = (typeof START_MESSAGES)['en']['floppy']['tips'];
+export type FloppyTipId = keyof TipWords;
+
 /** Something Floppy drops by to say on the start screen, and where Show me takes the person. */
 export type FloppyTip = {
-  readonly text: string;
+  readonly id: FloppyTipId;
   readonly action: TourAction;
 };
 
 /** His tips, brought in turn, each about one thing the app does that is easy to miss. */
 export const FLOPPY_TIPS: readonly FloppyTip[] = [
-  {
-    text: 'Not sure where to start? I’ll show you everything we can do.',
-    action: { kind: 'tour' },
-  },
-  {
-    text: 'Hum a tune, and every beat plays it as its hook. Your voice is never kept.',
-    action: { kind: 'record' },
-  },
-  {
-    text: `${THEMES.length} symphony themes are waiting in Learn the classics. Can you name them by ear?`,
-    action: { kind: 'classics' },
-  },
-  {
-    text: 'A knock on the table makes a fine kick drum. Shall we record one?',
-    action: { kind: 'record' },
-  },
-  {
-    text: 'Every beat here is a program. Tap a step and watch its line of code change.',
-    action: { kind: 'lesson', lesson: CODE_LESSON },
-  },
-  {
-    text: 'There’s a whole orchestra in here, from violins to tuba. Hear it play Beethoven.',
-    action: { kind: 'listen', presetId: ORCHESTRA_PRESET_ID },
-  },
-  {
-    text: `Fancy a change? There are ${THEME_IDS.length} looks, from a modern studio to an old green screen.`,
-    action: { kind: 'looks' },
-  },
+  { id: 'tour', action: { kind: 'tour' } },
+  { id: 'hum', action: { kind: 'record' } },
+  { id: 'classics', action: { kind: 'classics' } },
+  { id: 'knock', action: { kind: 'record' } },
+  { id: 'code', action: { kind: 'lesson', lesson: CODE_LESSON } },
+  { id: 'orchestra', action: { kind: 'listen', presetId: ORCHESTRA_PRESET_ID } },
+  { id: 'looks', action: { kind: 'looks' } },
 ];
+
+/** What a tip says, in the words of the language shown, with its numbers counted. */
+export const tipText = (tips: TipWords, id: FloppyTipId): string => {
+  switch (id) {
+    case 'classics':
+      return tips.classics(THEMES.length);
+    case 'looks':
+      return tips.looks(THEME_IDS.length);
+    default:
+      return tips[id];
+  }
+};

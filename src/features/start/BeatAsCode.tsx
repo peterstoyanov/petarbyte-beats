@@ -19,12 +19,14 @@ import { formatDrumSteps } from '@/domain/song/drumSteps';
 import { STEPS_PER_BEAT } from '@/domain/song/limits';
 import { stepSeconds } from '@/domain/song/timing';
 import type { DrumStep } from '@/domain/song/types';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { CODE_COLORS } from '@/theme/codeColors';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
 import type { OvertureBeat } from './overtureBeat';
+import { START_MESSAGES } from './startMessages';
 
 /** How far apart the steps are written in, left to right, as if typed. */
 const WRITE_STAGGER_MS = 28;
@@ -48,6 +50,7 @@ type BeatAsCodeProps = {
  */
 export const BeatAsCode: FC<BeatAsCodeProps> = memo(({ beat, startsAtMs }) => {
   const styles = useStyles();
+  const words = useMessages(START_MESSAGES);
   const stepCount = Math.max(0, ...beat.lanes.map((lane) => lane.steps.length));
   const playingStep = usePlayhead({
     bpm: beat.bpm,
@@ -58,7 +61,7 @@ export const BeatAsCode: FC<BeatAsCodeProps> = memo(({ beat, startsAtMs }) => {
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`A beat written as code, lighting up as it plays: ${beat.lanes.map((lane) => lane.name).join(', ')}.`}
+      accessibilityLabel={words.beatSpoken(beat.lanes.map((lane) => lane.name).join(', '))}
       style={styles.panel}
     >
       <View style={styles.names}>

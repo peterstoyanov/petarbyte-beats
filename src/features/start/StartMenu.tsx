@@ -5,6 +5,7 @@ import { THEMES } from '@/domain/classics/classics';
 import { LESSONS } from '@/domain/coach/lessons';
 import { GENRE_IDS } from '@/domain/composer/genres';
 import type { MakerPath } from '@/domain/start/makerPath';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { PRESETS } from '@/presets/catalog';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
@@ -16,6 +17,7 @@ import { START_LAYOUTS, type StartCardKey } from './makerPaths';
 import { MENU_BEAT } from './overtureBeat';
 import { StartCard } from './StartCard';
 import { FRAME_PARTS, StartFrame } from './StartFrame';
+import { START_MESSAGES } from './startMessages';
 
 type StartMenuProps = {
   /** What the person came to make, which sets the headline and the order of the cards. */
@@ -34,6 +36,7 @@ type StartMenuProps = {
   readonly floppy?: ReactNode;
   readonly onChangePath: () => void;
   readonly onChangeLook: () => void;
+  readonly onChangeLanguage: () => void;
   readonly onOpenAbout: () => void;
 };
 
@@ -70,55 +73,48 @@ export const StartMenu: FC<StartMenuProps> = ({
   floppy,
   onChangePath,
   onChangeLook,
+  onChangeLanguage,
   onOpenAbout,
 }) => {
   const styles = useStyles();
   const layout = START_LAYOUTS[path];
+  const words = useMessages(START_MESSAGES);
+  const { cards: cardWords } = words;
   const cards = {
-    record: {
-      key: 'record',
-      title: 'Your sounds',
-      about: 'Knock, clap, tap a cup. Get beats made of your sounds',
-      onPress: onRecord,
+    record: { key: 'record', ...cardWords.record, onPress: onRecord },
+    new: {
+      key: 'new',
+      ...(layout.newBeat === 'write' ? cardWords.writeABeat : cardWords.tapABeat),
+      onPress: onNewBeat,
     },
-    new: { key: 'new', ...layout.newBeat, onPress: onNewBeat },
     songs: {
       key: 'songs',
-      title: 'Songs',
-      about: `${PRESETS.length} songs, ${GENRE_IDS.length} genres and the classics. Play one, then make it yours`,
+      title: cardWords.songs.title,
+      about: cardWords.songs.about(PRESETS.length, GENRE_IDS.length),
       onPress: onOpenSongs,
     },
     learn: {
       key: 'learn',
-      title: 'Learn',
-      about: `${LESSONS.length} lessons with the coach, from the first kick to a full song`,
+      title: cardWords.learn.title,
+      about: cardWords.learn.about(LESSONS.length),
       onPress: onLearn,
     },
     classics: {
       key: 'classics',
-      title: 'Learn the classics',
-      about: `${THEMES.length} themes from the great symphonies. Hear them, play them, read them, code them`,
+      title: cardWords.classics.title,
+      about: cardWords.classics.about(THEMES.length),
       onPress: onOpenClassics,
     },
   } as const satisfies Record<StartCardKey, StartChoice>;
   const choices: readonly StartChoice[] = [
-    ...(hasDraft
-      ? [
-          {
-            key: 'continue',
-            title: 'Your song',
-            about: 'Carry on where you left off',
-            onPress: onContinue,
-          },
-        ]
-      : []),
+    ...(hasDraft ? [{ key: 'continue', ...cardWords.continue, onPress: onContinue }] : []),
     ...layout.cards.map((key) => cards[key]),
   ];
 
   const afterCards = PARTS_BEFORE_CARDS + choices.length;
 
   return (
-    <StartFrame headline={layout.headline} lead={layout.lead}>
+    <StartFrame headline={words.layouts[path].headline} lead={words.layouts[path].lead}>
       <Rise order={FRAME_PARTS}>
         <BeatAsCode beat={MENU_BEAT} startsAtMs={FRAME_PARTS * RISE_STAGGER_MS} />
       </Rise>
@@ -137,21 +133,26 @@ export const StartMenu: FC<StartMenuProps> = ({
         ))}
       </View>
       <Rise order={afterCards} style={styles.discover}>
-        <DiscoverTile
-          title="What it can do"
-          about="Every feature, one tap from trying it"
-          onPress={onOpenTour}
-        />
-        <DiscoverTile
-          title="Manifesto"
-          about="Why it is made, by Petar Stoyanov"
-          onPress={onOpenManifesto}
-        />
+        <DiscoverTile {...words.tour} onPress={onOpenTour} />
+        <DiscoverTile {...words.manifesto} onPress={onOpenManifesto} />
       </Rise>
       <Rise order={afterCards + 1} style={styles.footer}>
-        <FooterLink label="Path" spoken="Change what you want to make" onPress={onChangePath} />
-        <FooterLink label="Look" spoken="Change the look" onPress={onChangeLook} />
-        <FooterLink label="About and credits" onPress={onOpenAbout} />
+        <FooterLink
+          label={words.footer.path}
+          spoken={words.footer.pathSpoken}
+          onPress={onChangePath}
+        />
+        <FooterLink
+          label={words.footer.look}
+          spoken={words.footer.lookSpoken}
+          onPress={onChangeLook}
+        />
+        <FooterLink
+          label={words.footer.language}
+          spoken={words.footer.languageSpoken}
+          onPress={onChangeLanguage}
+        />
+        <FooterLink label={words.footer.about} onPress={onOpenAbout} />
       </Rise>
     </StartFrame>
   );
@@ -235,8 +236,9 @@ const useStyles = themedStyles(({ colors, surfaces, typography }: Theme) =>
     },
     footer: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       justifyContent: 'center',
-      gap: spacing.xl,
+      columnGap: spacing.xl,
     },
     footerLink: {
       minHeight: MIN_TOUCH_TARGET,

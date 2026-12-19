@@ -1,12 +1,14 @@
 import { useEffect, type FC } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useMessages } from '@/features/language/LanguageProvider';
 import { FloppyArt } from '@/features/studio/helper/FloppyArt';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
-import type { FloppyTip } from './floppyTips';
+import { tipText, type FloppyTip } from './floppyTips';
+import { START_MESSAGES } from './startMessages';
 
 /** He stands beside his words, larger than in the studio, since here he has come to say hello. */
 const ART_WIDTH = 52;
@@ -22,34 +24,36 @@ type FloppyMomentProps = {
 /** Floppy, dropping by the start screen with one thing worth knowing, and the way to it. */
 export const FloppyMoment: FC<FloppyMomentProps> = ({ tip, onShowMe, onDismiss }) => {
   const styles = useStyles();
+  const words = useMessages(START_MESSAGES).floppy;
+  const text = tipText(words.tips, tip.id);
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(`${NAME}: ${tip.text}`);
-  }, [tip]);
+    AccessibilityInfo.announceForAccessibility(`${NAME}: ${text}`);
+  }, [text]);
 
   return (
     <View style={styles.moment}>
       <FloppyArt width={ART_WIDTH} height={ART_HEIGHT} />
       <View style={styles.words}>
         <Text style={styles.name}>{NAME.toUpperCase()}</Text>
-        <Text style={styles.text}>{tip.text}</Text>
+        <Text style={styles.text}>{text}</Text>
         <View style={styles.actions}>
           <Pressable
             accessibilityRole="button"
-            accessibilityHint={tip.text}
+            accessibilityHint={text}
             hitSlop={spacing.sm}
             onPress={onShowMe}
             style={styles.action}
           >
-            <Text style={styles.showMe}>Show me</Text>
+            <Text style={styles.showMe}>{words.showMe}</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Not now, ${NAME}`}
+            accessibilityLabel={words.notNowSpoken}
             hitSlop={spacing.sm}
             onPress={onDismiss}
             style={styles.action}
           >
-            <Text style={styles.notNow}>Not now</Text>
+            <Text style={styles.notNow}>{words.notNow}</Text>
           </Pressable>
         </View>
       </View>
