@@ -3,7 +3,8 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import TourScreen from '@/app/tour';
 import { CODE_LESSON } from '@/domain/coach/lessons';
-import { TOUR_FEATURES } from '@/features/tour/tourFeatures';
+import { tourCounts } from '@/features/tour/tourFeatures';
+import { TOUR_MESSAGES } from '@/features/tour/tourMessages';
 
 const mockPush = jest.fn();
 
@@ -24,7 +25,7 @@ describe('the tour', () => {
   it('lays out every feature, each with its steps', async () => {
     await render(<TourScreen />);
     expect(screen.getByText('Everything we can do, one tap from trying it.')).toBeOnTheScreen();
-    for (const feature of TOUR_FEATURES) {
+    for (const feature of Object.values(TOUR_MESSAGES.en.features(tourCounts('en')))) {
       expect(screen.getByRole('header', { name: feature.title })).toBeOnTheScreen();
       expect(screen.getByText(feature.pitch)).toBeOnTheScreen();
     }
