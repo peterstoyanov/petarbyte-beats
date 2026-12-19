@@ -28,7 +28,11 @@ export const LANGUAGE_DETAILS = {
   cpp: { label: 'C++', extension: 'cpp' },
 } as const satisfies Record<CodeLanguage, { label: string; extension: string }>;
 
-const LABELS = CODE_LANGUAGES.map((language) => LANGUAGE_DETAILS[language].label);
+/** Every language by its name, in the order the chips offer them. */
+export const CODE_LANGUAGE_LABELS = CODE_LANGUAGES.map(
+  (language) => LANGUAGE_DETAILS[language].label,
+);
+const LABELS = CODE_LANGUAGE_LABELS;
 
 /** Every language by name, for a sentence: `C#, JavaScript, ... or C++`. */
 export const LANGUAGE_NAMES = `${LABELS.slice(0, -1).join(', ')} or ${LABELS.at(-1) ?? ''}`;

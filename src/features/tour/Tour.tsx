@@ -1,6 +1,7 @@
-import { memo, type FC } from 'react';
+import { memo, useMemo, type FC } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useLanguage } from '@/features/language/LanguageProvider';
 import { FloppyArt } from '@/features/studio/helper/FloppyArt';
 import { READABLE_COLUMN } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
@@ -9,7 +10,8 @@ import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 import { Rise } from '@/ui/Rise';
 
-import { TOUR_FEATURES, type TourAction, type TourFeature } from './tourFeatures';
+import { TOUR_FEATURES, tourCounts, type TourAction } from './tourFeatures';
+import { TOUR_MESSAGES, type FeatureWords } from './tourMessages';
 
 const ART_WIDTH = 72;
 const ART_HEIGHT = 79;
@@ -26,20 +28,27 @@ type TourProps = {
  */
 export const Tour: FC<TourProps> = ({ onAction }) => {
   const styles = useStyles();
+  const { locale } = useLanguage();
+  const words = TOUR_MESSAGES[locale];
+  const features = useMemo(() => words.features(tourCounts(locale)), [words, locale]);
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
       <Rise order={0} style={styles.intro}>
         <FloppyArt width={ART_WIDTH} height={ART_HEIGHT} />
         <View style={styles.introWords}>
-          <Text style={styles.kicker}>FLOPPY’S TOUR</Text>
+          <Text style={styles.kicker}>{words.kicker}</Text>
           <Text accessibilityRole="header" style={styles.headline}>
-            Everything we can do, one tap from trying it.
+            {words.headline}
           </Text>
         </View>
       </Rise>
       {TOUR_FEATURES.map((feature, index) => (
         <Rise key={feature.id} order={1 + Math.min(index, RISING_FEATURES)}>
-          <FeatureCard number={index + 1} feature={feature} onAction={onAction} />
+          <FeatureCard
+            number={index + 1}
+            words={features[feature.id]}
+            onTry={() => onAction(feature.action)}
+          />
         </Rise>
       ))}
     </ScrollView>
@@ -48,11 +57,11 @@ export const Tour: FC<TourProps> = ({ onAction }) => {
 
 type FeatureCardProps = {
   readonly number: number;
-  readonly feature: TourFeature;
-  readonly onAction: (action: TourAction) => void;
+  readonly words: FeatureWords;
+  readonly onTry: () => void;
 };
 
-const FeatureCard: FC<FeatureCardProps> = memo(({ number, feature, onAction }) => {
+const FeatureCard: FC<FeatureCardProps> = memo(({ number, words: feature, onTry }) => {
   const styles = useStyles();
   return (
     <View style={styles.card}>
@@ -70,7 +79,7 @@ const FeatureCard: FC<FeatureCardProps> = memo(({ number, feature, onAction }) =
         ))}
       </View>
       <View style={styles.try}>
-        <Button label={feature.tryLabel} onPress={() => onAction(feature.action)} />
+        <Button label={feature.tryLabel} onPress={onTry} />
       </View>
     </View>
   );

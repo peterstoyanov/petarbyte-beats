@@ -1,14 +1,18 @@
-import type { FC } from 'react';
+import { useMemo, type FC } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { LANGUAGE_NAMES } from '@/domain/languages/codeLanguages';
+import { orList } from '@/domain/i18n/locales';
+import { CODE_LANGUAGE_LABELS } from '@/domain/languages/codeLanguages';
+import { useLanguage } from '@/features/language/LanguageProvider';
 import { EVERY_ORIENTATION } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
+
+import { WELCOME_MESSAGES } from './welcomeMessages';
 
 /** What the person can start with, as the web studio's welcome asks. */
 export type WelcomeChoice = 'listen' | 'first-beat' | 'code' | 'producer';
@@ -18,38 +22,13 @@ const IS_IOS = Platform.OS === 'ios';
 const MARK_SIZE = 40;
 const BOOK_TITLE = 'Make music with code';
 
-/** The web's four starts. */
+/** The web's four starts, in the order the sheet offers them. */
 const CHOICES = [
-  {
-    choice: 'listen',
-    mark: '▶︎',
-    title: 'Listen first',
-    about: 'Play a full song and watch the grid and the code light up',
-  },
-  {
-    choice: 'first-beat',
-    mark: '1',
-    title: 'Make my first beat',
-    about: 'A short lesson with the coach: a kick, a clap, a loop. No experience needed',
-  },
-  {
-    choice: 'code',
-    mark: '{ }',
-    title: 'Write music with code',
-    about: `Type a beat in ${LANGUAGE_NAMES} and hear it play`,
-  },
-  {
-    choice: 'producer',
-    mark: '☰',
-    title: 'I know music software',
-    about: 'The channel rack, piano roll and mixer you already know',
-  },
-] as const satisfies readonly {
-  readonly choice: WelcomeChoice;
-  readonly mark: string;
-  readonly title: string;
-  readonly about: string;
-}[];
+  { choice: 'listen', mark: '▶︎' },
+  { choice: 'first-beat', mark: '1' },
+  { choice: 'code', mark: '{ }' },
+  { choice: 'producer', mark: '☰' },
+] as const satisfies readonly { readonly choice: WelcomeChoice; readonly mark: string }[];
 
 type WelcomeSheetProps = {
   /** Kept mounted and shown or hidden, so it slides away as it closes. */
@@ -67,6 +46,12 @@ export const WelcomeSheet: FC<WelcomeSheetProps> = ({
   onClose,
 }) => {
   const styles = useStyles();
+  const { locale } = useLanguage();
+  const words = WELCOME_MESSAGES[locale];
+  const choices = useMemo(
+    () => WELCOME_MESSAGES[locale].choices(orList(locale, CODE_LANGUAGE_LABELS)),
+    [locale],
+  );
   return (
     <Modal
       supportedOrientations={EVERY_ORIENTATION}
@@ -78,35 +63,36 @@ export const WelcomeSheet: FC<WelcomeSheetProps> = ({
     >
       <SafeAreaView edges={['top', 'bottom']} style={styles.sheet}>
         <View style={styles.header}>
-          <Button label="Close" spoken="Close the welcome" onPress={onClose} />
+          <Button label={words.close} spoken={words.closeSpoken} onPress={onClose} />
         </View>
         <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.kicker}>PETARBYTE BEATS</Text>
           <Text accessibilityRole="header" style={styles.title}>
-            Make music. Read it as code.
+            {words.title}
           </Text>
-          <Text style={styles.lead}>
-            A music studio where every beat is also a program. What do you want to do first?
-          </Text>
+          <Text style={styles.lead}>{words.lead}</Text>
           <View style={styles.choices}>
-            {CHOICES.map(({ choice, mark, title, about }) => (
-              <Pressable
-                key={choice}
-                accessibilityRole="button"
-                accessibilityLabel={`${title}. ${about}`}
-                onPress={() => onChoose(choice)}
-                style={({ pressed }) => [styles.choice, IS_IOS && pressed && styles.pressed]}
-              >
-                <Text style={styles.mark}>{mark}</Text>
-                <View style={styles.texts}>
-                  <Text style={styles.choiceTitle}>{title}</Text>
-                  <Text style={styles.about}>{about}</Text>
-                </View>
-              </Pressable>
-            ))}
+            {CHOICES.map(({ choice, mark }) => {
+              const { title, about } = choices[choice];
+              return (
+                <Pressable
+                  key={choice}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${title}. ${about}`}
+                  onPress={() => onChoose(choice)}
+                  style={({ pressed }) => [styles.choice, IS_IOS && pressed && styles.pressed]}
+                >
+                  <Text style={styles.mark}>{mark}</Text>
+                  <View style={styles.texts}>
+                    <Text style={styles.choiceTitle}>{title}</Text>
+                    <Text style={styles.about}>{about}</Text>
+                  </View>
+                </Pressable>
+              );
+            })}
           </View>
           <Text style={styles.small}>
-            Come back here any time with Learn on the start screen. Want the theory too? Read{' '}
+            {words.comeBack}
             <Text accessibilityRole="link" onPress={onOpenBook} style={styles.link}>
               {BOOK_TITLE}
             </Text>

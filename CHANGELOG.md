@@ -8,6 +8,11 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Four languages: English, Bulgarian, Spanish and German. The app speaks the phone's language
+  when it is one of them, and English otherwise; Language on the start screen picks another,
+  shown at once and kept. This release speaks them on the first screens, the start screen,
+  Floppy's tips, the tour, the manifesto, About, the welcome and the look sheet. The studio and
+  the lessons follow.
 - What it can do: Floppy's tour of every feature, each told in a sentence, shown in a few steps
   with the names the screens use, and one tap from trying the real thing.
 - The manifesto: why the app is made and what it holds to, signed by Petar Stoyanov, linked from

@@ -179,6 +179,21 @@ Providers split state from actions (`useDraftState`, `useDraftActions`), so a co
 saves does not re-render when the draft changes. Every edit is a pure function in
 `domain/editing/` that takes a `Song` and returns a new one, which is what makes undo free.
 
+## Languages
+
+The words of each screen live beside it in a catalog, such as `features/start/startMessages.ts`,
+made with `defineMessages` from `domain/i18n/locales.ts`. English is the source; every other
+language must have the same shape, so a phrase left out of a translation fails to compile instead
+of showing up in English. A phrase with a number or a list in it is a function, so each language
+puts the words where its grammar wants them, and `pluralOf` and `orList` use `Intl` for plurals
+and the language's own "or".
+
+`LanguageProvider` picks the language: the phone's, read through `expo-localization` in
+`platform/deviceLanguages.ts`, unless one was picked in the language sheet and saved in
+`language.txt`. A component asks `useMessages(CATALOG)` for its words. Without a provider, as in
+most tests, the app speaks English. Code, the names of the code languages, the looks and the
+credits are not translated.
+
 ## Audio
 
 The sound engine runs on [React Native Audio API](https://docs.swmansion.com/react-native-audio-api/),

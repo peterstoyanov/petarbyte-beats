@@ -108,6 +108,9 @@ The same song reads line for line in every language. Its first line:
   opens the real thing. Floppy, the little disk in headphones, leads it, and now and then drops
   by the start screen with a tip.
 - **A manifesto.** Why the app is made and what it holds to, signed by its author.
+- **Four languages.** English, Bulgarian, Spanish and German, the phone's own by default or one
+  picked from the start screen. The first screens, the start screen, the tour, the manifesto and
+  About speak all four; the studio, the lessons and the classics' stories follow.
 - **A coach** that answers questions about the code and teaches nine lessons, from the first kick
   to a full arrangement.
 - **139 built-in songs**, on shelves to pick from: 104 written by the app's own composer in 26

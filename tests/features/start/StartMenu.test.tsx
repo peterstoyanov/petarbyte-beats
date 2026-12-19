@@ -26,6 +26,7 @@ const renderMenu = async ({
     onOpenManifesto: jest.fn(),
     onChangePath: jest.fn(),
     onChangeLook: jest.fn(),
+    onChangeLanguage: jest.fn(),
     onOpenAbout: jest.fn(),
   };
   await render(

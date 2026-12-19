@@ -10,6 +10,7 @@ import {
   REPOSITORY_URL,
   WEB_STUDIO_URL,
 } from '@/domain/about/credits';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { ForgetRecordings } from '@/features/record/ForgetRecordings';
 import { READABLE_COLUMN } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
@@ -17,6 +18,7 @@ import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
+import { ABOUT_MESSAGES } from './aboutMessages';
 import { CreditCard } from './CreditCard';
 import { LinkRow } from './LinkRow';
 
@@ -32,38 +34,36 @@ type AboutProps = {
  */
 export const About: FC<AboutProps> = ({ onOpenManifesto }) => {
   const styles = useStyles();
+  const words = useMessages(ABOUT_MESSAGES);
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
       <View style={styles.section}>
-        <Text style={styles.text}>
-          The mobile version of PetarByte Beats, the music studio on pstoyanov.net where every beat
-          is also a program.
-        </Text>
-        <Text style={styles.text}>Made by Petar Stoyanov.</Text>
+        <Text style={styles.text}>{words.what}</Text>
+        <Text style={styles.text}>{words.madeBy}</Text>
         <Pressable
           accessibilityRole="button"
           hitSlop={spacing.xs}
           onPress={onOpenManifesto}
           style={styles.row}
         >
-          <Text style={styles.link}>Why it is made: the manifesto</Text>
+          <Text style={styles.link}>{words.manifesto}</Text>
         </Pressable>
-        <LinkRow label="Open the web studio" url={WEB_STUDIO_URL} />
-        {VERSION !== undefined && <Text style={styles.quiet}>Version {VERSION}</Text>}
+        <LinkRow label={words.webStudio} url={WEB_STUDIO_URL} />
+        {VERSION !== undefined && <Text style={styles.quiet}>{words.version(VERSION)}</Text>}
       </View>
 
       <View style={styles.section}>
         <Text accessibilityRole="header" style={styles.heading}>
-          Your privacy
+          {words.privacy}
         </Text>
-        <Text style={styles.text}>No account, no ads and no tracking.</Text>
-        <LinkRow label="Privacy policy" url={PRIVACY_POLICY_URL} />
+        <Text style={styles.text}>{words.privacyText}</Text>
+        <LinkRow label={words.privacyPolicy} url={PRIVACY_POLICY_URL} />
         <ForgetRecordings />
       </View>
 
       <View style={styles.section}>
         <Text accessibilityRole="header" style={styles.heading}>
-          Sounds
+          {words.sounds}
         </Text>
         {CREDITS.map((credit) => (
           <CreditCard key={credit.work} credit={credit} />
@@ -72,15 +72,12 @@ export const About: FC<AboutProps> = ({ onOpenManifesto }) => {
 
       <View style={styles.section}>
         <Text accessibilityRole="header" style={styles.heading}>
-          Code and music
+          {words.codeAndMusic}
         </Text>
-        <Text style={styles.text}>
-          The code is open source, and so are the classical pieces. The original songs, loops and
-          sound designs are Petar Stoyanov’s music, shared for non-commercial use.
-        </Text>
-        <LinkRow label={`Code: ${APP_LICENSE.name}`} url={APP_LICENSE.url} />
-        <LinkRow label={`Songs and sounds: ${CONTENT_LICENSE.name}`} url={CONTENT_LICENSE.url} />
-        <LinkRow label="Read the code on GitHub" url={REPOSITORY_URL} />
+        <Text style={styles.text}>{words.licensesText}</Text>
+        <LinkRow label={words.codeLicense(APP_LICENSE.name)} url={APP_LICENSE.url} />
+        <LinkRow label={words.contentLicense(CONTENT_LICENSE.name)} url={CONTENT_LICENSE.url} />
+        <LinkRow label={words.github} url={REPOSITORY_URL} />
       </View>
     </ScrollView>
   );

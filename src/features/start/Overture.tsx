@@ -1,7 +1,9 @@
 import type { FC } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { LANGUAGE_NAMES } from '@/domain/languages/codeLanguages';
+import { orList } from '@/domain/i18n/locales';
+import { CODE_LANGUAGE_LABELS } from '@/domain/languages/codeLanguages';
+import { useLanguage, useMessages } from '@/features/language/LanguageProvider';
 import { spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -11,6 +13,7 @@ import { Rise, RISE_STAGGER_MS } from '@/ui/Rise';
 import { BeatAsCode } from './BeatAsCode';
 import { OVERTURE_BEAT } from './overtureBeat';
 import { FRAME_PARTS, StartFrame } from './StartFrame';
+import { START_MESSAGES } from './startMessages';
 
 type OvertureProps = {
   readonly onBegin: () => void;
@@ -23,17 +26,16 @@ type OvertureProps = {
  */
 export const Overture: FC<OvertureProps> = ({ onBegin }) => {
   const styles = useStyles();
+  const { locale } = useLanguage();
+  const words = useMessages(START_MESSAGES).overture;
   return (
-    <StartFrame
-      headline={'Every beat\nis code.'}
-      lead={`Tap one out, make one from your own sounds, or write it in ${LANGUAGE_NAMES}.`}
-    >
+    <StartFrame headline={words.headline} lead={words.lead(orList(locale, CODE_LANGUAGE_LABELS))}>
       <Rise order={FRAME_PARTS}>
         <BeatAsCode beat={OVERTURE_BEAT} startsAtMs={FRAME_PARTS * RISE_STAGGER_MS} />
       </Rise>
       <Rise order={FRAME_PARTS + 1} style={styles.begin}>
-        <Text style={styles.promise}>No account · No ads · No tracking</Text>
-        <Button label="Begin" isProminent onPress={onBegin} />
+        <Text style={styles.promise}>{words.promise}</Text>
+        <Button label={words.begin} isProminent onPress={onBegin} />
       </Rise>
     </StartFrame>
   );

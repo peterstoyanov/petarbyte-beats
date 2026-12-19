@@ -2,6 +2,7 @@ import { Stack, useRouter } from 'expo-router';
 import { useCallback, useState, type FC } from 'react';
 
 import { useDraftState } from '@/features/draft/DraftProvider';
+import { LanguageSheet } from '@/features/language/LanguageSheet';
 import { ThemeSheet } from '@/features/look/ThemeSheet';
 import { useThemeSheet } from '@/features/look/useThemeSheet';
 import { useOnboarding } from '@/features/onboarding/OnboardingProvider';
@@ -28,6 +29,9 @@ const StartScreen: FC = () => {
   // The first screen of a first launch, until Begin is pressed. Asked again later, the question
   // comes on its own.
   const [isOvertureOpen, setIsOvertureOpen] = useState(true);
+  const [isLanguageOpen, setIsLanguageOpen] = useState(false);
+  const openLanguages = useCallback(() => setIsLanguageOpen(true), []);
+  const closeLanguages = useCallback(() => setIsLanguageOpen(false), []);
 
   const openDraft = useCallback(() => router.push('/studio/draft'), [router]);
   const openRecord = useCallback(() => router.push('/record'), [router]);
@@ -87,6 +91,7 @@ const StartScreen: FC = () => {
         }
         onChangePath={askPathAgain}
         onChangeLook={looks.show}
+        onChangeLanguage={openLanguages}
         onOpenAbout={openAbout}
       />
       <WelcomeSheet
@@ -95,6 +100,7 @@ const StartScreen: FC = () => {
         onOpenBook={welcome.openBook}
         onClose={welcome.close}
       />
+      <LanguageSheet isVisible={isLanguageOpen} onClose={closeLanguages} />
       <ThemeSheet
         isVisible={looks.isShown}
         currentId={looks.currentId}
