@@ -1,0 +1,27 @@
+PetarByte Beats ist ein Beatmaker, bei dem jeder Beat auch Code ist. Tippe die Schritte, und das Programm schreibt sich neben dem Raster von selbst. Ändere eine Zeile, und die Musik antwortet.
+
+DEINE SOUNDS, GANZE SONGS
+Klopf auf einen Tisch, klatsch, sag "ts". Die App hört, welcher Sound die Kick, die Snare und die Hi-Hat ist, und schreibt daraus ganze Songs in 26 Genres: Boom Bap, Trap, Drill, Lo-Fi, Phonk, Amapiano, Afrobeats, Reggaeton, House, Techno, Drum and Bass und mehr. Jeder Song hat ein Intro, Strophen, eine Hook und ein Outro. Summ oder pfeif eine Melodie, und sie wird zur Hook. Gefällt dir einer der 104 komponierten Songs? Mach ihn mit deinen Sounds.
+
+TEIL ES ALS VIDEO
+Mach aus der Hook ein Hochkant-Video im Format 9:16, dessen Schritte beim Abspielen aufleuchten, in den Farben des Genres. Es entsteht auf deinem Telefon, bereit für deine Kurzvideo-Apps.
+
+PROGRAMMIEREN LERNEN MIT MUSIK
+Jeder Beat ist ein echtes Programm, Zeile für Zeile derselbe Song in C#, JavaScript, TypeScript, Python, Java oder C++. Bearbeite den Code und hör die Änderung sofort. Ein Coach erklärt jede Zeile, und 9 kurze Lektionen führen von der ersten Kick zu einem ganzen Song. Keine Vorkenntnisse nötig.
+
+LERNE DIE KLASSIKER
+51 Themen aus den großen Sinfonien, von Haydn und Mozart bis Beethoven, Tschaikowsky und Mahler, in fünf Stufen. Hör jedes, während seine Noten in der Partitur aufleuchten, spiel es am Klavier mit leuchtenden Tasten, lies es dann nur aus der Partitur und ergänze die Noten seines Codes. Jeder Weg bringt einen Stern. Oder spiel Errate die Sinfonie, zehn Themen nach Gehör.
+
+EIN STUDIO IN DEINER TASCHE
+• 139 Songs zum Abspielen und Remixen, in 26 Genres und die Klassiker
+• Ein Step-Sequencer mit Swing und Akzenten, und 27 Drums, von 808- und 909-Kits bis Handpercussion
+• Eine Pianorolle mit Tonleitern und Akkorden, für 41 Instrumente, darunter ein ganzes Orchester
+• Ein Mix mit Filter, Hall, Delay und Sidechain
+• Patterns und Arrangement, Tap-Tempo, Metronom, Widerrufen und Wiederholen
+• Export als MIDI und WAV, oder öffne den Beat im Webstudio
+• Auf Deutsch, Englisch, Bulgarisch und Spanisch
+
+PRIVAT VON GRUND AUF
+Kein Konto, keine Werbung, kein Tracking. Deine Aufnahmen bleiben auf deinem Telefon.
+
+Open Source unter der MIT-Lizenz.
