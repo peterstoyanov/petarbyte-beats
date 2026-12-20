@@ -2,7 +2,10 @@ import { useState, type FC } from 'react';
 
 import { STEPS_PER_BAR } from '@/domain/song/limits';
 import type { Pattern } from '@/domain/song/types';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
+
+import { STUDIO_MESSAGES } from './studioMessages';
 
 export type ShownBar = {
   /** Counted from 0. */
@@ -38,10 +41,14 @@ type BarPickerProps = {
 };
 
 /** Chips to pick the bar shown, for a pattern of more than one bar. */
-export const BarPicker: FC<BarPickerProps> = ({ bars, bar }) =>
-  bars > 1 ? (
-    <ChoiceChips name="Bar" choices={barChoices(bars)} selected={bar.shown} onSelect={bar.pick} />
-  ) : null;
-
-const barChoices = (bars: number): Choice<number>[] =>
-  Array.from({ length: bars }, (_, index) => ({ value: index, label: `Bar ${index + 1}` }));
+export const BarPicker: FC<BarPickerProps> = ({ bars, bar }) => {
+  const words = useMessages(STUDIO_MESSAGES);
+  if (bars < 2) return null;
+  const choices: Choice<number>[] = Array.from({ length: bars }, (_, index) => ({
+    value: index,
+    label: words.bar(index + 1),
+  }));
+  return (
+    <ChoiceChips name={words.bars} choices={choices} selected={bar.shown} onSelect={bar.pick} />
+  );
+};

@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { renderHook } from '@testing-library/react-native';
 
 import { requireChannelId, requireRecordingName } from '@/domain/song/ids';
-import { CHANNELS_FULL, useChannelActions } from '@/features/studio/channel/useChannelActions';
+import { useChannelActions } from '@/features/studio/channel/useChannelActions';
 import type { ChannelEditor } from '@/features/studio/useChannelEdits';
 
 import { songFrom } from '../../../domain/editing/songFrom';
@@ -38,7 +38,7 @@ describe('useChannelActions', () => {
   it('says so, and plays nothing, when the song has as many channels as it can', async () => {
     const { result, tell, hear } = await renderActions(editorWith({}));
     result.current.add('clap');
-    expect(tell).toHaveBeenCalledWith(CHANNELS_FULL);
+    expect(tell).toHaveBeenCalledWith('24 channels at most.');
     expect(hear).not.toHaveBeenCalled();
   });
 
@@ -66,7 +66,7 @@ describe('useChannelActions', () => {
   it('says so when there is no room for a sound of your own', async () => {
     const { result, tell, hear } = await renderActions(editorWith({}));
     result.current.addYours({ form: 'hit', name: requireRecordingName('door-slam') });
-    expect(tell).toHaveBeenCalledWith(CHANNELS_FULL);
+    expect(tell).toHaveBeenCalledWith('24 channels at most.');
     expect(hear).not.toHaveBeenCalled();
   });
 

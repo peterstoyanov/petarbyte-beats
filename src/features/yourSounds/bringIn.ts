@@ -15,6 +15,7 @@ import {
   SoundFontError,
   type SoundFont,
   type SoundFontPreset,
+  type SoundFontProblem,
 } from '@/domain/sounds/soundFont/readSoundFont';
 import { recordingSamples } from '@/domain/sounds/soundFont/recordingSamples';
 import {
@@ -25,6 +26,8 @@ import {
 import type { YourSound } from '@/domain/sounds/yourSound';
 import type { InstrumentStore } from '@/storage/instrumentFiles';
 import type { RecordingStore } from '@/storage/recordingFiles';
+
+import { BRING_IN_MESSAGES } from './bringInMessages';
 
 /** A file the person picked, read a piece at a time. */
 export type PickedSource = ByteSource & {
@@ -55,9 +58,20 @@ export type SoundFontBroughtIn = {
 
 export type BroughtIn = SoundBroughtIn | SoundFontBroughtIn;
 
-/** Why a file could not be brought in, in words for the person. */
+/** Why a file could not be brought in, to be told in the language the app speaks. */
+export type BringInProblem =
+  | {
+      readonly kind: SoundFontProblem | 'noInstruments' | 'notSound' | 'silent' | 'unreadable';
+    }
+  | { readonly kind: 'noRecordings' | 'tooLarge'; readonly preset: string };
+
+/** A file that could not be brought in, with why; its message is the English of it. */
 export class BringInError extends Error {
   override readonly name = 'BringInError';
+
+  constructor(readonly problem: BringInProblem) {
+    super(BRING_IN_MESSAGES.en.problem(problem));
+  }
 }
 
 /** A hit kept from a file may ring longer than one made at the microphone, as a crash does. */
@@ -85,10 +99,10 @@ export const readPicked = async (
   if (isSoundFont(await file.read(0, RIFF_HEADER_BYTES))) {
     try {
       const font = await readSoundFont(file);
-      if (font.presets.length === 0) throw new BringInError('This SoundFont has no instruments.');
+      if (font.presets.length === 0) throw new BringInError({ kind: 'noInstruments' });
       return { kind: 'soundFont', font };
     } catch (error) {
-      if (error instanceof SoundFontError) throw new BringInError(error.message);
+      if (error instanceof SoundFontError) throw new BringInError({ kind: error.problem });
       throw error;
     }
   }
@@ -96,13 +110,11 @@ export const readPicked = async (
   try {
     take = await decode(file.uri);
   } catch {
-    throw new BringInError(
-      'This file is not a sound the phone can play. Try WAV, AIFF, MP3, M4A or a SoundFont (.sf2).',
-    );
+    throw new BringInError({ kind: 'notSound' });
   }
   const hit = shapeTake(take, { longestSeconds: LONGEST_HIT_SECONDS });
   const note = shapeTake(take, { longestSeconds: LONGEST_NOTE_SECONDS });
-  if (hit === undefined || note === undefined) throw new BringInError('This file is silent.');
+  if (hit === undefined || note === undefined) throw new BringInError({ kind: 'silent' });
   const root = rootOfRecording(note);
   const isHeld = note.samples.length / note.sampleRate >= SHORTEST_NOTE_SECONDS;
   return {
@@ -156,11 +168,9 @@ export const noteInstrument = (brought: SoundBroughtIn, rootKey: MidiNote): Your
 /** The preset as an instrument, or a BringInError when it has nothing to play or is too large. */
 export const presetInstrument = (font: SoundFont, preset: SoundFontPreset): PresetInstrument => {
   const made = instrumentFromPreset(presetZones(font, preset));
-  if (made === undefined) throw new BringInError(`"${preset.name}" has no recordings to play.`);
+  if (made === undefined) throw new BringInError({ kind: 'noRecordings', preset: preset.name });
   if (presetBytes(made) > LARGEST_PRESET_BYTES) {
-    throw new BringInError(
-      `"${preset.name}" is too large for a phone to play. Pick a smaller one.`,
-    );
+    throw new BringInError({ kind: 'tooLarge', preset: preset.name });
   }
   return made;
 };

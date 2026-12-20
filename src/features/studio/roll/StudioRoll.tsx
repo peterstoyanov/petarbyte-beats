@@ -12,7 +12,8 @@ import type { MidiNote } from '@/domain/music/notes';
 import type { ChannelId } from '@/domain/song/ids';
 import type { Steps } from '@/domain/song/limits';
 import type { InstrumentChannel, Pattern, Song } from '@/domain/song/types';
-import { soundLabel } from '@/domain/sounds/catalog';
+import { soundLabelIn } from '@/domain/sounds/soundWords';
+import { useLanguage, useMessages } from '@/features/language/LanguageProvider';
 import { useNotice } from '@/features/notice/useNotice';
 import { useStageWidth } from '@/features/studio/StageWidth';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
@@ -24,6 +25,7 @@ import { KeyboardRoll } from './KeyboardRoll';
 import { PianoRoll } from './PianoRoll';
 import { RollChannelPicker } from './RollChannelPicker';
 import type { RollEdit } from './rollDrag';
+import { ROLL_MESSAGES } from './rollMessages';
 import { RollToolbar, type RollLayout } from './RollToolbar';
 
 /** Below this width the keys suit the screen better than the roll, as on a phone held upright. */
@@ -65,6 +67,8 @@ export const StudioRoll: FC<StudioRollProps> = ({
   onPressKey,
 }) => {
   const styles = useStyles();
+  const words = useMessages(ROLL_MESSAGES);
+  const { locale } = useLanguage();
   const [shape, setShape] = useState<ChordShape>('note');
   const [snapsToKey, setSnapsToKey] = useState(false);
   const [fixedLength, setFixedLength] = useState<Steps | undefined>(undefined);
@@ -109,29 +113,29 @@ export const StudioRoll: FC<StudioRollProps> = ({
       if (channel === undefined) return;
       clearNotice();
       if (!onTranspose({ pattern: patternName, channelId: channel.id, semitones })) {
-        tell(`That goes past the range of ${soundLabel(channel.sound)}.`);
+        tell(words.pastRange(soundLabelIn(channel.sound, locale)));
       }
     },
-    [channel, patternName, onTranspose, tell, clearNotice],
+    [channel, patternName, onTranspose, tell, clearNotice, words, locale],
   );
 
   // There is no undo yet, so clearing asks first, unlike the web studio.
   const confirmClear = useCallback(() => {
     if (channelId === undefined) return;
-    Alert.alert(`Clear ${channelId}?`, `Every note of ${channelId} in ${patternName} goes.`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(words.clearTitle(channelId), words.clearMessage(channelId, patternName), [
+      { text: words.cancel, style: 'cancel' },
       {
-        text: 'Clear',
+        text: words.clear,
         style: 'destructive',
         onPress: () => onClear({ pattern: patternName, channelId }),
       },
     ]);
-  }, [channelId, patternName, onClear]);
+  }, [channelId, patternName, onClear, words]);
 
   if (channel === undefined) {
     return (
       <View style={styles.empty}>
-        <Text style={styles.message}>This song has no instruments to draw notes for.</Text>
+        <Text style={styles.message}>{words.noInstruments}</Text>
       </View>
     );
   }

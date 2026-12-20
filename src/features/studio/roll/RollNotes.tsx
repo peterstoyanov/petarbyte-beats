@@ -1,10 +1,11 @@
-import { memo, type FC } from 'react';
+import { memo, useMemo, type FC } from 'react';
 import { StyleSheet, Text, View, type AccessibilityActionEvent } from 'react-native';
 
 import type { NoteRange } from '@/domain/editing/noteDrag';
 import { noteName } from '@/domain/music/notes';
 import type { Steps } from '@/domain/song/limits';
 import type { Note } from '@/domain/song/types';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { glowOf } from '@/theme/glow';
 import { spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
@@ -13,6 +14,7 @@ import { themedStyles } from '@/theme/ThemeProvider';
 
 import { NOTE_ACTIONS, type NoteAction } from './rollDrag';
 import { ROLL_ROW_HEIGHT, rowTop } from './rollLayout';
+import { ROLL_MESSAGES } from './rollMessages';
 
 /** A soft note is fainter: 45% at the softest, full at the loudest, as in the web studio. */
 const SOFTEST_OPACITY = 0.45;
@@ -23,16 +25,6 @@ const GHOST_OPACITY = 0.12;
 const SOUNDING_BORDER_WIDTH = 2;
 const SOUNDING_GLOW_RADIUS = 12;
 const SOUNDING_COLOR = '#ffffff';
-const ACTION_LABELS = {
-  delete: 'Delete',
-  higher: 'A semitone higher',
-  lower: 'A semitone lower',
-  longer: 'A step longer',
-  shorter: 'A step shorter',
-  louder: 'Louder',
-  softer: 'Softer',
-} as const satisfies Record<NoteAction, string>;
-const ACCESSIBILITY_ACTIONS = NOTE_ACTIONS.map((name) => ({ name, label: ACTION_LABELS[name] }));
 
 type Placement = {
   readonly range: NoteRange;
@@ -113,6 +105,11 @@ type RollNoteProps = Placement & {
 const RollNote: FC<RollNoteProps> = memo(
   ({ note, range, stepWidth, color, isSounding, onAction }) => {
     const styles = useStyles();
+    const words = useMessages(ROLL_MESSAGES);
+    const actions = useMemo(
+      () => NOTE_ACTIONS.map((name) => ({ name, label: words.actions[name] })),
+      [words],
+    );
     const box = placement(note, range, stepWidth);
     const onAccessibilityAction = (event: AccessibilityActionEvent) => {
       const action = NOTE_ACTIONS.find((name) => name === event.nativeEvent.actionName);
@@ -122,9 +119,9 @@ const RollNote: FC<RollNoteProps> = memo(
       <View
         testID="roll-note"
         accessible
-        accessibilityLabel={`${noteName(note.midi)}, step ${note.step + 1}, ${note.length} ${note.length === 1 ? 'step' : 'steps'} long`}
-        accessibilityValue={{ text: `velocity ${Math.round(note.velocity * 100)}%` }}
-        accessibilityActions={ACCESSIBILITY_ACTIONS}
+        accessibilityLabel={words.note(noteName(note.midi), note.step + 1, note.length)}
+        accessibilityValue={{ text: words.velocityValue(Math.round(note.velocity * 100)) }}
+        accessibilityActions={actions}
         onAccessibilityAction={onAccessibilityAction}
         style={[
           styles.note,

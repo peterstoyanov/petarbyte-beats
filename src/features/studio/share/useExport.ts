@@ -10,33 +10,21 @@ import type { CodeLanguage } from '@/domain/languages/codeLanguages';
 import { toCSharp } from '@/domain/languages/translateCode';
 import { forTheWebStudio, hasAppOnlySounds, hasRecordings } from '@/domain/song/channels';
 import type { Song } from '@/domain/song/types';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { copyText } from '@/platform/clipboard';
 import { shareFile, SharingUnavailableError, type FileToShare } from '@/platform/shareFile';
 
-/** What the studio says, as the web studio does. */
-const MESSAGES = {
-  codeCopied: 'Code copied.',
-  linkCopied: 'Link copied. The whole beat is inside the link.',
-  linkCopiedWithDrums:
-    'Link copied. Your own sounds stay on this phone, so the web studio plays its own in their place.',
-  linkCopiedWithOrchestra:
-    'Link copied. The orchestra lives in the app, so the web studio plays its strings, flute, sax and brass in its place.',
-  copyFailed: 'Could not copy. Try again.',
-  shareFailed: 'Could not share the file. Try again.',
-  renderFailed: 'Could not render the WAV. Try again.',
-} as const;
+import { SHARE_MESSAGES } from './shareMessages';
 
 const MIDI_FILE = {
   name: 'petarbyte-beat.mid',
   mimeType: 'audio/midi',
   uti: 'public.midi-audio',
-  title: 'Share the beat as MIDI',
 } as const;
 const WAV_FILE = {
   name: 'petarbyte-beat.wav',
   mimeType: 'audio/wav',
   uti: 'com.microsoft.waveform-audio',
-  title: 'Share the beat as WAV',
 } as const;
 
 type ExportSpec = {
@@ -72,6 +60,8 @@ export const useExport = ({
   tell,
 }: ExportSpec): Export => {
   const recordingSource = useRecordingSource();
+  // What the studio says, as the web studio does.
+  const words = useMessages(SHARE_MESSAGES);
   const [isRendering, setIsRendering] = useState(false);
   // A second tap lands before the disabled button redraws, so the guard cannot wait for state.
   const isRenderingRef = useRef(false);
@@ -88,22 +78,22 @@ export const useExport = ({
     (text: string, done: string) => {
       copyText(text).then(
         () => tell(done),
-        () => tell(MESSAGES.copyFailed),
+        () => tell(words.copyFailed),
       );
     },
-    [tell],
+    [tell, words],
   );
-  const copyCode = useCallback(() => copy(code, MESSAGES.codeCopied), [copy, code]);
+  const copyCode = useCallback(() => copy(code, words.codeCopied), [copy, code, words]);
   // The web studio cannot play the sounds recorded here, so the link carries their drums.
   const copyLink = useCallback(() => {
     if (hasRecordings(song)) {
-      copy(shareLink(writeSongCode(forTheWebStudio(song))), MESSAGES.linkCopiedWithDrums);
+      copy(shareLink(writeSongCode(forTheWebStudio(song))), words.linkCopiedWithDrums);
     } else if (hasAppOnlySounds(song)) {
-      copy(shareLink(writeSongCode(forTheWebStudio(song))), MESSAGES.linkCopiedWithOrchestra);
+      copy(shareLink(writeSongCode(forTheWebStudio(song))), words.linkCopiedWithOrchestra);
     } else {
-      copy(shareLink(toCSharp(code, language)), MESSAGES.linkCopied);
+      copy(shareLink(toCSharp(code, language)), words.linkCopied);
     }
-  }, [copy, code, language, song]);
+  }, [copy, code, language, song, words]);
 
   const share = useCallback(
     async (file: FileToShare) => {
@@ -113,19 +103,23 @@ export const useExport = ({
       try {
         await shareFile(file);
       } catch (error) {
-        tell(error instanceof SharingUnavailableError ? error.message : MESSAGES.shareFailed);
+        tell(error instanceof SharingUnavailableError ? words.noSharing : words.shareFailed);
       }
     },
-    [tell],
+    [tell, words],
   );
 
   const shareMidi = useCallback(() => {
     try {
-      void share({ ...MIDI_FILE, bytes: midiFile(song, editedPatternIndex) });
+      void share({
+        ...MIDI_FILE,
+        title: words.midiTitle,
+        bytes: midiFile(song, editedPatternIndex),
+      });
     } catch {
-      tell(MESSAGES.shareFailed);
+      tell(words.shareFailed);
     }
-  }, [share, tell, song, editedPatternIndex]);
+  }, [share, tell, song, editedPatternIndex, words]);
 
   const shareWav = useCallback(() => {
     if (isRenderingRef.current) {
@@ -134,12 +128,15 @@ export const useExport = ({
     isRenderingRef.current = true;
     setIsRendering(true);
     void renderWav(song, { editedPatternIndex, recordingSource })
-      .then(share, () => tell(MESSAGES.renderFailed))
+      .then(
+        (file) => share({ ...file, title: words.wavTitle }),
+        () => tell(words.renderFailed),
+      )
       .finally(() => {
         isRenderingRef.current = false;
         setIsRendering(false);
       });
-  }, [share, tell, song, editedPatternIndex, recordingSource]);
+  }, [share, tell, song, editedPatternIndex, recordingSource, words]);
 
   return useMemo(
     () => ({ copyCode, copyLink, shareMidi, shareWav, isRendering }),
@@ -151,7 +148,7 @@ export const useExport = ({
 const renderWav = async (
   song: Song,
   render: Parameters<typeof renderSong>[1],
-): Promise<FileToShare> => {
+): Promise<Omit<FileToShare, 'title'>> => {
   const sound = await renderSong(song, render);
   return { ...WAV_FILE, bytes: wavFile(sound) };
 };

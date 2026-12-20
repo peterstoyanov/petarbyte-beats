@@ -3,9 +3,11 @@ import { Platform, Pressable, StyleSheet, Text, View, type ColorValue } from 're
 
 import type { ChannelId } from '@/domain/song/ids';
 import type { Channel } from '@/domain/song/types';
-import { soundLabel } from '@/domain/sounds/catalog';
+import { soundLabelIn } from '@/domain/sounds/soundWords';
+import { useLanguage, useMessages } from '@/features/language/LanguageProvider';
 import { PAN_CONTROL, VOLUME_CONTROL } from '@/features/studio/channel/channelControls';
 import { SettingSlider } from '@/features/studio/channel/SettingSlider';
+import { STUDIO_MESSAGES } from '@/features/studio/studioMessages';
 import type { ChannelSettingChange } from '@/features/studio/useChannelEdits';
 import { MUTE_COLOR, SOLO_COLOR } from '@/theme/soundColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
@@ -44,9 +46,11 @@ export const MixerRow: FC<MixerRowProps> = memo(
     const styles = useStyles();
     const theme = useTheme();
     const ripples = useRipples();
+    const { locale } = useLanguage();
+    const words = useMessages(STUDIO_MESSAGES).mixer;
     const { id, sound, mixer } = channel;
     const color = soundColorIn(theme, sound);
-    const label = soundLabel(sound);
+    const label = soundLabelIn(sound, locale);
     const readLevel = useCallback(() => levelOf(id), [levelOf, id]);
 
     return (
@@ -55,7 +59,7 @@ export const MixerRow: FC<MixerRowProps> = memo(
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${id}, ${label}`}
-            accessibilityHint="Opens its settings"
+            accessibilityHint={words.opensSettings}
             android_ripple={ripples.over}
             onPress={() => onOpenSettings(id)}
             style={({ pressed }) => [styles.name, IS_IOS && pressed && styles.pressed]}
@@ -77,14 +81,14 @@ export const MixerRow: FC<MixerRowProps> = memo(
           </Pressable>
           <ToggleButton
             label="M"
-            spoken={`Mute ${id}`}
+            spoken={words.mute(id)}
             isOn={mixer.isMuted}
             onColor={MUTE_COLOR}
             onPress={() => onToggleMute(id)}
           />
           <ToggleButton
             label="S"
-            spoken={`Solo ${id}`}
+            spoken={words.solo(id)}
             isOn={mixer.isSoloed}
             onColor={SOLO_COLOR}
             onPress={() => onToggleSolo(id)}

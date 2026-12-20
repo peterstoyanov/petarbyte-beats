@@ -3,12 +3,14 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { NoteRange } from '@/domain/editing/noteDrag';
 import { noteName, pitchClassOf, type MidiNote } from '@/domain/music/notes';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useRipples } from '@/theme/ThemeProvider';
 
 import { isBlackKey, KEYS_WIDTH, pitchesFromTop, ROLL_ROW_HEIGHT } from './rollLayout';
+import { ROLL_MESSAGES } from './rollMessages';
 
 /** The share of a key's width that is the key itself; the rest holds the key-root marker. */
 const KEY_SHARE = 0.65;
@@ -30,6 +32,7 @@ type RollKeysProps = {
  */
 export const RollKeys: FC<RollKeysProps> = memo(({ range, keyRoot, onPressKey }) => {
   const styles = useStyles();
+  const words = useMessages(ROLL_MESSAGES);
   const ripples = useRipples();
   return (
     <View style={styles.keys}>
@@ -39,7 +42,7 @@ export const RollKeys: FC<RollKeysProps> = memo(({ range, keyRoot, onPressKey })
           accessible={pitchClassOf(midi) === 0}
           importantForAccessibility={pitchClassOf(midi) === 0 ? 'yes' : 'no-hide-descendants'}
           accessibilityRole="button"
-          accessibilityLabel={`Hear ${noteName(midi)}`}
+          accessibilityLabel={words.hear(noteName(midi))}
           android_ripple={ripples.over}
           onPress={() => onPressKey(midi)}
           style={({ pressed }) => [styles.row, IS_IOS && pressed && styles.pressed]}

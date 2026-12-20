@@ -2,6 +2,7 @@ import { useState, type FC } from 'react';
 import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { SONG_LIMITS } from '@/domain/song/limits';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { Scanlines } from '@/features/look/Scanlines';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
@@ -10,6 +11,7 @@ import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
 import { StepperButton } from './StepperButton';
+import { TRANSPORT_MESSAGES } from './transportMessages';
 
 /** Room for three digits, and no more, so tempo and swing share one line on a phone. */
 const TEMPO_FIELD_WIDTH = 60;
@@ -33,6 +35,7 @@ type TempoControlProps = {
  */
 export const TempoControl: FC<TempoControlProps> = ({ bpm, onChange }) => {
   const styles = useStyles();
+  const words = useMessages(TRANSPORT_MESSAGES);
   const { min, max } = SONG_LIMITS.bpm;
   /** What is being typed; the song's tempo shows when nothing is. */
   const [draft, setDraft] = useState<string | undefined>(undefined);
@@ -47,7 +50,7 @@ export const TempoControl: FC<TempoControlProps> = ({ bpm, onChange }) => {
     <View style={styles.control}>
       <StepperButton
         symbol="−"
-        accessibilityLabel="Slower"
+        accessibilityLabel={words.slower}
         isDisabled={bpm <= min}
         onPress={() => onChange(bpm - 1)}
       />
@@ -56,7 +59,7 @@ export const TempoControl: FC<TempoControlProps> = ({ bpm, onChange }) => {
           {'BPM\nTEMPO'}
         </Text>
         <TextInput
-          accessibilityLabel="Tempo in beats per minute"
+          accessibilityLabel={words.tempoField}
           value={draft ?? String(bpm)}
           onChangeText={setDraft}
           onEndEditing={commit}
@@ -72,7 +75,7 @@ export const TempoControl: FC<TempoControlProps> = ({ bpm, onChange }) => {
       </View>
       <StepperButton
         symbol="+"
-        accessibilityLabel="Faster"
+        accessibilityLabel={words.faster}
         isDisabled={bpm >= max}
         onPress={() => onChange(bpm + 1)}
       />

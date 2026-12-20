@@ -4,6 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import type { Steps } from '@/domain/song/limits';
 import { STEPS_PER_BAR, stepCount } from '@/domain/song/limits';
 import type { Channel, Pattern } from '@/domain/song/types';
+import { useMessages } from '@/features/language/LanguageProvider';
+import { STUDIO_MESSAGES } from '@/features/studio/studioMessages';
 import type { StepTap } from '@/features/studio/useSongEditor';
 import { feelTick } from '@/platform/haptics';
 import { soundColorIn } from '@/theme/theme';
@@ -39,6 +41,7 @@ export const ChannelSteps: FC<ChannelStepsProps> = memo(
       [hits, notes, steps],
     );
     const color = soundColorIn(useTheme(), channel.sound);
+    const { rack } = useMessages(STUDIO_MESSAGES);
     const { id } = channel;
     const onTap = useCallback(
       (step: Steps, isLoud: boolean) => {
@@ -55,7 +58,7 @@ export const ChannelSteps: FC<ChannelStepsProps> = memo(
         // An instrument's steps only show its notes, so they are read out as one summary.
         accessible={channel.kind === 'instrument'}
         accessibilityLabel={
-          channel.kind === 'instrument' ? `${id}, ${noteCount(notes)} in this pattern` : undefined
+          channel.kind === 'instrument' ? rack.notes(id, notes?.length ?? 0) : undefined
         }
       >
         {rows.map(({ start, looks: rowLooks }) => (
@@ -83,11 +86,6 @@ export const ChannelSteps: FC<ChannelStepsProps> = memo(
   },
 );
 ChannelSteps.displayName = 'ChannelSteps';
-
-const noteCount = (notes: readonly unknown[] | undefined): string => {
-  const count = notes?.length ?? 0;
-  return count === 1 ? '1 note' : `${count} notes`;
-};
 
 type StepRow = { readonly start: number; readonly looks: readonly StepLook[] };
 

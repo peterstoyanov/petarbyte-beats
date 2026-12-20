@@ -1,8 +1,22 @@
 import type { ByteSource } from './byteSource';
 
 /** A file the app cannot play as a SoundFont, with the reason in words for the person. */
+/** Why a file could not be read as a SoundFont. */
+export type SoundFontProblem = 'notSoundFont' | 'compressed' | 'incomplete';
+
+const PROBLEM_MESSAGES = {
+  notSoundFont: 'This file is not a SoundFont.',
+  compressed: 'This SoundFont keeps its recordings compressed (SF3). Save it as an SF2 file first.',
+  incomplete: 'This SoundFont is incomplete.',
+} as const satisfies Record<SoundFontProblem, string>;
+
+/** A file that is not a SoundFont that can be read, with why, so it can be told in any language. */
 export class SoundFontError extends Error {
   override readonly name = 'SoundFontError';
+
+  constructor(readonly problem: SoundFontProblem) {
+    super(PROBLEM_MESSAGES[problem]);
+  }
 }
 
 /** One setting of a zone: a SoundFont generator, read both as a number and as a range. */
@@ -89,7 +103,7 @@ export const readSoundFont = async (source: ByteSource): Promise<SoundFont> => {
     fourCC(header, 0) !== 'RIFF' ||
     fourCC(header, 8) !== 'sfbk'
   ) {
-    throw new SoundFontError('This file is not a SoundFont.');
+    throw new SoundFontError('notSoundFont');
   }
   const end = Math.min(source.size, CHUNK_HEADER_BYTES + uint32(header, 4));
   const lists = await listsIn(source, { offset: RIFF_HEADER_BYTES, size: end - RIFF_HEADER_BYTES });
@@ -105,9 +119,7 @@ export const readSoundFont = async (source: ByteSource): Promise<SoundFont> => {
 
   const samples = recordsOf(description.get('shdr'), SAMPLE_HEADER_BYTES, readSampleHeader);
   if (samples.some((sample) => (sample.type & COMPRESSED_SAMPLE) !== 0)) {
-    throw new SoundFontError(
-      'This SoundFont keeps its recordings compressed (SF3). Save it as an SF2 file first.',
-    );
+    throw new SoundFontError('compressed');
   }
   const presetGenerators = recordsOf(description.get('pgen'), GENERATOR_BYTES, readGenerator);
   const presetBags = recordsOf(description.get('pbag'), BAG_BYTES, readBag);
@@ -139,7 +151,7 @@ export const readSoundFont = async (source: ByteSource): Promise<SoundFont> => {
   };
 };
 
-const incomplete = () => new SoundFontError('This SoundFont is incomplete.');
+const incomplete = () => new SoundFontError('incomplete');
 
 type Bag = { readonly generatorIndex: number };
 

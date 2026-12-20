@@ -73,14 +73,14 @@ describe('readPicked', () => {
       readPicked(picked(NOT_A_FONT), () => Promise.reject(new Error('Unknown format'))),
     ).rejects.toThrow(/not a sound the phone can play/);
     await expect(readPicked(picked(NOT_A_FONT), () => Promise.resolve(silence()))).rejects.toThrow(
-      new BringInError('This file is silent.'),
+      new BringInError({ kind: 'silent' }),
     );
   });
 
   it('passes on why a SoundFont cannot be read, in words for the person', async () => {
     const cut = pianoBytes().slice(0, 40);
     await expect(readPicked(picked(cut), () => Promise.resolve(A_NOTE))).rejects.toThrow(
-      new BringInError('This SoundFont is incomplete.'),
+      new BringInError({ kind: 'incomplete' }),
     );
   });
 });
@@ -133,7 +133,7 @@ describe('keeping a preset of a SoundFont', () => {
   it('turns down a preset with nothing to play, or too large for a phone', async () => {
     const { font } = await pianoFont();
     expect(() => presetInstrument(font, { name: 'Empty', bank: 0, program: 9, zones: [] })).toThrow(
-      new BringInError('"Empty" has no recordings to play.'),
+      new BringInError({ kind: 'noRecordings', preset: 'Empty' }),
     );
     const huge: SoundFont = {
       ...font,

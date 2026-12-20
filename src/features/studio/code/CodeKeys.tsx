@@ -3,12 +3,15 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 
 import type { CodeLanguage } from '@/domain/languages/codeLanguages';
 import { codeSymbols, type SoundSuggestions } from '@/domain/languages/typingHelp';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { feelTick } from '@/platform/haptics';
 import { SIDEWAYS_ROW } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
+
+import { CODE_MESSAGES } from './codeMessages';
 
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
@@ -29,6 +32,7 @@ type CodeKeysProps = {
  */
 export const CodeKeys: FC<CodeKeysProps> = memo(({ language, suggestions, onInsert }) => {
   const styles = useStyles();
+  const words = useMessages(CODE_MESSAGES);
   return (
     <View style={styles.keys}>
       {suggestions.names.length > 0 && (
@@ -36,7 +40,7 @@ export const CodeKeys: FC<CodeKeysProps> = memo(({ language, suggestions, onInse
           horizontal
           keyboardShouldPersistTaps="always"
           showsHorizontalScrollIndicator={false}
-          accessibilityLabel="Sound names"
+          accessibilityLabel={words.soundNames}
           style={SIDEWAYS_ROW}
           contentContainerStyle={styles.names}
         >
@@ -44,19 +48,19 @@ export const CodeKeys: FC<CodeKeysProps> = memo(({ language, suggestions, onInse
             <Key
               key={name}
               label={name}
-              spoken={`Type ${name}`}
+              spoken={words.type(name)}
               isName
               onPress={() => onInsert(name, suggestions.typed)}
             />
           ))}
         </ScrollView>
       )}
-      <View accessibilityRole="toolbar" accessibilityLabel="Code symbols" style={styles.symbols}>
+      <View accessibilityRole="toolbar" accessibilityLabel={words.symbols} style={styles.symbols}>
         {codeSymbols(language).map((symbol) => (
           <Key
             key={symbol}
             label={symbol}
-            spoken={`Type ${symbol}`}
+            spoken={words.type(symbol)}
             onPress={() => onInsert(symbol)}
           />
         ))}

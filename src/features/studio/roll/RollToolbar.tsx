@@ -3,51 +3,63 @@ import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 
 
 import type { ChordShape } from '@/domain/music/chords';
 import type { Steps } from '@/domain/song/limits';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
 
-/** The web studio's Draw menu, in its order and words. */
-const SHAPE_CHOICES: readonly Choice<ChordShape>[] = [
-  { value: 'note', label: 'Single note' },
-  { value: 'scale', label: 'Chord in key' },
-  { value: 'scale7', label: '7th chord in key' },
-  { value: 'major', label: 'Major' },
-  { value: 'minor', label: 'Minor' },
-  { value: 'maj7', label: 'Maj7' },
-  { value: 'min7', label: 'Min7' },
-  { value: 'dom7', label: 'Dom7' },
-  { value: 'sus4', label: 'Sus4' },
-  { value: 'power', label: 'Power' },
-  { value: 'octave', label: 'Octave' },
-];
+import { ROLL_MESSAGES } from './rollMessages';
 
-/** The web studio's Length menu: the last length used, or a fixed one, in steps. */
-const LENGTH_CHOICES: readonly Choice<Steps | undefined>[] = [
-  { value: undefined, label: 'Last used' },
+type RollWords = (typeof ROLL_MESSAGES)['en'];
+
+/** The web studio's Draw menu, in its order. */
+const SHAPES = [
+  'note',
+  'scale',
+  'scale7',
+  'major',
+  'minor',
+  'maj7',
+  'min7',
+  'dom7',
+  'sus4',
+  'power',
+  'octave',
+] as const satisfies readonly ChordShape[];
+
+/** The web studio's Length menu: a fixed length, in steps, with how a musician writes it. */
+const LENGTHS = [
   { value: 1, label: '1/16' },
   { value: 2, label: '1/8' },
   { value: 4, label: '1/4' },
   { value: 8, label: '1/2' },
-  { value: 16, label: '1 bar' },
+] as const satisfies readonly Choice<Steps>[];
+const BAR_LENGTH: Steps = 16;
+
+const shapeChoices = (words: RollWords): readonly Choice<ChordShape>[] =>
+  SHAPES.map((shape) => ({ value: shape, label: words.shapes[shape] }));
+
+/** The last length used, or a fixed one. */
+const lengthChoices = (words: RollWords): readonly Choice<Steps | undefined>[] => [
+  { value: undefined, label: words.lastUsed },
+  ...LENGTHS,
+  { value: BAR_LENGTH, label: words.oneBar },
 ];
 
 /** The web studio's transpose buttons: an octave or a semitone, down or up. */
-const TRANSPOSITIONS = [
-  { semitones: -12, label: '−12', spoken: 'An octave down' },
-  { semitones: -1, label: '−1', spoken: 'A semitone down' },
-  { semitones: 1, label: '+1', spoken: 'A semitone up' },
-  { semitones: 12, label: '+12', spoken: 'An octave up' },
-] as const;
+const transpositions = (words: RollWords) =>
+  [
+    { semitones: -12, label: '−12', spoken: words.octaveDown },
+    { semitones: -1, label: '−1', spoken: words.semitoneDown },
+    { semitones: 1, label: '+1', spoken: words.semitoneUp },
+    { semitones: 12, label: '+12', spoken: words.octaveUp },
+  ] as const;
 
 /** How the notes are laid out: the keyboard with time running down, or the classic roll. */
 export type RollLayout = 'keys' | 'roll';
-const LAYOUT_CHOICES: readonly Choice<RollLayout>[] = [
-  { value: 'keys', label: 'Keys' },
-  { value: 'roll', label: 'Roll' },
-];
+const LAYOUTS = ['keys', 'roll'] as const satisfies readonly RollLayout[];
 
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
@@ -76,20 +88,21 @@ type RollToolbarProps = {
  */
 export const RollToolbar: FC<RollToolbarProps> = memo((tools) => {
   const styles = useStyles();
+  const words = useMessages(ROLL_MESSAGES);
   const [isOpen, setIsOpen] = useState(false);
   const toggle = useCallback(() => setIsOpen((wasOpen) => !wasOpen), []);
-  const summary = summaryOf(tools);
+  const summary = summaryOf(tools, words);
   return (
     <View style={styles.toolbar}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Tools: ${summary}`}
+        accessibilityLabel={words.toolsSpoken(summary)}
         accessibilityState={{ expanded: isOpen }}
         onPress={toggle}
         style={({ pressed }) => [styles.fold, IS_IOS && pressed && styles.pressed]}
       >
         <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.foldLabel}>
-          {isOpen ? 'Tools ▴' : 'Tools ▾'}
+          {`${words.tools} ${isOpen ? '▴' : '▾'}`}
         </Text>
         <Text
           maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
@@ -111,14 +124,13 @@ export const RollToolbar: FC<RollToolbarProps> = memo((tools) => {
 RollToolbar.displayName = 'RollToolbar';
 
 /** What a tap draws, in the words of the menus. */
-const summaryOf = ({ shape, length, snapsToKey }: RollToolbarProps): string => {
-  const shapeLabel = SHAPE_CHOICES.find((choice) => choice.value === shape)?.label;
+const summaryOf = ({ shape, length, snapsToKey }: RollToolbarProps, words: RollWords): string => {
   // The menu's "Last used" says which length on its own only beside the other lengths.
   const lengthLabel =
     length === undefined
-      ? 'Last length'
-      : LENGTH_CHOICES.find((choice) => choice.value === length)?.label;
-  return [shapeLabel, lengthLabel, snapsToKey ? 'Snap to scale' : undefined]
+      ? words.lastLength
+      : lengthChoices(words).find((choice) => choice.value === length)?.label;
+  return [words.shapes[shape], lengthLabel, snapsToKey ? words.snap : undefined]
     .filter((part) => part !== undefined)
     .join(' · ');
 };
@@ -137,25 +149,40 @@ const OpenTools: FC<RollToolbarProps> = ({
   onLayoutChange,
 }) => {
   const styles = useStyles();
+  const words = useMessages(ROLL_MESSAGES);
   return (
     <>
       <ChoiceChips
-        name="Layout"
-        choices={LAYOUT_CHOICES}
+        name={words.layout}
+        choices={LAYOUTS.map((value) => ({ value, label: words.layouts[value] }))}
         selected={layout}
         onSelect={onLayoutChange}
       />
-      <ChoiceChips name="Draw" choices={SHAPE_CHOICES} selected={shape} onSelect={onShape} />
-      <ChoiceChips name="Length" choices={LENGTH_CHOICES} selected={length} onSelect={onLength} />
+      <ChoiceChips
+        name={words.draw}
+        choices={shapeChoices(words)}
+        selected={shape}
+        onSelect={onShape}
+      />
+      <ChoiceChips
+        name={words.length}
+        choices={lengthChoices(words)}
+        selected={length}
+        onSelect={onLength}
+      />
       <View style={styles.row}>
         <View style={styles.snap}>
           <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.snapLabel}>
-            Snap to scale
+            {words.snap}
           </Text>
-          <Switch accessibilityLabel="Snap to scale" value={snapsToKey} onValueChange={onSnap} />
+          <Switch accessibilityLabel={words.snap} value={snapsToKey} onValueChange={onSnap} />
         </View>
-        <View accessibilityRole="toolbar" accessibilityLabel="Transpose" style={styles.buttons}>
-          {TRANSPOSITIONS.map(({ semitones, label, spoken }) => (
+        <View
+          accessibilityRole="toolbar"
+          accessibilityLabel={words.transpose}
+          style={styles.buttons}
+        >
+          {transpositions(words).map(({ semitones, label, spoken }) => (
             <ToolButton
               key={semitones}
               label={label}
@@ -164,7 +191,12 @@ const OpenTools: FC<RollToolbarProps> = ({
               onPress={() => onTranspose(semitones)}
             />
           ))}
-          <ToolButton label="Clear" spoken="Clear" isDisabled={!hasNotes} onPress={onClear} />
+          <ToolButton
+            label={words.clear}
+            spoken={words.clear}
+            isDisabled={!hasNotes}
+            onPress={onClear}
+          />
         </View>
       </View>
     </>

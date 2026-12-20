@@ -7,9 +7,11 @@ import { channelSettingValue } from '@/domain/editing/channelSettingsEdits';
 import { createChannel } from '@/domain/song/channels';
 import type { ChannelId } from '@/domain/song/ids';
 import type { Channel } from '@/domain/song/types';
-import { soundLabel, type SoundId } from '@/domain/sounds/catalog';
+import type { SoundId } from '@/domain/sounds/catalog';
+import { soundLabelIn } from '@/domain/sounds/soundWords';
 import type { YourSound } from '@/domain/sounds/yourSound';
 import { yourSoundLabel } from '@/domain/sounds/yourSoundName';
+import { useLanguage, useMessages } from '@/features/language/LanguageProvider';
 import { PanelSection } from '@/features/studio/PanelSection';
 import { RenameDialog, type RenameRefusal } from '@/features/studio/patterns/RenameDialog';
 import type { ChannelSettingChange } from '@/features/studio/useChannelEdits';
@@ -21,6 +23,7 @@ import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 
 import { channelControls } from './channelControls';
+import { CHANNEL_MESSAGES } from './channelMessages';
 import { SettingSlider } from './SettingSlider';
 import { SoundPicker } from './SoundPicker';
 
@@ -56,6 +59,8 @@ export const ChannelPanel: FC<ChannelPanelProps> = memo(
   ({ channel, hasSeveralBars, ...actions }) => {
     const styles = useStyles();
     const theme = useTheme();
+    const { locale } = useLanguage();
+    const { panel } = useMessages(CHANNEL_MESSAGES);
     const [dialog, setDialog] = useState<Dialog>(undefined);
     const { id, sound, kind, recording } = channel;
     const color = soundColorIn(theme, sound);
@@ -76,36 +81,38 @@ export const ChannelPanel: FC<ChannelPanelProps> = memo(
                   {id}
                 </Text>
                 <Text style={styles.subtitle}>
-                  {recording === undefined ? soundLabel(sound) : yourSoundLabel(recording)}
+                  {recording === undefined
+                    ? soundLabelIn(sound, locale)
+                    : yourSoundLabel(recording)}
                 </Text>
               </View>
-              <Button label="Done" onPress={actions.onClose} />
+              <Button label={panel.done} onPress={actions.onClose} />
             </View>
             <ScrollView
               contentInsetAdjustmentBehavior="automatic"
               contentContainerStyle={styles.content}
             >
               <View style={styles.buttons}>
-                <Button label="Rename" onPress={() => setDialog('rename')} />
+                <Button label={panel.rename} onPress={() => setDialog('rename')} />
                 <Button
-                  label="Sound"
-                  spoken={`Change the sound of ${id}`}
+                  label={panel.sound}
+                  spoken={panel.changeSound(id)}
                   onPress={() => setDialog('sound')}
                 />
                 <Button
-                  label="Hear"
-                  spoken={`Hear ${id}`}
+                  label={panel.hear}
+                  spoken={panel.hearChannel(id)}
                   onPress={() => actions.onHear(channel)}
                 />
                 <Button
-                  label="Bar 1 to all"
-                  spoken={`Copy bar 1 of ${id} into every bar`}
+                  label={panel.barToAll}
+                  spoken={panel.barToAllSpoken(id)}
                   isDisabled={!hasSeveralBars}
                   onPress={() => actions.onCopyFirstBar(id)}
                 />
-                <Button label="Delete" isDestructive onPress={() => actions.onDelete(id)} />
+                <Button label={panel.delete} isDestructive onPress={() => actions.onDelete(id)} />
               </View>
-              <PanelSection title="Settings">
+              <PanelSection title={panel.settings}>
                 <View style={styles.sliders}>
                   {channelControls(channel).map((control) => (
                     <SettingSlider
@@ -126,14 +133,14 @@ export const ChannelPanel: FC<ChannelPanelProps> = memo(
         {dialog === 'rename' && (
           <RenameDialog
             current={id}
-            fieldLabel="Channel name"
+            fieldLabel={panel.channelName}
             onRename={(text) => actions.onRename(id, text)}
             onClose={() => setDialog(undefined)}
           />
         )}
         {dialog === 'sound' && (
           <SoundPicker
-            title={`Sound of ${id}`}
+            title={panel.soundOf(id)}
             choice={kind}
             {...(recording === undefined ? { selected: sound } : {})}
             onPick={(picked) => {

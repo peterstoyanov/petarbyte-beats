@@ -2,6 +2,7 @@ import { memo, type FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { StudioPlace } from '@/domain/coach/coachCommands';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { feelTick } from '@/platform/haptics';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
@@ -9,20 +10,14 @@ import type { Theme } from '@/theme/theme';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { Icon, type IconName } from '@/ui/Icon';
 
+import { STUDIO_MESSAGES } from './studioMessages';
+
 /**
  * The studio's views: the beat (every channel's steps), the notes of an instrument in the piano
  * roll, the song's patterns and key, the mix, and the song as code.
  */
 export type StudioView = StudioPlace;
 
-/** Plain words for each view, so someone who has never used a studio knows where to look. */
-const VIEW_LABELS = {
-  rack: 'Beat',
-  roll: 'Notes',
-  song: 'Song',
-  mixer: 'Mix',
-  code: 'Code',
-} as const satisfies Record<StudioView, string>;
 const VIEW_ICONS = {
   rack: 'beat',
   roll: 'notes',
@@ -54,6 +49,8 @@ type StudioTabsProps = {
 export const StudioTabs: FC<StudioTabsProps> = memo(
   ({ view, hasCode = true, isRail, onChange }) => {
     const styles = useStyles();
+    // Plain words for each view, so someone who has never used a studio knows where to look.
+    const { views: labels } = useMessages(STUDIO_MESSAGES);
     const { colors } = useTheme();
     const views = hasCode ? VIEWS : MUSIC_VIEWS;
     return (
@@ -65,7 +62,7 @@ export const StudioTabs: FC<StudioTabsProps> = memo(
             <Pressable
               key={option}
               accessibilityRole="tab"
-              accessibilityLabel={VIEW_LABELS[option]}
+              accessibilityLabel={labels[option]}
               accessibilityState={{ selected: isSelected }}
               onPress={() => {
                 feelTick();
@@ -82,7 +79,7 @@ export const StudioTabs: FC<StudioTabsProps> = memo(
                 numberOfLines={1}
                 style={[styles.label, isSelected && styles.selectedLabel]}
               >
-                {VIEW_LABELS[option]}
+                {labels[option]}
               </Text>
             </Pressable>
           );

@@ -3,7 +3,9 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { MasterSetting } from '@/domain/editing/channelSettingsEdits';
 import type { Song } from '@/domain/song/types';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { PanelSection } from '@/features/studio/PanelSection';
+import { STUDIO_MESSAGES } from '@/features/studio/studioMessages';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
@@ -25,19 +27,18 @@ type MixerProps = MixerRowActions & {
 export const Mixer: FC<MixerProps> = memo(
   ({ song, isPlaying, masterLevel, onMasterValue, ...actions }) => {
     const styles = useStyles();
+    const { mixer } = useMessages(STUDIO_MESSAGES);
     return (
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.mixer}>
-        <PanelSection title="Channels">
+        <PanelSection title={mixer.channels}>
           <View style={styles.rows}>
-            {song.channels.length === 0 && (
-              <Text style={styles.hint}>No channels yet. Add one in the rack.</Text>
-            )}
+            {song.channels.length === 0 && <Text style={styles.hint}>{mixer.none}</Text>}
             {song.channels.map((channel) => (
               <MixerRow key={channel.id} channel={channel} isPlaying={isPlaying} {...actions} />
             ))}
           </View>
         </PanelSection>
-        <PanelSection title="Master">
+        <PanelSection title={mixer.master}>
           <View style={styles.rows}>
             <MasterStrip
               master={song.master}

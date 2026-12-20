@@ -15,14 +15,19 @@ import {
 import { noteName } from '@/domain/music/notes';
 import type { SoundFontPreset } from '@/domain/sounds/soundFont/readSoundFont';
 import type { YourSound } from '@/domain/sounds/yourSound';
+import { useMessages } from '@/features/language/LanguageProvider';
+import type { BringInProblem } from '@/features/yourSounds/bringIn';
+import { BRING_IN_MESSAGES } from '@/features/yourSounds/bringInMessages';
 import type { BringIn, BringInStep } from '@/features/yourSounds/useBringIn';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
-import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
+import { ChoiceChips } from '@/ui/ChoiceChips';
 import { Icon } from '@/ui/Icon';
 import { Waveform } from '@/ui/Waveform';
+
+import { CHANNEL_MESSAGES } from './channelMessages';
 
 const IS_IOS = Platform.OS === 'ios';
 const PRESSED_OPACITY = 0.6;
@@ -30,15 +35,7 @@ const HEAR_ICON_SIZE = 18;
 /** More presets than this, and a search field finds one faster than scrolling. */
 const SEARCH_FROM = 12;
 
-const FORMS: readonly Choice<YourSound['form']>[] = [
-  { value: 'hit', label: 'A hit' },
-  { value: 'instrument', label: 'An instrument' },
-];
-
-const FORM_NOTES = {
-  hit: 'A drum plays it, tuned by its pitch.',
-  instrument: 'Every key plays it, higher or lower.',
-} as const satisfies Record<YourSound['form'], string>;
+const FORMS = ['hit', 'instrument'] as const satisfies readonly YourSound['form'][];
 
 type BringInPanelProps = {
   readonly bringIn: BringIn;
@@ -54,6 +51,7 @@ type BringInPanelProps = {
  */
 export const BringInPanel: FC<BringInPanelProps> = ({ bringIn, isFormFixed, onKept }) => {
   const { state } = bringIn;
+  const words = useMessages(CHANNEL_MESSAGES).bringIn;
   const keep = () => {
     void bringIn.keep().then((sound) => {
       if (sound !== undefined) onKept(sound);
@@ -63,11 +61,11 @@ export const BringInPanel: FC<BringInPanelProps> = ({ bringIn, isFormFixed, onKe
     case 'closed':
       return null;
     case 'reading':
-      return <Waiting text={`Reading ${state.fileName}`} />;
+      return <Waiting text={words.reading(state.fileName)} />;
     case 'keeping':
-      return <Waiting text="Adding it to your sounds" />;
+      return <Waiting text={words.adding} />;
     case 'failed':
-      return <Failure message={state.message} onTryAnother={bringIn.start} />;
+      return <Failure problem={state.problem} onTryAnother={bringIn.start} />;
     case 'sound':
       return <SoundForm bringIn={bringIn} state={state} isFormFixed={isFormFixed} onKeep={keep} />;
     case 'soundFont':
@@ -88,15 +86,17 @@ const Waiting: FC<{ readonly text: string }> = ({ text }) => {
   );
 };
 
-const Failure: FC<{ readonly message: string; readonly onTryAnother: () => void }> = ({
-  message,
+const Failure: FC<{ readonly problem: BringInProblem; readonly onTryAnother: () => void }> = ({
+  problem,
   onTryAnother,
 }) => {
   const styles = useStyles();
+  const { problem: told } = useMessages(BRING_IN_MESSAGES);
+  const words = useMessages(CHANNEL_MESSAGES).bringIn;
   return (
     <View accessibilityLiveRegion="polite" style={styles.centered}>
-      <Text style={styles.message}>{message}</Text>
-      <Button label="Pick another file" onPress={onTryAnother} />
+      <Text style={styles.message}>{told(problem)}</Text>
+      <Button label={words.pickAnother} onPress={onTryAnother} />
     </View>
   );
 };
@@ -111,41 +111,42 @@ type SoundFormProps = {
 /** A recording: its waveform, kept as a hit or as an instrument on its root key, and its name. */
 const SoundForm: FC<SoundFormProps> = ({ bringIn, state, isFormFixed, onKeep }) => {
   const styles = useStyles();
+  const words = useMessages(CHANNEL_MESSAGES).bringIn;
   const { brought, form, rootKey } = state;
   const heardRoot = brought.root?.key;
   return (
     <KeyboardAvoidingView behavior={IS_IOS ? 'padding' : undefined} style={styles.fill}>
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
         <Text style={styles.fileName}>{state.fileName}</Text>
-        <Waveform waveform={brought.waveform} label={`The waveform of ${state.fileName}`} />
+        <Waveform waveform={brought.waveform} label={words.waveform(state.fileName)} />
         {!isFormFixed && (
           <View style={styles.field}>
-            <Text style={styles.fieldLabel}>Keep it as</Text>
+            <Text style={styles.fieldLabel}>{words.keepAs}</Text>
             <ChoiceChips
-              name="Keep it as"
-              choices={FORMS}
+              name={words.keepAs}
+              choices={FORMS.map((value) => ({ value, label: words.forms[value] }))}
               selected={form}
               onSelect={bringIn.chooseForm}
             />
           </View>
         )}
-        <Text style={styles.quiet}>{FORM_NOTES[form]}</Text>
+        <Text style={styles.quiet}>{words.formNotes[form]}</Text>
         {form === 'instrument' && (
           <View style={styles.field}>
-            <Text style={styles.fieldLabel}>Its own pitch is on</Text>
+            <Text style={styles.fieldLabel}>{words.pitchOn}</Text>
             <View style={styles.stepper}>
-              <Button label="−" spoken="A semitone lower" onPress={() => bringIn.moveRoot(-1)} />
+              <Button label="−" spoken={words.lower} onPress={() => bringIn.moveRoot(-1)} />
               <Text accessibilityLiveRegion="polite" style={styles.root}>
                 {noteName(rootKey)}
               </Text>
-              <Button label="+" spoken="A semitone higher" onPress={() => bringIn.moveRoot(1)} />
+              <Button label="+" spoken={words.higher} onPress={() => bringIn.moveRoot(1)} />
             </View>
             <Text style={styles.quiet}>
               {heardRoot === undefined
-                ? 'No clear pitch was heard, so it plays as recorded on this key.'
+                ? words.noPitch
                 : heardRoot === rootKey
-                  ? 'Heard in the recording, and tuned to it.'
-                  : `Heard as ${noteName(heardRoot)}.`}
+                  ? words.tuned
+                  : words.heardAs(noteName(heardRoot))}
             </Text>
           </View>
         )}
@@ -165,24 +166,24 @@ type SoundFontFormProps = {
 /** A SoundFont: its instruments to hear and pick one from, and the name to keep it by. */
 const SoundFontForm: FC<SoundFontFormProps> = ({ bringIn, state, onKeep }) => {
   const styles = useStyles();
+  const words = useMessages(CHANNEL_MESSAGES).bringIn;
   const [search, setSearch] = useState('');
   const { presets, name } = state.font;
   const shown = useMemo(() => {
-    const words = search.trim().toLowerCase();
-    return words === ''
+    const sought = search.trim().toLowerCase();
+    return sought === ''
       ? presets
-      : presets.filter((preset) => preset.name.toLowerCase().includes(words));
+      : presets.filter((preset) => preset.name.toLowerCase().includes(sought));
   }, [presets, search]);
-  const count = `${presets.length} ${presets.length === 1 ? 'instrument' : 'instruments'}`;
   return (
     <KeyboardAvoidingView behavior={IS_IOS ? 'padding' : undefined} style={styles.fill}>
       <View style={styles.fontHeader}>
         <Text style={styles.fileName}>{name === '' ? state.fileName : name}</Text>
-        <Text style={styles.quiet}>{count}. Pick one to keep.</Text>
+        <Text style={styles.quiet}>{words.instruments(presets.length)}</Text>
         {presets.length > SEARCH_FROM && (
           <TextInput
-            accessibilityLabel="Find an instrument"
-            placeholder="Find an instrument"
+            accessibilityLabel={words.find}
+            placeholder={words.find}
             value={search}
             onChangeText={setSearch}
             autoCorrect={false}
@@ -230,6 +231,7 @@ const PresetRow: FC<PresetRowProps> = ({ preset, isSelected, onPick, onHear }) =
   const styles = useStyles();
   const theme = useTheme();
   const ripples = useRipples();
+  const { picker } = useMessages(CHANNEL_MESSAGES);
   return (
     <View style={styles.rowFrame}>
       <Pressable
@@ -251,7 +253,7 @@ const PresetRow: FC<PresetRowProps> = ({ preset, isSelected, onPick, onHear }) =
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Hear ${preset.name}`}
+        accessibilityLabel={picker.hear(preset.name)}
         android_ripple={ripples.over}
         onPress={() => onHear(preset)}
         style={({ pressed }) => [styles.hear, IS_IOS && pressed && styles.pressed]}
@@ -264,11 +266,12 @@ const PresetRow: FC<PresetRowProps> = ({ preset, isSelected, onPick, onHear }) =
 
 const NameField: FC<{ readonly bringIn: BringIn }> = ({ bringIn }) => {
   const styles = useStyles();
+  const words = useMessages(CHANNEL_MESSAGES).bringIn;
   return (
     <View style={styles.field}>
-      <Text style={styles.fieldLabel}>Name</Text>
+      <Text style={styles.fieldLabel}>{words.name}</Text>
       <TextInput
-        accessibilityLabel="Name"
+        accessibilityLabel={words.name}
         value={bringIn.label}
         onChangeText={bringIn.setLabel}
         autoCorrect={false}
@@ -287,11 +290,12 @@ type ActionsProps = {
 
 const Actions: FC<ActionsProps> = ({ onHear, onKeep, canKeep }) => {
   const styles = useStyles();
+  const words = useMessages(CHANNEL_MESSAGES).bringIn;
   return (
     <View style={styles.actions}>
-      <Button label="Hear" onPress={onHear} isDisabled={!canKeep} />
+      <Button label={words.hear} onPress={onHear} isDisabled={!canKeep} />
       <View style={styles.fill}>
-        <Button label="Add to your sounds" onPress={onKeep} isDisabled={!canKeep} isProminent />
+        <Button label={words.add} onPress={onKeep} isDisabled={!canKeep} isProminent />
       </View>
     </View>
   );

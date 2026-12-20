@@ -1,18 +1,15 @@
 import { useState, type FC } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { useMessages } from '@/features/language/LanguageProvider';
+import { STUDIO_MESSAGES } from '@/features/studio/studioMessages';
 import { EVERY_ORIENTATION } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
-/** Why a name was refused, said as the web studio says it. */
-export const RENAME_REFUSALS = {
-  invalid: 'A name is one word, of letters, digits and _, not starting with a digit.',
-  taken: 'A pattern or a channel already has that name.',
-} as const;
-
-export type RenameRefusal = keyof typeof RENAME_REFUSALS;
+/** Why a name was refused: not a name the code can use, or one already taken. */
+export type RenameRefusal = 'invalid' | 'taken';
 
 type RenameDialogProps = {
   readonly current: string;
@@ -26,6 +23,7 @@ type RenameDialogProps = {
 /** Asks for a pattern's or a channel's new name, its name in the code. */
 export const RenameDialog: FC<RenameDialogProps> = ({ current, fieldLabel, onRename, onClose }) => {
   const styles = useStyles();
+  const { rename } = useMessages(STUDIO_MESSAGES);
   const [name, setName] = useState(current);
   const [refusal, setRefusal] = useState<RenameRefusal | undefined>(undefined);
 
@@ -45,7 +43,7 @@ export const RenameDialog: FC<RenameDialogProps> = ({ current, fieldLabel, onRen
       <View style={styles.backdrop}>
         <View style={styles.dialog}>
           <Text accessibilityRole="header" style={styles.title}>
-            Rename {current}
+            {rename.title(current)}
           </Text>
           <TextInput
             accessibilityLabel={fieldLabel}
@@ -63,15 +61,15 @@ export const RenameDialog: FC<RenameDialogProps> = ({ current, fieldLabel, onRen
           />
           {refusal !== undefined && (
             <Text accessibilityRole="alert" style={styles.refusal}>
-              {RENAME_REFUSALS[refusal]}
+              {rename[refusal]}
             </Text>
           )}
           <View style={styles.buttons}>
             <Pressable accessibilityRole="button" onPress={onClose} style={styles.button}>
-              <Text style={styles.cancel}>Cancel</Text>
+              <Text style={styles.cancel}>{rename.cancel}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={submit} style={styles.button}>
-              <Text style={styles.confirm}>Save</Text>
+              <Text style={styles.confirm}>{rename.save}</Text>
             </Pressable>
           </View>
         </View>

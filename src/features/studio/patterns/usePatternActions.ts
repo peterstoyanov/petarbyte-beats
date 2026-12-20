@@ -2,13 +2,12 @@ import { useCallback, useMemo } from 'react';
 
 import type { PatternName } from '@/domain/song/ids';
 import { SONG_LIMITS } from '@/domain/song/limits';
+import { useMessages } from '@/features/language/LanguageProvider';
 import type { Notice } from '@/features/notice/useNotice';
 import type { SongEditor } from '@/features/studio/useSongEditor';
 
+import { PATTERN_MESSAGES } from './patternMessages';
 import type { RenameRefusal } from './RenameDialog';
-
-/** What the studio says when a song has as many patterns as it can, as the web studio does. */
-export const PATTERNS_FULL = `${SONG_LIMITS.maxPatterns} patterns at most.`;
 
 type PatternActionsSpec = {
   readonly editor: Pick<SongEditor, 'addPattern' | 'duplicatePattern' | 'renamePattern'>;
@@ -28,10 +27,12 @@ export type PatternActions = {
 export const usePatternActions = ({ editor, notice }: PatternActionsSpec): PatternActions => {
   const { addPattern, duplicatePattern, renamePattern } = editor;
   const { tell, clear } = notice;
+  const words = useMessages(PATTERN_MESSAGES);
 
+  // A song with as many patterns as it can have says so, as the web studio does.
   const tellIfFull = useCallback(
-    (isMade: boolean) => (isMade ? clear() : tell(PATTERNS_FULL)),
-    [tell, clear],
+    (isMade: boolean) => (isMade ? clear() : tell(words.full(SONG_LIMITS.maxPatterns))),
+    [tell, clear, words],
   );
   const add = useCallback(() => tellIfFull(addPattern()), [tellIfFull, addPattern]);
   const duplicate = useCallback(

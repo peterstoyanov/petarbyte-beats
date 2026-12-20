@@ -3,12 +3,15 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, type ViewStyle } fro
 
 import type { PatternName } from '@/domain/song/ids';
 import type { Pattern } from '@/domain/song/types';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { SIDEWAYS_ROW } from '@/theme/layout';
 import { patternColor } from '@/theme/patternColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
+
+import { PATTERN_MESSAGES } from './patternMessages';
 
 const COLOR_STRIPE_WIDTH = 4;
 const PLAYING_BORDER_WIDTH = 2;
@@ -30,12 +33,13 @@ type PatternStripProps = {
 export const PatternStrip: FC<PatternStripProps> = memo(
   ({ patterns, shownIndex, playingName, onShow, onAdd }) => {
     const styles = useStyles();
+    const words = useMessages(PATTERN_MESSAGES);
     return (
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         accessibilityRole="tablist"
-        accessibilityLabel="Patterns"
+        accessibilityLabel={words.patterns}
         style={SIDEWAYS_ROW}
         contentContainerStyle={styles.strip}
       >
@@ -45,9 +49,11 @@ export const PatternStrip: FC<PatternStripProps> = memo(
             <Pressable
               key={pattern.name}
               accessibilityRole="tab"
-              accessibilityLabel={`${pattern.name}, ${pattern.bars} ${pattern.bars === 1 ? 'bar' : 'bars'}`}
+              accessibilityLabel={words.tab(pattern.name, words.bars(pattern.bars))}
               accessibilityState={{ selected: isShown }}
-              accessibilityValue={pattern.name === playingName ? { text: 'playing' } : undefined}
+              accessibilityValue={
+                pattern.name === playingName ? { text: words.playing } : undefined
+              }
               onPress={() => onShow(pattern.name)}
               style={({ pressed }) => [
                 styles.chip,
@@ -65,12 +71,12 @@ export const PatternStrip: FC<PatternStripProps> = memo(
         })}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Add a pattern"
+          accessibilityLabel={words.addPattern}
           onPress={onAdd}
           style={({ pressed }) => [styles.chip, styles.add, IS_IOS && pressed && styles.pressed]}
         >
           <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.label}>
-            + New
+            {words.new}
           </Text>
         </Pressable>
       </ScrollView>

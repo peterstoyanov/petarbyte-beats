@@ -3,16 +3,17 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { splitTokensAt, tokenizeLine, type CodeToken } from '@/domain/csharp/codeTokens';
 import type { CodeLanguage } from '@/domain/languages/codeLanguages';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { CODE_COLORS, NOTE_LINE_OPACITY } from '@/theme/codeColors';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
+import { CODE_MESSAGES } from './codeMessages';
 import { CODE_LINE_HEIGHT, CODE_MAX_FONT_SCALE } from './codeText';
 import type { LineLight } from './lineLight';
 import { TokenText } from './TokenText';
 
 const NOTE_MARK_WIDTH = 3;
-const EXPLAIN_ACTIONS = [{ name: 'longpress', label: 'Explain this line' }] as const;
 
 type CodeLineProps = {
   /** From 1, as the coach numbers it. */
@@ -29,13 +30,15 @@ type CodeLineProps = {
 export const CodeLine: FC<CodeLineProps> = memo(
   ({ lineNumber, text, language, light, noteColor, onExplain }) => {
     const tokens = useMemo(() => tokenizeLine(text, language), [text, language]);
+    const words = useMessages(CODE_MESSAGES);
+    const actions = useMemo(() => [{ name: 'longpress', label: words.explain }], [words.explain]);
     const explain = () => onExplain(text, lineNumber);
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Line ${lineNumber}: ${text.trim() || 'empty'}`}
-        accessibilityHint="Long press to have the coach explain it."
-        accessibilityActions={EXPLAIN_ACTIONS}
+        accessibilityLabel={words.line(lineNumber, text.trim() || words.empty)}
+        accessibilityHint={words.explainHint}
+        accessibilityActions={actions}
         onAccessibilityAction={explain}
         onLongPress={explain}
       >

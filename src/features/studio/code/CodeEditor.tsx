@@ -12,11 +12,13 @@ import { tokenizeLine } from '@/domain/csharp/codeTokens';
 import type { CodeProblem } from '@/domain/csharp/parseSongCode';
 import type { CodeLanguage } from '@/domain/languages/codeLanguages';
 import { insertText, soundSuggestions, type TextSelection } from '@/domain/languages/typingHelp';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
 import { CodeKeys } from './CodeKeys';
+import { CODE_MESSAGES } from './codeMessages';
 import { CODE_LINE_HEIGHT, CODE_MAX_FONT_SCALE } from './codeText';
 import { TokenText } from './TokenText';
 
@@ -36,6 +38,7 @@ type CodeEditorProps = {
  */
 export const CodeEditor: FC<CodeEditorProps> = memo(({ text, language, problem, onChange }) => {
   const styles = useStyles();
+  const words = useMessages(CODE_MESSAGES);
   const lines = useMemo(() => text.split('\n'), [text]);
   const field = useRef<TextInputInstance>(null);
   const [selection, setSelection] = useState<TextSelection>({
@@ -71,14 +74,14 @@ export const CodeEditor: FC<CodeEditorProps> = memo(({ text, language, problem, 
           accessibilityLiveRegion="polite"
           style={styles.problem}
         >
-          Line {problem.line}: {problem.message}
+          {words.line(problem.line, problem.message)}
         </Text>
       )}
       <TextInput
         ref={field}
         testID="code-editor"
-        accessibilityLabel="Song code"
-        accessibilityHint="Edit it and the beat changes."
+        accessibilityLabel={words.songCode}
+        accessibilityHint={words.songCodeHint}
         multiline
         autoFocus
         autoCapitalize="none"

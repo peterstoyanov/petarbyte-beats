@@ -17,6 +17,7 @@ import { parseKey } from '@/domain/music/scales';
 import { STEPS_PER_BAR, stepCount, type Steps } from '@/domain/song/limits';
 import type { InstrumentChannel, Note, Pattern, Song } from '@/domain/song/types';
 import { INSTRUMENTS, soundGroup } from '@/domain/sounds/catalog';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { BarPicker, useShownBar } from '@/features/studio/BarPicker';
 import { useStageWidth } from '@/features/studio/StageWidth';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
@@ -40,6 +41,7 @@ import {
   type CellLook,
 } from './keyColumns';
 import { tapEdit, type RollContext, type RollEdit } from './rollDrag';
+import { ROLL_MESSAGES } from './rollMessages';
 
 /** A step is short enough that most of a bar is in view, and still a finger tall. */
 const STEP_HEIGHT = 32;
@@ -54,15 +56,6 @@ const HELD_OPACITY = 0.4;
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
 const EMPTY_NOTES: readonly Note[] = [];
-const CELL_ACTIONS = [
-  { name: 'activate' },
-  { name: 'longpress', label: 'End the note here' },
-] as const;
-const SPOKEN_LOOKS = {
-  start: 'note',
-  held: 'held',
-  rest: 'rest',
-} as const satisfies Record<CellLook, string>;
 
 type KeyboardRollProps = {
   readonly song: Song;
@@ -89,6 +82,7 @@ type KeyboardRollProps = {
 export const KeyboardRoll: FC<KeyboardRollProps> = memo(
   ({ song, channel, pattern, playhead, draw, fixedLength, onEdit, onHear, onPressKey }) => {
     const styles = useStyles();
+    const words = useMessages(ROLL_MESSAGES);
     const theme = useTheme();
     const stageWidth = useStageWidth();
     const columns = columnsFor(stageWidth);
@@ -179,7 +173,7 @@ export const KeyboardRoll: FC<KeyboardRollProps> = memo(
         <View style={styles.header}>
           <WindowButton
             label="‹"
-            spoken="Lower notes"
+            spoken={words.lower}
             isDisabled={!canGoLower}
             onPress={() => move(-1)}
           />
@@ -190,21 +184,17 @@ export const KeyboardRoll: FC<KeyboardRollProps> = memo(
           </Text>
           <WindowButton
             label="›"
-            spoken="Higher notes"
+            spoken={words.higher}
             isDisabled={!canGoHigher}
             onPress={() => move(1)}
           />
           <View style={styles.chromatic}>
             <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.chromaticLabel}>
-              All 12
+              {words.all12}
             </Text>
             <Switch
-              accessibilityLabel="All twelve notes"
-              accessibilityHint={
-                hasNotesOutOfKey
-                  ? 'On while this pattern has notes out of the key, so they stay in sight.'
-                  : "Off, only the notes of the song's key are shown."
-              }
+              accessibilityLabel={words.all12Spoken}
+              accessibilityHint={hasNotesOutOfKey ? words.all12Held : words.all12Off}
               value={isChromatic}
               disabled={hasNotesOutOfKey}
               onValueChange={setChromatic}
@@ -244,7 +234,7 @@ export const KeyboardRoll: FC<KeyboardRollProps> = memo(
             <Pressable
               key={midi}
               accessibilityRole="button"
-              accessibilityLabel={`Play ${noteName(midi)}`}
+              accessibilityLabel={words.play(noteName(midi))}
               onPressIn={() => pressKey(midi)}
               style={({ pressed }) => [
                 styles.key,
@@ -279,14 +269,19 @@ type NoteCellProps = {
 const NoteCell: FC<NoteCellProps> = memo(
   ({ step, midi, look, width, color, isPlaying, onTap, onHold }) => {
     const styles = useStyles();
+    const words = useMessages(ROLL_MESSAGES);
+    const actions = useMemo(
+      () => [{ name: 'activate' }, { name: 'longpress', label: words.endHere }],
+      [words.endHere],
+    );
     const onAccessibilityAction = (event: AccessibilityActionEvent) =>
       event.nativeEvent.actionName === 'longpress' ? onHold(step, midi) : onTap(step, midi);
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${noteName(midi)}, step ${step + 1}`}
-        accessibilityValue={{ text: SPOKEN_LOOKS[look] }}
-        accessibilityActions={CELL_ACTIONS}
+        accessibilityLabel={words.cell(noteName(midi), step + 1)}
+        accessibilityValue={{ text: words.looks[look] }}
+        accessibilityActions={actions}
         onAccessibilityAction={onAccessibilityAction}
         onPress={() => onTap(step, midi)}
         onLongPress={() => onHold(step, midi)}

@@ -1,7 +1,8 @@
 import { useEffect, type FC } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { plainTextOf, type CoachText } from '@/domain/coach/coachText';
+import { plainTextOf } from '@/domain/coach/coachText';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { CoachWords } from '@/features/studio/coach/CoachWords';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING } from '@/theme/theme';
@@ -10,18 +11,14 @@ import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 
 import { FloppyArt } from './FloppyArt';
-import type { Floppy, FloppySpeech } from './useFloppy';
+import { HELPER_MESSAGES } from './helperMessages';
+import type { Floppy } from './useFloppy';
 
 /** He sits beside his name, small enough to leave the words the room. */
 const ART_WIDTH = 36;
 const ART_HEIGHT = 40;
 const BUBBLE_WIDTH = 280;
 const NAME = 'Floppy';
-
-const WORDS = {
-  offer: ['**Hey!** Want me to show you how to make a beat? Two minutes, no experience needed.'],
-  menu: ['**Hi!** What shall we do?'],
-} as const satisfies Record<FloppySpeech, CoachText>;
 
 type FloppyHelperProps = {
   readonly floppy: Floppy;
@@ -44,12 +41,13 @@ export const FloppyHelper: FC<FloppyHelperProps> = ({
   onOpenBook,
 }) => {
   const styles = useStyles();
+  const words = useMessages(HELPER_MESSAGES);
   const { speech } = floppy;
   useEffect(() => {
     if (speech !== undefined) {
-      AccessibilityInfo.announceForAccessibility(`${NAME}: ${plainTextOf(WORDS[speech])}`);
+      AccessibilityInfo.announceForAccessibility(`${NAME}: ${plainTextOf(words.speech[speech])}`);
     }
-  }, [speech]);
+  }, [speech, words]);
 
   const close = speech === 'offer' ? () => floppy.answer(false) : floppy.hush;
   const andHush = (action: () => void) => () => {
@@ -68,28 +66,28 @@ export const FloppyHelper: FC<FloppyHelperProps> = ({
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Close"
+            accessibilityLabel={words.close}
             onPress={close}
             style={styles.closeTarget}
           >
             <Text style={styles.close}>×</Text>
           </Pressable>
         </View>
-        <CoachWords text={WORDS[speech]} />
+        <CoachWords text={words.speech[speech]} />
         <View style={styles.buttons}>
           {speech === 'offer' ? (
             <>
-              <Button label="Show me" onPress={() => floppy.answer(true)} />
-              <Button label="Not now" onPress={() => floppy.answer(false)} />
+              <Button label={words.showMe} onPress={() => floppy.answer(true)} />
+              <Button label={words.notNow} onPress={() => floppy.answer(false)} />
             </>
           ) : (
             <>
-              <Button label="Make my first beat" onPress={andHush(onFirstBeat)} />
-              <Button label="Ask a question" onPress={andHush(onAsk)} />
+              <Button label={words.firstBeat} onPress={andHush(onFirstBeat)} />
+              <Button label={words.ask} onPress={andHush(onAsk)} />
               {onWriteCode !== undefined && (
-                <Button label="Write it in code" onPress={andHush(onWriteCode)} />
+                <Button label={words.writeCode} onPress={andHush(onWriteCode)} />
               )}
-              <Button label="Read the book" onPress={andHush(onOpenBook)} />
+              <Button label={words.book} onPress={andHush(onOpenBook)} />
             </>
           )}
         </View>

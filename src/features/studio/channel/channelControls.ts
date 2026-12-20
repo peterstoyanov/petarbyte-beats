@@ -9,16 +9,43 @@ import { SETTING_RANGES } from '@/domain/song/settingRanges';
 import type { Channel } from '@/domain/song/types';
 import { INSTRUMENTS, type InstrumentId } from '@/domain/sounds/catalog';
 
+/**
+ * Each control's name as the web studio prints it. It is the English label, and the key its name
+ * is found by in other languages.
+ */
+export type ControlLabel =
+  | 'Volume'
+  | 'Pan'
+  | 'Reverb'
+  | 'Delay'
+  | 'Cutoff'
+  | 'Resonance'
+  | 'Sidechain'
+  | 'Pitch'
+  | 'Decay'
+  | 'Release'
+  | 'Master volume'
+  | 'Reverb return'
+  | 'Delay return';
+
+/** The words a value is shown with that are not numbers or units. */
+export type ValueWords = {
+  /** A filter wide open, letting everything through. */
+  readonly open: string;
+};
+
+const ENGLISH_VALUE_WORDS: ValueWords = { open: 'open' };
+
 /** What a slider needs to know of the number it sets, as a web studio knob. */
 export type SliderControl = {
-  readonly label: string;
+  readonly label: ControlLabel;
   readonly range: Range;
   /** What a double tap sets it back to. */
   readonly defaultValue: number;
   /** Values move in steps of this size. */
   readonly step: number;
-  /** The value as the panel shows and a screen reader says it. */
-  readonly format: (value: number) => string;
+  /** The value as the panel shows and a screen reader says it, English unless words are given. */
+  readonly format: (value: number, words?: ValueWords) => string;
 };
 
 /** One of the channel panel's controls, with the channel setting it sets. */
@@ -43,12 +70,12 @@ const formatNumber = (value: number): string =>
 const percent = (value: number): string => `${Math.round(value * 100)}%`;
 const pan = (value: number): string =>
   Math.abs(value) < CENTRE ? 'C' : `${value < 0 ? 'L' : 'R'}${Math.round(Math.abs(value) * 100)}`;
-const cutoff = (value: number): string =>
-  value >= OPEN_CUTOFF ? 'open' : `${Math.round(CUTOFF_LOWEST_HZ * CUTOFF_SPAN ** value)} Hz`;
+const cutoff = (value: number, words: ValueWords = ENGLISH_VALUE_WORDS): string =>
+  value >= OPEN_CUTOFF ? words.open : `${Math.round(CUTOFF_LOWEST_HZ * CUTOFF_SPAN ** value)} Hz`;
 const semitones = (value: number): string => `${value > 0 ? '+' : ''}${value} st`;
 
 const mixerControl = (
-  label: string,
+  label: ControlLabel,
   setting: MixerSetting,
   format: (value: number) => string,
 ): ChannelControl => ({
@@ -79,7 +106,7 @@ export type MasterControl = SliderControl & {
   readonly setting: MasterSetting;
 };
 
-const masterControl = (label: string, setting: MasterSetting): MasterControl => ({
+const masterControl = (label: ControlLabel, setting: MasterSetting): MasterControl => ({
   label,
   setting,
   range: { min: 0, max: 1 },

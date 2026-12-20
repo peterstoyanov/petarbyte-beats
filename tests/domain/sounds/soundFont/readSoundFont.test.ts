@@ -57,7 +57,7 @@ describe('readSoundFont', () => {
   it('turns down a file that is not a SoundFont', async () => {
     const wave = riff('WAVE', []);
     await expect(readSoundFont(memorySource(wave))).rejects.toThrow(
-      new SoundFontError('This file is not a SoundFont.'),
+      new SoundFontError('notSoundFont'),
     );
     await expect(readSoundFont(memorySource(new Uint8Array(4)))).rejects.toThrow(SoundFontError);
   });
