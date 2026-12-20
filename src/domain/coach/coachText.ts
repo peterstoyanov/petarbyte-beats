@@ -45,3 +45,25 @@ export const plainTextOf = (text: CoachText): string =>
         : paragraph.code,
     )
     .join('\n');
+
+/** The coach's words in another language: its paragraphs of words, its code as English has it. */
+export type CoachWords = readonly string[];
+
+/**
+ * English's text with each paragraph of words taken in turn from a translation, and its blocks of
+ * code kept, since code reads the same in every language. A translation with a paragraph too few
+ * keeps English's there, so the coach never falls silent.
+ */
+export const translatedText = (english: CoachText, words: CoachWords): CoachText => {
+  let next = 0;
+  return english.map((paragraph) => {
+    if (typeof paragraph !== 'string') return paragraph;
+    const translated = words[next] ?? paragraph;
+    next += 1;
+    return translated;
+  });
+};
+
+/** How many paragraphs of words a text has, which its translation must match. */
+export const wordCountOf = (text: CoachText): number =>
+  text.filter((paragraph) => typeof paragraph === 'string').length;

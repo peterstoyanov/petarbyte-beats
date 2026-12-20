@@ -1,10 +1,14 @@
 import { memo, type FC } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { LESSONS, type Lesson } from '@/domain/coach/lessons';
+import type { Lesson } from '@/domain/coach/lessons';
+import { lessonsIn } from '@/domain/coach/lessonWords';
+import { useLanguage, useMessages } from '@/features/language/LanguageProvider';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
+
+import { COACH_MESSAGES } from './coachMessages';
 
 const PRESSED_OPACITY = 0.6;
 const IS_IOS = Platform.OS === 'ios';
@@ -17,14 +21,16 @@ type LessonListProps = {
 /** Every lesson, with those done ticked, as the web coach's list of lessons. */
 export const LessonList: FC<LessonListProps> = memo(({ done, onStart }) => {
   const styles = useStyles();
+  const { locale } = useLanguage();
+  const words = useMessages(COACH_MESSAGES);
+  const lessons = lessonsIn(locale);
   return (
     <ScrollView contentContainerStyle={styles.list}>
-      <Text style={styles.progress}>
-        {done.size} of {LESSONS.length} done
-      </Text>
-      {LESSONS.map((lesson, index) => (
+      <Text style={styles.progress}>{words.list.progress(done.size, lessons.length)}</Text>
+      {lessons.map((lesson, index) => (
         <LessonRow
-          key={lesson.title}
+          // The lessons never move, so each one's place is who it is.
+          key={index}
           lesson={lesson}
           number={index + 1}
           isDone={done.has(index)}
@@ -45,11 +51,12 @@ type LessonRowProps = {
 
 const LessonRow: FC<LessonRowProps> = ({ lesson, number, isDone, onStart }) => {
   const styles = useStyles();
-  const about = `Music: ${lesson.music}. Code: ${lesson.code}.`;
+  const { list } = useMessages(COACH_MESSAGES);
+  const about = list.about(lesson.music, lesson.code);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Lesson ${number}: ${lesson.title}${isDone ? ', done' : ''}. ${about}`}
+      accessibilityLabel={`${list.row(number, lesson.title, isDone)} ${about}`}
       onPress={onStart}
       style={({ pressed }) => [styles.row, IS_IOS && pressed && styles.pressed]}
     >

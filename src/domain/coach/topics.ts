@@ -28,7 +28,9 @@ const STEPS_PER_BEAT = 4;
 const MIDDLE_C: MidiNote = 60;
 const OCTAVE = 12;
 
-const stepSeconds = (bpm: number): string => (SECONDS_PER_MINUTE / bpm / STEPS_PER_BEAT).toFixed(3);
+/** How long a step lasts at a tempo, in seconds, as the coach works it out. */
+export const stepSeconds = (bpm: number): string =>
+  (SECONDS_PER_MINUTE / bpm / STEPS_PER_BEAT).toFixed(3);
 
 const keyName = (song: Song): string => {
   const key = parseKey(song.key);

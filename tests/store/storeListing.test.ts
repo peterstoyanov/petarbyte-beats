@@ -112,3 +112,71 @@ describe('both listings', () => {
     for (const text of texts) expect(text).not.toMatch(NOT_SAID);
   });
 });
+
+/** The listings in other languages: each store's own codes, as App Store Connect and Play name them. */
+const APPLE_LOCALES = ['es-ES', 'es-MX', 'de-DE'] as const;
+const PLAY_LOCALES = ['bg', 'es-ES', 'es-419', 'de-DE'] as const;
+const appleIn = (locale: (typeof APPLE_LOCALES)[number]) => STORE_CONFIG.apple.info[locale];
+const playIn = (locale: string, name: string) =>
+  readFileSync(join(ROOT, 'fastlane/metadata/android', locale, `${name}.txt`), 'utf8').trimEnd();
+/** The numbers every listing promises, written the same in every language. */
+const NUMBERS = [
+  PRESETS.length,
+  COMPOSED_SONGS.length,
+  GENRE_IDS.length,
+  LESSONS.length,
+  THEMES.length,
+];
+const lettersOf = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+
+describe('the listings in other languages', () => {
+  it.each(APPLE_LOCALES)("fit the App Store's limits in %s, and keep the app's name", (locale) => {
+    const listing = appleIn(locale);
+    expect(listing.title).toBe(APPLE.title);
+    expect(listing.subtitle.length).toBeLessThanOrEqual(30);
+    expect(listing.promoText.length).toBeLessThanOrEqual(170);
+    expect(listing.description.length).toBeLessThanOrEqual(4000);
+    expect(listing.keywords.join(',').length).toBeLessThanOrEqual(100);
+    expect(listing.privacyPolicyUrl).toBe(PRIVACY_POLICY_URL);
+  });
+
+  it.each(APPLE_LOCALES)('spend no keyword in %s on a word the title or subtitle has', (locale) => {
+    const listing = appleIn(locale);
+    const named = new Set(lettersOf(`${listing.title} ${listing.subtitle}`));
+    expect(new Set(listing.keywords).size).toBe(listing.keywords.length);
+    for (const keyword of listing.keywords) expect(named.has(keyword)).toBe(false);
+  });
+
+  it.each(PLAY_LOCALES)(
+    "fit Google Play's limits in %s, and promise what the app has",
+    (locale) => {
+      expect(playIn(locale, 'title')).toBe(APPLE.title);
+      expect(playIn(locale, 'short_description').length).toBeLessThanOrEqual(80);
+      const description = playIn(locale, 'full_description');
+      expect(description.length).toBeLessThanOrEqual(4000);
+      for (const number of NUMBERS) expect(description).toContain(String(number));
+      for (const language of LANGUAGE_NAMES.split(/, | or /))
+        expect(description).toContain(language);
+    },
+  );
+
+  it('say the same on both stores where both have the language', () => {
+    expect(playIn('es-ES', 'full_description')).toBe(appleIn('es-ES').description);
+    expect(playIn('de-DE', 'full_description')).toBe(appleIn('de-DE').description);
+  });
+
+  it('name no other platform or product', () => {
+    const texts = [
+      ...APPLE_LOCALES.flatMap((locale) => [appleIn(locale).subtitle, appleIn(locale).promoText]),
+      ...PLAY_LOCALES.flatMap((locale) => [
+        playIn(locale, 'short_description'),
+        playIn(locale, 'full_description'),
+      ]),
+    ];
+    for (const text of texts) {
+      expect(text).not.toMatch(
+        /\b(android|iphone|ipad|ios|apple|google|tiktok|instagram|youtube)\b/i,
+      );
+    }
+  });
+});
