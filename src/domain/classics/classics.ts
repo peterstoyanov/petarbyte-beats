@@ -1,3 +1,5 @@
+import type { Locale } from '@/domain/i18n/locales';
+
 import { keySignatureAlter } from './keySignature';
 import {
   melodyTicks,
@@ -8,7 +10,8 @@ import {
   type MelodyNote,
   type SoundingNote,
 } from './melody';
-import { COMPOSERS, THEME_SOURCES, type KeySignature, type ThemeSource } from './themes';
+import { THEME_SOURCES, type KeySignature, type ThemeSource } from './themes';
+import { composerShort, workTitleIn } from './themeWords';
 
 /** A theme read and ready: its notes as written and as they sound, and how hard it is. */
 export type ClassicTheme = ThemeSource & {
@@ -119,8 +122,8 @@ export const levelOf = (theme: ClassicTheme): Level | undefined =>
   LEVELS.find((level) => level.themes.includes(theme));
 
 /** The name of a composer, short, as on a card: "Beethoven". */
-export const composerOf = (theme: ThemeSource): string => COMPOSERS[theme.composer].short;
+export const composerOf = (theme: ThemeSource, locale: Locale): string =>
+  composerShort(theme.composer, locale);
 
 /** The work, with its nickname when it has one: "Symphony No. 3 in E-flat major, Eroica". */
-export const workTitle = (theme: ThemeSource): string =>
-  theme.nickname === undefined ? theme.work : `${theme.work}, ${theme.nickname}`;
+export const workTitle = (theme: ThemeSource, locale: Locale): string => workTitleIn(theme, locale);

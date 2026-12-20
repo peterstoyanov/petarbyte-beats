@@ -1,9 +1,11 @@
 import { writeSongCode } from '@/domain/csharp/writeSongCode';
+import type { Locale } from '@/domain/i18n/locales';
 import { noteName, type MidiNote } from '@/domain/music/notes';
 import { type Random } from '@/domain/random/seededRandom';
 
 import { composerOf, type ClassicTheme } from './classics';
 import { themeSong } from './themeSong';
+import { nicknameIn, shortWorkIn } from './themeWords';
 
 /** How many themes to choose from in each round of Name that symphony. */
 export const QUIZ_CHOICES = 4;
@@ -48,8 +50,8 @@ const oneOfEachWork = (themes: readonly ClassicTheme[]): ClassicTheme[] =>
   themes.filter((theme, index) => themes.findIndex((other) => other.work === theme.work) === index);
 
 /** How a choice of Name that symphony is shown: "Beethoven, Symphony No. 5". */
-export const choiceLabel = (theme: ClassicTheme): string =>
-  `${composerOf(theme)}, ${theme.nickname ?? theme.work.replace(/ in [A-G].*$/, '')}`;
+export const choiceLabel = (theme: ClassicTheme, locale: Locale): string =>
+  `${composerOf(theme, locale)}, ${nicknameIn(theme, locale) ?? shortWorkIn(theme, locale)}`;
 
 const shuffled = <Item>(random: Random, items: readonly Item[]): Item[] => {
   const result = [...items];

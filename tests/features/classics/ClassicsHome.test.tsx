@@ -30,7 +30,7 @@ const threeThemesDone = Object.fromEntries(
 );
 
 const rowOf = (theme: ClassicTheme) =>
-  screen.getByRole('button', { name: `${choiceLabel(theme)}, ${theme.movement}` });
+  screen.getByRole('button', { name: `${choiceLabel(theme, 'en')}, ${theme.movement}` });
 
 describe('ClassicsHome', () => {
   it('counts the stars of every theme there is', async () => {

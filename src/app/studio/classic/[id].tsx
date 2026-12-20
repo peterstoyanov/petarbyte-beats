@@ -3,6 +3,8 @@ import { useMemo, type FC } from 'react';
 
 import { composerOf, findTheme } from '@/domain/classics/classics';
 import { themeSong } from '@/domain/classics/themeSong';
+import { CLASSICS_MESSAGES } from '@/features/classics/classicsMessages';
+import { useLanguage } from '@/features/language/LanguageProvider';
 import { MissingScreen } from '@/features/missing/MissingScreen';
 import { useOpenSong } from '@/features/songs/useOpenSong';
 import { Studio } from '@/features/studio/Studio';
@@ -11,6 +13,8 @@ import { Studio } from '@/features/studio/Studio';
 const ClassicStudioScreen: FC = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const openSong = useOpenSong();
+  const { locale } = useLanguage();
+  const words = CLASSICS_MESSAGES[locale];
   const theme = findTheme(id);
   const initialSong = useMemo(
     () => (theme === undefined ? undefined : themeSong(theme).song),
@@ -20,15 +24,15 @@ const ClassicStudioScreen: FC = () => {
   if (theme === undefined || initialSong === undefined) {
     return (
       <>
-        <Stack.Screen options={{ title: 'Studio' }} />
-        <MissingScreen message={`There is no theme called “${id}”.`} />
+        <Stack.Screen options={{ title: words.studioTitle }} />
+        <MissingScreen message={words.missing(id)} />
       </>
     );
   }
 
   return (
     <>
-      <Stack.Screen options={{ title: composerOf(theme) }} />
+      <Stack.Screen options={{ title: composerOf(theme, locale) }} />
       <Studio key={theme.id} initialSong={initialSong} onOpenSong={openSong} />
     </>
   );

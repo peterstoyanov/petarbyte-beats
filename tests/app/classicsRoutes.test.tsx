@@ -60,7 +60,7 @@ describe('the classics screens', () => {
     const first = LEVELS[0]?.themes[0];
     if (first === undefined) throw new Error('A first theme.');
     await fireEvent.press(
-      screen.getByRole('button', { name: `${choiceLabel(first)}, ${first.movement}` }),
+      screen.getByRole('button', { name: `${choiceLabel(first, 'en')}, ${first.movement}` }),
     );
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/classics/[id]', params: { id: first.id } });
     await fireEvent.press(screen.getByRole('button', { name: /^Name that symphony/ }));

@@ -8,6 +8,11 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Learn the classics in Bulgarian, Spanish and German: the 51 stories, every screen and game, and
+  the symphonies' titles as each language writes them, such as "Симфония № 3 в ми бемол мажор
+  „Героична“" or "Sinfonie Nr. 45 fis-Moll". Composers' names follow the language, so
+  Tchaikovsky reads Чайковски, Chaikovski or Tschaikowsky.
+
 - Four languages: English, Bulgarian, Spanish and German. The app speaks the phone's language
   when it is one of them, and English otherwise; Language on the start screen picks another,
   shown at once and kept. This release speaks them on the first screens, the start screen,

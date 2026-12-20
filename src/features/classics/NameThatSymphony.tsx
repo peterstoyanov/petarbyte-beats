@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { THEMES, type ClassicTheme } from '@/domain/classics/classics';
 import { choiceLabel, nameQuiz, type NameRound } from '@/domain/classics/quiz';
 import { seededRandom } from '@/domain/random/seededRandom';
+import { useLanguage } from '@/features/language/LanguageProvider';
 import { feelPress, feelTick } from '@/platform/haptics';
 import { READABLE_COLUMN } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
@@ -11,6 +12,7 @@ import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 
+import { CLASSICS_MESSAGES } from './classicsMessages';
 import { useThemePlayback } from './useThemePlayback';
 
 type NameThatSymphonyProps = {
@@ -45,6 +47,8 @@ type GameProps = {
 
 const Game: FC<GameProps> = ({ rounds, onAgain, onOpenTheme }) => {
   const styles = useStyles();
+  const { locale } = useLanguage();
+  const words = CLASSICS_MESSAGES[locale].quiz;
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<ClassicTheme | undefined>(undefined);
@@ -53,12 +57,12 @@ const Game: FC<GameProps> = ({ rounds, onAgain, onOpenTheme }) => {
   if (round === undefined) {
     return (
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
-        <Text style={styles.label}>Your score</Text>
+        <Text style={styles.label}>{words.yourScore}</Text>
         <Text accessibilityRole="header" style={styles.score}>
-          {score} of {rounds.length}
+          {words.score(score, rounds.length)}
         </Text>
-        <Text style={styles.verdict}>{verdictFor(score, rounds.length)}</Text>
-        <Button label="Play again" isProminent onPress={onAgain} />
+        <Text style={styles.verdict}>{verdictFor(score, rounds.length, words.verdicts)}</Text>
+        <Button label={words.playAgain} isProminent onPress={onAgain} />
       </ScrollView>
     );
   }
@@ -80,9 +84,7 @@ const Game: FC<GameProps> = ({ rounds, onAgain, onOpenTheme }) => {
 
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
-      <Text style={styles.label}>
-        Round {index + 1} of {rounds.length} · {score} right
-      </Text>
+      <Text style={styles.label}>{words.round(index + 1, rounds.length, score)}</Text>
       <Round
         key={round.answer.id}
         round={round}
@@ -106,6 +108,8 @@ type RoundProps = {
 /** One theme to hear, played as the round starts, and the four symphonies to pick it from. */
 const Round: FC<RoundProps> = ({ round, picked, onPick, onNext, onOpenTheme }) => {
   const styles = useStyles();
+  const { locale } = useLanguage();
+  const words = CLASSICS_MESSAGES[locale].quiz;
   const { answer, choices } = round;
   const playback = useThemePlayback({ theme: answer });
   const { play } = playback;
@@ -120,17 +124,17 @@ const Round: FC<RoundProps> = ({ round, picked, onPick, onNext, onOpenTheme }) =
   return (
     <View style={styles.round}>
       <Button
-        label={playback.isPlaying ? 'Stop' : 'Hear it again'}
-        spoken={playback.isPlaying ? 'Stop the theme' : 'Hear the theme again'}
+        label={playback.isPlaying ? words.stop : words.hearAgain}
+        spoken={playback.isPlaying ? words.stopSpoken : words.hearAgainSpoken}
         onPress={playback.isPlaying ? playback.stop : playback.play}
       />
-      <Text style={styles.question}>Which symphony is it from?</Text>
+      <Text style={styles.question}>{words.question}</Text>
       <View accessibilityRole="radiogroup" style={styles.choices}>
         {choices.map((choice) => (
           <Button
             key={choice.id}
-            label={markOf(choice, answer, picked) + choiceLabel(choice)}
-            spoken={choiceLabel(choice)}
+            label={markOf(choice, answer, picked) + choiceLabel(choice, locale)}
+            spoken={choiceLabel(choice, locale)}
             isDisabled={picked !== undefined && choice !== picked && choice !== answer}
             onPress={() => onPick(choice)}
           />
@@ -139,11 +143,11 @@ const Round: FC<RoundProps> = ({ round, picked, onPick, onNext, onOpenTheme }) =
       {picked !== undefined && (
         <View accessibilityLiveRegion="polite" style={styles.answer}>
           <Text style={styles.verdict}>
-            {picked === answer ? 'Right. ' : 'Not quite. '}
-            {choiceLabel(answer)}, {answer.movement}.
+            {picked === answer ? words.right : words.notQuite} {choiceLabel(answer, locale)},{' '}
+            {answer.movement}.
           </Text>
-          <Button label="Next" isProminent onPress={onNext} />
-          <Button label="Learn this theme" onPress={learn} />
+          <Button label={words.next} isProminent onPress={onNext} />
+          <Button label={words.learn} onPress={learn} />
         </View>
       )}
     </View>
@@ -161,12 +165,13 @@ const markOf = (
   return choice === picked ? '✗ ' : '';
 };
 
-const verdictFor = (score: number, rounds: number): string => {
-  if (score === rounds) return 'Every one. You know your symphonies.';
-  if (score >= rounds * 0.7) return 'A fine ear. Learn the ones you missed and try again.';
-  if (score >= rounds * 0.4)
-    return 'A good start. Each theme you learn makes the next game easier.';
-  return 'Every theme here has a story. Learn a few, then come back.';
+type Verdicts = (typeof CLASSICS_MESSAGES)['en']['quiz']['verdicts'];
+
+const verdictFor = (score: number, rounds: number, verdicts: Verdicts): string => {
+  if (score === rounds) return verdicts.all;
+  if (score >= rounds * 0.7) return verdicts.most;
+  if (score >= rounds * 0.4) return verdicts.some;
+  return verdicts.few;
 };
 
 const useStyles = themedStyles(({ colors, typography, emphasis }: Theme) =>

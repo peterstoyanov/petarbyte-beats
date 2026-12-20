@@ -44,7 +44,7 @@ describe('NameThatSymphony', () => {
       const choice =
         index % 2 === 0 ? round.answer : round.choices.find((each) => each !== round.answer);
       if (choice === undefined) throw new Error('A wrong choice.');
-      await fireEvent.press(screen.getByRole('button', { name: choiceLabel(choice) }));
+      await fireEvent.press(screen.getByRole('button', { name: choiceLabel(choice, 'en') }));
       expect(
         screen.getByText(new RegExp(index % 2 === 0 ? '^Right\\. ' : '^Not quite\\. ')),
       ).toBeOnTheScreen();
@@ -64,7 +64,7 @@ describe('NameThatSymphony', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Stop the theme' }));
     expect(SongPlayer.prototype.stop).toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Hear the theme again' }));
-    await fireEvent.press(screen.getByRole('button', { name: choiceLabel(round.answer) }));
+    await fireEvent.press(screen.getByRole('button', { name: choiceLabel(round.answer, 'en') }));
     await fireEvent.press(screen.getByRole('button', { name: 'Learn this theme' }));
     expect(onOpenTheme).toHaveBeenCalledWith(round.answer);
   });

@@ -20,11 +20,13 @@ import {
   type Star,
 } from '@/domain/classics/progress';
 import { choiceLabel } from '@/domain/classics/quiz';
+import { useLanguage, useMessages } from '@/features/language/LanguageProvider';
 import { READABLE_COLUMN } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles, useRipples } from '@/theme/ThemeProvider';
 
+import { CLASSICS_MESSAGES } from './classicsMessages';
 import { useClassicsProgress } from './ClassicsProvider';
 import { Stars } from './Stars';
 
@@ -111,25 +113,22 @@ type IntroProps = {
 
 const Intro: FC<IntroProps> = ({ stars, onOpenQuiz }) => {
   const styles = useStyles();
+  const messages = useMessages(CLASSICS_MESSAGES);
+  const words = messages.home;
   const ripples = useRipples();
   return (
     <View style={styles.intro}>
-      <Text style={styles.lead}>
-        {THEMES.length} themes from the great symphonies. Hear each one, play it, read it, then
-        write it as code.
-      </Text>
-      <Text style={styles.count}>
-        {stars} of {ALL_STARS} stars
-      </Text>
+      <Text style={styles.lead}>{words.lead(THEMES.length)}</Text>
+      <Text style={styles.count}>{words.stars(stars, ALL_STARS)}</Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityHint="Hear a theme and pick the symphony it is from"
+        accessibilityHint={words.quizHint}
         android_ripple={ripples.over}
         onPress={onOpenQuiz}
         style={({ pressed }) => [styles.quiz, IS_IOS && pressed && styles.pressed]}
       >
-        <Text style={styles.quizTitle}>Name that symphony</Text>
-        <Text style={styles.quizAbout}>Ten themes by ear. How many do you know?</Text>
+        <Text style={styles.quizTitle}>{messages.quizTitle}</Text>
+        <Text style={styles.quizAbout}>{words.quizAbout}</Text>
       </Pressable>
     </View>
   );
@@ -141,6 +140,7 @@ type LevelTitleProps = {
 
 const LevelTitle: FC<LevelTitleProps> = ({ section }) => {
   const styles = useStyles();
+  const words = useMessages(CLASSICS_MESSAGES).home;
   const before = LEVELS[section.index - 1];
   return (
     <View style={styles.levelTitle}>
@@ -149,13 +149,11 @@ const LevelTitle: FC<LevelTitleProps> = ({ section }) => {
           {section.index + 1} · {section.name}
         </Text>
         <Text style={styles.levelStars}>
-          {section.stars} of {section.data.length * STARS.length}
+          {words.levelStars(section.stars, section.data.length * STARS.length)}
         </Text>
       </View>
       {!section.isOpen && before !== undefined && (
-        <Text style={styles.lock}>
-          Earn {STARS_TO_OPEN_NEXT} stars in {before.name} to open it
-        </Text>
+        <Text style={styles.lock}>{words.lock(STARS_TO_OPEN_NEXT, before.name)}</Text>
       )}
     </View>
   );
@@ -171,11 +169,14 @@ type ThemeRowProps = {
 const ThemeRow: FC<ThemeRowProps> = memo(({ theme, earned, isOpen, onOpen }) => {
   const styles = useStyles();
   const ripples = useRipples();
+  const { locale } = useLanguage();
+  const words = CLASSICS_MESSAGES[locale].home;
+  const label = choiceLabel(theme, locale);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${choiceLabel(theme)}, ${theme.movement}`}
-      accessibilityHint={isOpen ? `${earned.length} of ${STARS.length} stars` : 'Locked'}
+      accessibilityLabel={`${label}, ${theme.movement}`}
+      accessibilityHint={isOpen ? words.stars(earned.length, STARS.length) : words.locked}
       accessibilityState={{ disabled: !isOpen }}
       disabled={!isOpen}
       android_ripple={ripples.over}
@@ -187,7 +188,7 @@ const ThemeRow: FC<ThemeRowProps> = memo(({ theme, earned, isOpen, onOpen }) => 
       ]}
     >
       <View style={styles.rowText}>
-        <Text style={styles.rowTitle}>{choiceLabel(theme)}</Text>
+        <Text style={styles.rowTitle}>{label}</Text>
         <Text numberOfLines={1} style={styles.rowAbout}>
           {theme.movement}
         </Text>
