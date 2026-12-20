@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PetarByte Beats: store screenshots</title>
+    <!-- No icon: without this line the browser asks the server for one it does not serve. -->
+    <link rel="icon" href="data:," />
+    <style>
+      @font-face {
+        font-family: 'Share Tech Mono';
+        src: url('/share-tech-mono.ttf') format('truetype');
+        font-display: block;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      /* Every length follows the picture's width, so both stores' sizes share one layout. */
+      .frame {
+        --unit: calc(var(--width) / 100);
+        position: relative;
+        box-sizing: border-box;
+        width: var(--width);
+        height: var(--height);
+        overflow: hidden;
+        padding-top: calc(var(--unit) * 9);
+        background:
+          radial-gradient(
+            120% 60% at 50% 0%,
+            color-mix(in srgb, var(--backdrop), white 14%) 0%,
+            transparent 70%
+          ),
+          linear-gradient(
+            180deg,
+            var(--backdrop) 0%,
+            color-mix(in srgb, var(--backdrop), black 45%) 100%
+          );
+        text-align: center;
+      }
+      .kicker {
+        margin: 0;
+        font:
+          calc(var(--unit) * 3.4) / 1 'Share Tech Mono',
+          monospace;
+        letter-spacing: 0.18em;
+        color: var(--kicker);
+        opacity: 0.8;
+      }
+      /*
+        The system face, as the phone itself writes: it has every letter of the four languages.
+        Its Bulgarian forms are off: under lang="bg" they turn д into g and т into m, which reads
+        as handwriting in a bold headline, while the app itself writes the plain forms.
+      */
+      .headline {
+        margin: calc(var(--unit) * 2.6) auto 0;
+        max-width: calc(var(--unit) * 86);
+        font:
+          800 calc(var(--unit) * 8.6) / 1.08 system-ui,
+          -apple-system,
+          sans-serif;
+        letter-spacing: -0.02em;
+        color: var(--headline);
+        text-wrap: balance;
+        font-feature-settings: 'locl' 0;
+      }
+      /*
+        The phone stands at one height below the words, whether they take one line or two, and
+        runs off the bottom, as if lifted from a table.
+      */
+      .phone {
+        position: absolute;
+        left: 50%;
+        top: calc(var(--unit) * 38);
+        width: var(--phone-width);
+        transform: translateX(-50%);
+        padding: calc(var(--unit) * 1.8);
+        border-radius: calc(var(--unit) * 11);
+        background: var(--body);
+        box-shadow:
+          0 calc(var(--unit) * 4) calc(var(--unit) * 12) rgb(0 0 0 / 0.45),
+          inset 0 0 0 calc(var(--unit) * 0.35) rgb(255 255 255 / 0.12);
+      }
+      .screen {
+        display: block;
+        width: 100%;
+        border-radius: calc(var(--unit) * 9.4);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <p class="kicker">PETARBYTE BEATS</p>
+      <h1 class="headline"></h1>
+      <div class="phone"><img class="screen" alt="" /></div>
+    </div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

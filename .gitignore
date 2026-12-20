@@ -90,3 +90,6 @@ coverage/
 
 # What the store tools record and render: footage and the promo video, made again on demand
 store/out/
+# The framed store screenshots, made again by store:screens and store:frames, about 60 MB a time
+fastlane/screenshots/
+fastlane/metadata/android/*/images/phoneScreenshots/
