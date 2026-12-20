@@ -207,6 +207,13 @@ built in each language from its outline, its key said by `keyNameIn` from
 `domain/classics/themeWords.ts`, which reads a key as the studio writes it, such as "Bb major".
 English screens keep the studio's spelling of a key, since the code uses it.
 
+The coach keeps its logic in English and its words beside it. `domain/coach/lessonWords.ts` and
+`topicWords.ts` hold each language's paragraphs of words for the lessons and topics, and
+`translatedText` puts them in place of English's while keeping every block of code, so a lesson's
+checks and help, and a topic's buttons, are the same in every language. A translated topic is still
+found by its English keywords, and `findTopic` reads a question with the language's filler words
+and endings. `readCommand` and `explainLine` take the language too.
+
 ## Audio
 
 The sound engine runs on [React Native Audio API](https://docs.swmansion.com/react-native-audio-api/),

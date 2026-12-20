@@ -55,6 +55,9 @@ Most of it is held by tests, so a change that would get the app sent back fails 
 
 ### By hand in App Store Connect
 
+- [ ] **Languages:** the listing is in English, Spanish (`es-ES`, `es-MX`) and German (`de-DE`).
+      App Store Connect offers no Bulgarian, so the app speaks it but its listing there does not.
+      Screenshots are English for now, which the App Store shows where a language has none.
 - [ ] **App Privacy:** "Data Not Collected". The recordings never leave the phone unless the person
       shares them, which Apple does not count as collecting.
 - [ ] **Age rating:** answer "None" or "No" to every question. The app opens links in the browser,
@@ -127,6 +130,9 @@ Most of it is held by tests, so a change that would get the app sent back fails 
 - [ ] **Closed test:** a personal developer account made after 13 November 2023 needs a closed test
       with at least 12 testers opted in for 14 days in a row before it can apply for production.
 - [ ] **Identity:** the developer account's identity is verified.
+- [ ] **Languages:** the listing is in English, Bulgarian (`bg`), Spanish (`es-ES`, `es-419`) and
+      German (`de-DE`). The screenshots and the feature graphic are English for now, which Play
+      shows in every language that has none of its own.
 
 ## Sources
 
