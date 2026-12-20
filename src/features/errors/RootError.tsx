@@ -4,11 +4,14 @@ import { useCallback, useEffect, type FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useMessages } from '@/features/language/LanguageProvider';
 import { reportProblem } from '@/platform/reportProblem';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
+
+import { ERROR_MESSAGES } from './errorMessages';
 
 /**
  * What the app shows when a screen fails to draw. The launch screen waits for the app to be
@@ -16,6 +19,7 @@ import { Button } from '@/ui/Button';
  */
 export const RootError: FC<ErrorBoundaryProps> = ({ error, retry }) => {
   const styles = useStyles();
+  const words = useMessages(ERROR_MESSAGES);
 
   useEffect(() => {
     SplashScreen.hide();
@@ -31,12 +35,12 @@ export const RootError: FC<ErrorBoundaryProps> = ({ error, retry }) => {
     <SafeAreaView style={styles.screen}>
       <View style={styles.content}>
         <Text accessibilityRole="header" style={styles.title}>
-          Something went wrong
+          {words.title}
         </Text>
         <Text selectable style={styles.message}>
           {error.message}
         </Text>
-        <Button label="Try again" onPress={tryAgain} />
+        <Button label={words.tryAgain} onPress={tryAgain} />
       </View>
     </SafeAreaView>
   );

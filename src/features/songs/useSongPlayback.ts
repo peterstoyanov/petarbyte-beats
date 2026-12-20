@@ -3,12 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePlayer } from '@/audio/player/PlayerProvider';
 import type { PlaybackSettings } from '@/audio/player/songPlayer';
 import type { Song } from '@/domain/song/types';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { useNotice } from '@/features/notice/useNotice';
 import type { Preset } from '@/presets/catalog';
 import { openPreset } from '@/presets/openPreset';
 
-const PIANO_MISSING = 'The piano recordings did not load, so the piano is silent.';
-const PLAYBACK_FAILED = 'Playback stopped because of an error. Try again.';
+import { SONGS_MESSAGES } from './songsMessages';
 
 export type SongPlayback = {
   /** The preset playing now, if any. */
@@ -25,14 +25,15 @@ export const useSongPlayback = (): SongPlayback => {
   const { getPlayer, listenForErrors } = usePlayer();
   const [playingId, setPlayingId] = useState<string | undefined>(undefined);
   const { notice, tell, clear } = useNotice();
+  const words = useMessages(SONGS_MESSAGES);
   /** The song asked for last, so the answer to an earlier request cannot override it. */
   const latestRequest = useRef<string | undefined>(undefined);
 
   const fail = useCallback(() => {
     latestRequest.current = undefined;
     setPlayingId(undefined);
-    tell(PLAYBACK_FAILED);
-  }, [tell]);
+    tell(words.failed);
+  }, [tell, words]);
 
   // The player is shared, so an error in a song another screen plays is not this list's to report.
   useEffect(
@@ -55,14 +56,14 @@ export const useSongPlayback = (): SongPlayback => {
         .then(() => getPlayer().play(settingsFor(openPreset(preset))))
         .then(
           (outcome) => {
-            if (isLatest() && outcome === 'playing-without-piano') tell(PIANO_MISSING);
+            if (isLatest() && outcome === 'playing-without-piano') tell(words.pianoMissing);
           },
           () => {
             if (isLatest()) fail();
           },
         );
     },
-    [getPlayer, fail, tell, clear],
+    [getPlayer, fail, tell, clear, words],
   );
 
   const stop = useCallback(() => {

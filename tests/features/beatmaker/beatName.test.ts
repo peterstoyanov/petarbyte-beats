@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { beatDetails, beatName } from '@/features/beatmaker/beatName';
+import { beatDetails, beatKeyIn, beatName } from '@/features/beatmaker/beatName';
 
 describe('beatName', () => {
   it('calls a beat after the composed song it is, with its genre', () => {
@@ -27,5 +27,26 @@ describe('beatDetails', () => {
     expect(beatDetails(beatName({ style: 'amapiano', seed: 2 }), details)).toBe(
       '112 BPM · A minor',
     );
+  });
+});
+
+describe('beatName in other languages', () => {
+  it('keeps a song its title but says a genre named in plain words in the language', () => {
+    expect(beatName({ style: 'disco', seed: 1 }, 'bg')).toEqual({
+      title: 'Mirror Ball Sax',
+      genre: 'Фънк и диско',
+    });
+    expect(beatName({ style: 'disco', seed: 2 }, 'de').title).toBe('Funk und Disco');
+  });
+
+  it('keeps the names a scene gives its genre everywhere', () => {
+    expect(beatName({ style: 'amapiano', seed: 2 }, 'es').title).toBe('Amapiano');
+  });
+});
+
+describe('beatKeyIn', () => {
+  it('keeps the studio’s key in English and says it in the language otherwise', () => {
+    expect(beatKeyIn('Bb major', 'en')).toBe('Bb major');
+    expect(beatKeyIn('A minor', 'bg')).toBe('ла минор');
   });
 });

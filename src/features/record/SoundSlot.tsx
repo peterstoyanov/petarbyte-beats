@@ -1,13 +1,15 @@
 import type { FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { GUIDED_TAKES, TAKE_ROLES, type TakeRole } from '@/domain/recording/guidedTakes';
+import { TAKE_ROLES, type TakeRole } from '@/domain/recording/guidedTakes';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 import { Waveform } from '@/ui/Waveform';
 
+import { RECORD_MESSAGES } from './recordMessages';
 import type { KeptTake } from './useSoundRecording';
 
 type SoundSlotProps = {
@@ -24,29 +26,35 @@ type SoundSlotProps = {
  */
 export const SoundSlot: FC<SoundSlotProps> = ({ role, kept, onListen, onMove, onRemove }) => {
   const styles = useStyles();
-  const wanted = GUIDED_TAKES[role];
+  const words = useMessages(RECORD_MESSAGES);
   const nextRole = TAKE_ROLES[(TAKE_ROLES.indexOf(role) + 1) % TAKE_ROLES.length] ?? role;
+  const name = words.roles[role];
+  const nextName = words.roles[nextRole];
   return (
     <View style={styles.slot}>
       <View style={styles.heading}>
-        <Text style={styles.role}>{role.toUpperCase()}</Text>
-        <Text style={styles.title}>{wanted.title}</Text>
+        <Text style={styles.role}>{name.toUpperCase()}</Text>
+        <Text style={styles.title}>{words.wanted[role]}</Text>
       </View>
       {kept === undefined ? (
-        <Text style={styles.hint}>{wanted.hint}</Text>
+        <Text style={styles.hint}>{words.hints[role]}</Text>
       ) : (
         <>
-          <Waveform waveform={kept.waveform} label="The waveform of the take" />
+          <Waveform waveform={kept.waveform} label={words.waveform} />
           <View style={styles.actions}>
-            <Button label="Play" spoken={`Play the ${role}`} onPress={() => onListen(role)} />
             <Button
-              label={`To ${nextRole}`}
-              spoken={`Move the ${role} to the ${nextRole}`}
+              label={words.play}
+              spoken={words.playRole(name)}
+              onPress={() => onListen(role)}
+            />
+            <Button
+              label={words.moveTo(nextName)}
+              spoken={words.moveRole(name, nextName)}
               onPress={() => onMove(role)}
             />
             <Button
-              label="Delete"
-              spoken={`Delete the ${role}`}
+              label={words.delete}
+              spoken={words.deleteRole(name)}
               isDestructive
               onPress={() => onRemove(role)}
             />

@@ -100,6 +100,7 @@ export const START_MESSAGES = defineMessages({
           `${themes} themes from the great symphonies. Hear them, play them, read them, code them`,
       },
     },
+    screenTitle: 'Start',
     tour: { title: 'What it can do', about: 'Every feature, one tap from trying it' },
     manifesto: { title: 'Manifesto', about: 'Why it is made, by Petar Stoyanov' },
     footer: {
@@ -215,6 +216,7 @@ export const START_MESSAGES = defineMessages({
           `${themes} теми от великите симфонии. Чуй ги, свири ги, чети ги, програмирай ги`,
       },
     },
+    screenTitle: 'Начало',
     tour: { title: 'Какво може', about: 'Всяка функция, на едно докосване' },
     manifesto: { title: 'Манифест', about: 'Защо е създадено, от Петър Стоянов' },
     footer: {
@@ -330,6 +332,7 @@ export const START_MESSAGES = defineMessages({
           `${themes} temas de las grandes sinfonías. Escúchalos, tócalos, léelos, prográmalos`,
       },
     },
+    screenTitle: 'Inicio',
     tour: { title: 'Qué puede hacer', about: 'Cada función, a un toque de probarla' },
     manifesto: { title: 'Manifiesto', about: 'Por qué existe, por Petar Stoyanov' },
     footer: {
@@ -447,6 +450,7 @@ export const START_MESSAGES = defineMessages({
           `${themes} Themen der großen Sinfonien. Hören, spielen, lesen, programmieren`,
       },
     },
+    screenTitle: 'Start',
     tour: { title: 'Was es kann', about: 'Jede Funktion, einen Tipp vom Ausprobieren entfernt' },
     manifesto: { title: 'Manifest', about: 'Warum es das gibt, von Petar Stoyanov' },
     footer: {

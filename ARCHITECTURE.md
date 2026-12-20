@@ -201,6 +201,12 @@ musician writes them, since the code uses the same words. An error that has to b
 language carries its reason rather than its sentence, as `BringInError` does with a
 `BringInProblem`, and the screen that shows it picks the words.
 
+The song list's words live in `presets/presetWords.ts`: the shelves, the titles of the classics,
+the lines of the written songs and the few genres named in plain words. A composed song's line is
+built in each language from its outline, its key said by `keyNameIn` from
+`domain/classics/themeWords.ts`, which reads a key as the studio writes it, such as "Bb major".
+English screens keep the studio's spelling of a key, since the code uses it.
+
 ## Audio
 
 The sound engine runs on [React Native Audio API](https://docs.swmansion.com/react-native-audio-api/),

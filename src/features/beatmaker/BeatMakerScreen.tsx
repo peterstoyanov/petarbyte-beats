@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { formatDuration, songSeconds } from '@/domain/song/timing';
 import type { Song } from '@/domain/song/types';
+import { useLanguage, useMessages } from '@/features/language/LanguageProvider';
 import { READABLE_COLUMN } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE, HEADLINE_MAX_FONT_SCALE } from '@/theme/textScale';
@@ -13,23 +14,14 @@ import { Button } from '@/ui/Button';
 import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
 
 import { BeatGrid } from './BeatGrid';
-import { beatDetails, beatName } from './beatName';
+import { BEAT_MAKER_MESSAGES } from './beatMakerMessages';
+import { beatDetails, beatKeyIn, beatName } from './beatName';
 import type { BeatMaker, BeatPart } from './useBeatMaker';
-import type { TuneStatus } from './useTuneTake';
 import type { VideoExport } from './useVideoExport';
 
 const PLAY_BUTTON_SIZE = 112;
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
-
-/** What the screen says about the tune, but for one kept, which names its key. */
-const TUNE_MESSAGES = {
-  none: 'Hum or whistle a few notes, and every beat plays them as its hook.',
-  recording: 'Listening. Hum or whistle now.',
-  'no-tune': 'No notes were heard. Hum or whistle a little longer, and clearly.',
-  'no-microphone': 'The app cannot hear you. Let it use the microphone in Settings.',
-  failed: 'The microphone did not record. Try again.',
-} as const satisfies Record<Exclude<TuneStatus, 'kept'>, string>;
 
 type BeatMakerScreenProps = {
   readonly maker: BeatMaker;
@@ -44,27 +36,30 @@ type BeatMakerScreenProps = {
  */
 export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpenSettings }) => {
   const styles = useStyles();
+  const words = useMessages(BEAT_MAKER_MESSAGES);
+  const { locale } = useLanguage();
   const { beat, isPlaying, tune } = maker;
 
   if (beat === undefined) {
     return (
       <SafeAreaView edges={['bottom']} style={[styles.screen, styles.content]}>
-        <Text style={styles.message}>Making a beat of your sounds…</Text>
+        <Text style={styles.message}>{words.making}</Text>
       </SafeAreaView>
     );
   }
 
   const { plan, song } = beat;
-  const name = beatName(plan.recipe);
+  const name = beatName(plan.recipe, locale);
+  const key = beatKeyIn(song.key, locale);
   const parts: readonly Choice<BeatPart>[] = [
-    { value: 'hook', label: 'The hook' },
-    { value: 'song', label: `Whole song, ${formatDuration(songSeconds(song))}` },
+    { value: 'hook', label: words.hook },
+    { value: 'song', label: words.wholeSong(formatDuration(songSeconds(song))) },
   ];
   return (
     <SafeAreaView edges={['bottom']} style={styles.screen}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <View style={styles.about}>
-          <Text style={styles.kicker}>BEAT {beat.number}</Text>
+          <Text style={styles.kicker}>{words.beat(beat.number).toUpperCase()}</Text>
           <Text
             maxFontSizeMultiplier={HEADLINE_MAX_FONT_SCALE}
             accessibilityRole="header"
@@ -73,7 +68,7 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpen
             {name.title}
           </Text>
           <Text style={styles.detail}>
-            {beatDetails(name, [`${song.bpm} BPM`, `swing ${song.swing}%`, song.key])}
+            {beatDetails(name, [`${song.bpm} BPM`, words.swing(song.swing), key])}
           </Text>
           <Text style={styles.sections}>{sectionsOf(song).join(' · ')}</Text>
         </View>
@@ -83,7 +78,7 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpen
         {/* The chips span the screen from edge to edge, as the content's padding is theirs. */}
         <View style={styles.parts}>
           <ChoiceChips
-            name="Play"
+            name={words.play}
             choices={parts}
             selected={maker.part}
             onSelect={maker.playPart}
@@ -93,7 +88,7 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpen
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={isPlaying ? 'Stop' : 'Play'}
+          accessibilityLabel={isPlaying ? words.stop : words.play}
           onPress={maker.togglePlay}
           style={({ pressed }) => [
             styles.playButton,
@@ -110,51 +105,45 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpen
         </Pressable>
 
         <View style={styles.actions}>
-          <Button label="Again" spoken="Another beat" onPress={maker.again} />
-          <Button label="Not this one" spoken="Never this beat again" onPress={maker.skip} />
+          <Button label={words.again} spoken={words.againSpoken} onPress={maker.again} />
+          <Button label={words.skip} spoken={words.skipSpoken} onPress={maker.skip} />
           <Button
-            label={beat.isLiked ? 'Liked' : 'Like'}
-            spoken={beat.isLiked ? 'Liked. Tap to take the like back' : 'Like'}
+            label={beat.isLiked ? words.liked : words.like}
+            spoken={beat.isLiked ? words.likedSpoken : words.like}
             onPress={maker.toggleLike}
           />
         </View>
         <View style={styles.tune}>
-          <Text style={styles.kicker}>YOUR TUNE</Text>
+          <Text style={styles.kicker}>{words.yourTune.toUpperCase()}</Text>
           <Text accessibilityLiveRegion="polite" style={styles.message}>
-            {tune.status === 'kept'
-              ? `Every beat plays your tune as its hook, in ${song.key}.`
-              : TUNE_MESSAGES[tune.status]}
+            {tune.status === 'kept' ? words.tuneKept(key) : words.tunes[tune.status]}
           </Text>
           <View style={styles.actions}>
             {tune.status === 'recording' ? (
-              <Button label="Stop" spoken="Stop recording the tune" onPress={tune.stop} />
+              <Button label={words.stop} spoken={words.stopTune} onPress={tune.stop} />
             ) : (
               <Button
-                label={tune.status === 'kept' ? 'Whistle again' : 'Whistle a tune'}
+                label={tune.status === 'kept' ? words.whistleAgain : words.whistle}
                 onPress={tune.record}
               />
             )}
             {tune.status === 'kept' && (
-              <Button
-                label="No tune"
-                spoken="Play the beats without the tune"
-                onPress={tune.clear}
-              />
+              <Button label={words.noTune} spoken={words.noTuneSpoken} onPress={tune.clear} />
             )}
             {tune.status === 'no-microphone' && (
-              <Button label="Open Settings" onPress={onOpenSettings} />
+              <Button label={words.openSettings} onPress={onOpenSettings} />
             )}
           </View>
         </View>
 
         <View style={styles.actions}>
           <Button
-            label={video.isMaking ? 'Making the video…' : 'Make a video'}
-            spoken={video.isMaking ? 'Making the video' : 'Make a video for reels'}
+            label={video.isMaking ? words.makingVideo : words.makeVideo}
+            spoken={video.isMaking ? words.makingVideoSpoken : words.makeVideoSpoken}
             isDisabled={video.isMaking}
             onPress={video.make}
           />
-          <Button label="Open in the studio" onPress={maker.open} />
+          <Button label={words.openInStudio} onPress={maker.open} />
         </View>
         {video.problem !== undefined && (
           <Text accessibilityLiveRegion="polite" style={styles.message}>
@@ -162,10 +151,7 @@ export const BeatMakerScreen: FC<BeatMakerScreenProps> = ({ maker, video, onOpen
           </Text>
         )}
 
-        <Text style={styles.footnote}>
-          A beat you turn down never comes back, and the styles you like come more often. This is
-          kept on this phone only, and a tune keeps only its notes, never the sound.
-        </Text>
+        <Text style={styles.footnote}>{words.footnote}</Text>
       </ScrollView>
     </SafeAreaView>
   );

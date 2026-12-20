@@ -1,6 +1,7 @@
 import { useCallback, useState, type FC } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
+import { useMessages } from '@/features/language/LanguageProvider';
 import { reportProblem } from '@/platform/reportProblem';
 import { fileInstrumentStore, type InstrumentStore } from '@/storage/instrumentFiles';
 import { fileRecordingStore, type RecordingStore } from '@/storage/recordingFiles';
@@ -9,13 +10,9 @@ import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 
-type ForgetState = 'kept' | 'forgotten' | 'failed';
+import { RECORD_MESSAGES } from './recordMessages';
 
-const STATE_MESSAGES = {
-  kept: 'The sounds you record or bring in stay on this phone, and are never uploaded.',
-  forgotten: 'Your sounds are deleted.',
-  failed: 'Your sounds could not be deleted. Try again.',
-} as const satisfies Record<ForgetState, string>;
+type ForgetState = 'kept' | 'forgotten' | 'failed';
 
 type ForgetRecordingsProps = {
   readonly store?: Pick<RecordingStore, 'removeAll'>;
@@ -31,6 +28,7 @@ export const ForgetRecordings: FC<ForgetRecordingsProps> = ({
   instruments = fileInstrumentStore,
 }) => {
   const styles = useStyles();
+  const { forget: words } = useMessages(RECORD_MESSAGES);
   const [state, setState] = useState<ForgetState>('kept');
 
   const forget = useCallback(() => {
@@ -44,24 +42,20 @@ export const ForgetRecordings: FC<ForgetRecordingsProps> = ({
   }, [store, instruments]);
 
   const confirm = useCallback(() => {
-    Alert.alert(
-      'Delete your sounds?',
-      'Every sound you recorded or brought in goes. Beats that used them play the app’s own sounds in their place.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: forget },
-      ],
-    );
-  }, [forget]);
+    Alert.alert(words.ask, words.askAbout, [
+      { text: words.cancel, style: 'cancel' },
+      { text: words.delete, style: 'destructive', onPress: forget },
+    ]);
+  }, [forget, words]);
 
   return (
     <View style={styles.section}>
       <Text accessibilityLiveRegion="polite" style={styles.text}>
-        {STATE_MESSAGES[state]}
+        {words.states[state]}
       </Text>
       {state !== 'forgotten' && (
         <View style={styles.button}>
-          <Button label="Delete my sounds" isDestructive onPress={confirm} />
+          <Button label={words.button} isDestructive onPress={confirm} />
         </View>
       )}
     </View>

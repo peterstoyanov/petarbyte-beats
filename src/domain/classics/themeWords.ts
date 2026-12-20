@@ -238,8 +238,14 @@ export const workTitleIn = (theme: ThemeSource, locale: Locale): string => {
 };
 
 /** The key of the theme's signature, as people say it: "E-flat major", "ми бемол мажор". */
-export const keyTitleIn = (key: KeySignature, locale: Locale): string => {
-  const studioName = keyName(key);
+export const keyTitleIn = (key: KeySignature, locale: Locale): string =>
+  keyNameIn(keyName(key), locale);
+
+/**
+ * A key the studio names, as "Bb major" or "F# minor", in a language: "си бемол мажор",
+ * "fa sostenido menor", "fis-Moll". A key in a mode other than major or minor stays as named.
+ */
+export const keyNameIn = (studioName: string, locale: Locale): string => {
   const [, letter, accidental, mode] = KEY_PATTERN.exec(studioName) ?? [];
   const read = readKey(letter, accidental, mode);
   return read === undefined ? studioName : keyOf(read, locale);

@@ -2,10 +2,13 @@ import { memo, type FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { SongRecipe } from '@/domain/composer/composeSong';
-import type { Preset } from '@/presets/catalog';
+import { useLanguage, useMessages } from '@/features/language/LanguageProvider';
+import { presetNoteIn, presetTitleIn, type Preset } from '@/presets/catalog';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useRipples } from '@/theme/ThemeProvider';
+
+import { SONGS_MESSAGES } from './songsMessages';
 
 /** iOS shows a press by shrinking what is pressed a little; Android uses its ripple instead. */
 const PRESSED_SCALE = 0.96;
@@ -31,41 +34,45 @@ export const SongRow: FC<SongRowProps> = memo(
     const styles = useStyles();
     const ripples = useRipples();
     const recipe = 'recipe' in preset ? preset.recipe : undefined;
+    const words = useMessages(SONGS_MESSAGES);
+    const { locale } = useLanguage();
+    const title = presetTitleIn(preset, locale);
+    const note = presetNoteIn(preset, locale);
     return (
       <View style={styles.panel}>
         <View style={styles.row}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Open ${preset.title}`}
-            accessibilityHint={preset.note}
+            accessibilityLabel={words.open(title)}
+            accessibilityHint={note}
             android_ripple={ripples.over}
             onPress={() => onOpen(preset)}
             style={({ pressed }) => [styles.open, IS_IOS && pressed && styles.pressed]}
           >
-            <Text style={styles.title}>{preset.title}</Text>
-            <Text style={styles.note}>{preset.note}</Text>
+            <Text style={styles.title}>{title}</Text>
+            <Text style={styles.note}>{note}</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${isPlaying ? 'Stop' : 'Play'} ${preset.title}`}
+            accessibilityLabel={isPlaying ? words.stopSong(title) : words.playSong(title)}
             android_ripple={ripples.over}
             onPress={() => (isPlaying ? onStop() : onPlay(preset))}
             style={({ pressed }) => [styles.listen, IS_IOS && pressed && styles.pressed]}
           >
-            <Text style={styles.action}>{isPlaying ? 'Stop' : 'Play'}</Text>
+            <Text style={styles.action}>{isPlaying ? words.stop : words.play}</Text>
           </Pressable>
         </View>
         {isPlaying && recipe !== undefined && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Make ${preset.title} with my sounds`}
-            accessibilityHint="Its drums play the sounds you record"
+            accessibilityLabel={words.mineSpoken(title)}
+            accessibilityHint={words.mineHint}
             android_ripple={ripples.over}
             onPress={() => onMakeWithMySounds(recipe)}
             style={({ pressed }) => [styles.mine, IS_IOS && pressed && styles.pressed]}
           >
-            <Text style={styles.action}>Make it with my sounds</Text>
-            <Text style={styles.note}>Its drums play a knock, a clap and a tick of yours</Text>
+            <Text style={styles.action}>{words.mine}</Text>
+            <Text style={styles.note}>{words.mineAbout}</Text>
           </Pressable>
         )}
       </View>

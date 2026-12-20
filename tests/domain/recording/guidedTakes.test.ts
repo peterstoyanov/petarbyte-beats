@@ -20,9 +20,8 @@ const RECORDINGS = {
 };
 
 describe('GUIDED_TAKES', () => {
-  it('asks for every role, each with a drum to stand in for it', () => {
+  it('gives every role a drum to stand in for it', () => {
     for (const role of TAKE_ROLES) {
-      expect(GUIDED_TAKES[role].title.length).toBeGreaterThan(0);
       expect(isDrumId(GUIDED_TAKES[role].standIn)).toBe(true);
     }
   });

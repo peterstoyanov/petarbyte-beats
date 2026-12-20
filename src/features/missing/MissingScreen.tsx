@@ -2,10 +2,13 @@ import { useRouter } from 'expo-router';
 import { useCallback, type FC } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
+import { useMessages } from '@/features/language/LanguageProvider';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
+
+import { MISSING_MESSAGES } from './missingMessages';
 
 type MissingScreenProps = {
   /** What was asked for and is not there, in one sentence. */
@@ -19,6 +22,7 @@ type MissingScreenProps = {
 export const MissingScreen: FC<MissingScreenProps> = ({ message }) => {
   const styles = useStyles();
   const router = useRouter();
+  const words = useMessages(MISSING_MESSAGES);
   const goToStart = useCallback(() => router.dismissTo('/'), [router]);
   return (
     // Some screens' headers are see-through glass, drawn over the screen; this one makes room.
@@ -30,7 +34,7 @@ export const MissingScreen: FC<MissingScreenProps> = ({ message }) => {
       <Text accessibilityRole="header" style={styles.message}>
         {message}
       </Text>
-      <Button label="Go to the start" onPress={goToStart} />
+      <Button label={words.goToStart} onPress={goToStart} />
     </ScrollView>
   );
 };

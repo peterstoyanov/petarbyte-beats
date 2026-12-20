@@ -17,13 +17,13 @@ describe('openPreset', () => {
 
   it('names the song and the line when built-in code has a mistake', () => {
     const broken: Preset = {
-      id: 'broken',
+      id: 'empty',
       title: 'Broken',
       note: 'A song with a typo',
       group: 'loops',
       code: 'var song = new Song();\nsong.Tempo = 3;',
     };
 
-    expect(() => openPreset(broken)).toThrow('The built-in song "broken" fails on line 2');
+    expect(() => openPreset(broken)).toThrow('The built-in song "empty" fails on line 2');
   });
 });

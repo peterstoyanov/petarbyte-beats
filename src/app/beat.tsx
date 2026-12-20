@@ -5,10 +5,12 @@ import { Alert } from 'react-native';
 import { parseBeatRecipe, type BeatRecipe } from '@/domain/beatmaker/makeBeat';
 import { TAKE_ROLES, type TakeRecordings, type TakeRole } from '@/domain/recording/guidedTakes';
 import { parseRecordingName, type RecordingName } from '@/domain/song/ids';
+import { BEAT_MAKER_MESSAGES } from '@/features/beatmaker/beatMakerMessages';
 import { BeatMakerScreen } from '@/features/beatmaker/BeatMakerScreen';
 import { useBeatMaker } from '@/features/beatmaker/useBeatMaker';
 import { useVideoExport } from '@/features/beatmaker/useVideoExport';
 import { useDraftActions, useDraftState } from '@/features/draft/DraftProvider';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { openSettings } from '@/platform/openSettings';
 import { reportProblem } from '@/platform/reportProblem';
 
@@ -42,6 +44,7 @@ const BeatMaker: FC<BeatMakerProps> = ({ recordings, first }) => {
   const router = useRouter();
   const draft = useDraftState();
   const { saveDraft } = useDraftActions();
+  const words = useMessages(BEAT_MAKER_MESSAGES);
 
   const openBeat = useCallback(
     (code: string) => {
@@ -53,16 +56,12 @@ const BeatMaker: FC<BeatMakerProps> = ({ recordings, first }) => {
         open();
         return;
       }
-      Alert.alert(
-        'Replace your song?',
-        'This beat takes the place of the song you were working on.',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Replace', style: 'destructive', onPress: open },
-        ],
-      );
+      Alert.alert(words.replace, words.replaceAbout, [
+        { text: words.cancel, style: 'cancel' },
+        { text: words.replaceButton, style: 'destructive', onPress: open },
+      ]);
     },
-    [draft, router, saveDraft],
+    [draft, router, saveDraft, words],
   );
   const maker = useBeatMaker({ recordings, onOpen: openBeat, ...(first && { first }) });
   const video = useVideoExport({
@@ -77,7 +76,7 @@ const BeatMaker: FC<BeatMakerProps> = ({ recordings, first }) => {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Your beat' }} />
+      <Stack.Screen options={{ title: words.title }} />
       <BeatMakerScreen maker={maker} video={video} onOpenSettings={showSettings} />
     </>
   );
