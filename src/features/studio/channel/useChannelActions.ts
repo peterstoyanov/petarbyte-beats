@@ -3,14 +3,15 @@ import { useCallback, useMemo } from 'react';
 import { isCodeName, requireChannelId, type ChannelId } from '@/domain/song/ids';
 import { SONG_LIMITS } from '@/domain/song/limits';
 import type { Channel } from '@/domain/song/types';
-import { soundLabel, type SoundId } from '@/domain/sounds/catalog';
+import type { SoundId } from '@/domain/sounds/catalog';
+import { soundLabelIn } from '@/domain/sounds/soundWords';
 import type { YourSound } from '@/domain/sounds/yourSound';
 import { yourSoundLabel } from '@/domain/sounds/yourSoundName';
+import { useLanguage, useMessages } from '@/features/language/LanguageProvider';
 import type { RenameRefusal } from '@/features/studio/patterns/RenameDialog';
 import type { ChannelEditor } from '@/features/studio/useChannelEdits';
 
-/** What the studio says when a song has as many channels as it can, as the web studio does. */
-export const CHANNELS_FULL = `${SONG_LIMITS.maxChannels} channels at most.`;
+import { CHANNEL_MESSAGES } from './channelMessages';
 
 type ChannelActionsSpec = {
   readonly editor: Pick<
@@ -44,27 +45,31 @@ export const useChannelActions = ({
   tell,
 }: ChannelActionsSpec): ChannelActions => {
   const { addChannel, addYourSound, renameChannel, deleteChannel } = editor;
+  const words = useMessages(CHANNEL_MESSAGES);
+  const { locale } = useLanguage();
+  /** What the studio says when a song has as many channels as it can, as the web studio does. */
+  const full = words.full(SONG_LIMITS.maxChannels);
 
   const add = useCallback(
     (sound: SoundId) => {
       const channel = addChannel(sound);
-      if (channel === undefined) return tell(CHANNELS_FULL);
+      if (channel === undefined) return tell(full);
       hear(channel);
-      tell(`Added ${soundLabel(sound)} as "${channel.id}".`);
+      tell(words.added(soundLabelIn(sound, locale), channel.id));
       openInRoll(channel);
     },
-    [addChannel, hear, tell, openInRoll],
+    [addChannel, hear, tell, openInRoll, full, words, locale],
   );
 
   const addYours = useCallback(
     (sound: YourSound) => {
       const channel = addYourSound(sound);
-      if (channel === undefined) return tell(CHANNELS_FULL);
+      if (channel === undefined) return tell(full);
       hear(channel);
-      tell(`Added ${yourSoundLabel(sound.name)} as "${channel.id}".`);
+      tell(words.added(yourSoundLabel(sound.name), channel.id));
       openInRoll(channel);
     },
-    [addYourSound, hear, tell, openInRoll],
+    [addYourSound, hear, tell, openInRoll, full, words],
   );
 
   const rename = useCallback(
@@ -82,9 +87,9 @@ export const useChannelActions = ({
     (channelId: ChannelId) => {
       deleteChannel(channelId);
       closePanel();
-      tell(`Deleted ${channelId}. Undo brings it back.`);
+      tell(words.deleted(channelId));
     },
-    [deleteChannel, closePanel, tell],
+    [deleteChannel, closePanel, tell, words],
   );
 
   return useMemo(() => ({ add, addYours, rename, remove }), [add, addYours, rename, remove]);

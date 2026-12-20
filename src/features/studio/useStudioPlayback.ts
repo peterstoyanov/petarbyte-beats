@@ -22,18 +22,20 @@ import type {
 import type { SoundId } from '@/domain/sounds/catalog';
 import { previewPhrase } from '@/domain/sounds/previewPhrase';
 import { standInFor, type YourSound } from '@/domain/sounds/yourSound';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { useNotice } from '@/features/notice/useNotice';
 import { reportProblem } from '@/platform/reportProblem';
 
-const PIANO_MISSING = 'The piano recordings did not load, so the piano is silent.';
-const RECORDINGS_MISSING =
-  'Some of your sounds are no longer on this phone, so the app’s own play in their place.';
+import { STUDIO_MESSAGES } from './studioMessages';
+
+type StudioWords = (typeof STUDIO_MESSAGES)['en'];
+
 /** What the studio says when a song plays without some of its sounds. */
-const OUTCOME_NOTICES: Partial<Record<PlayOutcome, string>> = {
-  'playing-without-piano': PIANO_MISSING,
-  'playing-without-recordings': RECORDINGS_MISSING,
+const outcomeNotice = (outcome: PlayOutcome, words: StudioWords): string | undefined => {
+  if (outcome === 'playing-without-piano') return words.pianoMissing;
+  if (outcome === 'playing-without-recordings') return words.recordingsMissing;
+  return undefined;
 };
-const PLAYBACK_FAILED = 'Playback stopped because of an error. Try again.';
 
 /** How hard a tapped drum sounds, as in the web studio. */
 const AUDITION_VELOCITY = { 1: 0.75, 2: 1 } as const satisfies Record<Exclude<DrumStep, 0>, number>;
@@ -105,6 +107,7 @@ export const useStudioPlayback = ({
 }: StudioPlaybackSpec): StudioPlayback => {
   const { getPlayer, listenForErrors } = usePlayer();
   const { notice, tell, clear } = useNotice();
+  const words = useMessages(STUDIO_MESSAGES);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMetronomeOn, setIsMetronomeOn] = useState(false);
   /** The step stepped to last, shown while the song is stopped. */
@@ -137,8 +140,8 @@ export const useStudioPlayback = ({
     requestCount.current++;
     isOwnSongPlaying.current = false;
     setIsPlaying(false);
-    tell(PLAYBACK_FAILED);
-  }, [tell]);
+    tell(words.playbackFailed);
+  }, [tell, words]);
 
   // The player is shared, so an error in a song another screen plays is not the studio's to report.
   useEffect(
@@ -180,7 +183,7 @@ export const useStudioPlayback = ({
         .then(() => getPlayer().play(startSettings))
         .then(
           (outcome) => {
-            const message = OUTCOME_NOTICES[outcome];
+            const message = outcomeNotice(outcome, words);
             if (isLatest() && message !== undefined) tell(message);
           },
           () => {
@@ -188,7 +191,7 @@ export const useStudioPlayback = ({
           },
         );
     },
-    [getPlayer, clear, tell, fail],
+    [getPlayer, clear, tell, fail, words],
   );
 
   // Before the next tap, as the song editor's refs, so a tap never reads the settings of before.
@@ -220,12 +223,12 @@ export const useStudioPlayback = ({
       const steps = stepCount(pattern.bars);
       const step = steppedTo(from, move, steps);
       setStepped({ patternName: pattern.name, step });
-      AccessibilityInfo.announceForAccessibility(`Step ${step + 1} of ${steps}`);
+      AccessibilityInfo.announceForAccessibility(words.step(step + 1, steps));
       hasPlayed.current = true;
       const single = { song: latest.song, pattern, step, isMetronomeOn: latest.isMetronomeOn };
       playQuietly(() => getPlayer().playStep(single), 'A step could not be played.');
     },
-    [stop, getPlayer],
+    [stop, getPlayer, words],
   );
 
   const recordingStep = useCallback(

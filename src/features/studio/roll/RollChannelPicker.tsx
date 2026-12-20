@@ -3,7 +3,8 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native'
 
 import type { ChannelId } from '@/domain/song/ids';
 import type { InstrumentChannel } from '@/domain/song/types';
-import { soundLabel } from '@/domain/sounds/catalog';
+import { soundLabelIn } from '@/domain/sounds/soundWords';
+import { useLanguage } from '@/features/language/LanguageProvider';
 import { SIDEWAYS_ROW } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
@@ -25,6 +26,7 @@ type RollChannelPickerProps = {
 export const RollChannelPicker: FC<RollChannelPickerProps> = memo(
   ({ channels, selectedId, onSelect }) => {
     const styles = useStyles();
+    const { locale } = useLanguage();
     const theme = useTheme();
     return (
       <ScrollView
@@ -40,7 +42,7 @@ export const RollChannelPicker: FC<RollChannelPickerProps> = memo(
             <Pressable
               key={channel.id}
               accessibilityRole="tab"
-              accessibilityLabel={`${channel.id}, ${soundLabel(channel.sound)}`}
+              accessibilityLabel={`${channel.id}, ${soundLabelIn(channel.sound, locale)}`}
               accessibilityState={{ selected: isSelected }}
               onPress={() => onSelect(channel.id)}
               style={({ pressed }) => [

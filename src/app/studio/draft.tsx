@@ -4,18 +4,19 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { parseSongCode } from '@/domain/csharp/parseSongCode';
 import { useDraftActions, useDraftState } from '@/features/draft/DraftProvider';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { MissingScreen } from '@/features/missing/MissingScreen';
 import { useOpenSong } from '@/features/songs/useOpenSong';
 import { Studio } from '@/features/studio/Studio';
+import { STUDIO_MESSAGES } from '@/features/studio/studioMessages';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
-const TITLE = 'Your song';
-
 /** The song being worked on, opened where it was left. */
 const DraftScreen: FC = () => {
   const styles = useStyles();
+  const { draft: words } = useMessages(STUDIO_MESSAGES);
   const draft = useDraftState();
   const { discardDraft } = useDraftActions();
   const router = useRouter();
@@ -38,31 +39,31 @@ const DraftScreen: FC = () => {
   if (draft.status === 'loading') {
     return (
       <View style={styles.message}>
-        <Stack.Screen options={{ title: TITLE }} />
-        <ActivityIndicator accessibilityLabel="Opening your song" />
+        <Stack.Screen options={{ title: words.title }} />
+        <ActivityIndicator accessibilityLabel={words.opening} />
       </View>
     );
   }
   if (result === undefined) {
     return (
       <>
-        <Stack.Screen options={{ title: TITLE }} />
-        <MissingScreen message="There is no song in progress. Open one to start." />
+        <Stack.Screen options={{ title: words.title }} />
+        <MissingScreen message={words.none} />
       </>
     );
   }
   if (result.status !== 'parsed') {
     return (
-      <Message text={`Your song could not be opened: ${result.problem.message}`}>
+      <Message text={words.broken(result.problem.message)}>
         <Pressable accessibilityRole="button" onPress={discard} style={styles.discard}>
-          <Text style={styles.discardLabel}>Discard it</Text>
+          <Text style={styles.discardLabel}>{words.discard}</Text>
         </Pressable>
       </Message>
     );
   }
   return (
     <>
-      <Stack.Screen options={{ title: TITLE }} />
+      <Stack.Screen options={{ title: words.title }} />
       <Studio initialSong={result.song} onOpenSong={openSong} />
     </>
   );
@@ -75,9 +76,10 @@ type MessageProps = {
 
 const Message: FC<MessageProps> = ({ text, children }) => {
   const styles = useStyles();
+  const { draft } = useMessages(STUDIO_MESSAGES);
   return (
     <View style={styles.message}>
-      <Stack.Screen options={{ title: TITLE }} />
+      <Stack.Screen options={{ title: draft.title }} />
       <Text selectable accessibilityRole="alert" style={styles.text}>
         {text}
       </Text>

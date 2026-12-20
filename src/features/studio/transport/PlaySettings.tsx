@@ -10,6 +10,7 @@ import {
 
 import type { PlayMode } from '@/domain/playback/scheduleSteps';
 import type { StepMove } from '@/domain/playback/stepping';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { feelTick } from '@/platform/haptics';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
@@ -19,15 +20,12 @@ import { Icon, type IconName } from '@/ui/Icon';
 
 import { SwingControl } from './SwingControl';
 import { TempoControl } from './TempoControl';
+import { TRANSPORT_MESSAGES } from './transportMessages';
 import { useTapTempo } from './useTapTempo';
 
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
 /** The web studio's two modes: loop the pattern on screen, or play the arrangement. */
-const MODE_LABELS = {
-  pattern: 'Loop the pattern',
-  song: 'Play the song',
-} as const satisfies Record<PlayMode, string>;
 const MODES = ['pattern', 'song'] as const satisfies readonly PlayMode[];
 
 type PlaySettingsProps = {
@@ -61,6 +59,7 @@ export const PlaySettings: FC<PlaySettingsProps> = memo(
     onStep,
   }) => {
     const styles = useStyles();
+    const words = useMessages(TRANSPORT_MESSAGES);
     const tap = useTapTempo(onTempoChange);
     const stepBack = useCallback(() => onStep(-1), [onStep]);
     const stepForward = useCallback(() => onStep(1), [onStep]);
@@ -80,26 +79,34 @@ export const PlaySettings: FC<PlaySettingsProps> = memo(
           <SwingControl swing={swing} onChange={onSwingChange} />
         </View>
         <View style={styles.row}>
-          <View accessibilityRole="toolbar" accessibilityLabel="Step by step" style={styles.group}>
-            <ToolButton icon="stepBack" spoken="One step back" onPress={stepBack} />
-            <ToolButton icon="stepForward" spoken="One step forward" onPress={stepForward} />
+          <View
+            accessibilityRole="toolbar"
+            accessibilityLabel={words.stepByStep}
+            style={styles.group}
+          >
+            <ToolButton icon="stepBack" spoken={words.stepBack} onPress={stepBack} />
+            <ToolButton icon="stepForward" spoken={words.stepForward} onPress={stepForward} />
           </View>
           <View style={styles.group}>
             <MetronomeSwitch isOn={isMetronomeOn} onPress={onToggleMetronome} />
             <ToolButton
               label="TAP"
-              spoken="Tap tempo"
-              hint="Tap along with the beat three times or more."
+              spoken={words.tapTempo}
+              hint={words.tapHint}
               onPressIn={tapIn}
             />
           </View>
         </View>
-        <View accessibilityRole="radiogroup" accessibilityLabel="Play mode" style={styles.modes}>
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel={words.modesName}
+          style={styles.modes}
+        >
           {MODES.map((option) => (
             <Pressable
               key={option}
               accessibilityRole="radio"
-              accessibilityLabel={MODE_LABELS[option]}
+              accessibilityLabel={words.modes[option]}
               accessibilityState={{ checked: option === mode }}
               onPress={() => {
                 feelTick();
@@ -115,7 +122,7 @@ export const PlaySettings: FC<PlaySettingsProps> = memo(
                 maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE}
                 style={[styles.modeLabel, option === mode && styles.modeLabelSelected]}
               >
-                {MODE_LABELS[option]}
+                {words.modes[option]}
               </Text>
             </Pressable>
           ))}
@@ -170,10 +177,11 @@ const MetronomeSwitch: FC<MetronomeSwitchProps> = ({ isOn, onPress }) => {
   const styles = useStyles();
   const ripples = useRipples();
   const { colors } = useTheme();
+  const words = useMessages(TRANSPORT_MESSAGES);
   return (
     <Pressable
       accessibilityRole="switch"
-      accessibilityLabel="Metronome"
+      accessibilityLabel={words.metronome}
       accessibilityState={{ checked: isOn }}
       android_ripple={ripples.over}
       onPress={() => {

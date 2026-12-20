@@ -2,8 +2,10 @@ import { useCallback, useMemo } from 'react';
 
 import { BOOK_URL } from '@/domain/coach/bookLink';
 import { CODE_LESSON, FIRST_LESSON } from '@/domain/coach/lessons';
+import { useMessages } from '@/features/language/LanguageProvider';
 import type { StudioCoach } from '@/features/studio/coach/useStudioCoach';
 
+import { HELPER_MESSAGES } from './helperMessages';
 import { useFloppy, type Floppy } from './useFloppy';
 import { useIsKeyboardShown } from './useIsKeyboardShown';
 
@@ -42,9 +44,10 @@ export const useStudioHelper = ({
     startFirstLesson: firstBeat,
   });
   const { act } = coach;
+  const { book } = useMessages(HELPER_MESSAGES);
   const openBook = useCallback(
-    () => act({ label: 'Read the book', command: { kind: 'openLink', url: BOOK_URL } }),
-    [act],
+    () => act({ label: book, command: { kind: 'openLink', url: BOOK_URL } }),
+    [act, book],
   );
 
   return useMemo(

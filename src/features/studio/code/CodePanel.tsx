@@ -10,6 +10,7 @@ import {
 } from '@/domain/languages/codeLanguages';
 import { toCSharp } from '@/domain/languages/translateCode';
 import type { Song } from '@/domain/song/types';
+import { useMessages } from '@/features/language/LanguageProvider';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
@@ -19,6 +20,7 @@ import { Button } from '@/ui/Button';
 import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
 
 import { CodeEditor } from './CodeEditor';
+import { CODE_MESSAGES } from './codeMessages';
 import { CodeView } from './CodeView';
 import { useCodeEditing } from './useCodeEditing';
 import type { SongCodeState } from './useSongCode';
@@ -68,6 +70,7 @@ export const CodePanel: FC<CodePanelProps> = ({
   onChooseLanguage,
 }) => {
   const styles = useStyles();
+  const words = useMessages(CODE_MESSAGES);
   // The coach knows the code as C#, so a line in another language is put back into it to ask.
   const explainLine = useCallback(
     (line: string, lineNumber: number) => onExplainLine(toCSharp(line, language), lineNumber),
@@ -104,17 +107,17 @@ export const CodePanel: FC<CodePanelProps> = ({
       {session === undefined ? (
         <>
           <ChoiceChips
-            name="Language"
+            name={words.language}
             choices={LANGUAGE_CHOICES}
             selected={language}
             onSelect={onChooseLanguage}
           />
           <View style={styles.bar}>
             <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.hint}>
-              Draw on the grid or edit the code: they stay in sync.
+              {words.inSync}
             </Text>
-            <Button label="Copy" spoken="Copy the code" onPress={onCopyCode} />
-            <Button label="Edit" spoken="Edit the code" onPress={startEditing} />
+            <Button label={words.copy} spoken={words.copySpoken} onPress={onCopyCode} />
+            <Button label={words.edit} spoken={words.editSpoken} onPress={startEditing} />
           </View>
           <CodeView
             code={code}
@@ -147,6 +150,7 @@ type EditingSessionProps = {
 /** The editor and its bar, kept clear of the keyboard. */
 const EditingSession: FC<EditingSessionProps> = ({ initialText, language, onRead, onDone }) => {
   const styles = useStyles();
+  const words = useMessages(CODE_MESSAGES);
   const editing = useCodeEditing({ initialText, language, onRead });
   const { tryFinish } = editing;
   const { setNode, keyboardOffset, measure } = useKeyboardOffset();
@@ -164,16 +168,16 @@ const EditingSession: FC<EditingSessionProps> = ({ initialText, language, onRead
         style={styles.panel}
       >
         <View style={styles.bar}>
-          <Text style={styles.hint}>Change the code and the beat changes.</Text>
+          <Text style={styles.hint}>{words.editing}</Text>
           {editing.problem !== undefined && (
             <Button
-              label="Discard"
-              spoken="Discard the code with the mistake"
+              label={words.discard}
+              spoken={words.discardSpoken}
               isDestructive
               onPress={onDone}
             />
           )}
-          <Button label="Done" spoken="Done editing the code" onPress={done} />
+          <Button label={words.done} spoken={words.doneSpoken} onPress={done} />
         </View>
         <CodeEditor
           text={editing.text}

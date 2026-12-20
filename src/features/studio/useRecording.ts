@@ -5,9 +5,9 @@ import type { NotePlace } from '@/domain/editing/noteEdits';
 import type { MidiNote } from '@/domain/music/notes';
 import type { PatternStep } from '@/domain/playback/stepping';
 import type { ChannelId } from '@/domain/song/ids';
+import { useMessages } from '@/features/language/LanguageProvider';
 
-const RECORDING_ON = "Recording: while it plays, tap a drum's name or a piano roll key in time.";
-const RECORDING_OFF = 'Recording off.';
+import { STUDIO_MESSAGES } from './studioMessages';
 
 type RecordingSpec = {
   /** Where a note played now goes, while the song plays. */
@@ -39,6 +39,7 @@ export const useRecording = ({
   recordNote,
   tell,
 }: RecordingSpec): Recording => {
+  const words = useMessages(STUDIO_MESSAGES);
   const [isRecording, setIsRecording] = useState(false);
   /** The take recording now, or undefined while recording is off; read only by handlers. */
   const take = useRef<number | undefined>(undefined);
@@ -48,8 +49,8 @@ export const useRecording = ({
     const isOn = take.current === undefined;
     take.current = isOn ? ++takes.current : undefined;
     setIsRecording(isOn);
-    tell(isOn ? RECORDING_ON : RECORDING_OFF);
-  }, [tell]);
+    tell(isOn ? words.recordingOn : words.recordingOff);
+  }, [tell, words]);
 
   const recordDrum = useCallback(
     (channelId: ChannelId) => {

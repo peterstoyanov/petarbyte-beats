@@ -1,4 +1,4 @@
-import { memo, type FC } from 'react';
+import { memo, useMemo, type FC } from 'react';
 import {
   Platform,
   Pressable,
@@ -10,7 +10,9 @@ import {
 
 import type { ChannelId } from '@/domain/song/ids';
 import type { Channel } from '@/domain/song/types';
-import { soundLabel } from '@/domain/sounds/catalog';
+import { soundLabelIn } from '@/domain/sounds/soundWords';
+import { useLanguage, useMessages } from '@/features/language/LanguageProvider';
+import { STUDIO_MESSAGES } from '@/features/studio/studioMessages';
 import { SOLO_COLOR } from '@/theme/soundColors';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
@@ -25,8 +27,6 @@ const SOLO_RING_WIDTH = 2;
 const NAME_STRIPE_WIDTH = 3;
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
-const LIGHT_ACTIONS = [{ name: 'activate' }, { name: 'longpress', label: 'Solo' }] as const;
-const NAME_ACTIONS = [{ name: 'activate' }, { name: 'longpress', label: 'Settings' }] as const;
 
 type ChannelLabelProps = {
   readonly channel: Channel;
@@ -49,7 +49,18 @@ export const ChannelLabel: FC<ChannelLabelProps> = memo(
     const styles = useStyles();
     const theme = useTheme();
     const ripples = useRipples();
+    const { locale } = useLanguage();
+    const { rack } = useMessages(STUDIO_MESSAGES);
+    const lightActions = useMemo(
+      () => [{ name: 'activate' }, { name: 'longpress', label: rack.solo }],
+      [rack.solo],
+    );
+    const nameActions = useMemo(
+      () => [{ name: 'activate' }, { name: 'longpress', label: rack.settings }],
+      [rack.settings],
+    );
     const { id, mixer, sound } = channel;
+    const soundName = soundLabelIn(sound, locale);
     const color = soundColorIn(theme, sound);
     const onLightAction = (event: AccessibilityActionEvent) =>
       event.nativeEvent.actionName === 'longpress' ? onToggleSolo(id) : onToggleMute(id);
@@ -60,10 +71,10 @@ export const ChannelLabel: FC<ChannelLabelProps> = memo(
       <View style={styles.label}>
         <Pressable
           accessibilityRole="switch"
-          accessibilityLabel={`Mute ${id}`}
+          accessibilityLabel={rack.mute(id)}
           accessibilityState={{ checked: mixer.isMuted }}
-          accessibilityValue={mixer.isSoloed ? { text: 'soloed' } : undefined}
-          accessibilityActions={LIGHT_ACTIONS}
+          accessibilityValue={mixer.isSoloed ? { text: rack.soloed } : undefined}
+          accessibilityActions={lightActions}
           onAccessibilityAction={onLightAction}
           onPress={() => onToggleMute(id)}
           onLongPress={() => onToggleSolo(id)}
@@ -79,8 +90,8 @@ export const ChannelLabel: FC<ChannelLabelProps> = memo(
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${id}, ${soundLabel(sound)}`}
-          accessibilityActions={NAME_ACTIONS}
+          accessibilityLabel={`${id}, ${soundName}`}
+          accessibilityActions={nameActions}
           onAccessibilityAction={onNameAction}
           android_ripple={ripples.over}
           onPress={() => onTapName(channel)}
@@ -100,7 +111,7 @@ export const ChannelLabel: FC<ChannelLabelProps> = memo(
             numberOfLines={1}
             style={styles.sound}
           >
-            {soundLabel(sound)}
+            {soundName}
           </Text>
         </Pressable>
       </View>

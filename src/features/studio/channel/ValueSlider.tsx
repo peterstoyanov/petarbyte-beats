@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef, type FC } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, type FC } from 'react';
 import {
   StyleSheet,
   Text,
@@ -14,12 +14,14 @@ import {
   useTapGesture,
 } from 'react-native-gesture-handler';
 
+import { useMessages } from '@/features/language/LanguageProvider';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
 import { fractionOf, nudged, valueAlong, type SliderControl } from './channelControls';
+import { CHANNEL_MESSAGES } from './channelMessages';
 
 const TRACK_HEIGHT = 4;
 const THUMB_SIZE = 20;
@@ -30,12 +32,6 @@ const DRAG_START = 6;
  * the panel is opened again never undoes together with one made before.
  */
 let gestureCount = 0;
-
-const ACTIONS = [
-  { name: 'increment' },
-  { name: 'decrement' },
-  { name: 'reset', label: 'Reset' },
-] as const;
 
 type ValueSliderProps = {
   readonly control: SliderControl;
@@ -57,7 +53,13 @@ type ValueSliderProps = {
 export const ValueSlider: FC<ValueSliderProps> = memo(
   ({ control, spokenLabel, value, color, onChange }) => {
     const styles = useStyles();
-    const name = spokenLabel ?? control.label;
+    const words = useMessages(CHANNEL_MESSAGES);
+    const label = words.controls[control.label];
+    const name = spokenLabel ?? label;
+    const actions = useMemo(
+      () => [{ name: 'increment' }, { name: 'decrement' }, { name: 'reset', label: words.reset }],
+      [words.reset],
+    );
     const latest = useRef({ control, value, onChange });
     useLayoutEffect(() => {
       latest.current = { control, value, onChange };
@@ -124,7 +126,7 @@ export const ValueSlider: FC<ValueSliderProps> = memo(
     };
 
     const fraction = Math.min(1, Math.max(0, fractionOf(value, control)));
-    const shown = control.format(value);
+    const shown = control.format(value, words);
 
     return (
       <View style={styles.slider}>
@@ -135,7 +137,7 @@ export const ValueSlider: FC<ValueSliderProps> = memo(
           style={styles.heading}
         >
           <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.label}>
-            {control.label}
+            {label}
           </Text>
           <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.value}>
             {shown}
@@ -148,7 +150,7 @@ export const ValueSlider: FC<ValueSliderProps> = memo(
             accessibilityRole="adjustable"
             accessibilityLabel={name}
             accessibilityValue={{ text: shown }}
-            accessibilityActions={ACTIONS}
+            accessibilityActions={actions}
             onAccessibilityAction={onAccessibilityAction}
             onLayout={(event: LayoutChangeEvent) => {
               width.current = event.nativeEvent.layout.width;

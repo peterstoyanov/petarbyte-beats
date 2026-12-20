@@ -5,12 +5,14 @@ import { tokenizeLine } from '@/domain/csharp/codeTokens';
 import type { SongCode } from '@/domain/csharp/parseSongCode';
 import type { CodeLanguage } from '@/domain/languages/codeLanguages';
 import type { ChannelId, PatternName } from '@/domain/song/ids';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
 import { channelLineIndex } from './channelLine';
+import { CODE_MESSAGES } from './codeMessages';
 import { CODE_MAX_FONT_SCALE } from './codeText';
 import { TokenText } from './TokenText';
 
@@ -33,6 +35,7 @@ type CodeStripProps = {
 export const CodeStrip: FC<CodeStripProps> = memo(
   ({ code, language, channel, pattern, onOpen }) => {
     const styles = useStyles();
+    const words = useMessages(CODE_MESSAGES);
     const line = useMemo(() => {
       const index = channelLineIndex(code.lines, channel, pattern);
       const text = index === undefined ? undefined : code.text.split('\n')[index];
@@ -47,13 +50,13 @@ export const CodeStrip: FC<CodeStripProps> = memo(
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${channel} in code: ${line}`}
-        accessibilityHint="Opens the code."
+        accessibilityLabel={words.inCode(channel, line)}
+        accessibilityHint={words.opensCode}
         onPress={onOpen}
         style={styles.strip}
       >
         <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.caption}>
-          {channel} in code · tap to open
+          {words.tapToOpen(channel)}
         </Text>
         <Text
           maxFontSizeMultiplier={CODE_MAX_FONT_SCALE}

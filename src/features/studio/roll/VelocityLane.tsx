@@ -17,12 +17,14 @@ import {
 
 import type { Steps } from '@/domain/song/limits';
 import type { Note } from '@/domain/song/types';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
 import { KEYS_WIDTH } from './rollLayout';
+import { ROLL_MESSAGES } from './rollMessages';
 import {
   laneTouchAt,
   VELOCITY_LANE_HEIGHT,
@@ -61,6 +63,7 @@ type VelocityLaneProps = {
 export const VelocityLane: FC<VelocityLaneProps> = memo(
   ({ notes, steps, stepWidth, color, scrollRef, onScroll, onScrollBeginDrag, onVelocity }) => {
     const styles = useStyles();
+    const words = useMessages(ROLL_MESSAGES);
     const latest = useRef({ steps, stepWidth, onVelocity });
     useLayoutEffect(() => {
       latest.current = { steps, stepWidth, onVelocity };
@@ -107,7 +110,7 @@ export const VelocityLane: FC<VelocityLaneProps> = memo(
       <View style={styles.lane}>
         <View style={styles.label}>
           <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.labelText}>
-            Velocity
+            {words.velocity}
           </Text>
         </View>
         <ScrollView

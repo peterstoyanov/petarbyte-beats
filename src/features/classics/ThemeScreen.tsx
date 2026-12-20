@@ -7,7 +7,7 @@ import { STARS, starsOf, type Star } from '@/domain/classics/progress';
 import { COMPOSERS } from '@/domain/classics/themes';
 import { composerName, keyTitleIn, storyIn } from '@/domain/classics/themeWords';
 import { layOutStaff } from '@/domain/notation/staffLayout';
-import { soundLabel } from '@/domain/sounds/catalog';
+import { soundLabelIn } from '@/domain/sounds/soundWords';
 import { useLanguage } from '@/features/language/LanguageProvider';
 import { feelPress } from '@/platform/haptics';
 import { READABLE_COLUMN } from '@/theme/layout';
@@ -106,7 +106,8 @@ export const ThemeScreen: FC<ThemeScreenProps> = ({ theme, onOpenInStudio }) => 
           {theme.movement} · {theme.year}
         </Text>
         <Text style={styles.detail}>
-          {key} · {soundLabel(theme.instrument)} · {words.seconds(Math.round(theme.seconds))}
+          {key} · {soundLabelIn(theme.instrument, locale)} ·{' '}
+          {words.seconds(Math.round(theme.seconds))}
         </Text>
         <Stars earned={starsOf(progress, theme)} size={20} />
       </View>

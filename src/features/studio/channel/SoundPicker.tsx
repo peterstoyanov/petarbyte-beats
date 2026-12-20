@@ -3,16 +3,11 @@ import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from '
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { RecordingName } from '@/domain/song/ids';
-import {
-  SOUND_GROUP_LABELS,
-  SOUND_GROUPS,
-  soundLabel,
-  soundsIn,
-  type SoundGroup,
-  type SoundId,
-} from '@/domain/sounds/catalog';
+import { SOUND_GROUPS, soundsIn, type SoundGroup, type SoundId } from '@/domain/sounds/catalog';
+import { soundGroupLabelIn, soundLabelIn } from '@/domain/sounds/soundWords';
 import type { YourSound } from '@/domain/sounds/yourSound';
 import { yourSoundLabel } from '@/domain/sounds/yourSoundName';
+import { useLanguage, useMessages } from '@/features/language/LanguageProvider';
 import { PanelSection } from '@/features/studio/PanelSection';
 import { useBringIn } from '@/features/yourSounds/useBringIn';
 import { useYourSounds } from '@/features/yourSounds/useYourSounds';
@@ -24,6 +19,7 @@ import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 
 import { BringInPanel } from './BringInPanel';
+import { CHANNEL_MESSAGES } from './channelMessages';
 
 const STRIPE_WIDTH = 4;
 const HEAR_ICON_SIZE = 18;
@@ -87,6 +83,8 @@ export const SoundPicker: FC<SoundPickerProps> = ({
 }) => {
   const styles = useStyles();
   const theme = useTheme();
+  const { locale } = useLanguage();
+  const { picker } = useMessages(CHANNEL_MESSAGES);
   const yourSounds = useYourSounds();
   const bringIn = useBringIn({ form: FORM_NEEDED[choice] });
   const isBringingIn = bringIn.state.step !== 'closed';
@@ -116,9 +114,9 @@ export const SoundPicker: FC<SoundPickerProps> = ({
       <SafeAreaView edges={['top', 'bottom']} style={styles.sheet}>
         <View style={styles.header}>
           <Text accessibilityRole="header" style={styles.title}>
-            {isBringingIn ? 'Bring in a sound' : title}
+            {isBringingIn ? picker.bringIn : title}
           </Text>
-          <Button label="Cancel" onPress={isBringingIn ? bringIn.close : onClose} />
+          <Button label={picker.cancel} onPress={isBringingIn ? bringIn.close : onClose} />
         </View>
         {isBringingIn ? (
           <BringInPanel
@@ -135,13 +133,13 @@ export const SoundPicker: FC<SoundPickerProps> = ({
             contentContainerStyle={styles.groups}
           >
             {yours !== undefined && (
-              <PanelSection title="Your sounds">
+              <PanelSection title={picker.yourSounds}>
                 <View>
                   {offered.map((sound) => (
                     <SoundRow
                       key={sound.name}
                       label={yourSoundLabel(sound.name)}
-                      tag={sound.form === 'hit' ? 'Hit' : 'Instrument'}
+                      tag={picker.forms[sound.form]}
                       color={theme.colors.accent}
                       isSelected={sound.name === yours.selected}
                       onPick={() => pickYoursOnce(sound)}
@@ -153,12 +151,12 @@ export const SoundPicker: FC<SoundPickerProps> = ({
               </PanelSection>
             )}
             {GROUPS_OF[choice].map((group) => (
-              <PanelSection key={group} title={SOUND_GROUP_LABELS[group]}>
+              <PanelSection key={group} title={soundGroupLabelIn(group, locale)}>
                 <View>
                   {soundsIn(group).map((sound) => (
                     <SoundRow
                       key={sound}
-                      label={soundLabel(sound)}
+                      label={soundLabelIn(sound, locale)}
                       color={theme.soundGroupColors[group]}
                       isSelected={sound === selected && yours?.selected === undefined}
                       onPick={() => pickOnce(sound)}
@@ -189,6 +187,7 @@ type SoundRowProps = {
 const SoundRow: FC<SoundRowProps> = ({ label, tag, color, isSelected, onPick, onHear }) => {
   const styles = useStyles();
   const ripples = useRipples();
+  const { picker } = useMessages(CHANNEL_MESSAGES);
   return (
     <View style={styles.rowFrame}>
       <Pressable
@@ -209,7 +208,7 @@ const SoundRow: FC<SoundRowProps> = ({ label, tag, color, isSelected, onPick, on
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Hear ${label}`}
+        accessibilityLabel={picker.hear(label)}
         android_ripple={ripples.over}
         onPress={onHear}
         style={({ pressed }) => [styles.hear, IS_IOS && pressed && styles.pressed]}
@@ -224,18 +223,17 @@ const SoundRow: FC<SoundRowProps> = ({ label, tag, color, isSelected, onPick, on
 const BringInRow: FC<{ readonly onPress: () => void }> = ({ onPress }) => {
   const styles = useStyles();
   const ripples = useRipples();
+  const { picker } = useMessages(CHANNEL_MESSAGES);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityHint="Opens Files, to pick a recording or a SoundFont"
+      accessibilityHint={picker.bringInHint}
       android_ripple={ripples.over}
       onPress={onPress}
       style={({ pressed }) => [styles.bringIn, IS_IOS && pressed && styles.pressed]}
     >
-      <Text style={styles.bringInTitle}>Bring in a sound</Text>
-      <Text style={styles.bringInAbout}>
-        A recording from Files, or an instrument from a SoundFont (.sf2). It stays on this phone.
-      </Text>
+      <Text style={styles.bringInTitle}>{picker.bringIn}</Text>
+      <Text style={styles.bringInAbout}>{picker.bringInAbout}</Text>
     </Pressable>
   );
 };

@@ -23,6 +23,7 @@ import {
   presetRecordingsFor,
   readPicked,
   UNPITCHED_ROOT,
+  type BringInProblem,
   type SoundBroughtIn,
 } from './bringIn';
 
@@ -45,7 +46,7 @@ export type BringInStep =
       readonly preset: SoundFontPreset | undefined;
     }
   | { readonly step: 'keeping'; readonly fileName: string }
-  | { readonly step: 'failed'; readonly message: string };
+  | { readonly step: 'failed'; readonly problem: BringInProblem };
 
 export type BringIn = {
   readonly state: BringInStep;
@@ -260,10 +261,7 @@ export const useBringIn = ({
 
 const failure = (error: unknown): BringInStep => ({
   step: 'failed',
-  message:
-    error instanceof BringInError
-      ? error.message
-      : 'The file could not be read. Try another, or the same file saved again.',
+  problem: error instanceof BringInError ? error.problem : { kind: 'unreadable' },
 });
 
 const withoutExtension = (name: string): string => name.replace(/\.[a-z0-9]{1,5}$/i, '');

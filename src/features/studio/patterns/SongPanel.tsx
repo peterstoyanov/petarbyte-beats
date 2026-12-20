@@ -1,4 +1,4 @@
-import { memo, useState, type FC } from 'react';
+import { memo, useMemo, useState, type FC } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { NOTE_NAMES, type PitchClass } from '@/domain/music/notes';
@@ -7,6 +7,7 @@ import type { PatternName } from '@/domain/song/ids';
 import { BAR_COUNTS, type BarCount } from '@/domain/song/limits';
 import { formatDuration, songSeconds } from '@/domain/song/timing';
 import type { Pattern, Song } from '@/domain/song/types';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { PanelSection as Section } from '@/features/studio/PanelSection';
 import { ShareSection } from '@/features/studio/share/ShareSection';
 import type { Export } from '@/features/studio/share/useExport';
@@ -18,12 +19,8 @@ import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
 
+import { PATTERN_MESSAGES } from './patternMessages';
 import { RenameDialog, type RenameRefusal } from './RenameDialog';
-
-const BAR_CHOICES: readonly Choice<BarCount>[] = BAR_COUNTS.map((bars) => ({
-  value: bars,
-  label: bars === 1 ? '1 bar' : `${bars} bars`,
-}));
 const ROOT_CHOICES: readonly Choice<PitchClass>[] = NOTE_NAMES.map((name, root) => ({
   value: root,
   label: name,
@@ -57,24 +54,29 @@ type SongPanelProps = SongPanelActions & {
  */
 export const SongPanel: FC<SongPanelProps> = memo(({ song, pattern, exporting, ...actions }) => {
   const styles = useStyles();
+  const words = useMessages(PATTERN_MESSAGES);
+  const barChoices = useMemo<readonly Choice<BarCount>[]>(
+    () => BAR_COUNTS.map((bars) => ({ value: bars, label: words.bars(bars) })),
+    [words],
+  );
   // The pattern being renamed, held so a song playing on to another pattern does not change it.
   const [renaming, setRenaming] = useState<PatternName | undefined>(undefined);
   const key = parseKey(song.key) ?? { root: 0, scale: 'major' as const };
 
   return (
     <ScrollView contentContainerStyle={styles.panel}>
-      <Section title={`Pattern ${pattern.name}`}>
+      <Section title={words.pattern(pattern.name)}>
         <ChoiceChips
-          name="Length"
-          choices={BAR_CHOICES}
+          name={words.length}
+          choices={barChoices}
           selected={pattern.bars}
           onSelect={actions.onBars}
         />
         <View style={styles.buttons}>
-          <Button label="Rename" onPress={() => setRenaming(pattern.name)} />
-          <Button label="Duplicate" onPress={actions.onDuplicate} />
+          <Button label={words.rename} onPress={() => setRenaming(pattern.name)} />
+          <Button label={words.duplicate} onPress={actions.onDuplicate} />
           <Button
-            label="Delete"
+            label={words.delete}
             isDestructive
             isDisabled={song.patterns.length < 2}
             onPress={() => actions.onDelete(pattern.name)}
@@ -82,25 +84,25 @@ export const SongPanel: FC<SongPanelProps> = memo(({ song, pattern, exporting, .
         </View>
       </Section>
 
-      <Section title="Key">
+      <Section title={words.key}>
         <ChoiceChips
-          name="Key root"
+          name={words.keyRoot}
           choices={ROOT_CHOICES}
           selected={key.root}
           onSelect={(root) => actions.onKey(root, key.scale)}
         />
         <ChoiceChips
-          name="Scale"
+          name={words.scale}
           choices={SCALE_CHOICES}
           selected={key.scale}
           onSelect={(scale) => actions.onKey(key.root, scale)}
         />
       </Section>
 
-      <Section title="Arrangement">
+      <Section title={words.arrangement}>
         <Arrangement song={song} {...actions} />
         <View style={styles.buttons}>
-          <Button label={`Add ${pattern.name}`} onPress={() => actions.onAppend(pattern.name)} />
+          <Button label={words.add(pattern.name)} onPress={() => actions.onAppend(pattern.name)} />
         </View>
       </Section>
 
@@ -109,7 +111,7 @@ export const SongPanel: FC<SongPanelProps> = memo(({ song, pattern, exporting, .
       {renaming !== undefined && (
         <RenameDialog
           current={renaming}
-          fieldLabel="Pattern name"
+          fieldLabel={words.patternName}
           onRename={(text) => actions.onRename(renaming, text)}
           onClose={() => setRenaming(undefined)}
         />
@@ -126,13 +128,10 @@ type ArrangementProps = Pick<SongPanelActions, 'onRemove' | 'onMove'> & {
 /** The patterns in play order, each to move earlier or later or take out. */
 const Arrangement: FC<ArrangementProps> = ({ song, onRemove, onMove }) => {
   const styles = useStyles();
+  const words = useMessages(PATTERN_MESSAGES);
   const { arrangement } = song;
   if (arrangement.length === 0) {
-    return (
-      <Text style={styles.hint}>
-        Empty: song mode plays the pattern you edit. Add patterns in the order they should play.
-      </Text>
-    );
+    return <Text style={styles.hint}>{words.empty}</Text>;
   }
   const bars = arrangement.reduce(
     (total, name) => total + (song.patterns.find((pattern) => pattern.name === name)?.bars ?? 0),
@@ -141,7 +140,7 @@ const Arrangement: FC<ArrangementProps> = ({ song, onRemove, onMove }) => {
   return (
     <View style={styles.arrangement}>
       <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.summary}>
-        {bars} bars, {formatDuration(songSeconds(song))}
+        {words.summary(bars, formatDuration(songSeconds(song)))}
       </Text>
       {arrangement.map((name, position) => (
         <View key={`${name}-${position}`} style={styles.entry}>
@@ -152,21 +151,17 @@ const Arrangement: FC<ArrangementProps> = ({ song, onRemove, onMove }) => {
           </View>
           <Button
             label="↑"
-            spoken={`Play ${name} earlier`}
+            spoken={words.earlier(name)}
             isDisabled={position === 0}
             onPress={() => onMove(position, position - 1)}
           />
           <Button
             label="↓"
-            spoken={`Play ${name} later`}
+            spoken={words.later(name)}
             isDisabled={position === arrangement.length - 1}
             onPress={() => onMove(position, position + 1)}
           />
-          <Button
-            label="×"
-            spoken={`Take ${name} out of the arrangement`}
-            onPress={() => onRemove(position)}
-          />
+          <Button label="×" spoken={words.takeOut(name)} onPress={() => onRemove(position)} />
         </View>
       ))}
     </View>

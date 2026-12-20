@@ -1,6 +1,7 @@
 import { memo, type FC } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useMessages } from '@/features/language/LanguageProvider';
 import { feelPress, feelTick } from '@/platform/haptics';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
@@ -8,6 +9,8 @@ import { LABEL_LETTER_SPACING } from '@/theme/theme';
 import type { Theme } from '@/theme/theme';
 import { themedStyles, useRipples, useTheme } from '@/theme/ThemeProvider';
 import { Icon, type IconName } from '@/ui/Icon';
+
+import { TRANSPORT_MESSAGES } from './transportMessages';
 
 const PLAY_SIZE = 64;
 const PLAY_ICON_SIZE = 30;
@@ -64,16 +67,17 @@ export const TransportBar: FC<TransportBarProps> = memo(
     const styles = useStyles();
     const ripples = useRipples();
     const { colors } = useTheme();
+    const words = useMessages(TRANSPORT_MESSAGES);
     return (
       <View style={styles.bar}>
         <View style={styles.history}>
-          <RoundButton icon="undo" label="Undo" isDisabled={!canUndo} onPress={onUndo} />
-          <RoundButton icon="redo" label="Redo" isDisabled={!canRedo} onPress={onRedo} />
+          <RoundButton icon="undo" label={words.undo} isDisabled={!canUndo} onPress={onUndo} />
+          <RoundButton icon="redo" label={words.redo} isDisabled={!canRedo} onPress={onRedo} />
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Tempo, ${bpm} BPM`}
-          accessibilityHint="Shows the tempo, swing, metronome and step by step."
+          accessibilityLabel={words.tempo(bpm)}
+          accessibilityHint={words.tempoHint}
           accessibilityState={{ expanded: isTempoOpen }}
           onPress={() => {
             feelTick();
@@ -94,7 +98,7 @@ export const TransportBar: FC<TransportBarProps> = memo(
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={isPlaying ? 'Stop' : 'Play'}
+          accessibilityLabel={isPlaying ? words.stop : words.play}
           android_ripple={ripples.over}
           onPress={() => {
             feelPress();
@@ -114,7 +118,7 @@ export const TransportBar: FC<TransportBarProps> = memo(
         </Pressable>
         <Pressable
           accessibilityRole="switch"
-          accessibilityLabel="Record"
+          accessibilityLabel={words.record}
           accessibilityState={{ checked: isRecording }}
           onPress={() => {
             feelPress();
@@ -128,7 +132,7 @@ export const TransportBar: FC<TransportBarProps> = memo(
         >
           <Icon name="record" color={isRecording ? colors.onAccent : colors.destructive} />
         </Pressable>
-        <RoundButton icon="help" label="Help" onPress={onHelp} />
+        <RoundButton icon="help" label={words.help} onPress={onHelp} />
       </View>
     );
   },

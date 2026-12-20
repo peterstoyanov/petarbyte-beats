@@ -104,7 +104,7 @@ describe('BringInPanel', () => {
   });
 
   it('offers another file when one could not be brought in', async () => {
-    const { bringIn } = await renderPanel({ step: 'failed', message: 'This file is silent.' });
+    const { bringIn } = await renderPanel({ step: 'failed', problem: { kind: 'silent' } });
     expect(screen.getByText('This file is silent.')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Pick another file' }));
     expect(bringIn.start).toHaveBeenCalled();

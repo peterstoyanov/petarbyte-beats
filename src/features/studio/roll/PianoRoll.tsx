@@ -9,6 +9,7 @@ import { parseKey } from '@/domain/music/scales';
 import { stepCount, type Steps } from '@/domain/song/limits';
 import type { InstrumentChannel, Note, Pattern, Song } from '@/domain/song/types';
 import { INSTRUMENTS, soundGroup } from '@/domain/sounds/catalog';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { stepWidth as stepWidthFor } from '@/features/studio/rack/rackLayout';
 import { useStageWidth } from '@/features/studio/StageWidth';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
@@ -26,6 +27,7 @@ import {
 import { RollGrid } from './RollGrid';
 import { RollKeys } from './RollKeys';
 import { ROLL_ROW_HEIGHT } from './rollLayout';
+import { ROLL_MESSAGES } from './rollMessages';
 import { RollGhosts, RollNotes } from './RollNotes';
 import { useCenterRoll } from './useCenterRoll';
 import { useRollGestures } from './useRollGestures';
@@ -80,6 +82,7 @@ export const PianoRoll: FC<PianoRollProps> = memo(
     onVelocity,
   }) => {
     const styles = useStyles();
+    const words = useMessages(ROLL_MESSAGES);
     const theme = useTheme();
     const roomWidth = useStageWidth();
     const [lastLength, setLastLength] = useState<Steps>(FIRST_DRAW_LENGTH);
@@ -173,8 +176,8 @@ export const PianoRoll: FC<PianoRollProps> = memo(
                     has actions to move, stretch or delete it. */}
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`Add a note to ${channel.id}`}
-                    accessibilityHint="At the step playing, or the first, at middle C."
+                    accessibilityLabel={words.addNote(channel.id)}
+                    accessibilityHint={words.addNoteHint}
                     onPress={addNote}
                     style={styles.screenReaderOnly}
                   />

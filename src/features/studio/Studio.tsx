@@ -4,6 +4,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import type { Song } from '@/domain/song/types';
 import { firstStudioView, showsCode } from '@/domain/start/makerPath';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { useLessonsDone } from '@/features/lessons/LessonsProvider';
 import { useNotice } from '@/features/notice/useNotice';
 import { useOnboarding } from '@/features/onboarding/OnboardingProvider';
@@ -32,6 +33,7 @@ import { StudioRoll } from './roll/StudioRoll';
 import { useExport } from './share/useExport';
 import { StageWidthProvider } from './StageWidth';
 import { RAIL_WIDTH, studioLayout } from './studioLayout';
+import { STUDIO_MESSAGES } from './studioMessages';
 import type { StudioStart } from './studioStart';
 import { StudioTabs } from './StudioTabs';
 import { PlaySettings } from './transport/PlaySettings';
@@ -65,6 +67,7 @@ type StudioProps = {
  */
 export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
   const styles = useStyles();
+  const words = useMessages(STUDIO_MESSAGES);
   const editor = useSongEditor(initialSong);
   const { mode, chooseMode } = usePlayMode(initialSong, editor.fillArrangement);
   const playback = useStudioPlayback({
@@ -338,7 +341,7 @@ export const Studio: FC<StudioProps> = ({ initialSong, onOpenSong, start }) => {
       </SafeAreaView>
       {soundPicking.isPicking && (
         <SoundPicker
-          title="Add a channel"
+          title={words.addChannel}
           choice="any"
           onPick={soundPicking.pick}
           onHear={playback.hearSound}

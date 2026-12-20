@@ -170,7 +170,7 @@ describe('useBringIn', () => {
     });
     expect(result.current.state).toMatchObject({
       step: 'failed',
-      message: expect.stringMatching(/not a sound the phone can play/),
+      problem: { kind: 'notSound' },
     });
     expect(discard).toHaveBeenCalled();
   });

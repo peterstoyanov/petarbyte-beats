@@ -4,8 +4,10 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ChannelId } from '@/domain/song/ids';
 import { STEPS_PER_BAR } from '@/domain/song/limits';
 import type { Channel, Pattern } from '@/domain/song/types';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { BarPicker, useShownBar } from '@/features/studio/BarPicker';
 import { useStageWidth } from '@/features/studio/StageWidth';
+import { STUDIO_MESSAGES } from '@/features/studio/studioMessages';
 import type { StepTap } from '@/features/studio/useSongEditor';
 import type { PlayingStep } from '@/features/studio/useStudioPlayback';
 import { spacing } from '@/theme/spacing';
@@ -55,6 +57,7 @@ export const ChannelRack: FC<ChannelRackProps> = ({
   onAddChannel,
 }) => {
   const styles = useStyles();
+  const { rack } = useMessages(STUDIO_MESSAGES);
   const stageWidth = useStageWidth();
   const { perRow, stepWidth } = beatGrid(stageWidth);
   const playingStep = playhead?.patternName === pattern.name ? playhead.step : undefined;
@@ -93,10 +96,11 @@ export const ChannelRack: FC<ChannelRackProps> = ({
         </View>
       ))}
       <View style={styles.footer}>
-        <Button label="Add channel" onPress={onAddChannel} />
+        <Button label={rack.addChannel} onPress={onAddChannel} />
       </View>
+      {/* A phone has no hover titles, where the web tells of its long presses, so they are told here. */}
       <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.hint}>
-        {RACK_HINT}
+        {rack.hint}
       </Text>
     </ScrollView>
   );
@@ -133,10 +137,6 @@ const PlayingMark: FC<PlayingMarkProps> = memo(({ step, perRow, stepWidth }) => 
   );
 });
 PlayingMark.displayName = 'PlayingMark';
-
-/** A phone has no hover titles, where the web tells of its long presses, so they are told here. */
-const RACK_HINT =
-  "Tap a step to add a hit; hold it for a loud one. Tap a drum's name to hear it, an instrument's to draw its notes; hold a name for its settings. Hold a mute light to solo.";
 
 const useStyles = themedStyles(({ colors, radius, typography }: Theme) =>
   StyleSheet.create({

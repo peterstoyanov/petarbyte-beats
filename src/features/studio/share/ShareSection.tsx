@@ -1,12 +1,14 @@
 import { memo, type FC } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useMessages } from '@/features/language/LanguageProvider';
 import { PanelSection } from '@/features/studio/PanelSection';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 
+import { SHARE_MESSAGES } from './shareMessages';
 import type { Export } from './useExport';
 
 type ShareSectionProps = {
@@ -16,18 +18,17 @@ type ShareSectionProps = {
 /** Taking the beat out of the app, as the web studio's Share, Copy, MIDI and WAV buttons. */
 export const ShareSection: FC<ShareSectionProps> = memo(({ exporting }) => {
   const styles = useStyles();
+  const words = useMessages(SHARE_MESSAGES);
   return (
-    <PanelSection title="Share">
-      <Text style={styles.hint}>
-        A link opens the beat in the web studio; MIDI opens in any DAW, WAV in any player.
-      </Text>
+    <PanelSection title={words.title}>
+      <Text style={styles.hint}>{words.about}</Text>
       <View style={styles.buttons}>
-        <Button label="Copy link" spoken="Copy a link to the beat" onPress={exporting.copyLink} />
-        <Button label="Copy code" spoken="Copy the code" onPress={exporting.copyCode} />
-        <Button label="MIDI" spoken="Share as MIDI" onPress={exporting.shareMidi} />
+        <Button label={words.copyLink} spoken={words.copyLinkSpoken} onPress={exporting.copyLink} />
+        <Button label={words.copyCode} spoken={words.copyCodeSpoken} onPress={exporting.copyCode} />
+        <Button label="MIDI" spoken={words.midiSpoken} onPress={exporting.shareMidi} />
         <Button
-          label={exporting.isRendering ? 'Rendering…' : 'WAV'}
-          spoken={exporting.isRendering ? 'Rendering the WAV' : 'Share as WAV'}
+          label={exporting.isRendering ? words.rendering : 'WAV'}
+          spoken={exporting.isRendering ? words.renderingSpoken : words.wavSpoken}
           isDisabled={exporting.isRendering}
           onPress={exporting.shareWav}
         />

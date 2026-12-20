@@ -1,4 +1,4 @@
-import { memo, type FC } from 'react';
+import { memo, useMemo, type FC } from 'react';
 import {
   Platform,
   Pressable,
@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 
 import type { Steps } from '@/domain/song/limits';
+import { useMessages } from '@/features/language/LanguageProvider';
+import { STUDIO_MESSAGES } from '@/features/studio/studioMessages';
 import { glowOf } from '@/theme/glow';
 import { spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
@@ -24,16 +26,6 @@ const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
 /** How strongly a held note tints its steps, as the web studio's 30% mix. */
 const HELD_OPACITY = 0.3;
-const ACCESSIBILITY_ACTIONS = [
-  { name: 'activate' },
-  { name: 'longpress', label: 'Set a loud hit' },
-] as const;
-const SPOKEN_LOOKS = {
-  rest: 'rest',
-  hit: 'hit',
-  loud: 'loud hit',
-  held: 'held',
-} as const satisfies Record<StepLook, string>;
 
 type StepCellProps = {
   readonly step: Steps;
@@ -53,15 +45,20 @@ export const DrumStepCell: FC<DrumStepCellProps> = memo(
   ({ step, look, width, color, channelName, onTap }) => {
     const styles = useStyles();
     const ripples = useRipples();
+    const { rack } = useMessages(STUDIO_MESSAGES);
+    const actions = useMemo(
+      () => [{ name: 'activate' }, { name: 'longpress', label: rack.loudHit }],
+      [rack.loudHit],
+    );
     const onAccessibilityAction = (event: AccessibilityActionEvent) => {
       onTap(step, event.nativeEvent.actionName === 'longpress');
     };
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${channelName}, step ${step + 1}`}
-        accessibilityValue={{ text: SPOKEN_LOOKS[look] }}
-        accessibilityActions={ACCESSIBILITY_ACTIONS}
+        accessibilityLabel={rack.step(channelName, step + 1)}
+        accessibilityValue={{ text: rack.looks[look] }}
+        accessibilityActions={actions}
         onAccessibilityAction={onAccessibilityAction}
         onPress={() => onTap(step, false)}
         onLongPress={() => onTap(step, true)}

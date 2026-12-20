@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { renderHook } from '@testing-library/react-native';
 
 import { requirePatternName } from '@/domain/song/ids';
-import { PATTERNS_FULL, usePatternActions } from '@/features/studio/patterns/usePatternActions';
+import { usePatternActions } from '@/features/studio/patterns/usePatternActions';
 import type { SongEditor } from '@/features/studio/useSongEditor';
 
 type PatternEditor = Pick<SongEditor, 'addPattern' | 'duplicatePattern' | 'renamePattern'>;
@@ -38,7 +38,7 @@ describe('usePatternActions', () => {
     result.current.add();
     result.current.duplicate();
     expect(tell).toHaveBeenCalledTimes(2);
-    expect(tell).toHaveBeenCalledWith(PATTERNS_FULL);
+    expect(tell).toHaveBeenCalledWith('16 patterns at most.');
     expect(clear).not.toHaveBeenCalled();
   });
 

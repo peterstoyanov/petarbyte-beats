@@ -2,9 +2,11 @@ import { memo, useCallback, type FC } from 'react';
 import type { ColorValue } from 'react-native';
 
 import type { ChannelId } from '@/domain/song/ids';
+import { useMessages } from '@/features/language/LanguageProvider';
 import type { ChannelSettingChange } from '@/features/studio/useChannelEdits';
 
 import type { ChannelControl } from './channelControls';
+import { CHANNEL_MESSAGES } from './channelMessages';
 import { ValueSlider } from './ValueSlider';
 
 type SettingSliderProps = {
@@ -21,6 +23,7 @@ type SettingSliderProps = {
 export const SettingSlider: FC<SettingSliderProps> = memo(
   ({ channelId, control, value, color, isNamed = false, onSetting }) => {
     const { setting } = control;
+    const words = useMessages(CHANNEL_MESSAGES);
     const onChange = useCallback(
       (next: number, gesture: number) => onSetting({ channelId, setting, value: next }, gesture),
       [channelId, setting, onSetting],
@@ -28,7 +31,7 @@ export const SettingSlider: FC<SettingSliderProps> = memo(
     return (
       <ValueSlider
         control={control}
-        {...(isNamed && { spokenLabel: `${channelId} ${control.label}` })}
+        {...(isNamed && { spokenLabel: `${channelId} ${words.controls[control.label]}` })}
         value={value}
         color={color}
         onChange={onChange}
