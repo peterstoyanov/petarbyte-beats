@@ -8,6 +8,12 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- The studio in Bulgarian, Spanish and German: the beat, the piano roll, the song, the mix, the
+  code view, sharing, the sound browser, bringing a sound in and Floppy's offer. Each of the 68
+  sounds has the name a musician of the language would give it, such as Роял, Contrabajo or
+  Bratschen, and the instrument on a classic's screen follows. Note names, chord symbols, scale
+  names and the code stay as written, and so do the reader's notes on a mistake in typed code.
+
 - Learn the classics in Bulgarian, Spanish and German: the 51 stories, every screen and game, and
   the symphonies' titles as each language writes them, such as "Симфония № 3 в ми бемол мажор
   „Героична“" or "Sinfonie Nr. 45 fis-Moll". Composers' names follow the language, so

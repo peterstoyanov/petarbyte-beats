@@ -194,6 +194,13 @@ and the language's own "or".
 most tests, the app speaks English. Code, the names of the code languages, the looks and the
 credits are not translated.
 
+The names of the sounds live in `domain/sounds/soundWords.ts`, where `soundLabelIn` gives a
+sound's name in a language and the catalog's own label stays the English one, which the code and
+the coach read. The studio keeps note names, chord symbols (Maj7, Sus4) and scale names as a
+musician writes them, since the code uses the same words. An error that has to be told in any
+language carries its reason rather than its sentence, as `BringInError` does with a
+`BringInProblem`, and the screen that shows it picks the words.
+
 ## Audio
 
 The sound engine runs on [React Native Audio API](https://docs.swmansion.com/react-native-audio-api/),

@@ -110,8 +110,8 @@ The same song reads line for line in every language. Its first line:
 - **A manifesto.** Why the app is made and what it holds to, signed by its author.
 - **Four languages.** English, Bulgarian, Spanish and German, the phone's own by default or one
   picked from the start screen. The first screens, the start screen, the tour, the manifesto,
-  About and Learn the classics, its 51 stories included, speak all four; the studio and the
-  lessons follow.
+  About, Learn the classics with its 51 stories, and the studio with the names of all 68 sounds
+  speak all four; the lessons follow.
 - **A coach** that answers questions about the code and teaches nine lessons, from the first kick
   to a full arrangement.
 - **139 built-in songs**, on shelves to pick from: 104 written by the app's own composer in 26
