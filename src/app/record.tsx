@@ -3,6 +3,8 @@ import { useCallback, type FC } from 'react';
 
 import { parseBeatRecipe } from '@/domain/beatmaker/makeBeat';
 import type { TakeRecordings } from '@/domain/recording/guidedTakes';
+import { useMessages } from '@/features/language/LanguageProvider';
+import { RECORD_MESSAGES } from '@/features/record/recordMessages';
 import { RecordScreen } from '@/features/record/RecordScreen';
 import { useSoundRecording } from '@/features/record/useSoundRecording';
 import { openSettings } from '@/platform/openSettings';
@@ -16,6 +18,7 @@ type RecordParams = { style?: string | string[]; seed?: string | string[] };
  */
 const RecordRoute: FC = () => {
   const router = useRouter();
+  const words = useMessages(RECORD_MESSAGES);
   const { style, seed } = useLocalSearchParams<RecordParams>();
 
   const finish = useCallback(
@@ -34,7 +37,7 @@ const RecordRoute: FC = () => {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Your sounds' }} />
+      <Stack.Screen options={{ title: words.title }} />
       <RecordScreen recording={recording} onOpenSettings={showSettings} />
     </>
   );

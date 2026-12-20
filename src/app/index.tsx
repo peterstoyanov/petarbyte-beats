@@ -2,6 +2,7 @@ import { Stack, useRouter } from 'expo-router';
 import { useCallback, useState, type FC } from 'react';
 
 import { useDraftState } from '@/features/draft/DraftProvider';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { LanguageSheet } from '@/features/language/LanguageSheet';
 import { ThemeSheet } from '@/features/look/ThemeSheet';
 import { useThemeSheet } from '@/features/look/useThemeSheet';
@@ -13,6 +14,7 @@ import { FloppyMoment } from '@/features/start/FloppyMoment';
 import { Overture } from '@/features/start/Overture';
 import { PathChoice } from '@/features/start/PathChoice';
 import { StartMenu } from '@/features/start/StartMenu';
+import { START_MESSAGES } from '@/features/start/startMessages';
 import { useFloppyMoment } from '@/features/start/useFloppyMoment';
 import { useTourAction } from '@/features/tour/useTourAction';
 
@@ -21,6 +23,7 @@ const NEW_BEAT_PRESET_ID = 'empty';
 
 const StartScreen: FC = () => {
   const router = useRouter();
+  const words = useMessages(START_MESSAGES);
   const openSong = useOpenSong();
   const draft = useDraftState();
   const welcome = useWelcome({ openSong });
@@ -58,12 +61,12 @@ const StartScreen: FC = () => {
   // Until the answer and the song in progress are read, nothing is drawn, so the question never
   // flashes past and no card arrives after the others.
   if (!isLoaded || draft.status === 'loading') {
-    return <Stack.Screen options={{ title: 'Start', headerShown: false }} />;
+    return <Stack.Screen options={{ title: words.screenTitle, headerShown: false }} />;
   }
   if (path === undefined) {
     return (
       <>
-        <Stack.Screen options={{ title: 'Start', headerShown: false }} />
+        <Stack.Screen options={{ title: words.screenTitle, headerShown: false }} />
         {isOvertureOpen ? <Overture onBegin={begin} /> : <PathChoice onChoose={choosePath} />}
       </>
     );
@@ -72,7 +75,7 @@ const StartScreen: FC = () => {
   return (
     <>
       {/* The menu draws its own headline; the title names this screen in the back button. */}
-      <Stack.Screen options={{ title: 'Start', headerShown: false }} />
+      <Stack.Screen options={{ title: words.screenTitle, headerShown: false }} />
       <StartMenu
         path={path}
         hasDraft={draft.code !== undefined}

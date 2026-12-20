@@ -5,7 +5,9 @@ import { useRecordingSource } from '@/audio/recordings/RecordingSource';
 import { REEL_CHANNELS, type BeatRecipe } from '@/domain/beatmaker/makeBeat';
 import { videoScene, videoSong } from '@/domain/export/videoScene';
 import { wavFile } from '@/domain/export/wavFile';
+import type { Locale } from '@/domain/i18n/locales';
 import type { Song } from '@/domain/song/types';
+import { useLanguage, useMessages } from '@/features/language/LanguageProvider';
 import { reportProblem } from '@/platform/reportProblem';
 import {
   cacheUri,
@@ -15,22 +17,12 @@ import {
 } from '@/platform/shareFile';
 import { encodeVideo, VideoUnavailableError } from '@/platform/videoEncoder';
 
-import { beatDetails, beatName } from './beatName';
+import { BEAT_MAKER_MESSAGES, type VideoProblem } from './beatMakerMessages';
+import { beatDetails, beatKeyIn, beatName } from './beatName';
 
 const SOUND_FILE = 'petarbyte-beat-video.wav';
 const VIDEO_FILE = 'petarbyte-beat.mp4';
-const VIDEO_SHARING = {
-  mimeType: 'video/mp4',
-  uti: 'public.mpeg-4',
-  title: 'Share the beat as a video',
-} as const;
-const CAPTION = 'Made of my own sounds · PetarByte Beats';
-
-const PROBLEMS = {
-  unavailable: 'This build of the app cannot make videos.',
-  noSharing: 'This device has no way to share a file.',
-  failed: 'The video could not be made. Try again.',
-} as const;
+const VIDEO_SHARING = { mimeType: 'video/mp4', uti: 'public.mpeg-4' } as const;
 
 type VideoExportSpec = {
   /** The beat to make a video of, or undefined before there is one. */
@@ -56,8 +48,10 @@ export type VideoExport = {
  */
 export const useVideoExport = ({ song, recipe, hookIndex = 0 }: VideoExportSpec): VideoExport => {
   const recordingSource = useRecordingSource();
+  const { locale } = useLanguage();
+  const words = useMessages(BEAT_MAKER_MESSAGES);
   const [isMaking, setIsMaking] = useState(false);
-  const [problem, setProblem] = useState<string>();
+  const [problem, setProblem] = useState<VideoProblem>();
   const isMakingRef = useRef(false);
   const isOnScreen = useRef(true);
 
@@ -73,10 +67,12 @@ export const useVideoExport = ({ song, recipe, hookIndex = 0 }: VideoExportSpec)
     isMakingRef.current = true;
     setIsMaking(true);
     setProblem(undefined);
-    makeVideo({ song, recipe, hookIndex }, recordingSource)
+    makeVideo({ song, recipe, hookIndex, locale, caption: words.caption }, recordingSource)
       .then((uri) => {
         // A video that finishes after the screen has gone opens no share sheet over another.
-        if (isOnScreen.current) return shareSavedFile({ ...VIDEO_SHARING, uri });
+        if (isOnScreen.current) {
+          return shareSavedFile({ ...VIDEO_SHARING, title: words.videoTitle, uri });
+        }
         return undefined;
       })
       .catch((error: unknown) => {
@@ -87,39 +83,42 @@ export const useVideoExport = ({ song, recipe, hookIndex = 0 }: VideoExportSpec)
         isMakingRef.current = false;
         if (isOnScreen.current) setIsMaking(false);
       });
-  }, [hookIndex, recipe, recordingSource, song]);
+  }, [hookIndex, locale, recipe, recordingSource, song, words]);
 
-  return { isMaking, problem, make };
+  return { isMaking, problem: problem === undefined ? undefined : words.problems[problem], make };
 };
 
 type VideoBeat = {
   readonly song: Song;
   readonly recipe: BeatRecipe;
   readonly hookIndex: number;
+  /** The language the video's words are in. */
+  readonly locale: Locale;
+  readonly caption: string;
 };
 
 /** Renders the hook's sound, encodes the video over it, and gives where the video is. */
 const makeVideo = async (
-  { song, recipe, hookIndex }: VideoBeat,
+  { song, recipe, hookIndex, locale, caption }: VideoBeat,
   recordingSource: ReturnType<typeof useRecordingSource>,
 ): Promise<string> => {
   const looped = videoSong(song, hookIndex);
   const sound = await renderSong(looped, { recordingSource });
   const audioUri = await writeToCache(SOUND_FILE, wavFile(sound));
   const outputUri = cacheUri(VIDEO_FILE);
-  const name = beatName(recipe);
+  const name = beatName(recipe, locale);
   const words = {
     title: name.title,
-    subtitle: beatDetails(name, [`${song.bpm} BPM`, song.key]),
-    caption: CAPTION,
+    subtitle: beatDetails(name, [`${song.bpm} BPM`, beatKeyIn(song.key, locale)]),
+    caption,
   };
   const scene = videoScene(looped, recipe.style, words, REEL_CHANNELS);
   await encodeVideo(scene, audioUri, outputUri);
   return outputUri;
 };
 
-const problemOf = (error: unknown): string => {
-  if (error instanceof VideoUnavailableError) return PROBLEMS.unavailable;
-  if (error instanceof SharingUnavailableError) return PROBLEMS.noSharing;
-  return PROBLEMS.failed;
+const problemOf = (error: unknown): VideoProblem => {
+  if (error instanceof VideoUnavailableError) return 'unavailable';
+  if (error instanceof SharingUnavailableError) return 'noSharing';
+  return 'failed';
 };

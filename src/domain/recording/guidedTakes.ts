@@ -19,30 +19,18 @@ export type TakeRole = (typeof TAKE_ROLES)[number];
 export type TakeRecordings = Readonly<Partial<Record<TakeRole, RecordingName>>>;
 
 type GuidedTake = {
-  /** What to record, as the screen asks for it. */
-  readonly title: string;
-  /** Things around the house that make such a sound. */
-  readonly hint: string;
   /** The drum that plays where the recording cannot: in MIDI, in the web studio. */
   readonly standIn: DrumId;
 };
 
+/**
+ * Each role's drum. What the screen asks for, and the things around the house that make such a
+ * sound, are told in each language in features/record/recordMessages.ts.
+ */
 export const GUIDED_TAKES = {
-  low: {
-    title: 'A low thump',
-    hint: 'Knock on a table, tap the bottom of a cup, or say "boom".',
-    standIn: 'kick808',
-  },
-  snap: {
-    title: 'A sharp crack',
-    hint: 'Clap, snap your fingers, or slap a book shut.',
-    standIn: 'clap',
-  },
-  tick: {
-    title: 'A short tick',
-    hint: 'Tap a glass with a spoon, click your tongue, or say "ts".',
-    standIn: 'hat808',
-  },
+  low: { standIn: 'kick808' },
+  snap: { standIn: 'clap' },
+  tick: { standIn: 'hat808' },
 } as const satisfies Record<TakeRole, GuidedTake>;
 
 /**

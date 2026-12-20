@@ -2,7 +2,8 @@ import type { FC } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { GUIDED_TAKES, TAKE_ROLES } from '@/domain/recording/guidedTakes';
+import { TAKE_ROLES } from '@/domain/recording/guidedTakes';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { READABLE_COLUMN } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE, HEADLINE_MAX_FONT_SCALE } from '@/theme/textScale';
@@ -10,22 +11,13 @@ import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 
+import { RECORD_MESSAGES } from './recordMessages';
 import { SoundSlot } from './SoundSlot';
-import type { SoundRecording, TakeStatus } from './useSoundRecording';
+import type { SoundRecording } from './useSoundRecording';
 
 const RECORD_BUTTON_SIZE = 132;
 const PRESSED_SCALE = 0.96;
 const IS_IOS = Platform.OS === 'ios';
-
-/** What the screen says under the button, for each state of the take. */
-const TAKE_MESSAGES = {
-  ready: 'Tap the button, make one sound, and tap again.',
-  recording: 'Listening. Make the sound now.',
-  kept: 'Got it.',
-  'too-quiet': 'That was too quiet to use. Hold the phone closer and try again.',
-  'no-microphone': 'The app cannot hear you. Let it use the microphone in Settings.',
-  failed: 'The microphone did not record. Try again.',
-} as const satisfies Record<TakeStatus['status'], string>;
 
 type RecordScreenProps = {
   readonly recording: SoundRecording;
@@ -38,6 +30,7 @@ type RecordScreenProps = {
  */
 export const RecordScreen: FC<RecordScreenProps> = ({ recording, onOpenSettings }) => {
   const styles = useStyles();
+  const words = useMessages(RECORD_MESSAGES);
   const { take, slots } = recording;
   const isRecording = take.status === 'recording';
 
@@ -45,22 +38,20 @@ export const RecordScreen: FC<RecordScreenProps> = ({ recording, onOpenSettings 
     <SafeAreaView edges={['bottom']} style={styles.screen}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <View style={styles.asked}>
-          <Text style={styles.kicker}>YOUR SOUNDS</Text>
+          <Text style={styles.kicker}>{words.kicker.toUpperCase()}</Text>
           <Text
             maxFontSizeMultiplier={HEADLINE_MAX_FONT_SCALE}
             accessibilityRole="header"
             style={styles.title}
           >
-            Make any sound
+            {words.headline}
           </Text>
-          <Text style={styles.hint}>
-            Knock, clap, tap a cup, click your tongue. Each sound goes where it fits in the beat.
-          </Text>
+          <Text style={styles.hint}>{words.lead}</Text>
         </View>
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={isRecording ? 'Stop recording' : 'Record'}
+          accessibilityLabel={isRecording ? words.stopRecording : words.record}
           onPress={isRecording ? recording.stop : recording.record}
           style={({ pressed }) => [
             styles.recordButton,
@@ -77,13 +68,11 @@ export const RecordScreen: FC<RecordScreenProps> = ({ recording, onOpenSettings 
         </Pressable>
 
         <Text accessibilityLiveRegion="polite" style={styles.message}>
-          {take.status === 'kept'
-            ? `That sounded like ${GUIDED_TAKES[take.role].title.toLowerCase()}.`
-            : TAKE_MESSAGES[take.status]}
+          {take.status === 'kept' ? words.soundedLike(take.role) : words.statuses[take.status]}
         </Text>
         {take.status === 'no-microphone' && (
           <View style={styles.actions}>
-            <Button label="Open Settings" onPress={onOpenSettings} />
+            <Button label={words.openSettings} onPress={onOpenSettings} />
           </View>
         )}
 
@@ -102,15 +91,12 @@ export const RecordScreen: FC<RecordScreenProps> = ({ recording, onOpenSettings 
 
         <View style={styles.actions}>
           <Button
-            label="Make beats"
+            label={words.makeBeats}
             isDisabled={!recording.canMakeBeats}
             onPress={recording.makeBeats}
           />
         </View>
-        <Text style={styles.privacy}>
-          A drum plays wherever there is no sound of yours. Your sounds stay on this phone; nothing
-          is uploaded.
-        </Text>
+        <Text style={styles.privacy}>{words.privacy}</Text>
       </ScrollView>
     </SafeAreaView>
   );

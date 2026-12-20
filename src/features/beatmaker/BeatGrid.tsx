@@ -4,12 +4,17 @@ import { StyleSheet, Text, View } from 'react-native';
 import { TAKE_ROLES, type TakeRole } from '@/domain/recording/guidedTakes';
 import { STEPS_PER_BEAT } from '@/domain/song/limits';
 import type { DrumStep } from '@/domain/song/types';
+import { useMessages } from '@/features/language/LanguageProvider';
+import { RECORD_MESSAGES } from '@/features/record/recordMessages';
 import { spacing } from '@/theme/spacing';
 import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles } from '@/theme/ThemeProvider';
 
+import { BEAT_MAKER_MESSAGES } from './beatMakerMessages';
+
 const ROW_HEIGHT = 22;
-const LABEL_WIDTH = 44;
+/** Room for the longest role, CHASQUIDO; a longer one shrinks to fit rather than wraps. */
+const LABEL_WIDTH = 72;
 
 type BeatGridProps = {
   readonly steps: Readonly<Record<TakeRole, readonly DrumStep[]>>;
@@ -18,18 +23,22 @@ type BeatGridProps = {
 /** What each sound plays in the beat, a row of steps each: lit for a hit, brighter for a loud one. */
 export const BeatGrid: FC<BeatGridProps> = memo(({ steps }) => {
   const styles = useStyles();
+  const words = useMessages(BEAT_MAKER_MESSAGES);
+  const { roles } = useMessages(RECORD_MESSAGES);
   const hitsOf = (role: TakeRole) => steps[role].filter((step) => step > 0).length;
-  const spoken = TAKE_ROLES.map((role) => `${role} ${hitsOf(role)} hits`).join(', ');
+  const spoken = TAKE_ROLES.map((role) => words.gridRow(roles[role], hitsOf(role))).join(', ');
   return (
     <View
       accessible
-      accessibilityLabel={`The beat: ${spoken}`}
+      accessibilityLabel={words.grid(spoken)}
       accessibilityRole="image"
       style={styles.grid}
     >
       {TAKE_ROLES.map((role) => (
         <View key={role} style={styles.row}>
-          <Text style={styles.label}>{role.toUpperCase()}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={styles.label}>
+            {roles[role].toUpperCase()}
+          </Text>
           {steps[role].map((step, index) => (
             <View
               // The steps never move, so each one's place is who it is.

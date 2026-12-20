@@ -1,3 +1,4 @@
+import { keyNameIn } from '@/domain/classics/themeWords';
 import {
   keyName,
   outlineSong,
@@ -6,9 +7,21 @@ import {
 } from '@/domain/composer/composeSong';
 import type { GenreFamily } from '@/domain/composer/genre';
 import { GENRES } from '@/domain/composer/genres';
+import type { GenreId } from '@/domain/composer/genres';
+import type { Locale } from '@/domain/i18n/locales';
 import { soundLabel } from '@/domain/sounds/catalog';
+import { soundLabelIn } from '@/domain/sounds/soundWords';
 
 import { COMPOSED_SONGS } from './composedSongs';
+import {
+  genreNameIn,
+  GROUP_WORDS,
+  SOUNDS_LINE,
+  WRITTEN_NOTES,
+  writtenTitleIn,
+  type PresetGroupWords,
+  type WrittenPresetId,
+} from './presetWords';
 import acidRain from './songs/acid-rain.cs';
 import acid from './songs/acid.cs';
 import afroSun from './songs/afro-sun.cs';
@@ -72,7 +85,7 @@ type PresetBase = {
 };
 
 /** A song written out as C# code, in songs/. */
-type WrittenPreset = PresetBase & { readonly code: string };
+type WrittenPreset = PresetBase & { readonly id: WrittenPresetId; readonly code: string };
 
 /** A song the composer writes from its recipe when it is opened. */
 type ComposedPreset = PresetBase & { readonly recipe: SongRecipe };
@@ -346,16 +359,55 @@ const noteOf = (outline: SongOutline): string => {
   return `${GENRES[recipe.genre].name}, ${bpm} BPM, ${keyName(keyRoot, scale)}: ${soundLabel(sounds.lead)} over ${soundLabel(sounds.chords)} and ${soundLabel(sounds.bass)}`;
 };
 
+/** Each composed song's outline, by id, for its line in another language. */
+const OUTLINES = new Map<string, SongOutline>();
+
 /** The songs the composer writes, four in each genre, the genres in their order. */
-const COMPOSED_PRESETS: readonly ComposedPreset[] = COMPOSED_SONGS.map(
-  ({ title, genre, seed }) => ({
-    id: presetIdOf(title),
+const COMPOSED_PRESETS: readonly ComposedPreset[] = COMPOSED_SONGS.map(({ title, genre, seed }) => {
+  const id = presetIdOf(title);
+  const outline = outlineSong({ genre, seed });
+  OUTLINES.set(id, outline);
+  return {
+    id,
     title,
-    note: noteOf(outlineSong({ genre, seed })),
+    note: noteOf(outline),
     group: FAMILY_GROUPS[GENRES[genre].family],
     recipe: { genre, seed },
-  }),
-);
+  };
+});
+
+/** A composed song's line in a language: "Trap, 144 BPM, ля минор: Роял над Топъл пад и Бас 808". */
+const composedNoteIn = (outline: SongOutline, locale: Locale): string => {
+  const { bpm, keyRoot, scale, sounds, recipe } = outline;
+  const genre: GenreId = recipe.genre;
+  const name = genreNameIn(genre, GENRES[genre].name, locale);
+  const key = keyNameIn(keyName(keyRoot, scale), locale);
+  const line = SOUNDS_LINE[locale](
+    soundLabelIn(sounds.lead, locale),
+    soundLabelIn(sounds.chords, locale),
+    soundLabelIn(sounds.bass, locale),
+  );
+  return `${name}, ${bpm} BPM, ${key}: ${line}`;
+};
+
+/** A song's title in a language: the classics by the names each language knows them by. */
+export const presetTitleIn = (preset: Preset, locale: Locale): string =>
+  'code' in preset ? writtenTitleIn(preset.id, preset.title, locale) : preset.title;
+
+/** The line under a song's title in a language. */
+export const presetNoteIn = (preset: Preset, locale: Locale): string => {
+  if (locale === 'en') return preset.note;
+  if ('code' in preset) return WRITTEN_NOTES[locale][preset.id];
+  const outline = OUTLINES.get(preset.id);
+  return outline === undefined ? preset.note : composedNoteIn(outline, locale);
+};
+
+/** A shelf of the song list, named in full and on its chip, in a language. */
+export const presetGroupIn = (group: PresetGroupId, locale: Locale): PresetGroupWords => {
+  const english = PRESET_GROUPS.find((candidate) => candidate.id === group);
+  if (locale !== 'en') return GROUP_WORDS[locale][group];
+  return english ?? { label: group, short: group };
+};
 
 /** Every song built into the app. */
 export const PRESETS: readonly Preset[] = [...WRITTEN_PRESETS, ...COMPOSED_PRESETS];
