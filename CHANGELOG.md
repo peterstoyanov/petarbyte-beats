@@ -8,6 +8,10 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Store screenshots in every language the listings are in: six screens taken from the app in
+  the iOS Simulator by `npm run store:screens` and framed by `npm run store:frames` under a
+  headline in the language, at 1320 × 2868 for the App Store and 1080 × 1920 for Google Play.
+
 - The coach and its nine lessons in Bulgarian, Spanish and German. Every one of the coach's 63
   topics is answered in the language and found by a question asked in it ("какво е акорд",
   "¿qué es un acorde?", "was ist ein Akkord?") or in English. Commands in words work in each
