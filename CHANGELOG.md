@@ -8,6 +8,13 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Making a beat in Bulgarian, Spanish and German: recording your sounds, the beat maker, its tune
+  and its video, the song list and the screens for a failure or a missing link. The 139 songs keep
+  their titles but for the classics, which go by their names in each language (За Елиза, Himno a
+  la alegría, Für Elise), and every song's line names its key and sounds in the language. Genres
+  keep the names their scenes use, such as Trap and Afrobeats, and a reel's caption follows the
+  person's language.
+
 - The studio in Bulgarian, Spanish and German: the beat, the piano roll, the song, the mix, the
   code view, sharing, the sound browser, bringing a sound in and Floppy's offer. Each of the 68
   sounds has the name a musician of the language would give it, such as Роял, Contrabajo or
