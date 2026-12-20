@@ -1,0 +1,27 @@
+PetarByte Beats es un creador de ritmos donde cada ritmo también es código. Toca los pasos y el programa se escribe solo junto a la cuadrícula. Cambia una línea y la música responde.
+
+TUS SONIDOS, CANCIONES ENTERAS
+Golpea una mesa, da una palmada, di "ts". La app oye qué sonido es el bombo, la caja y el hi-hat, y escribe canciones enteras con ellos en 26 géneros: boom bap, trap, drill, lo-fi, phonk, amapiano, afrobeats, reggaeton, house, techno, drum and bass y más. Cada canción tiene intro, estrofas, estribillo y outro. Tararea o silba una melodía y se convierte en el estribillo. ¿Te gusta una de las 104 canciones compuestas? Hazla con tus sonidos.
+
+COMPÁRTELO COMO VÍDEO
+Convierte el estribillo en un vídeo vertical 9:16, con sus pasos iluminándose mientras suena, en los colores de su género. Se hace en tu teléfono, listo para tus apps de vídeos cortos.
+
+APRENDE A PROGRAMAR HACIENDO MÚSICA
+Cada ritmo es un programa real, línea a línea la misma canción en C#, JavaScript, TypeScript, Python, Java o C++. Edita el código y oye el cambio al instante. Un coach explica cualquier línea, y 9 lecciones cortas van del primer bombo a una canción entera. No hace falta experiencia.
+
+APRENDE LOS CLÁSICOS
+51 temas de las grandes sinfonías, de Haydn y Mozart a Beethoven, Chaikovski y Mahler, en cinco niveles. Escucha cada uno mientras sus notas se iluminan en la partitura, tócalo al piano con las teclas encendidas, léelo luego solo de la partitura y completa las notas de su código. Cada forma gana una estrella. O juega a Adivina la sinfonía, diez temas de oído.
+
+UN ESTUDIO EN TU BOLSILLO
+• 139 canciones para tocar y remezclar, en 26 géneros y los clásicos
+• Un secuenciador de pasos con swing y acentos, y 27 sonidos de batería, de kits 808 y 909 a percusión de mano
+• Un piano roll con escalas y acordes, para 41 instrumentos, una orquesta entera entre ellos
+• Una mezcla con filtro, reverb, delay y sidechain
+• Patrones y arreglo, tempo con toques, metrónomo, deshacer y rehacer
+• Exporta a MIDI y WAV, o abre el ritmo en el estudio web
+• En español, inglés, búlgaro y alemán
+
+PRIVADO DESDE EL DISEÑO
+Sin cuenta, sin anuncios, sin rastreo. Tus grabaciones se quedan en tu teléfono.
+
+Código abierto bajo la licencia MIT.

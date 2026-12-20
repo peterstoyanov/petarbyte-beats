@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FC } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FC } from 'react';
 import {
   AccessibilityInfo,
   KeyboardAvoidingView,
@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { CoachAction } from '@/domain/coach/coachCommands';
 import { plainTextOf } from '@/domain/coach/coachText';
+import { useMessages } from '@/features/language/LanguageProvider';
 import { EVERY_ORIENTATION, SIDEWAYS_ROW } from '@/theme/layout';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import type { Theme } from '@/theme/theme';
@@ -23,14 +24,11 @@ import { Button } from '@/ui/Button';
 import { ChoiceChips, type Choice } from '@/ui/ChoiceChips';
 
 import { CoachMessage } from './CoachMessage';
+import { COACH_MESSAGES } from './coachMessages';
 import { LessonList } from './LessonList';
 import type { ChatMessage, CoachChat, Suggestion } from './useCoachChat';
 
 type CoachTab = 'chat' | 'lessons';
-const TABS: readonly Choice<CoachTab>[] = [
-  { value: 'chat', label: 'Chat' },
-  { value: 'lessons', label: 'Lessons' },
-];
 
 type CoachSheetProps = {
   readonly chat: CoachChat;
@@ -46,6 +44,14 @@ type CoachSheetProps = {
 export const CoachSheet: FC<CoachSheetProps> = ({ chat, lessonsDone, onAction, onClose }) => {
   const styles = useStyles();
   const theme = useTheme();
+  const words = useMessages(COACH_MESSAGES);
+  const tabs = useMemo<readonly Choice<CoachTab>[]>(
+    () => [
+      { value: 'chat', label: words.tabs.chat },
+      { value: 'lessons', label: words.tabs.lessons },
+    ],
+    [words],
+  );
   const [tab, setTab] = useState<CoachTab>('chat');
   const [question, setQuestion] = useState('');
   const log = useRef<ScrollViewInstance>(null);
@@ -57,8 +63,9 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, lessonsDone, onAction, o
   }, [ask, question]);
   useAnnounceAnswers(chat.messages);
   const startLesson = useCallback(
-    (lesson: number) => onAction({ label: 'Start', command: { kind: 'startLesson', lesson } }),
-    [onAction],
+    (lesson: number) =>
+      onAction({ label: words.tabs.lessons, command: { kind: 'startLesson', lesson } }),
+    [onAction, words],
   );
   const showLatest = useCallback(() => log.current?.scrollToEnd({ animated: true }), []);
 
@@ -73,11 +80,11 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, lessonsDone, onAction, o
       <SafeAreaView edges={['top', 'bottom']} style={styles.sheet}>
         <View style={styles.header}>
           <Text accessibilityRole="header" style={styles.heading}>
-            Coach
+            {words.title}
           </Text>
-          <Button label="Done" spoken="Close the coach" onPress={onClose} />
+          <Button label={words.done} spoken={words.close} onPress={onClose} />
         </View>
-        <ChoiceChips name="Coach" choices={TABS} selected={tab} onSelect={setTab} />
+        <ChoiceChips name={words.title} choices={tabs} selected={tab} onSelect={setTab} />
         {tab === 'lessons' && <LessonList done={lessonsDone} onStart={startLesson} />}
         {tab === 'chat' && (
           <KeyboardAvoidingView behavior="padding" style={styles.body}>
@@ -111,10 +118,10 @@ export const CoachSheet: FC<CoachSheetProps> = ({ chat, lessonsDone, onAction, o
                 placeholder={chat.askHint}
                 placeholderTextColor={theme.colors.secondaryLabel}
                 returnKeyType="send"
-                accessibilityLabel="Your question"
+                accessibilityLabel={words.yourQuestion}
                 style={styles.field}
               />
-              <Button label="Ask" isDisabled={question.trim().length === 0} onPress={send} />
+              <Button label={words.ask} isDisabled={question.trim().length === 0} onPress={send} />
             </View>
           </KeyboardAvoidingView>
         )}

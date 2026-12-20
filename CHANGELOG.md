@@ -8,6 +8,15 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- The coach and its nine lessons in Bulgarian, Spanish and German. Every one of the coach's 63
+  topics is answered in the language and found by a question asked in it ("какво е акорд",
+  "¿qué es un acorde?", "was ist ein Akkord?") or in English. Commands in words work in each
+  language ("пусни", "añade una flauta", "füge eine Flöte hinzu"), and so does the explanation of a
+  line of code. The code in every answer stays as written.
+
+- Store listings in Spanish and German on both stores and in Bulgarian on Google Play, which App
+  Store Connect does not offer, each held to the store's limits by the listing test.
+
 - Making a beat in Bulgarian, Spanish and German: recording your sounds, the beat maker, its tune
   and its video, the song list and the screens for a failure or a missing link. The 139 songs keep
   their titles but for the classics, which go by their names in each language (За Елиза, Himno a

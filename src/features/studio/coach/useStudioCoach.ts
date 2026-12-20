@@ -3,19 +3,29 @@ import { useCallback, useMemo, useState } from 'react';
 import { leavesCoach, type CoachAction, type CoachCommand } from '@/domain/coach/coachCommands';
 import type { SongTitle } from '@/domain/coach/readCommand';
 import type { CoachContext } from '@/domain/coach/topics';
+import type { Locale } from '@/domain/i18n/locales';
 import type { MidiNote } from '@/domain/music/notes';
 import type { StepMove } from '@/domain/playback/stepping';
 import type { InstrumentChannel, Song } from '@/domain/song/types';
+import { useLanguage } from '@/features/language/LanguageProvider';
 import { useLessonsDone } from '@/features/lessons/LessonsProvider';
-import { PRESETS } from '@/presets/catalog';
+import { PRESETS, presetTitleIn } from '@/presets/catalog';
 
 import { useCoachChat, type CoachChat } from './useCoachChat';
 import { useCoachCommands, type CoachReach } from './useCoachCommands';
 import { useHearChords } from './useHearChords';
 import { useLesson, type LessonRun } from './useLesson';
 
-/** The built-in songs, which the coach opens by their titles. */
-const SONG_TITLES: readonly SongTitle[] = PRESETS.map(({ id, title }) => ({ id, title }));
+/**
+ * The built-in songs, which the coach opens by their titles: a classic by the name the language
+ * gives it first, then by its English one.
+ */
+const songTitlesIn = (locale: Locale): readonly SongTitle[] =>
+  PRESETS.flatMap((preset) => {
+    const title = presetTitleIn(preset, locale);
+    const english = { id: preset.id, title: preset.title };
+    return title === preset.title ? [english] : [{ id: preset.id, title }, english];
+  });
 
 type StudioCoachSpec = Omit<CoachReach, 'hearChords' | 'startLesson'> & {
   readonly context: CoachContext;
@@ -83,7 +93,9 @@ export const useStudioCoach = ({
     },
     [runInStudio],
   );
-  const chat = useCoachChat({ context, songs: SONG_TITLES, run, hasCode });
+  const { locale } = useLanguage();
+  const songs = useMemo(() => songTitlesIn(locale), [locale]);
+  const chat = useCoachChat({ context, songs, run, hasCode });
   const { greet } = chat;
 
   const open = useCallback(() => {

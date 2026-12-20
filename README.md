@@ -111,8 +111,8 @@ The same song reads line for line in every language. Its first line:
 - **Four languages.** English, Bulgarian, Spanish and German, the phone's own by default or one
   picked from the start screen. The first screens, the start screen, the tour, the manifesto,
   About, Learn the classics with its 51 stories, the studio with the names of all 68 sounds,
-  recording, the beat maker and its videos, and the song list speak all four; the coach and the
-  lessons follow.
+  recording, the beat maker and its videos, the song list, the coach and its nine lessons all
+  speak all four, and so do the store listings where each store has the language.
 - **A coach** that answers questions about the code and teaches nine lessons, from the first kick
   to a full arrangement.
 - **139 built-in songs**, on shelves to pick from: 104 written by the app's own composer in 26
