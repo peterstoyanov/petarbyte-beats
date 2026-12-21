@@ -23,10 +23,14 @@ const SPOKEN_TAP_MS = 400;
 const SPOKEN_TOUCH = -1_000_000;
 /** A lit white key keeps a little of its white, so its name stays readable. */
 const LIT_WHITE_OPACITY = 0.85;
+/** The mark along the top of a key to play next. */
+const HINT_HEIGHT = 6;
 
 type PlayKeyboardProps = {
   readonly layout: KeyboardLayout;
   readonly sounding: ReadonlySet<MidiNote>;
+  /** Keys to play next, marked along their top edge, as Play along shows its notes landing. */
+  readonly hinted?: ReadonlySet<MidiNote>;
   /** The color the keys light in: the instrument's group, as in the studio. */
   readonly color: string;
   readonly spoken: string;
@@ -41,7 +45,7 @@ type PlayKeyboardProps = {
  * reader reaches each key as a button.
  */
 export const PlayKeyboard: FC<PlayKeyboardProps> = memo(
-  ({ layout, sounding, color, spoken, onTouchDown, onTouchMove, onTouchUp }) => {
+  ({ layout, sounding, hinted, color, spoken, onTouchDown, onTouchMove, onTouchUp }) => {
     const styles = useStyles();
     // The gesture reads the latest layout and handlers, so it is made once.
     const latest = useRef({ layout, onTouchDown, onTouchMove, onTouchUp });
@@ -84,6 +88,7 @@ export const PlayKeyboard: FC<PlayKeyboardProps> = memo(
               key={key.midi}
               place={key}
               isLit={sounding.has(key.midi)}
+              isHinted={hinted?.has(key.midi) === true}
               color={color}
               onTap={tapForScreenReader}
             />
@@ -98,11 +103,12 @@ PlayKeyboard.displayName = 'PlayKeyboard';
 type KeyProps = {
   readonly place: KeyPlace;
   readonly isLit: boolean;
+  readonly isHinted: boolean;
   readonly color: string;
   readonly onTap: (midi: MidiNote) => void;
 };
 
-const Key: FC<KeyProps> = ({ place, isLit, color, onTap }) => {
+const Key: FC<KeyProps> = ({ place, isLit, isHinted, color, onTap }) => {
   const styles = useStyles();
   const { midi, isBlack, x, width, height } = place;
   const name = noteName(midi);
@@ -121,6 +127,7 @@ const Key: FC<KeyProps> = ({ place, isLit, color, onTap }) => {
         isLit && (isBlack ? { backgroundColor: color } : styles.pressedWhite),
       ]}
     >
+      {isHinted && !isLit && <View style={[styles.hint, { backgroundColor: color }]} />}
       {isLit && !isBlack && (
         <View style={[StyleSheet.absoluteFill, styles.lit, { backgroundColor: color }]} />
       )}
@@ -154,6 +161,13 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
     },
     pressedWhite: {
       borderBottomWidth: 1,
+    },
+    hint: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      height: HINT_HEIGHT,
     },
     lit: {
       opacity: LIT_WHITE_OPACITY,

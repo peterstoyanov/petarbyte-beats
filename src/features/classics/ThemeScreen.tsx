@@ -11,6 +11,7 @@ import type { InstrumentId } from '@/domain/sounds/catalog';
 import { soundLabelIn } from '@/domain/sounds/soundWords';
 import { InstrumentChoice } from '@/features/instrument/InstrumentChoice';
 import { useLanguage } from '@/features/language/LanguageProvider';
+import { PLAY_ALONG_MESSAGES } from '@/features/playAlong/playAlongMessages';
 import { feelPress } from '@/platform/haptics';
 import { READABLE_COLUMN } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
@@ -31,6 +32,8 @@ type ThemeScreenProps = {
   readonly theme: ClassicTheme;
   /** Opens the theme in the studio, on the instrument it is heard on here. */
   readonly onOpenInStudio: (theme: ClassicTheme, instrument: InstrumentId) => void;
+  /** Opens the theme in Play along, its notes falling to the keys. */
+  readonly onPlayAlong: (theme: ClassicTheme) => void;
 };
 
 /**
@@ -38,7 +41,7 @@ type ThemeScreenProps = {
  * and fill in its code. Each earns a star. Its story is told under it, and it opens in the studio
  * as a song to change.
  */
-export const ThemeScreen: FC<ThemeScreenProps> = ({ theme, onOpenInStudio }) => {
+export const ThemeScreen: FC<ThemeScreenProps> = ({ theme, onOpenInStudio, onPlayAlong }) => {
   const styles = useStyles();
   const { progress, earn } = useClassicsProgress();
   const [mode, setMode] = useState<Star>('listen');
@@ -47,6 +50,7 @@ export const ThemeScreen: FC<ThemeScreenProps> = ({ theme, onOpenInStudio }) => 
   const [instrument, setInstrument] = useState<InstrumentId>(theme.instrument);
   const { locale } = useLanguage();
   const words = CLASSICS_MESSAGES[locale].theme;
+  const alongWords = PLAY_ALONG_MESSAGES[locale];
   const modes = useMemo(
     () => STARS.map((value) => ({ value, label: CLASSICS_MESSAGES[locale].theme.modes[value] })),
     [locale],
@@ -184,6 +188,13 @@ export const ThemeScreen: FC<ThemeScreenProps> = ({ theme, onOpenInStudio }) => 
         </Text>
       </View>
       <View style={styles.studio}>
+        <Button
+          label={alongWords.entry}
+          onPress={() => {
+            playback.stop();
+            onPlayAlong(theme);
+          }}
+        />
         <Button label={words.openInStudio} onPress={openInStudio} />
         <Text style={styles.detail}>{words.studioAbout}</Text>
       </View>

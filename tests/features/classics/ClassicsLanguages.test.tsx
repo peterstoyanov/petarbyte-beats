@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { act, render, screen } from '@testing-library/react-native';
 
 import { PlayerProvider } from '@/audio/player/PlayerProvider';
-import { findTheme, THEMES, type ClassicTheme } from '@/domain/classics/classics';
+import { findTheme, THEMES } from '@/domain/classics/classics';
 import { ClassicsHome } from '@/features/classics/ClassicsHome';
 import { ClassicsProvider } from '@/features/classics/ClassicsProvider';
 import { ThemeScreen } from '@/features/classics/ThemeScreen';
@@ -28,7 +28,7 @@ describe('Learn the classics in other languages', () => {
       <LanguageProvider store={inLanguage('bg')}>
         <PlayerProvider>
           <ClassicsProvider store={memoryClassicsStore().store}>
-            <ThemeScreen theme={fate} onOpenInStudio={jest.fn<(theme: ClassicTheme) => void>()} />
+            <ThemeScreen theme={fate} onOpenInStudio={jest.fn()} onPlayAlong={jest.fn()} />
           </ClassicsProvider>
         </PlayerProvider>
       </LanguageProvider>,

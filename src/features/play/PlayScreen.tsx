@@ -11,14 +11,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { usePlayer } from '@/audio/player/PlayerProvider';
-import { pitchClassOf } from '@/domain/music/notes';
-import {
-  keysFor,
-  layOutKeyboard,
-  shiftKeys,
-  type KeyboardLayout,
-  type NoteRange,
-} from '@/domain/play/keyboard';
+import { THEMES } from '@/domain/classics/classics';
+import { keysFor, layOutKeyboard, shiftKeys, type NoteRange } from '@/domain/play/keyboard';
 import { keysChannel, keysSong, type PlayedNote } from '@/domain/play/take';
 import { DEFAULT_VELOCITY } from '@/domain/song/defaults';
 import { formatDuration } from '@/domain/song/timing';
@@ -29,6 +23,7 @@ import type { YourSound } from '@/domain/sounds/yourSound';
 import { yourSoundLabel } from '@/domain/sounds/yourSoundName';
 import { InstrumentChoice } from '@/features/instrument/InstrumentChoice';
 import { useLanguage, useMessages } from '@/features/language/LanguageProvider';
+import { PLAY_ALONG_MESSAGES } from '@/features/playAlong/playAlongMessages';
 import { reportProblem } from '@/platform/reportProblem';
 import { MIN_TOUCH_TARGET, spacing } from '@/theme/spacing';
 import { CONTROL_MAX_FONT_SCALE } from '@/theme/textScale';
@@ -36,6 +31,7 @@ import { LABEL_LETTER_SPACING, type Theme } from '@/theme/theme';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 
+import { Lanes } from './Lanes';
 import { NoteTrail, riseMs, TRAIL_SPEED, type TrailNote } from './NoteTrail';
 import { PlayKeyboard } from './PlayKeyboard';
 import { PLAY_MESSAGES } from './playMessages';
@@ -65,6 +61,8 @@ const IS_IOS = Platform.OS === 'ios';
 type PlayScreenProps = {
   /** Opens what was played in the studio, as a song of one channel. */
   readonly onOpenInStudio: (channel: InstrumentChannel, notes: readonly PlayedNote[]) => void;
+  /** Opens Play along, where a theme's notes fall to the keys. */
+  readonly onPlayAlong: () => void;
 };
 
 /**
@@ -72,7 +70,7 @@ type PlayScreenProps = {
  * fingers as fit, the notes rising above it as light. A take records what is played, to hear back
  * and to open in the studio.
  */
-export const PlayScreen: FC<PlayScreenProps> = ({ onOpenInStudio }) => {
+export const PlayScreen: FC<PlayScreenProps> = ({ onOpenInStudio, onPlayAlong }) => {
   const styles = useStyles();
   const theme = useTheme();
   const words = useMessages(PLAY_MESSAGES);
@@ -144,6 +142,7 @@ export const PlayScreen: FC<PlayScreenProps> = ({ onOpenInStudio }) => {
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.screen}>
       <View style={styles.top}>
+        <PlayAlongEntry onPress={onPlayAlong} />
         <InstrumentChoice
           name={name}
           {...(channel.recording === undefined ? { selected: channel.sound } : {})}
@@ -226,6 +225,29 @@ export const PlayScreen: FC<PlayScreenProps> = ({ onOpenInStudio }) => {
   );
 };
 
+/** The way into Play along: the same keys, with a theme's notes falling to them. */
+const PlayAlongEntry: FC<{ readonly onPress: () => void }> = ({ onPress }) => {
+  const styles = useStyles();
+  const words = useMessages(PLAY_ALONG_MESSAGES);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.along, IS_IOS && pressed && styles.pressed]}
+    >
+      <View style={styles.alongText}>
+        <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.alongTitle}>
+          {words.entry}
+        </Text>
+        <Text maxFontSizeMultiplier={CONTROL_MAX_FONT_SCALE} style={styles.alongAbout}>
+          {words.entryAbout(THEMES.length)}
+        </Text>
+      </View>
+      <Text style={styles.chevron}>›</Text>
+    </Pressable>
+  );
+};
+
 type TakeWithTrailSpec = {
   readonly song: Song;
   readonly channel: InstrumentChannel;
@@ -266,23 +288,6 @@ const useTakeWithTrail = ({ song, channel, trailHeight }: TakeWithTrailSpec) => 
   );
   const keys = usePlayKeys({ song, channel, onStart, onEnd });
   return { keys, recorder, trail };
-};
-
-/**
- * A hairline above each C, the start of every octave, so the light rising from the keys has lanes
- * to rise in and the space above them reads as part of the instrument.
- */
-const Lanes: FC<{ readonly layout: KeyboardLayout }> = ({ layout }) => {
-  const styles = useStyles();
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {layout.keys
-        .filter((key) => !key.isBlack && pitchClassOf(key.midi) === 0)
-        .map((key) => (
-          <View key={key.midi} style={[styles.lane, { left: key.x }]} />
-        ))}
-    </View>
-  );
 };
 
 /** What the take holds, or that it is recording, quietly over the space above the keys. */
@@ -328,7 +333,7 @@ const RecordButton: FC<RecordButtonProps> = ({ isRecording, onPress }) => {
   );
 };
 
-const useStyles = themedStyles(({ colors, typography }: Theme) =>
+const useStyles = themedStyles(({ colors, surfaces, typography, emphasis }: Theme) =>
   StyleSheet.create({
     screen: {
       flex: 1,
@@ -337,6 +342,34 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
     top: {
       paddingHorizontal: spacing.lg,
       paddingTop: spacing.md,
+      gap: spacing.sm,
+    },
+    along: {
+      ...surfaces.panel,
+      ...surfaces.glow,
+      borderColor: colors.accent,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+    },
+    alongText: {
+      flex: 1,
+      gap: 2,
+    },
+    alongTitle: {
+      ...typography.body,
+      ...emphasis,
+      color: colors.label,
+    },
+    alongAbout: {
+      ...typography.footnote,
+      color: colors.secondaryLabel,
+    },
+    chevron: {
+      ...typography.body,
+      color: colors.accent,
     },
     stage: {
       flex: 1,
@@ -360,13 +393,6 @@ const useStyles = themedStyles(({ colors, typography }: Theme) =>
       right: spacing.lg,
       textAlign: 'center',
       color: colors.secondaryLabel,
-    },
-    lane: {
-      position: 'absolute',
-      top: 0,
-      bottom: 0,
-      width: StyleSheet.hairlineWidth,
-      backgroundColor: colors.separator,
     },
     statusRecording: {
       color: colors.destructive,

@@ -12,15 +12,16 @@ type OpenInStudio = (channel: InstrumentChannel, notes: readonly PlayedNote[]) =
 
 const renderPlay = async () => {
   const onOpenInStudio = jest.fn<OpenInStudio>();
+  const onPlayAlong = jest.fn();
   await render(
     <GestureHandlerRootView>
       <PlayerProvider>
-        <PlayScreen onOpenInStudio={onOpenInStudio} />
+        <PlayScreen onOpenInStudio={onOpenInStudio} onPlayAlong={onPlayAlong} />
       </PlayerProvider>
     </GestureHandlerRootView>,
   );
   await act(async () => {});
-  return { onOpenInStudio };
+  return { onOpenInStudio, onPlayAlong };
 };
 
 /** A key tapped as a screen reader taps it: held a moment, then let go. */
@@ -78,6 +79,12 @@ describe('PlayScreen', () => {
     expect(SongPlayer.prototype.holdNote).toHaveBeenLastCalledWith(
       expect.objectContaining({ midi: 67, channel: expect.objectContaining({ sound: 'violins' }) }),
     );
+  });
+
+  it('leads to Play along', async () => {
+    const { onPlayAlong } = await renderPlay();
+    await fireEvent.press(screen.getByRole('button', { name: /^Play along/ }));
+    expect(onPlayAlong).toHaveBeenCalled();
   });
 
   it('moves the keys an octave, as far as the instrument goes', async () => {
