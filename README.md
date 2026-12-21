@@ -85,6 +85,12 @@ The same song reads line for line in every language. Its first line:
   plays each one it reaches. Any of the 41 instruments or one of your own plays it, an octave at a
   time across its range. The notes rise above the keys as light in the instrument's color. Record
   a take, hear it back as it was played, and open it in the studio as a song.
+- **Play along.** A game on every symphony theme of Learn the classics: the notes fall to the
+  keys, each over its own key and as long as it lasts, and are played as they land. In "Wait for
+  me" the music stops at each note until it is played, with its name on it and its key lit. In
+  "In time" the orchestra plays the theme softly underneath, every note is judged perfect, good or
+  missed, and a run earns up to three stars, kept as the theme's best. Three speeds, any
+  instrument. It opens from Play and from each theme.
 - **Channel rack and step sequencer** with swing, accents and 27 drums: 808 and 909
   kits, lo-fi kits, cymbals and hand percussion, five of them recorded: tambourine, triangle,
   claves, wood block and bongo.

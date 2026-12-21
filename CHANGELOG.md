@@ -8,6 +8,11 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Play along: a game on every symphony theme, the notes falling to the keys to be played as they
+  land. The music waits at each note, or plays in time with the orchestra softly underneath, each
+  note judged and the run starred, with the best kept for each theme. Three speeds, any
+  instrument; it opens from Play and from each theme in Learn the classics.
+
 - Play: a piano across the screen, on any instrument or a sound of your own, played with several
   fingers at once, each note held as long as its key is. The notes rise above the keys as light. A
   take of what is played can be heard back and opened in the studio. It is on the start screen
