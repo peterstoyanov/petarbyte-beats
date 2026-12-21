@@ -90,6 +90,7 @@ const ThemedApp: FC = () => {
                       <Stack.Screen name="studio/draft" options={STUDIO_SCREEN} />
                       <Stack.Screen name="studio/classic/[id]" options={STUDIO_SCREEN} />
                       <Stack.Screen name="play" options={STUDIO_SCREEN} />
+                      <Stack.Screen name="along/[id]" options={STUDIO_SCREEN} />
                     </Stack>
                   </OnboardingProvider>
                 </ClassicsProvider>
@@ -143,7 +144,7 @@ const SYSTEM_HEADER_FONT = Platform.select({ ios: { fontFamily: 'System' }, defa
 
 /**
  * On iOS 26+ a header is see-through glass by default, with the screen drawn under it. The lists
- * scroll under it as they should, but the studio's transport and the play screen's keys do not
+ * scroll under it as they should, but the studio's transport and the keys of Play and Play along do not
  * scroll, so their header is solid and they start below it.
  */
 const STUDIO_SCREEN: NativeStackNavigationOptions = { headerTransparent: false };

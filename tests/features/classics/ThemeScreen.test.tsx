@@ -25,17 +25,18 @@ const CODE_SEED = 42;
 
 const renderTheme = async (
   onOpenInStudio = jest.fn<(opened: ClassicTheme, instrument: InstrumentId) => void>(),
+  onPlayAlong = jest.fn<(opened: ClassicTheme) => void>(),
 ) => {
   const { store, saved } = memoryClassicsStore();
   await render(
     <PlayerProvider>
       <ClassicsProvider store={store}>
-        <ThemeScreen theme={theme} onOpenInStudio={onOpenInStudio} />
+        <ThemeScreen theme={theme} onOpenInStudio={onOpenInStudio} onPlayAlong={onPlayAlong} />
       </ClassicsProvider>
     </PlayerProvider>,
   );
   await act(async () => {});
-  return { saved, onOpenInStudio };
+  return { saved, onOpenInStudio, onPlayAlong };
 };
 
 const stepAt = (step: number): ScheduledStep => ({
@@ -151,6 +152,12 @@ describe('ThemeScreen', () => {
     const { onOpenInStudio } = await renderTheme();
     await fireEvent.press(screen.getByRole('button', { name: 'Open it in the studio' }));
     expect(onOpenInStudio).toHaveBeenCalledWith(theme, theme.instrument);
+  });
+
+  it('opens the theme in Play along', async () => {
+    const { onPlayAlong } = await renderTheme();
+    await fireEvent.press(screen.getByRole('button', { name: 'Play along' }));
+    expect(onPlayAlong).toHaveBeenCalledWith(theme);
   });
 
   it('plays the theme on another instrument, and opens it in the studio on that one', async () => {

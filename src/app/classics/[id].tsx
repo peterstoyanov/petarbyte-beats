@@ -23,6 +23,11 @@ const ClassicThemeScreen: FC = () => {
     [router],
   );
 
+  const openPlayAlong = useCallback(
+    (opened: ClassicTheme) => router.push({ pathname: '/along/[id]', params: { id: opened.id } }),
+    [router],
+  );
+
   if (theme === undefined) {
     return (
       <>
@@ -36,7 +41,12 @@ const ClassicThemeScreen: FC = () => {
     <>
       <Stack.Screen options={{ title: composerOf(theme, locale) }} />
       {/* A new theme starts afresh, with nothing of the one before. */}
-      <ThemeScreen key={theme.id} theme={theme} onOpenInStudio={openInStudio} />
+      <ThemeScreen
+        key={theme.id}
+        theme={theme}
+        onOpenInStudio={openInStudio}
+        onPlayAlong={openPlayAlong}
+      />
     </>
   );
 };

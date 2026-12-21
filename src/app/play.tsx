@@ -41,7 +41,7 @@ const PlayRoute: FC = () => {
   return (
     <>
       <Stack.Screen options={{ title: words.title }} />
-      <PlayScreen onOpenInStudio={openInStudio} />
+      <PlayScreen onOpenInStudio={openInStudio} onPlayAlong={() => router.push('/along')} />
     </>
   );
 };
