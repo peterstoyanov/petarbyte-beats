@@ -57,7 +57,8 @@ Most of it is held by tests, so a change that would get the app sent back fails 
 
 - [ ] **Languages:** the listing is in English, Spanish (`es-ES`, `es-MX`) and German (`de-DE`).
       App Store Connect offers no Bulgarian, so the app speaks it but its listing there does not.
-      Screenshots are English for now, which the App Store shows where a language has none.
+      Screenshots are in each of those languages, made by `npm run store:screens` and
+      `npm run store:frames` into `fastlane/screenshots`.
 - [ ] **App Privacy:** "Data Not Collected". The recordings never leave the phone unless the person
       shares them, which Apple does not count as collecting.
 - [ ] **Age rating:** answer "None" or "No" to every question. The app opens links in the browser,
@@ -67,8 +68,9 @@ Most of it is held by tests, so a change that would get the app sent back fails 
 - [ ] **Export compliance:** answered by `ITSAppUsesNonExemptEncryption = false`; App Store Connect
       no longer asks for each build.
 - [ ] **Categories:** Music, then Education. Not the Kids category.
-- [ ] **Screenshots:** iPhone ones from the largest iPhone simulator, iPad ones from the iPad Pro
-      13-inch simulator, which gives 2064 × 2752.
+- [ ] **Screenshots:** the iPhone ones are framed at 1320 × 2868 from the largest iPhone simulator
+      by `npm run store:screens` and `npm run store:frames`. The iPad ones still come from the
+      iPad Pro 13-inch simulator by hand, which gives 2064 × 2752.
 - [ ] **Accessibility Nutrition Labels** are optional. Declare a feature only once the common tasks
       have been tried with it, for example VoiceOver, Larger Text, Dark Interface and Reduced Motion.
 - [ ] **App Review Information:** no sign-in, the contact details, and the notes below.
@@ -131,7 +133,8 @@ Most of it is held by tests, so a change that would get the app sent back fails 
       with at least 12 testers opted in for 14 days in a row before it can apply for production.
 - [ ] **Identity:** the developer account's identity is verified.
 - [ ] **Languages:** the listing is in English, Bulgarian (`bg`), Spanish (`es-ES`, `es-419`) and
-      German (`de-DE`). The screenshots and the feature graphic are English for now, which Play
+      German (`de-DE`). The six phone screenshots are in each language, 1080 × 1920, in
+      `images/phoneScreenshots` beside each listing. The feature graphic is English, which Play
       shows in every language that has none of its own.
 
 ## Sources

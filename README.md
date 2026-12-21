@@ -256,6 +256,8 @@ npx eas-cli build --profile preview --platform android
 | `npm run store:art`     | Draw the Google Play feature graphic         |
 | `npm run store:capture` | Record the app's screens for the promo video |
 | `npm run store:video`   | Make the Google Play promo video from them   |
+| `npm run store:screens` | Take the store screenshots in each language  |
+| `npm run store:frames`  | Frame them with a headline for both stores   |
 
 ## Project structure
 
@@ -332,6 +334,16 @@ recommends, and the whole film fits in the first 30 seconds, the part the listin
 its own. The encoding runs in Google Chrome with [Mediabunny](https://mediabunny.dev) (MPL-2.0),
 which, like three.js, never ships in the app. The film is written to `store/out/promo.mp4`, which
 git ignores: it is made again whenever the app changes.
+
+The store screenshots come from the app in the same way, in each of its four languages.
+`npm run store:screens` opens six screens in the iOS Simulator (the first screen, a song playing,
+the same song as code, the songs, a symphony and recording your own sounds), with the status bar
+set to 9:41 and full bars, and `npm run store:frames` sets each one in a phone under a short
+headline in its language. It writes 1320 × 2868 pictures for the App Store's 6.9-inch iPhone and
+1080 × 1920 ones for Google Play, which refuses a side more than twice the other, straight into the
+folders fastlane uploads from. Bulgarian goes only to Google Play, as App Store Connect has no
+Bulgarian listing. The pictures are about 60 MB and made again whenever the app changes, so git
+ignores them too.
 
 [docs/store-review.md](./docs/store-review.md) goes through App Review's and Google Play's rules
 one by one: how the app meets each, what to check before an upload, what to fill in by hand in

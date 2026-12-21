@@ -70,6 +70,8 @@
     "lint:secrets": "secretlint \"**/*\"",
     "store:art": "node store/art/render.ts",
     "store:capture": "node store/art/capture.ts",
+    "store:screens": "node store/art/screens.ts",
+    "store:frames": "node store/art/frames.ts",
     "store:video": "node store/art/video.ts"
   },
   "private": true,
