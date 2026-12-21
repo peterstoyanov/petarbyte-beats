@@ -9,6 +9,7 @@ import { noteName } from '@/domain/music/notes';
 import type { ScheduledStep } from '@/domain/playback/scheduleSteps';
 import { seededRandom } from '@/domain/random/seededRandom';
 import { requirePatternName } from '@/domain/song/ids';
+import type { InstrumentId } from '@/domain/sounds/catalog';
 import { ClassicsProvider } from '@/features/classics/ClassicsProvider';
 import { ThemeScreen } from '@/features/classics/ThemeScreen';
 
@@ -22,7 +23,9 @@ const theme = (() => {
 })();
 const CODE_SEED = 42;
 
-const renderTheme = async (onOpenInStudio = jest.fn<(opened: ClassicTheme) => void>()) => {
+const renderTheme = async (
+  onOpenInStudio = jest.fn<(opened: ClassicTheme, instrument: InstrumentId) => void>(),
+) => {
   const { store, saved } = memoryClassicsStore();
   await render(
     <PlayerProvider>
@@ -147,6 +150,31 @@ describe('ThemeScreen', () => {
   it('opens the theme in the studio', async () => {
     const { onOpenInStudio } = await renderTheme();
     await fireEvent.press(screen.getByRole('button', { name: 'Open it in the studio' }));
-    expect(onOpenInStudio).toHaveBeenCalledWith(theme);
+    expect(onOpenInStudio).toHaveBeenCalledWith(theme, theme.instrument);
+  });
+
+  it('plays the theme on another instrument, and opens it in the studio on that one', async () => {
+    const { onOpenInStudio } = await renderTheme();
+    expect(screen.getByRole('button', { name: 'Instrument: Violins. Change it' })).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('instrument-choice'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Hear Grand Piano' }));
+    expect(SongPlayer.prototype.auditionNote).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        channel: expect.objectContaining({ sound: 'piano' }),
+        midi: theme.sounding[0]?.midi,
+      }),
+    );
+    await fireEvent.press(screen.getByText('Grand Piano'));
+    expect(screen.queryByTestId('sound-picker')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Instrument: Grand Piano. Change it' })).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Listen to the theme' }));
+    await waitFor(() => expect(SongPlayer.prototype.play).toHaveBeenCalled());
+    const played = jest.mocked(SongPlayer.prototype.play).mock.calls.at(-1)?.[0];
+    expect(played?.song.channels[0]).toMatchObject({ sound: 'piano' });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Open it in the studio' }));
+    expect(onOpenInStudio).toHaveBeenCalledWith(theme, 'piano');
   });
 });

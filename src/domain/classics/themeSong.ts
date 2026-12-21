@@ -1,8 +1,10 @@
 import { createInstrumentChannel } from '@/domain/song/channels';
 import { DEFAULT_MASTER, DEFAULT_VELOCITY } from '@/domain/song/defaults';
-import { requireChannelId, requirePatternName } from '@/domain/song/ids';
-import { SONG_LIMITS, STEPS_PER_BAR, type BarCount, type Steps } from '@/domain/song/limits';
-import type { Note, Pattern, Song } from '@/domain/song/types';
+import { requireChannelId } from '@/domain/song/ids';
+import { SONG_LIMITS, STEPS_PER_BAR, type Steps } from '@/domain/song/limits';
+import { longPartOf } from '@/domain/song/longPart';
+import type { Note, Song } from '@/domain/song/types';
+import type { InstrumentId } from '@/domain/sounds/catalog';
 
 import type { ClassicTheme } from './classics';
 import { keyName } from './keySignature';
@@ -11,10 +13,6 @@ import { melodyTicks, TICKS_PER_WHOLE } from './melody';
 /** The ticks of a sixteenth, the studio's step, and of a thirty-second, half of one. */
 const SIXTEENTH_TICKS = TICKS_PER_WHOLE / 16;
 const THIRTY_SECOND_TICKS = TICKS_PER_WHOLE / 32;
-/** The longest pattern the studio has, so a theme is cut into as few patterns as it can be. */
-const LONGEST_PATTERN_BARS = 8;
-/** The bar counts a shorter last pattern can round up to. */
-const LAST_PATTERN_BARS = [1, 2, 3, 4, 6, 8] as const satisfies readonly BarCount[];
 
 export const THEME_CHANNEL = requireChannelId('theme');
 
@@ -30,34 +28,31 @@ export type ThemeSong = {
 };
 
 /**
- * The theme as a song the studio plays and edits: one channel on the theme's instrument, its notes
- * on the step grid, cut into patterns of up to eight bars played in order. The studio's step is a
- * sixteenth, so a theme with thirty-seconds plays every step as one, at twice the tempo, which
- * keeps its speed as far as the studio's fastest tempo allows.
+ * The theme as a song the studio plays and edits: one channel on the theme's instrument, or on the
+ * one the person picked instead, its notes on the step grid, cut into patterns of up to eight bars
+ * played in order. The studio's step is a sixteenth, so a theme with thirty-seconds plays every
+ * step as one, at twice the tempo, which keeps its speed as far as the studio's fastest tempo
+ * allows.
  */
-export const themeSong = (theme: ClassicTheme): ThemeSong => {
+export const themeSong = (
+  theme: ClassicTheme,
+  instrument: InstrumentId = theme.instrument,
+): ThemeSong => {
   const hasThirtySeconds = theme.melody.some(
     (note) => note.start % SIXTEENTH_TICKS !== 0 || note.ticks % SIXTEENTH_TICKS !== 0,
   );
   const stepTicks = hasThirtySeconds ? THIRTY_SECOND_TICKS : SIXTEENTH_TICKS;
   const bpm = Math.min(SONG_LIMITS.bpm.max, hasThirtySeconds ? theme.bpm * 2 : theme.bpm);
   const totalSteps = melodyTicks(theme.melody) / stepTicks;
-  // A silent bar at the end lets the last note ring out before the song would start again.
-  const lengths = patternLengths(Math.ceil(totalSteps / STEPS_PER_BAR) + 1);
-  const patternStarts = lengths.map((_, index) =>
-    lengths.slice(0, index).reduce((sum, bars) => sum + bars * STEPS_PER_BAR, 0),
-  );
   const notes = theme.sounding.map((note): Note => ({
     step: note.start / stepTicks,
     length: note.ticks / stepTicks,
     midi: note.midi,
     velocity: DEFAULT_VELOCITY,
   }));
-  const patterns = lengths.map((bars, index) =>
-    patternOf({ bars, index, start: patternStarts[index] ?? 0, notes }),
-  );
-  const [first, ...rest] = patterns;
-  if (first === undefined) throw new RangeError(`The theme ${theme.id} has no notes.`);
+  // A silent bar at the end lets the last note ring out before the song would start again.
+  const bars = Math.ceil(totalSteps / STEPS_PER_BAR) + 1;
+  const { patterns, patternStarts } = longPartOf({ channelId: THEME_CHANNEL, notes, bars });
   return {
     stepTicks,
     patternStarts,
@@ -67,43 +62,10 @@ export const themeSong = (theme: ClassicTheme): ThemeSong => {
       swing: 0,
       key: keyName(theme.key),
       master: DEFAULT_MASTER,
-      channels: [createInstrumentChannel(THEME_CHANNEL, theme.instrument)],
-      patterns: [first, ...rest],
+      channels: [createInstrumentChannel(THEME_CHANNEL, instrument)],
+      patterns,
       arrangement: patterns.map((pattern) => pattern.name),
     },
-  };
-};
-
-/** Eight bars a pattern, and the bars left over rounded up to a length the studio has. */
-const patternLengths = (bars: number): BarCount[] => {
-  const lengths: BarCount[] = [];
-  for (let left = bars; left > 0; left -= LONGEST_PATTERN_BARS) {
-    lengths.push(LAST_PATTERN_BARS.find((count) => count >= left) ?? LONGEST_PATTERN_BARS);
-  }
-  return lengths;
-};
-
-type PatternSpec = {
-  readonly bars: BarCount;
-  readonly index: number;
-  /** Its first step, counted from the start of the song. */
-  readonly start: Steps;
-  readonly notes: readonly Note[];
-};
-
-/** The part of the theme a pattern holds; a note that runs on into the next is cut in two. */
-const patternOf = ({ bars, index, start, notes }: PatternSpec): Pattern => {
-  const end = start + bars * STEPS_PER_BAR;
-  const inPattern = notes.flatMap((note) => {
-    const from = Math.max(note.step, start);
-    const to = Math.min(note.step + note.length, end);
-    return to > from ? [{ ...note, step: from - start, length: to - from }] : [];
-  });
-  return {
-    name: requirePatternName(`part${index + 1}`),
-    bars,
-    hits: {},
-    notes: { [THEME_CHANNEL]: inPattern },
   };
 };
 

@@ -20,6 +20,7 @@ describe('the start menu in the phone’s language', () => {
           onContinue={jest.fn()}
           onRecord={jest.fn()}
           onNewBeat={jest.fn()}
+          onPlay={jest.fn()}
           onOpenSongs={jest.fn()}
           onLearn={jest.fn()}
           onOpenClassics={jest.fn()}

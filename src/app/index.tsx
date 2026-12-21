@@ -41,6 +41,7 @@ const StartScreen: FC = () => {
   const openNewBeat = useCallback(() => openSong(NEW_BEAT_PRESET_ID), [openSong]);
   const openSongs = useCallback(() => router.push('/songs'), [router]);
   const openClassics = useCallback(() => router.push('/classics'), [router]);
+  const openPlay = useCallback(() => router.push('/play'), [router]);
   const openTour = useCallback(() => router.push('/tour'), [router]);
   const openManifesto = useCallback(() => router.push('/manifesto'), [router]);
   const floppy = useFloppyMoment();
@@ -82,6 +83,7 @@ const StartScreen: FC = () => {
         onContinue={openDraft}
         onRecord={openRecord}
         onNewBeat={openNewBeat}
+        onPlay={openPlay}
         onOpenSongs={openSongs}
         onLearn={welcome.show}
         onOpenClassics={openClassics}

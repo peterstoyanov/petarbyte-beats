@@ -7,7 +7,9 @@ import { STARS, starsOf, type Star } from '@/domain/classics/progress';
 import { COMPOSERS } from '@/domain/classics/themes';
 import { composerName, keyTitleIn, storyIn } from '@/domain/classics/themeWords';
 import { layOutStaff } from '@/domain/notation/staffLayout';
+import type { InstrumentId } from '@/domain/sounds/catalog';
 import { soundLabelIn } from '@/domain/sounds/soundWords';
+import { InstrumentChoice } from '@/features/instrument/InstrumentChoice';
 import { useLanguage } from '@/features/language/LanguageProvider';
 import { feelPress } from '@/platform/haptics';
 import { READABLE_COLUMN } from '@/theme/layout';
@@ -27,7 +29,8 @@ import { useThemePlayback } from './useThemePlayback';
 
 type ThemeScreenProps = {
   readonly theme: ClassicTheme;
-  readonly onOpenInStudio: (theme: ClassicTheme) => void;
+  /** Opens the theme in the studio, on the instrument it is heard on here. */
+  readonly onOpenInStudio: (theme: ClassicTheme, instrument: InstrumentId) => void;
 };
 
 /**
@@ -41,6 +44,7 @@ export const ThemeScreen: FC<ThemeScreenProps> = ({ theme, onOpenInStudio }) => 
   const [mode, setMode] = useState<Star>('listen');
   const [practiced, setPracticed] = useState<number | undefined>(undefined);
   const [codeSeed, setCodeSeed] = useState(() => Date.now());
+  const [instrument, setInstrument] = useState<InstrumentId>(theme.instrument);
   const { locale } = useLanguage();
   const words = CLASSICS_MESSAGES[locale].theme;
   const modes = useMemo(
@@ -51,7 +55,23 @@ export const ThemeScreen: FC<ThemeScreenProps> = ({ theme, onOpenInStudio }) => 
   const key = keyTitleIn(theme.key, locale);
 
   const finishListening = useCallback(() => earn(theme, 'listen'), [earn, theme]);
-  const playback = useThemePlayback({ theme, onFinish: finishListening });
+  const playback = useThemePlayback({ theme, instrument, onFinish: finishListening });
+  const { hear } = playback;
+  const pickInstrument = useCallback(
+    (picked: InstrumentId) => {
+      playback.stop();
+      setInstrument(picked);
+    },
+    [playback],
+  );
+  const hearInstrument = useCallback(
+    (heard: InstrumentId) => {
+      // The first note of the theme on the instrument tried, as it would sound.
+      const first = theme.sounding[0];
+      if (first !== undefined) hear(first.midi, heard);
+    },
+    [hear, theme],
+  );
   const layout = useMemo(
     () =>
       layOutStaff({
@@ -86,8 +106,8 @@ export const ThemeScreen: FC<ThemeScreenProps> = ({ theme, onOpenInStudio }) => 
   const earnCode = useCallback(() => earn(theme, 'code'), [earn, theme]);
   const openInStudio = useCallback(() => {
     playback.stop();
-    onOpenInStudio(theme);
-  }, [playback, onOpenInStudio, theme]);
+    onOpenInStudio(theme, instrument);
+  }, [playback, onOpenInStudio, theme, instrument]);
 
   return (
     <ScrollView
@@ -106,10 +126,17 @@ export const ThemeScreen: FC<ThemeScreenProps> = ({ theme, onOpenInStudio }) => 
           {theme.movement} · {theme.year}
         </Text>
         <Text style={styles.detail}>
-          {key} · {soundLabelIn(theme.instrument, locale)} ·{' '}
-          {words.seconds(Math.round(theme.seconds))}
+          {key} · {words.seconds(Math.round(theme.seconds))}
         </Text>
         <Stars earned={starsOf(progress, theme)} size={20} />
+      </View>
+      <View style={styles.instrument}>
+        <InstrumentChoice
+          name={soundLabelIn(instrument, locale)}
+          selected={instrument}
+          onPick={pickInstrument}
+          onHear={hearInstrument}
+        />
       </View>
       <Staff
         layout={layout}
@@ -203,6 +230,9 @@ const useStyles = themedStyles(({ colors, surfaces, typography, emphasis }: Them
       color: colors.label,
     },
     listen: {
+      paddingHorizontal: spacing.lg,
+    },
+    instrument: {
       paddingHorizontal: spacing.lg,
     },
     story: {

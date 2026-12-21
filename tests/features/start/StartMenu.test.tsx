@@ -19,6 +19,7 @@ const renderMenu = async ({
     onContinue: jest.fn(),
     onRecord: jest.fn(),
     onNewBeat: jest.fn(),
+    onPlay: jest.fn(),
     onOpenSongs: jest.fn(),
     onLearn: jest.fn(),
     onOpenClassics: jest.fn(),
@@ -43,7 +44,7 @@ const renderMenu = async ({
 /** The cards' titles, top to bottom. */
 const cardTitles = () =>
   screen
-    .getAllByText(/^(Your song|Your sounds|New beat|Songs|Learn|Learn the classics)$/)
+    .getAllByText(/^(Your song|Your sounds|New beat|Play|Songs|Learn|Learn the classics)$/)
     .map((title) => title.props.children);
 
 describe('StartMenu', () => {
@@ -66,20 +67,27 @@ describe('StartMenu', () => {
     await renderMenu();
     expect(cardTitles()).toEqual([
       'New beat',
+      'Play',
       'Learn the classics',
       'Songs',
       'Your sounds',
       'Learn',
     ]);
     expect(screen.getByText('01')).toBeOnTheScreen();
-    expect(screen.getByText('05')).toBeOnTheScreen();
-    expect(screen.queryByText('06')).not.toBeOnTheScreen();
+    expect(screen.getByText('06')).toBeOnTheScreen();
+    expect(screen.queryByText('07')).not.toBeOnTheScreen();
   });
 
   it('leads creators with their own sounds', async () => {
     await renderMenu({ path: 'own-sounds' });
     expect(screen.getByRole('header')).toHaveTextContent(/Your sounds\./);
-    expect(cardTitles()).toEqual(['Your sounds', 'New beat', 'Songs', 'Learn the classics']);
+    expect(cardTitles()).toEqual([
+      'Your sounds',
+      'New beat',
+      'Play',
+      'Songs',
+      'Learn the classics',
+    ]);
   });
 
   it('offers those who came for code a beat to write', async () => {
@@ -94,6 +102,7 @@ describe('StartMenu', () => {
     expect(cardTitles()).toEqual([
       'Your song',
       'New beat',
+      'Play',
       'Learn the classics',
       'Songs',
       'Your sounds',
@@ -128,6 +137,9 @@ describe('StartMenu', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'About and credits' }));
     expect(actions.onRecord).toHaveBeenCalled();
     expect(actions.onNewBeat).toHaveBeenCalled();
+    expect(actions.onPlay).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: /^Play\./ }));
+    expect(actions.onPlay).toHaveBeenCalled();
     expect(actions.onOpenSongs).toHaveBeenCalled();
     expect(actions.onLearn).toHaveBeenCalled();
     expect(actions.onOpenClassics).toHaveBeenCalled();

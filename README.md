@@ -79,6 +79,12 @@ The same song reads line for line in every language. Its first line:
 - **A video for reels.** Make an upright 9:16 video of the hook, its steps lighting up as it plays,
   in the genre's own colors, and share it straight to Instagram or TikTok. It is encoded on the phone by the app's own native
   module, with no video library.
+- **Play.** Only the keys: a piano across the width of the screen, as many keys as the phone's
+  width holds, played with as many fingers as fit. A note sounds while its key is held, so the
+  strings sing on and the piano is damped when it is let go, and a finger slid across the keys
+  plays each one it reaches. Any of the 41 instruments or one of your own plays it, an octave at a
+  time across its range. The notes rise above the keys as light in the instrument's color. Record
+  a take, hear it back as it was played, and open it in the studio as a song.
 - **Channel rack and step sequencer** with swing, accents and 27 drums: 808 and 909
   kits, lo-fi kits, cymbals and hand percussion, five of them recorded: tambourine, triangle,
   claves, wood block and bongo.
@@ -98,7 +104,8 @@ The same song reads line for line in every language. Its first line:
 - **Export** to MIDI and WAV, or share a link that opens the beat in the web studio.
 - **Learn the classics.** 51 themes from the great symphonies, from Haydn and Mozart through
   Beethoven and Schubert to Tchaikovsky, Dvořák, Berlioz and Mahler, each with its story, in five
-  levels named for tempos, Adagio to Presto. Hear a theme as its notes light up on a real score,
+  levels named for tempos, Adagio to Presto. Hear a theme on its own instrument or any other, as
+  its notes light up on a real score,
   drawn in the Bravura music font; play it on the piano with the next key glowing; play it again
   from the score alone; then fill in its notes in the code. Each way earns a star, and twelve stars
   open the next level. Name that symphony plays ten themes to tell apart by ear. Any theme opens in

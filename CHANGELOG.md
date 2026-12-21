@@ -8,6 +8,14 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Play: a piano across the screen, on any instrument or a sound of your own, played with several
+  fingers at once, each note held as long as its key is. The notes rise above the keys as light. A
+  take of what is played can be heard back and opened in the studio. It is on the start screen
+  for every path but code only.
+
+- The instrument of a theme in Learn the classics can be changed: it is heard, played on the keys
+  and opened in the studio on the one picked.
+
 - Store screenshots in every language the listings are in: six screens taken from the app in
   the iOS Simulator by `npm run store:screens` and framed by `npm run store:frames` under a
   headline in the language, at 1320 × 2868 for the App Store and 1080 × 1920 for Google Play.

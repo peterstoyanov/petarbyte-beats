@@ -27,6 +27,7 @@ type StartMenuProps = {
   readonly onContinue: () => void;
   readonly onRecord: () => void;
   readonly onNewBeat: () => void;
+  readonly onPlay: () => void;
   readonly onOpenSongs: () => void;
   readonly onLearn: () => void;
   readonly onOpenClassics: () => void;
@@ -65,6 +66,7 @@ export const StartMenu: FC<StartMenuProps> = ({
   onContinue,
   onRecord,
   onNewBeat,
+  onPlay,
   onOpenSongs,
   onLearn,
   onOpenClassics,
@@ -87,6 +89,7 @@ export const StartMenu: FC<StartMenuProps> = ({
       ...(layout.newBeat === 'write' ? cardWords.writeABeat : cardWords.tapABeat),
       onPress: onNewBeat,
     },
+    play: { key: 'play', ...cardWords.play, onPress: onPlay },
     songs: {
       key: 'songs',
       title: cardWords.songs.title,

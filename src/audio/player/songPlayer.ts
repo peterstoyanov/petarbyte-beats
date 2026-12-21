@@ -1,4 +1,4 @@
-import type { AudioContext } from 'react-native-audio-api';
+import type { AudioContext, GainNode } from 'react-native-audio-api';
 
 import { MixingDesk } from '@/audio/mixingDesk';
 import { RecordingBank, type RecordingSource } from '@/audio/recordings/recordingBank';
@@ -23,7 +23,7 @@ import type { DrumChannel, InstrumentChannel, Pattern, Song } from '@/domain/son
 import { soundGroup } from '@/domain/sounds/catalog';
 import type { YourInstrument } from '@/domain/sounds/yourInstrument';
 
-import { playEvent, type Instruments } from './playEvent';
+import { playEvent, playNoteTo, type Instruments } from './playEvent';
 
 /** How far ahead of the audio clock steps are scheduled. */
 const LOOKAHEAD_SECONDS = 0.12;
@@ -35,6 +35,15 @@ const START_DELAY_SECONDS = 0.06;
 const AUDITION_DELAY_SECONDS = 0.01;
 /** How long a tried-out note lasts: a bass a little shorter, as in the web studio. */
 const NOTE_AUDITION_SECONDS = { bass: 0.3, other: 0.45 } as const;
+/**
+ * The longest a key can be held: the note is scheduled this long and cut short when the key is
+ * let go. A piano has died away by then, and a string or a pad rarely is held longer.
+ */
+const HELD_NOTE_MAX_SECONDS = 12;
+/** A key let go fades in a third of the channel's release, at least this fast, so it never clicks. */
+const SHORTEST_LET_GO_SECONDS = 0.02;
+/** setTargetAtTime gets nearly silent in five time constants, when the gate can be let go. */
+const TIME_CONSTANTS_TO_SILENCE = 5;
 /** How loud a note is heard before its instrument is kept: as a note added on the roll. */
 const AUDITION_VELOCITY = 0.8;
 
@@ -66,6 +75,15 @@ export type NoteAudition = {
   readonly velocity: number;
   /** How long after now the note starts, so a phrase keeps the audio clock's time. */
   readonly delaySeconds?: number;
+};
+
+/** A note played on a key held down, as on the play screen's piano: it sounds until let go. */
+export type HeldNoteSpec = Omit<NoteAudition, 'delaySeconds'>;
+
+/** A note sounding while its key is held. */
+export type HeldNote = {
+  /** Lets the key go: the note fades out over its channel's release. Only the first call counts. */
+  readonly release: () => void;
 };
 
 /** An instrument heard before it is kept, as one brought in from a file is, and what it plays. */
@@ -264,6 +282,68 @@ export class SongPlayer {
       time: this.context.currentTime + AUDITION_DELAY_SECONDS + delaySeconds,
       bpm: song.bpm,
     });
+  }
+
+  /**
+   * Loads what a song's instruments play from, and wakes the audio, so the first key pressed on
+   * the play screen sounds at once rather than after the recordings load.
+   */
+  async prepare(song: Song): Promise<void> {
+    if (!(await this.wakeForAudition())) return;
+    await Promise.all([
+      this.instruments.samples.loadFor(song),
+      this.instruments.recordings.loadFor(song),
+    ]);
+    if (this.isDisposed) return;
+    if (!this.isPlaying) this.applyMix(song);
+  }
+
+  /**
+   * Starts a note that sounds while its key is held, as an instrument does. The note goes through
+   * a gate of its own on the way to its channel; letting the key go closes the gate over the
+   * channel's release, so a string holds and a piano is damped, whatever makes the sound. A key
+   * let go before the note could start, while the sounds still load, plays it short.
+   */
+  holdNote({ song, channel, midi, velocity }: HeldNoteSpec): HeldNote {
+    let gate: GainNode | undefined;
+    let isReleased = false;
+    const fadeSeconds = Math.max(SHORTEST_LET_GO_SECONDS, channel.releaseSeconds / 3);
+    const close = (node: GainNode) => {
+      const now = this.context.currentTime;
+      node.gain.cancelScheduledValues(now);
+      node.gain.setValueAtTime(node.gain.value, now);
+      node.gain.setTargetAtTime(0, now, fadeSeconds);
+      const silentAfterMs = fadeSeconds * TIME_CONSTANTS_TO_SILENCE * 1000;
+      setTimeout(() => node.disconnect(), silentAfterMs);
+    };
+    const start = async () => {
+      if (!(await this.wakeForAudition())) return;
+      await Promise.all([
+        this.instruments.samples.loadInstrument(channel.sound),
+        this.instruments.recordings.loadFor(song),
+      ]);
+      if (this.isDisposed) return;
+      if (!this.isPlaying) this.applyMix(song);
+      const node = this.context.createGain();
+      node.connect(this.instruments.desk.inputFor(channel.id));
+      gate = node;
+      playNoteTo({
+        instruments: this.instruments,
+        note: { kind: 'note', channel, midi, velocity, seconds: HELD_NOTE_MAX_SECONDS },
+        time: this.context.currentTime + AUDITION_DELAY_SECONDS,
+        bpm: song.bpm,
+        output: node,
+      });
+      if (isReleased) close(node);
+    };
+    start().catch((error: unknown) => this.onError(error));
+    return {
+      release: () => {
+        if (isReleased) return;
+        isReleased = true;
+        if (gate !== undefined) close(gate);
+      },
+    };
   }
 
   /**
