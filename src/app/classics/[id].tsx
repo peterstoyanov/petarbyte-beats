@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, type FC } from 'react';
 
 import { composerOf, findTheme, type ClassicTheme } from '@/domain/classics/classics';
+import type { InstrumentId } from '@/domain/sounds/catalog';
 import { CLASSICS_MESSAGES } from '@/features/classics/classicsMessages';
 import { ThemeScreen } from '@/features/classics/ThemeScreen';
 import { useLanguage } from '@/features/language/LanguageProvider';
@@ -14,8 +15,11 @@ const ClassicThemeScreen: FC = () => {
   const words = CLASSICS_MESSAGES[locale];
   const theme = findTheme(id);
   const openInStudio = useCallback(
-    (opened: ClassicTheme) =>
-      router.push({ pathname: '/studio/classic/[id]', params: { id: opened.id } }),
+    (opened: ClassicTheme, instrument: InstrumentId) =>
+      router.push({
+        pathname: '/studio/classic/[id]',
+        params: { id: opened.id, instrument },
+      }),
     [router],
   );
 

@@ -1,4 +1,4 @@
-import type { BaseAudioContext } from 'react-native-audio-api';
+import type { AudioNode, BaseAudioContext } from 'react-native-audio-api';
 
 import { playClick } from '@/audio/metronome';
 import type { MixingDesk } from '@/audio/mixingDesk';
@@ -60,25 +60,7 @@ export const playEvent = ({ instruments, event, time, bpm }: PlayEventSpec): voi
       });
       return;
     case 'note':
-      if (recordings.canPlayNote(event.channel)) {
-        recordings.playNote({
-          channel: event.channel,
-          output: desk.inputFor(event.channel.id),
-          midi: event.midi,
-          time,
-          seconds: event.seconds,
-          velocity: event.velocity,
-        });
-        return;
-      }
-      playNoteStart({
-        context,
-        note: event,
-        time,
-        output: desk.inputFor(event.channel.id),
-        bpm,
-        samples,
-      });
+      playNoteTo({ instruments, note: event, time, bpm, output: desk.inputFor(event.channel.id) });
       return;
     case 'duck':
       desk.duck(event, time);
@@ -89,6 +71,35 @@ export const playEvent = ({ instruments, event, time, bpm }: PlayEventSpec): voi
     default:
       assertNever(event);
   }
+};
+
+/** A note to play, as a song schedules it. */
+export type NoteEvent = Extract<PlaybackEvent, { kind: 'note' }>;
+
+type PlayNoteToSpec = {
+  readonly instruments: Instruments;
+  readonly note: NoteEvent;
+  readonly time: number;
+  readonly bpm: number;
+  /** Where the note goes: its channel on the desk, or a gate on the way to it. */
+  readonly output: AudioNode;
+};
+
+/** Plays a note on its channel's instrument, from a sound of your own when the channel has one. */
+export const playNoteTo = ({ instruments, note, time, bpm, output }: PlayNoteToSpec): void => {
+  const { context, recordings, samples } = instruments;
+  if (recordings.canPlayNote(note.channel)) {
+    recordings.playNote({
+      channel: note.channel,
+      output,
+      midi: note.midi,
+      time,
+      seconds: note.seconds,
+      velocity: note.velocity,
+    });
+    return;
+  }
+  playNoteStart({ context, note, time, output, bpm, samples });
 };
 
 const assertNever = (value: never): never => {

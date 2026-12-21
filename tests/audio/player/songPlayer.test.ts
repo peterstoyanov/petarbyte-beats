@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { AnalyserNode, AudioContext } from 'react-native-audio-api';
+import { AnalyserNode, AudioContext, AudioParam, GainNode } from 'react-native-audio-api';
 
 import * as metronome from '@/audio/metronome';
 import { MixingDesk } from '@/audio/mixingDesk';
@@ -619,5 +619,83 @@ describe('SongPlayer while the piano loads', () => {
     advanceTo(0.2);
     // One timer: three kicks by 0.32 s, not six.
     expect(hits()).toBe(3);
+  });
+});
+
+describe('SongPlayer holds notes', () => {
+  const KEYS_SONG = songFrom(
+    'var song = new Song(bpm: 120);',
+    'var lead = song.Instrument(Instruments.Pluck);',
+  );
+  const lead = (() => {
+    const found = KEYS_SONG.channels[0];
+    if (found?.kind !== 'instrument') throw new Error('The song has an instrument first.');
+    return found;
+  })();
+  const flush = async () => {
+    for (let turn = 0; turn < 5; turn++) await Promise.resolve();
+  };
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('sounds a note held, through a gate of its own on the way to its channel', async () => {
+    const { context, player, advanceTo } = playerOnClock();
+    const playNoteStart = jest.spyOn(instrumentRack, 'playNoteStart');
+    const createGain = jest.spyOn(context, 'createGain');
+    advanceTo(1);
+    player.holdNote({ song: KEYS_SONG, channel: lead, midi: 64, velocity: 0.8 });
+    await flush();
+
+    expect(playNoteStart).toHaveBeenCalledTimes(1);
+    const spec = playNoteStart.mock.calls[0]?.[0];
+    expect(spec?.time).toBeCloseTo(1.01);
+    expect(spec?.note).toMatchObject({ midi: 64, velocity: 0.8, seconds: 12 });
+    // The gate is a gain of its own, not the channel's input on the desk.
+    expect(createGain.mock.results.map((result) => result.value)).toContain(spec?.output);
+  });
+
+  it('fades the note out over its release when the key is let go, once', async () => {
+    const { player, advanceTo } = playerOnClock();
+    const playNoteStart = jest.spyOn(instrumentRack, 'playNoteStart');
+    advanceTo(1);
+    const held = player.holdNote({ song: KEYS_SONG, channel: lead, midi: 64, velocity: 0.8 });
+    await flush();
+    const gate = playNoteStart.mock.calls[0]?.[0].output;
+    if (!(gate instanceof GainNode)) throw new Error('No gate was made.');
+    const fade = jest.spyOn(gate.gain, 'setTargetAtTime');
+    const disconnect = jest.spyOn(gate, 'disconnect');
+
+    advanceTo(2);
+    held.release();
+    held.release();
+    expect(fade).toHaveBeenCalledTimes(1);
+    expect(fade).toHaveBeenCalledWith(0, 2, lead.releaseSeconds / 3);
+    jest.advanceTimersByTime(1000);
+    expect(disconnect).toHaveBeenCalled();
+  });
+
+  it('plays a key let go before its sounds were ready, short', async () => {
+    const { player } = playerOnClock();
+    const playNoteStart = jest.spyOn(instrumentRack, 'playNoteStart');
+    const fade = jest.spyOn(AudioParam.prototype, 'setTargetAtTime');
+    const held = player.holdNote({ song: KEYS_SONG, channel: lead, midi: 64, velocity: 0.8 });
+    held.release();
+    expect(playNoteStart).not.toHaveBeenCalled();
+    await flush();
+    expect(playNoteStart).toHaveBeenCalledTimes(1);
+    expect(fade).toHaveBeenCalledWith(0, expect.any(Number), lead.releaseSeconds / 3);
+  });
+
+  it('loads a song’s instruments ahead, so the first key sounds at once', async () => {
+    const { player } = playerOnClock();
+    const load = jest.spyOn(InstrumentSampler.prototype, 'load').mockResolvedValue();
+    const piano = songFrom(
+      'var song = new Song(bpm: 120);',
+      'var keys = song.Instrument(Instruments.GrandPiano);',
+    );
+    await player.prepare(piano);
+    expect(load).toHaveBeenCalledTimes(1);
   });
 });

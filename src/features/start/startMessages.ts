@@ -94,6 +94,10 @@ export const START_MESSAGES = defineMessages({
         about: (lessons: number) =>
           `${lessons} lessons with the coach, from the first kick to a full song`,
       },
+      play: {
+        title: 'Play',
+        about: 'A piano across the screen, on any instrument. Record what you play',
+      } satisfies CardWords,
       classics: {
         title: 'Learn the classics',
         about: (themes: number) =>
@@ -210,6 +214,10 @@ export const START_MESSAGES = defineMessages({
         title: 'Учи',
         about: (lessons: number) => `${lessons} урока с коуча, от първия бас барабан до цяла песен`,
       },
+      play: {
+        title: 'Свири',
+        about: 'Пиано на целия екран, на всеки инструмент. Запиши каквото свириш',
+      } satisfies CardWords,
       classics: {
         title: 'Учи класиката',
         about: (themes: number) =>
@@ -326,6 +334,10 @@ export const START_MESSAGES = defineMessages({
         about: (lessons: number) =>
           `${lessons} lecciones con el coach, del primer bombo a una canción completa`,
       },
+      play: {
+        title: 'Tocar',
+        about: 'Un piano en toda la pantalla, con cualquier instrumento. Graba lo que tocas',
+      } satisfies CardWords,
       classics: {
         title: 'Aprende los clásicos',
         about: (themes: number) =>
@@ -444,6 +456,11 @@ export const START_MESSAGES = defineMessages({
         about: (lessons: number) =>
           `${lessons} Lektionen mit dem Coach, von der ersten Kick bis zum ganzen Song`,
       },
+      play: {
+        title: 'Spielen',
+        about:
+          'Ein Klavier über den ganzen Bildschirm, mit jedem Instrument. Nimm auf, was du spielst',
+      } satisfies CardWords,
       classics: {
         title: 'Lerne die Klassiker',
         about: (themes: number) =>

@@ -2,9 +2,11 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react
 
 import { usePlayer } from '@/audio/player/PlayerProvider';
 import type { ClassicTheme } from '@/domain/classics/classics';
-import { soundingIndexAt, themeSong } from '@/domain/classics/themeSong';
+import { soundingIndexAt, THEME_CHANNEL, themeSong } from '@/domain/classics/themeSong';
 import type { MidiNote } from '@/domain/music/notes';
+import { createInstrumentChannel } from '@/domain/song/channels';
 import { DEFAULT_VELOCITY } from '@/domain/song/defaults';
+import type { InstrumentId } from '@/domain/sounds/catalog';
 import { reportProblem } from '@/platform/reportProblem';
 
 export type ThemePlayback = {
@@ -14,12 +16,17 @@ export type ThemePlayback = {
   /** Plays the theme from the top, once. */
   readonly play: () => void;
   readonly stop: () => void;
-  /** Plays one note on the theme's instrument, as a key of the piano is pressed. */
-  readonly hear: (midi: MidiNote) => void;
+  /**
+   * Plays one note on the theme's instrument, as a key of the piano is pressed, or on another
+   * one, to try it before it is picked.
+   */
+  readonly hear: (midi: MidiNote, tried?: InstrumentId) => void;
 };
 
 type ThemePlaybackSpec = {
   readonly theme: ClassicTheme;
+  /** What it plays on, when the person picked another than the theme's own. */
+  readonly instrument?: InstrumentId;
   /** Called when the theme has played to its last note, not when it is stopped early. */
   readonly onFinish?: () => void;
 };
@@ -29,9 +36,13 @@ type ThemePlaybackSpec = {
  * light it up. The song the theme becomes ends in a silent bar, so the player is stopped there,
  * before it would start again from the top.
  */
-export const useThemePlayback = ({ theme, onFinish }: ThemePlaybackSpec): ThemePlayback => {
+export const useThemePlayback = ({
+  theme,
+  instrument = theme.instrument,
+  onFinish,
+}: ThemePlaybackSpec): ThemePlayback => {
   const { getPlayer, listenForErrors } = usePlayer();
-  const played = useMemo(() => themeSong(theme), [theme]);
+  const played = useMemo(() => themeSong(theme, instrument), [theme, instrument]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [soundingIndex, setSoundingIndex] = useState<number | undefined>(undefined);
   const finish = useEffectEvent(() => onFinish?.());
@@ -95,14 +106,13 @@ export const useThemePlayback = ({ theme, onFinish }: ThemePlaybackSpec): ThemeP
       });
   }, [getPlayer, played]);
 
-  const channel = played.song.channels[0];
   const hear = useCallback(
-    (midi: MidiNote) => {
-      if (channel === undefined || channel.kind !== 'instrument') return;
+    (midi: MidiNote, tried: InstrumentId = instrument) => {
+      const channel = createInstrumentChannel(THEME_CHANNEL, tried);
       Promise.resolve()
         .then(() =>
           getPlayer().auditionNote({
-            song: played.song,
+            song: { ...played.song, channels: [channel] },
             channel,
             midi,
             velocity: DEFAULT_VELOCITY,
@@ -112,7 +122,7 @@ export const useThemePlayback = ({ theme, onFinish }: ThemePlaybackSpec): ThemeP
           reportProblem('A key of Learn the classics could not be played.', error);
         });
     },
-    [getPlayer, played, channel],
+    [getPlayer, played, instrument],
   );
 
   return { isPlaying, soundingIndex, play, stop, hear };

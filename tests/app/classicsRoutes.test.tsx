@@ -72,7 +72,7 @@ describe('the classics screens', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Open it in the studio' }));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/studio/classic/[id]',
-      params: { id: 'mozart-40' },
+      params: { id: 'mozart-40', instrument: 'violins' },
     });
   });
 
